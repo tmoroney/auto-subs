@@ -21,13 +21,17 @@ import { useSettingsStore } from "@/stores/settings-store"
 import { useTranslation } from "react-i18next"
 import { BUILT_IN_CENSOR_LISTS } from "@/censor/built-in-lists"
 import { getActiveCensorWords } from "@/censor/merge"
+import { getDensityCharLimits } from "@/api/formatting-api"
 import { CensorStyle } from "@/types"
+
+type DensityLimits = { less: number; standard: number; more: number }
+
+// Latin-profile fallback shown until the backend command resolves real values.
+const DEFAULT_LIMITS: DensityLimits = { less: 27, standard: 38, more: 49 }
 
 interface TextFormattingPanelProps {
     /** Show Cancel / Apply buttons at the bottom */
     showActions?: boolean
-    /** Hide the Text Density select row and its custom-chars row (shown elsewhere in the UI) */
-    hideDensity?: boolean
     onCancel?: () => void
     onApply?: () => void
     applyDisabled?: boolean
@@ -35,7 +39,6 @@ interface TextFormattingPanelProps {
 
 export function TextFormattingPanel({
     showActions = false,
-    hideDensity = false,
     onCancel,
     onApply,
     applyDisabled = false,
@@ -53,6 +56,9 @@ export function TextFormattingPanel({
         activeCensorLists,
         censoredWords,
         censorStyle,
+        language,
+        targetLanguage,
+        translate,
     } = useSettingsStore(
         useShallow((s) => ({
             textDensity: s.textDensity,
@@ -66,11 +72,41 @@ export function TextFormattingPanel({
             activeCensorLists: s.activeCensorLists,
             censoredWords: s.censoredWords,
             censorStyle: s.censorStyle,
+            language: s.language,
+            targetLanguage: s.targetLanguage,
+            translate: s.translate,
         })),
     )
     const updateSetting = useSettingsStore((s) => s.updateSetting)
     const [openCensorDialog, setOpenCensorDialog] = React.useState(false)
     const [newCensoredWord, setNewCensoredWord] = React.useState("")
+    const [limits, setLimits] = React.useState<DensityLimits>(DEFAULT_LIMITS)
+    const outputLanguage = translate ? targetLanguage : language
+
+    React.useEffect(() => {
+        let cancelled = false
+        getDensityCharLimits(outputLanguage)
+            .then((l) => {
+                if (!cancelled) setLimits(l)
+            })
+            .catch(() => {
+                // Keep the previous values on error.
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [outputLanguage])
+
+    const densityOption = (value: "single" | "less" | "standard" | "more" | "custom") => (
+        <>
+            {t(`actionBar.format.textDensity.${value}`)}
+            {value !== "single" && value !== "custom" && (
+                <span className="ml-2 font-normal text-muted-foreground/60">
+                    {t("actionBar.density.charsShort", { count: limits[value] })}
+                </span>
+            )}
+        </>
+    )
 
     // Derive the active censor word count from the subscribed fields so it
     // stays reactive without a non-reactive getState() call during render.
@@ -81,10 +117,9 @@ export function TextFormattingPanel({
 
     return (
         <div>
-            <div className="p-4 space-y-3">
+            <div className="p-4 space-y-2">
                 {/* Text Density */}
-                {!hideDensity && (
-                    <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between">
                         <div>
                             <Label className="text-sm font-medium">{t("actionBar.format.textDensityTitle")}</Label>
                             <p className="text-xs text-muted-foreground">{t("actionBar.format.textDensityDescription")}</p>
@@ -94,40 +129,26 @@ export function TextFormattingPanel({
                             onValueChange={(value) => updateSetting("textDensity", value as "less" | "standard" | "more" | "single" | "custom")}
                         >
                             <SelectTrigger className="w-32">
-                                <SelectValue />
+                                <SelectValue>{t(`actionBar.format.textDensity.${textDensity}`)}</SelectValue>
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="single">{t("actionBar.format.textDensity.single")}</SelectItem>
-                                <SelectItem value="less">{t("actionBar.format.textDensity.less")}</SelectItem>
-                                <SelectItem value="standard">{t("actionBar.format.textDensity.standard")}</SelectItem>
-                                <SelectItem value="more">{t("actionBar.format.textDensity.more")}</SelectItem>
-                                <SelectItem value="custom">{t("actionBar.format.textDensity.custom")}</SelectItem>
+                                <SelectItem value="single">{densityOption("single")}</SelectItem>
+                                <SelectItem value="less">{densityOption("less")}</SelectItem>
+                                <SelectItem value="standard">{densityOption("standard")}</SelectItem>
+                                <SelectItem value="more">{densityOption("more")}</SelectItem>
+                                <SelectItem value="custom">{densityOption("custom")}</SelectItem>
                             </SelectContent>
                         </Select>
-                    </div>
-                )}
+                </div>
 
                 {/* Custom line limit (only shown when custom density is selected) */}
-                {!hideDensity && textDensity === "custom" && (
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <Label className="text-sm font-medium">
-                                {customDensityUnit === "words"
-                                    ? t("actionBar.format.customWordsTitle")
-                                    : t("actionBar.format.customCharsTitle")}
-                            </Label>
-                            <p className="text-xs text-muted-foreground">
-                                {customDensityUnit === "words"
-                                    ? t("actionBar.format.customWordsDescription")
-                                    : t("actionBar.format.customCharsDescription")}
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-2">
+                {textDensity === "custom" && (
+                    <div className="flex items-center gap-2">
                             <Select
                                 value={customDensityUnit}
                                 onValueChange={(value) => updateSetting("customDensityUnit", value as "chars" | "words")}
                             >
-                                <SelectTrigger className="w-28">
+                                <SelectTrigger className="flex-1">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -148,9 +169,8 @@ export function TextFormattingPanel({
                                         n,
                                     );
                                 }}
-                                className="w-20"
+                                className="w-24"
                             />
-                        </div>
                     </div>
                 )}
 

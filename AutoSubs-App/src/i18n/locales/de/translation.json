@@ -104,7 +104,6 @@
     }
   },
   "actionBar": {
-    "source": "Quelle",
     "model": "Modell",
     "common": {
       "auto": "Auto",
@@ -128,7 +127,7 @@
       "lineCountTitle": "Zeilenanzahl",
       "lineCountDescription": "Max. Zeilen pro Untertitel",
       "textDensityTitle": "Textdichte",
-      "textDensityDescription": "Textmenge auf dem Bildschirm",
+      "textDensityDescription": "Zeichen oder Wörter je Zeile",
       "textDensity": {
         "single": "Einzelnes Wort",
         "less": "Weniger",
@@ -136,16 +135,14 @@
         "more": "Mehr",
         "custom": "Benutzerdefiniert"
       },
-      "customCharsTitle": "Max. Zeichen",
-      "customCharsDescription": "Zeichen pro Zeile",
       "customPromptButton": "Prompt",
       "customPromptTitle": "Vokabular & Kontext",
       "customPromptDescription": "Begriffe, Namen oder Kontext hinzufügen, um Whisper zu leiten.",
       "customPromptPlaceholder": "Z.B. OpenAI, DaVinci Resolve – Tutorial über Untertitelbearbeitung.",
       "customPromptLanguageWarning": "In der gleichen Sprache wie das Audio schreiben – ein Prompt in einer anderen Sprache kann zu falschen Transkriptionen führen.",
       "customPromptWhisperOnly": "Nur von Whisper-Modellen unterstuetzt.",
-      "customWordsTitle": "Max. Wörter",
-      "customWordsDescription": "Wörter pro Zeile"
+      "linesShort_one": "{{count}} Zeile",
+      "linesShort_other": "{{count}} Zeilen"
     },
     "censor": {
       "title": "Wörter zensieren",
@@ -215,7 +212,9 @@
     "density": {
       "characters": "Zeichen",
       "words": "Wörter",
-      "charsShort": "{{count}} Zeichen"
+      "charsShort": "{{count}} Zeichen",
+      "wordsShort_one": "{{count}} Wort",
+      "wordsShort_other": "{{count}} Wörter"
     }
   },
   "speakerEditor": {

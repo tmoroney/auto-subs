@@ -16,7 +16,7 @@ export function RunSummaryCard({
   const summary = useRunSummary(modelsState, selectedModelIndex);
 
   return (
-    <Card className="z-50 rounded-2xl bg-background p-3 shadow-none">
+    <Card className="z-50 rounded-2xl bg-card p-3 shadow-none">
       <div className="min-w-0 rounded-2xl border bg-muted/35 px-3.5 py-3">
         <p className="text-sm font-medium leading-relaxed">{summary}</p>
       </div>

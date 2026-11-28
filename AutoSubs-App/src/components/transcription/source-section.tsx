@@ -273,7 +273,7 @@ export function TimelineTrackSelector({
       className={cn("flex min-h-0 flex-1 flex-col overflow-hidden", className)}
     >
       {inputTracks.length > 0 ? (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border bg-background">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border bg-card">
           <div className="flex items-center justify-between px-3 py-2">
             <div className="flex items-center gap-2">
               <span className="min-w-0 truncate text-xs font-medium text-muted-foreground">
@@ -319,7 +319,7 @@ export function TimelineTrackSelector({
                     className={cn(
                       "flex min-h-12 w-full items-center gap-3 rounded-2xl border px-3 py-2 text-left transition-all",
                       isChecked
-                        ? "bg-card shadow-sm"
+                        ? "bg-background shadow-sm"
                         : "border-transparent bg-transparent hover:bg-muted/50",
                     )}
                     onClick={() => toggleInputTrack(track.value)}
@@ -364,7 +364,7 @@ export function TimelineTrackSelector({
                 );
               })}
             </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-background to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-card to-transparent" />
           </div>
         </div>
       ) : (

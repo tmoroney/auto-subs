@@ -1,36 +1,16 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-interface SectionHeaderProps {
-  number: React.ReactNode;
-  label: string;
-  action?: React.ReactNode;
-}
-
-export function SectionHeader({ number, label, action }: SectionHeaderProps) {
-  return (
-    <div className="mb-3 flex items-center gap-2.5">
-      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 dark:bg-primary/20 text-sm font-semibold text-primary">
-        {number}
-      </span>
-      <h3 className="text-base font-semibold leading-none text-foreground">
-        {label}
-      </h3>
-      {action ? <div className="ml-auto min-w-0">{action}</div> : null}
-    </div>
-  );
-}
-
 interface CompactSectionLabelProps {
-  number: React.ReactNode;
+  icon: React.ReactNode;
   label: string;
 }
 
-function CompactSectionLabel({ number, label }: CompactSectionLabelProps) {
+function CompactSectionLabel({ icon, label }: CompactSectionLabelProps) {
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary dark:bg-primary/20">
-        {number}
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        {icon}
       </span>
       <h3 className="min-w-0 truncate text-sm font-semibold leading-5 text-foreground">
         {label}
@@ -40,7 +20,7 @@ function CompactSectionLabel({ number, label }: CompactSectionLabelProps) {
 }
 
 interface CompactSettingsRowProps {
-  number: React.ReactNode;
+  icon: React.ReactNode;
   label: string;
   children: React.ReactNode;
   className?: string;
@@ -49,7 +29,7 @@ interface CompactSettingsRowProps {
 }
 
 export function CompactSettingsRow({
-  number,
+  icon,
   label,
   children,
   className,
@@ -58,13 +38,13 @@ export function CompactSettingsRow({
   return (
     <div
       className={cn(
-        "grid grid-cols-[112px_minmax(0,1fr)] gap-3 px-3 py-2.5",
+        "grid grid-cols-[112px_minmax(0,1fr)] gap-3 px-3 py-1.5",
         alignTop ? "items-start" : "items-center",
         className,
       )}
     >
       <div className={cn("flex min-w-0 items-center", alignTop && "h-10")}>
-        <CompactSectionLabel number={number} label={label} />
+        <CompactSectionLabel icon={icon} label={label} />
       </div>
       <div className="min-w-0">{children}</div>
     </div>

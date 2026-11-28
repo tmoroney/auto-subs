@@ -1,5 +1,5 @@
 import * as React from "react";
-import { PlayCircle, X } from "lucide-react";
+import { Cpu, Languages, PlayCircle, Settings2, Type, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { Card } from "@/components/ui/card";
@@ -16,12 +16,11 @@ import { TranscriptionHeader } from "./transcription-header";
 import { CompletionStepItem } from "@/components/processing/completion-step-item";
 import { ProcessingStepsList } from "./processing-steps-list";
 import { RunSummaryCard } from "./run-summary";
-import { CompactSettingsRow, SectionHeader } from "./section-row";
+import { CompactSettingsRow } from "./section-row";
 import {
   FileDropArea,
   SourceModeTabs,
   TimelineTrackSelector,
-  formatLocalizedTrackNumber,
 } from "./source-section";
 import type { Integration } from "@/contexts/IntegrationContext";
 import { LanguageButton } from "./language-button";
@@ -84,10 +83,9 @@ export function TranscriptionPanelView({
   isProcessing,
   selectedIntegration,
 }: TranscriptionPanelViewProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const selectedInputTracksByApp = useSettingsStore((s) => s.selectedInputTracksByApp);
   const updateSetting = useSettingsStore((s) => s.updateSetting);
-  const isCustomDensity = useSettingsStore((s) => s.textDensity === "custom");
 
   const [localSelectedFile, setLocalSelectedFile] = React.useState<
     string | null
@@ -187,11 +185,6 @@ export function TranscriptionPanelView({
     (audioInputMode === "timeline" &&
       (selectedTrackCount === 0 || inputTracks.length === 0));
 
-  const formatSectionNumber = React.useCallback(
-    (value: number) => formatLocalizedTrackNumber(value, i18n.language),
-    [i18n.language],
-  );
-
   const startButtonLabel =
     audioInputMode === "timeline" &&
     selectedTrackCount > 0 &&
@@ -238,7 +231,7 @@ export function TranscriptionPanelView({
         ) : (
           <div className={showProcessing ? "flex-shrink-0" : "min-h-0 flex-1"}>
             <div
-              className="flex h-full w-full flex-col gap-2.5"
+              className="flex h-full w-full flex-col gap-4"
             >
               {isProcessing ? (
                 <RunSummaryCard
@@ -248,10 +241,6 @@ export function TranscriptionPanelView({
               ) : (
                 <>
                   <div className="z-50 flex min-h-0 flex-1 flex-col">
-                    <SectionHeader
-                      number={formatSectionNumber(1)}
-                      label={t("actionBar.source", "Source")}
-                    />
                     {/* Standalone has no timeline: hide the mode toggle and
                         never render the track selector (file mode only). */}
                     {selectedIntegration !== "standalone" && (
@@ -287,19 +276,17 @@ export function TranscriptionPanelView({
                     </div>
                   </div>
 
-                  <Card className="z-50 overflow-hidden rounded-2xl bg-background p-0 shadow-none">
+                  <Card className="z-50 overflow-hidden rounded-2xl bg-card px-0 py-1.5 shadow-none">
                     <CompactSettingsRow
-                      number={formatSectionNumber(2)}
+                      icon={<Languages className="size-4" />}
                       label={t("actionBar.language.title", "Language")}
-                      className="border-b"
                     >
                       <LanguageButton />
                     </CompactSettingsRow>
 
                     <CompactSettingsRow
-                      number={formatSectionNumber(3)}
+                      icon={<Cpu className="size-4" />}
                       label={t("actionBar.model", "Model")}
-                      className="border-b"
                     >
                       <ModelPicker
                         modelsState={modelsState}
@@ -311,21 +298,19 @@ export function TranscriptionPanelView({
                         open={openModelSelector}
                         onOpenChange={onOpenModelSelectorChange}
                         isSmallScreen={isSmallScreen}
-                        triggerClassName="h-10 rounded-lg px-3 py-0"
+                        triggerClassName="h-10 rounded-lg py-0"
                       />
                     </CompactSettingsRow>
 
                     <CompactSettingsRow
-                      number={formatSectionNumber(4)}
+                      icon={<Type className="size-4" />}
                       label={t("actionBar.rows.format", "Format")}
-                      alignTop={isCustomDensity}
-                      className="border-b"
                     >
                       <FormatRow />
                     </CompactSettingsRow>
 
                     <CompactSettingsRow
-                      number={formatSectionNumber(5)}
+                      icon={<Settings2 className="size-4" />}
                       label={t("actionBar.rows.options", "Options")}
                     >
                       <OptionsRow

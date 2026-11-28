@@ -357,7 +357,7 @@ export function OutputPanel({
       {/* Summary + primary action. Hidden while the preset editor owns the
           screen so its own Cancel/Save buttons are the only way out. */}
       {!editing && (
-        <div className="shrink-0 border-t bg-card">
+        <div className="shrink-0 border-t bg-background">
           {/* Without an editor there is nothing to summarise; the row is only
               kept so an expanded sheet still has a way to collapse. */}
           {editorConnected && (!expanded || closing) && (

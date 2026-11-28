@@ -104,7 +104,6 @@
     }
   },
   "actionBar": {
-    "source": "来源",
     "model": "模型",
     "common": {
       "auto": "自动",
@@ -127,8 +126,8 @@
       },
       "lineCountTitle": "行数",
       "lineCountDescription": "每个字幕的最大行数",
-      "textDensityTitle": "文本密度",
-      "textDensityDescription": "屏幕上的文本量",
+      "textDensityTitle": "文字密度",
+      "textDensityDescription": "每行的字符数或词数",
       "textDensity": {
         "single": "单词",
         "less": "较少",
@@ -136,16 +135,13 @@
         "more": "较多",
         "custom": "自定义"
       },
-      "customCharsTitle": "最大字符数",
-      "customCharsDescription": "每行字符数",
       "customPromptButton": "提示",
       "customPromptTitle": "词汇和上下文",
       "customPromptDescription": "添加术语、名称或上下文以引导 Whisper。",
       "customPromptPlaceholder": "例如：OpenAI, DaVinci Resolve — Resolve 字幕编辑教程。",
       "customPromptLanguageWarning": "请使用与音频相同的语言书写 — 使用不同语言的提示可能导致转录错误。",
       "customPromptWhisperOnly": "仅 Whisper 模型支持。",
-      "customWordsTitle": "最大词数",
-      "customWordsDescription": "每行词数"
+      "linesShort_other": "{{count}}行"
     },
     "censor": {
       "title": "审查词汇",
@@ -215,7 +211,8 @@
     "density": {
       "characters": "字符数",
       "words": "词数",
-      "charsShort": "{{count}}字符"
+      "charsShort": "{{count}}字符",
+      "wordsShort_other": "{{count}}词"
     }
   },
   "speakerEditor": {

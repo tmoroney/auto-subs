@@ -194,7 +194,7 @@ function SearchSection({
 
   const searchInput = (
     <InputGroup
-      className="rounded-xl overflow-hidden border-slate-200 dark:border-slate-800 bg-background/50"
+      className="rounded-xl overflow-hidden border-slate-200 dark:border-slate-800 bg-card/50"
       onFocus={() => setIsSearchFocused(true)}
       onBlur={(e) => {
         // Focus moving to one of the group's own buttons must not collapse it.
@@ -219,7 +219,7 @@ function SearchSection({
   );
 
   const replaceSection = (
-    <div className="flex w-full items-center rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-background/50 focus-within:ring-1 focus-within:ring-ring">
+    <div className="flex w-full items-center rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-card/50 focus-within:ring-1 focus-within:ring-ring">
       <div className="pl-3 text-muted-foreground flex items-center justify-center">
         <CornerDownRight className="size-4" />
       </div>

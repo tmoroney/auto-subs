@@ -1,6 +1,5 @@
 {
   "actionBar": {
-    "source": "소스",
     "model": "모델",
     "censor": {
       "title": "민감한 단어 검열",
@@ -43,7 +42,7 @@
       "textCaseDescription": "자막 대소문자 변경",
       "textCaseTitle": "텍스트 케이스",
       "textDensityTitle": "텍스트 밀도",
-      "textDensityDescription": "화면에 표시할 텍스트 양",
+      "textDensityDescription": "줄당 문자 또는 단어 수",
       "textDensity": {
         "single": "단어 단위",
         "less": "적게",
@@ -51,16 +50,13 @@
         "more": "많이",
         "custom": "사용자 지정"
       },
-      "customCharsTitle": "최대 문자 수",
-      "customCharsDescription": "줄당 문자 수",
       "customPromptButton": "프롬프트",
       "customPromptTitle": "어휘 및 맥락",
       "customPromptDescription": "Whisper를 안내하기 위한 용어, 이름 또는 맥락을 추가하세요.",
       "customPromptPlaceholder": "예: OpenAI, DaVinci Resolve — Resolve의 자막 편집 튜토리얼.",
       "customPromptLanguageWarning": "오디오와 같은 언어로 작성하세요 — 다른 언어의 프롬프트는 잘못된 전사를 유발할 수 있습니다.",
       "customPromptWhisperOnly": "Whisper 모델에서만 지원됩니다.",
-      "customWordsTitle": "최대 단어 수",
-      "customWordsDescription": "줄당 단어 수"
+      "linesShort_other": "{{count}}줄"
     },
     "language": {
       "title": "언어",
@@ -111,7 +107,8 @@
     "density": {
       "characters": "글자 수",
       "words": "단어 수",
-      "charsShort": "{{count}}자"
+      "charsShort": "{{count}}자",
+      "wordsShort_other": "{{count}}단어"
     }
   },
   "common": {

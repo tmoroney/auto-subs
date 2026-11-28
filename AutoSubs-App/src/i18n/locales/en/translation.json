@@ -104,7 +104,6 @@
     }
   },
   "actionBar": {
-    "source": "Source",
     "model": "Model",
     "common": {
       "auto": "Auto",
@@ -128,7 +127,7 @@
       "lineCountTitle": "Line Count",
       "lineCountDescription": "Max lines per subtitle",
       "textDensityTitle": "Text Density",
-      "textDensityDescription": "Amount of text on screen",
+      "textDensityDescription": "Chars or words per line",
       "textDensity": {
         "single": "Single Word",
         "less": "Less",
@@ -136,16 +135,14 @@
         "more": "More",
         "custom": "Custom"
       },
-      "customCharsTitle": "Max Characters",
-      "customCharsDescription": "Characters per line",
       "customPromptButton": "Prompt",
       "customPromptTitle": "Vocabulary & Context",
       "customPromptDescription": "Add terms, names, or context to guide Whisper.",
       "customPromptPlaceholder": "E.g. OpenAI, DaVinci Resolve — tutorial about subtitle editing.",
       "customPromptLanguageWarning": "Write in the same language as your audio — a prompt in a different language can cause incorrect transcription.",
       "customPromptWhisperOnly": "Only supported by Whisper models.",
-      "customWordsTitle": "Max Words",
-      "customWordsDescription": "Words per line"
+      "linesShort_one": "{{count}} line",
+      "linesShort_other": "{{count}} lines"
     },
     "censor": {
       "title": "Censor Words",
@@ -217,7 +214,9 @@
     "density": {
       "characters": "Characters",
       "words": "Words",
-      "charsShort": "{{count}} chars"
+      "charsShort": "{{count}} chars",
+      "wordsShort_one": "{{count}} word",
+      "wordsShort_other": "{{count}} words"
     }
   },
   "speakerEditor": {

@@ -30,7 +30,7 @@ export function SpeakerChips({
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="flex max-w-full items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-xs transition-colors hover:bg-muted/60"
+              className="flex max-w-full items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-xs transition-colors hover:bg-muted/60"
             >
               <span
                 className="size-2.5 shrink-0 rounded-full border"

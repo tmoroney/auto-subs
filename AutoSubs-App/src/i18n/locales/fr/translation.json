@@ -104,7 +104,6 @@
     }
   },
   "actionBar": {
-    "source": "Source",
     "model": "Modèle",
     "common": {
       "auto": "Auto",
@@ -127,8 +126,8 @@
       },
       "lineCountTitle": "Nombre de lignes",
       "lineCountDescription": "Max. lignes par sous-titre",
-      "textDensityTitle": "Densité du texte",
-      "textDensityDescription": "Quantité de texte à l'écran",
+      "textDensityTitle": "Densité de texte",
+      "textDensityDescription": "Caractères ou mots par ligne",
       "textDensity": {
         "single": "Mot unique",
         "less": "Moins",
@@ -136,16 +135,14 @@
         "more": "Plus",
         "custom": "Personnalisé"
       },
-      "customCharsTitle": "Max caractères",
-      "customCharsDescription": "Caractères par ligne",
       "customPromptButton": "Prompt",
       "customPromptTitle": "Vocabulaire et contexte",
       "customPromptDescription": "Ajoutez des termes, noms ou contexte pour guider Whisper.",
       "customPromptPlaceholder": "Ex. : OpenAI, DaVinci Resolve — tutoriel sur le sous-titrage dans Resolve.",
       "customPromptLanguageWarning": "Rédigez dans la même langue que votre audio — un prompt dans une autre langue peut entraîner une transcription incorrecte.",
       "customPromptWhisperOnly": "Pris en charge uniquement par les modèles Whisper.",
-      "customWordsTitle": "Max mots",
-      "customWordsDescription": "Mots par ligne"
+      "linesShort_one": "{{count}} ligne",
+      "linesShort_other": "{{count}} lignes"
     },
     "censor": {
       "title": "Censurer des mots",
@@ -215,7 +212,9 @@
     "density": {
       "characters": "Caractères",
       "words": "Mots",
-      "charsShort": "{{count}} car."
+      "charsShort": "{{count}} car.",
+      "wordsShort_one": "{{count}} mot",
+      "wordsShort_other": "{{count}} mots"
     }
   },
   "speakerEditor": {

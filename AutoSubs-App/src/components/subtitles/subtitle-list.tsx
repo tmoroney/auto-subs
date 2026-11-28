@@ -215,13 +215,26 @@ const SubtitleList = ({
         }
     }, [selectedIndex]);
 
-    const formatTimecode = (seconds: number | string): string => {
+    // Hours only appear once some subtitle reaches one hour, and then for every
+    // row, so the column never mixes "59:59" with "1:00:00".
+    const parseSeconds = (seconds: number | string): number => {
         const parsed = typeof seconds === 'string' ? parseFloat(seconds) : seconds;
-        const sec = typeof parsed === 'number' && !isNaN(parsed) ? Math.max(0, parsed) : 0;
-        const hours = Math.floor(sec / 3600);
+        return typeof parsed === 'number' && !isNaN(parsed) ? Math.max(0, parsed) : 0;
+    };
+    const showHours = useMemo(
+        () => subtitles.some((s) => parseSeconds(s.start) >= 3600),
+        [subtitles]
+    );
+
+    const formatTimecode = (seconds: number | string): string => {
+        const sec = parseSeconds(seconds);
         const minutes = Math.floor((sec % 3600) / 60);
-        const secs = Math.floor(sec % 60);
-        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        const secs = Math.floor(sec % 60).toString().padStart(2, '0');
+        if (!showHours) {
+            return `${Math.floor(sec / 60)}:${secs}`;
+        }
+        const hours = Math.floor(sec / 3600);
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs}`;
     };
 
     const splitIntoWords = (text: string) => {
@@ -336,6 +349,20 @@ const SubtitleList = ({
                 if (!item) return null;
                 const { subtitle, index } = item;
                 const isSelected = selectedIndex === index;
+                const rowSpeaker = subtitle.speaker_id && speakers.length > 0
+                    ? speakers[getSpeakerIndex(subtitle.speaker_id)]
+                    : undefined;
+                const rowSpeakerName = rowSpeaker?.name || t("subtitles.unknownSpeaker");
+                const rowSpeakerDot = (
+                    <span
+                        className="size-2.5 rounded-full border"
+                        style={{
+                            backgroundColor: rowSpeaker?.style === "None" ? "transparent" : rowSpeaker?.color,
+                            borderColor: rowSpeaker?.color || "currentColor",
+                        }}
+                    />
+                );
+                const speakerButtonClass = "flex h-5 w-5 shrink-0 items-center justify-center rounded-full hover:bg-muted cursor-pointer";
 
                 return (
                     <div
@@ -343,23 +370,10 @@ const SubtitleList = ({
                         data-index={virtualRow.index}
                         ref={rowVirtualizer.measureElement}
                         style={{ transform: `translateY(${virtualRow.start}px)` }}
-                        className={`group absolute left-0 right-0 top-0 flex flex-col items-start gap-2 border-b border-l-2 border-l-transparent p-4 text-sm leading-tight transition-colors duration-150 hover:bg-muted/50 dark:hover:bg-muted/20 ${isSelected ? "bg-muted/50 dark:bg-muted/20 border-l-primary" : ""} ${itemClassName}`}
+                        className={`group absolute left-0 right-0 top-0 flex items-start gap-3 border-l-2 border-l-transparent px-4 py-3 text-sm leading-tight transition-colors duration-150 hover:bg-muted/50 dark:hover:bg-muted/20 ${isSelected ? "bg-muted/50 dark:bg-muted/20 border-l-primary" : ""} ${itemClassName}`}
                         onClick={() => selectSubtitle(index)}
                     >
-                                    <div className="flex w-full items-center gap-2">
-                                        <button
-                                            type="button"
-                                            title={t("subtitles.jumpToTimeline")}
-                                            className="text-xs text-muted-foreground font-mono cursor-pointer hover:text-primary"
-                                            onClick={async (e) => {
-                                                e.stopPropagation();
-                                                if (onJumpToTime) {
-                                                    await onJumpToTime(subtitle.start);
-                                                }
-                                            }}
-                                        >
-                                            {formatTimecode(subtitle.start)}
-                                        </button>
+                                    <div className="contents">
                                         {subtitle.speaker_id && speakers.length > 0 ? (
                                             editingSubtitleId === subtitle.id ? (
                                                 <Popover
@@ -371,16 +385,15 @@ const SubtitleList = ({
                                                     }}
                                                 >
                                                     <PopoverTrigger asChild>
-                                                        <Button
-                                                            variant="outline"
-                                                            className="ml-auto text-xs p-2 h-6"
+                                                        <button
+                                                            type="button"
+                                                            title={rowSpeakerName}
+                                                            aria-label={rowSpeakerName}
+                                                            className={speakerButtonClass}
                                                             onClick={(e) => e.stopPropagation()}
                                                         >
-                                                            {(() => {
-                                                                const idx = getSpeakerIndex(subtitle.speaker_id);
-                                                                return speakers[idx]?.name || t("subtitles.unknownSpeaker");
-                                                            })()}
-                                                        </Button>
+                                                            {rowSpeakerDot}
+                                                        </button>
                                                     </PopoverTrigger>
                                                     <PopoverContent align="end" className="relative bg-card" onClick={(e) => e.stopPropagation()}>
                                                         <div>
@@ -414,24 +427,35 @@ const SubtitleList = ({
                                                     </PopoverContent>
                                                 </Popover>
                                             ) : (
-                                                <Button
-                                                    variant="outline"
-                                                    className="ml-auto text-xs p-2 h-6"
+                                                <button
+                                                    type="button"
+                                                    title={rowSpeakerName}
+                                                    aria-label={rowSpeakerName}
+                                                    className={speakerButtonClass}
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         setEditingSubtitleId(subtitle.id);
                                                     }}
                                                 >
-                                                    {(() => {
-                                                        const idx = getSpeakerIndex(subtitle.speaker_id);
-                                                        return speakers[idx]?.name || t("subtitles.unknownSpeaker");
-                                                    })()}
-                                                </Button>
+                                                    {rowSpeakerDot}
+                                                </button>
                                             )
                                         ) : null}
-
+                                        <button
+                                            type="button"
+                                            title={t("subtitles.jumpToTimeline")}
+                                            className="flex h-5 shrink-0 items-center text-xs text-muted-foreground font-mono tabular-nums cursor-pointer hover:text-primary"
+                                            onClick={async (e) => {
+                                                e.stopPropagation();
+                                                if (onJumpToTime) {
+                                                    await onJumpToTime(subtitle.start);
+                                                }
+                                            }}
+                                        >
+                                            {formatTimecode(subtitle.start)}
+                                        </button>
                                     </div>
-                                    <div className="relative w-full">
+                                    <div className="relative min-w-0 flex-1">
                                         {isSelected ? (
                                             <div
                                                 ref={inlineEditorRef}

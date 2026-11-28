@@ -125,7 +125,7 @@ export function ModelPicker({
             size="lg"
             aria-haspopup="listbox"
             className={cn(
-              "p-3 bg-muted/30 dark:bg-muted select-none w-full justify-start",
+              "pl-4 pr-3 bg-muted/30 dark:bg-muted select-none w-full justify-start",
               triggerClassName,
             )}
             aria-expanded={open}
@@ -136,16 +136,7 @@ export function ModelPicker({
               chevronsIconRef.current?.stopAnimation()
             }}
           >
-            <div className="flex items-center gap-1.5">
-              <img
-                src={modelsState[selectedModelIndex].image}
-                alt={t(modelsState[selectedModelIndex].label) + " icon"}
-                className="size-6 object-contain rounded"
-              />
-              <div className="flex items-center gap-1">
-                <span className="truncate">{t(modelsState[selectedModelIndex].label)}</span>
-              </div>
-            </div>
+            <span className="truncate">{t(modelsState[selectedModelIndex].label)}</span>
             <ChevronsUpDownIcon ref={chevronsIconRef} className="ml-auto" />
           </Button>
         </PopoverTrigger>
@@ -193,7 +184,6 @@ export function ModelPicker({
                         className="flex items-center justify-between px-2 py-1.5 cursor-pointer"
                       >
                         <div className="flex items-center gap-2 flex-1 min-w-0">
-                          <img src={model.image} alt={t(model.label) + " icon"} className="size-8 object-contain rounded flex-shrink-0" />
                           <div className="flex flex-col min-w-0">
                             <div className="flex items-center gap-1.5 leading-none flex-wrap">
                               <span className="font-medium text-xs leading-none truncate">{t(model.label)}</span>
