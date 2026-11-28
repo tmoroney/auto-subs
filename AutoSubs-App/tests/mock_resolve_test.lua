@@ -778,7 +778,7 @@ do
     -- space that the text does not show.
     local split = { word(" core", 21.249, 21.729), word(" that", 21.729, 21.889), word(" checks", 21.889, 22.289) }
     same(timing(split, "core that checks", 21.249), "[0..3] 0-480 [4..8] 480-640 [9..15] 640-1040", "a split caption is placed by its text")
-    same(timing(split, "core", 21.249), "[0..3] 0-480", "a caption that lost words keeps the time of the ones it kept")
+    same(timing(split, "core", 21.249), "[0..3] 0-1040", "a caption that lost its last words: the word that is left keeps its time and gets the rest")
 
     -- A corrected caption: the words it kept keep their time, and a word that
     -- replaces one other word takes that word's time.
@@ -793,7 +793,7 @@ do
 
     -- A word that was deleted takes its time with it.
     local deleted = { word("We", 0, 1), word(" visited", 1, 2), word(" Paris", 2, 3), word(" yesterday.", 3, 4) }
-    same(timing(deleted, "We visited yesterday."), "[0..1] 0-1000 [2..9] 1000-2000 [10..20] 3000-4000", "a deleted word takes its time with it")
+    same(timing(deleted, "We visited yesterday."), "[0..1] 0-1000 [2..9] 1000-3000 [10..20] 3000-4000", "a deleted word gives its time to the word before it")
 
     -- A special space separates words, and an accented letter is one character.
     local accented = { word("Alpöge's", 0, 0.6), word(" feat", 0.6, 0.9), word(" lean", 0.9, 1.3), word(" on", 1.3, 1.7) }
@@ -824,7 +824,7 @@ do
     same(timing(kana, "こんにちは\227\128\128世界ですね"),
         "[0..0] 0-100 [1..1] 100-200 [2..2] 200-300 [3..3] 300-400 [4..4] 400-500 [5..6] 500-600 [7..7] 600-700 [8..8] 700-800 [9..9] 800-900",
         "a full-width space in the text counts as one character and belongs to the word after it")
-    same(timing(han, "你好"), "[0..1] 0-500", "a corrected Chinese caption that lost a word")
+    same(timing(han, "你好"), "[0..1] 0-1000", "a corrected Chinese caption that lost a word keeps the time of both")
     -- A full-width space that is its own timed word (the formatter gives a space of such a script one),
     -- with a leading space on the first word.
     local with_space_word = { word(" こ", 0, 0.1), word("ん", 0.1, 0.2), word("に", 0.2, 0.3), word("ち", 0.3, 0.4),
@@ -873,6 +873,96 @@ do
     local applied = comp.tools.AutoSubs:GetData("WordTiming")
     check(applied[1].startIndex == 0 and applied[2].startIndex == 4 and applied[3].endIndex == 15,
         "AddSubtitles places words by the caption text", placed(applied))
+end
+
+-- W3: Every timed word carries its spelling, and a caption carries the shared word functions
+-- and a text-change handler. So a text typed into the caption in Fusion keeps the highlight
+-- on the words: a word that is still there keeps its time, a new word shares the time of
+-- its neighbours, and nothing is pressed together.
+do
+    local style = AutoSubs_require("caption_style")
+    local macro_file = assert(io.open("../Resolve-Integration/autosubs-macro.setting", "r"))
+    local macro_source = macro_file:read("*a")
+    macro_file:close()
+    local function macro_script(name)
+        local key = name .. " = [["
+        local first = assert(macro_source:find(key, 1, true), name) + #key
+        local last = assert(macro_source:find("]],", first, true), name)
+        return macro_source:sub(first, last - 1)
+    end
+
+    -- The caption as AutoSubs places it, then the handler of the Text control with the typed text.
+    local function after_typing(spelled, times, sent, typed, clip_frames)
+        local words = {}
+        for i, spelling in ipairs(spelled) do
+            words[i] = { word = spelling, start = times[i][1], ["end"] = times[i][2] }
+        end
+        local comp = make_comp()
+        function comp:GetAttrs(name)
+            if name == "COMPN_RenderEnd" then return clip_frames end
+            return 0
+        end
+        local tool = comp.tools.AutoSubs
+        tool._data.WordTiming = style.word_timing(words, 24, 0, sent)
+        tool._data.ScaleWordTiming = macro_script("ScaleWordTiming")
+        tool._data.ApplyWordTiming = "return function(comp, tool, timing) tool._timing = timing end"
+        style.install(tool)
+        assert(type(tool:GetData("CaptionWords")) == "string", "the caption carries the word functions")
+        local handler = assert(loadstring(tool:GetData("UpdateTextContent")))()
+        handler(comp, tool, typed)
+        local parts, spellings = {}, {}
+        for _, entry in ipairs(tool._timing) do
+            parts[#parts + 1] = string.format("[%d..%d]%d-%d", entry.startIndex, entry.endIndex, entry.startFrame, entry.endFrame)
+            spellings[#spellings + 1] = entry.word
+        end
+        return table.concat(parts, " "), table.concat(spellings, " ")
+    end
+
+    -- Every timed word carries its spelling.
+    local hello = { { word = "Hello", start = 0, ["end"] = 0.4 }, { word = " world", start = 2, ["end"] = 2.4 } }
+    local spellings = {}
+    for _, entry in ipairs(style.word_timing(hello, 24, 0, "Hello world")) do spellings[#spellings + 1] = entry.word end
+    check(table.concat(spellings, " ") == "Hello world", "a timed word carries its spelling", table.concat(spellings, " "))
+
+    -- The text that was typed over a caption of six words in Fusion: three lines, ten words.
+    local typed = "He mined the proof\nfor insights concealed.\nNew human understanding"
+    local frames = after_typing(
+        { "He", " mined", " theProof", " for", " insights", " concealed" },
+        { { 0, 0.32 }, { 0.32, 0.48 }, { 0.48, 0.80 }, { 0.80, 1.54 }, { 1.54, 2.11 }, { 2.11, 2.50 } },
+        "He mined theProof for insights concealed", typed, 60)
+    check(frames == "[0..1]0-6 [2..7]6-10 [8..11]10-13 [12..17]13-18 [18..21]18-35 [22..30]35-49 [31..41]49-52 [42..45]52-53 [46..51]53-55 [52..65]55-59",
+        "a longer text typed in Fusion keeps the times of the words that are still there", frames)
+
+    -- Only line breaks change: every word keeps its time, and each word sits where it is in the text.
+    frames = after_typing({ "Hello", " world" }, { { 0, 0.4 }, { 2, 2.4 } }, "Hello world", "Hello\nworld", 60)
+    check(frames == "[0..4]0-48 [5..10]48-59", "line breaks typed in Fusion keep the start of every word, and a word lasts until the next one", frames)
+
+    -- A word deleted in Fusion: the word before it gets its time.
+    frames = after_typing({ "We", " visited", " Paris", " yesterday." }, { { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 4 } },
+        "We visited Paris yesterday.", "We visited yesterday.", 96)
+    check(frames == "[0..1]0-23 [2..9]23-71 [10..20]71-95", "a word deleted in Fusion gives its time to the word before it", frames)
+
+    -- A caption placed before words carried their spelling: the handler gives the words an even share.
+    local comp = make_comp()
+    local tool = comp.tools.AutoSubs
+    tool._inputs.Text = "Hello world"
+    function tool:GetInput(name) return self._inputs[name] end
+    tool._data.WordTiming = { { startIndex = 0, endIndex = 4, startFrame = 0, endFrame = 10 }, { startIndex = 5, endIndex = 10, startFrame = 10, endFrame = 20 } }
+    style.install(tool)
+    check(tool:GetData("WordTiming")[1].word == "Hello" and tool:GetData("WordTiming")[2].word == "world",
+        "a caption of an older version gets the spellings of its text")
+    tool._data.ScaleWordTiming = macro_script("ScaleWordTiming")
+    tool._data.ApplyWordTiming = "return function(comp, tool, timing) tool._timing = timing end"
+    function comp:GetAttrs(name)
+        if name == "COMPN_RenderEnd" then return 21 end
+        return 0
+    end
+    for _, entry in ipairs(tool._data.WordTiming) do entry.word = nil end
+    local handler = assert(loadstring(tool:GetData("UpdateTextContent")))()
+    handler(comp, tool, "one two three four")
+    local parts = {}
+    for _, entry in ipairs(tool._timing) do parts[#parts + 1] = string.format("%d-%d", entry.startFrame, entry.endFrame) end
+    check(table.concat(parts, " ") == "0-4 4-8 8-15 15-20", "words without a stored spelling share the time by their length", table.concat(parts, " "))
 end
 
 print(string.format("\n%d passed, %d failed", PASS, FAIL))
