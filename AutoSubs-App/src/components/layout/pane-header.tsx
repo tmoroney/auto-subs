@@ -99,7 +99,7 @@ export function PaneHeader({
     <div
       ref={headerRef}
       className={cn(
-        "flex h-12 shrink-0 items-center gap-2 border-b pr-2",
+        "flex h-12 shrink-0 items-center gap-2 pr-2",
         clearsTrafficLights ? "pl-20" : "pl-3",
         className,
       )}

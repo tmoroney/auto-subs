@@ -33,7 +33,7 @@ function StyledLine({ speaker, text }: { speaker: Speaker; text: string }) {
         : {};
   return (
     <span
-      className="text-center text-[26px] font-medium leading-snug tracking-tight"
+      className="text-center text-[20px] font-medium leading-snug tracking-tight"
       style={{ ...style, boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}
     >
       {text}
@@ -93,7 +93,7 @@ export function SpeakersSection() {
   return (
     <>
       <Slab className="flex shrink-0 flex-col overflow-hidden">
-        <div className="flex items-center justify-between gap-3 pl-5 pr-4 pt-4">
+        <div className="flex items-center justify-between gap-3 pl-4 pr-3 pt-3">
           <Label dotColor={speaker.color || undefined} dot={speaker.color ? undefined : "off"} className="min-w-0">
             <span className="truncate">
               {nameOf(selected)}
@@ -110,23 +110,23 @@ export function SpeakersSection() {
             {isFiltered ? <FilterX size={13} aria-hidden="true" /> : <Filter size={13} aria-hidden="true" />}
           </IconButton>
         </div>
-        <div className="flex min-h-[170px] items-center justify-center px-6 py-4">
+        <div className="flex min-h-[120px] items-center justify-center px-5 py-3">
           <StyledLine speaker={speaker} text={first?.text ?? nameOf(selected)} />
         </div>
         <Divider />
-        <div className="p-5">
+        <div className="p-4">
           <SpeakerEditor speaker={speaker} onChange={handleChange} tracks={tracks} />
         </div>
       </Slab>
 
-      <div className="grid shrink-0 grid-cols-2 gap-2.5">
+      <div className="grid shrink-0 grid-cols-2 gap-2">
         {speakers.map((item, index) => (
           <button
             key={index}
             type="button"
             aria-current={index === selected || undefined}
             onClick={() => revealSpeaker(index)}
-            className="k-slab flex flex-col gap-5 rounded-[22px] p-4 text-left transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))]"
+            className="k-slab flex flex-col gap-3 rounded-[18px] p-3.5 text-left transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))]"
           >
             <Label
               strong
@@ -137,7 +137,7 @@ export function SpeakersSection() {
               <span className="truncate">{nameOf(index)}</span>
             </Label>
             <span className="flex items-baseline gap-2">
-              <Readout size={36} aria-hidden="true">
+              <Readout size={28} aria-hidden="true">
                 {counts[index] ?? 0}
               </Readout>
               <span className="sr-only">{t("workspace.speakers.cueCount", { count: counts[index] ?? 0 })}</span>

@@ -13,8 +13,8 @@
         --slab-raised: 0 0% 100%;
         --ink: 0 0% 8.6%;
         --tick-off: 60 2.6% 79.2%;
-        --radius-slab: 28px;
-        --radius-row: 18px;
+        --radius-slab: 22px;
+        --radius-row: 14px;
         --radius-pill: 9999px;
         --background: 60 5.3% 92.5%;
         --foreground: 0 0% 8.6%;
@@ -96,8 +96,8 @@
         --slab-raised: 240 4.1% 14.3%;
         --ink: 0 0% 94.9%;
         --tick-off: 240 3.3% 23.5%;
-        --radius-slab: 28px;
-        --radius-row: 18px;
+        --radius-slab: 22px;
+        --radius-row: 14px;
         --radius-pill: 9999px;
         --background: 240 2.7% 7.3%;
         --foreground: 0 0% 94.9%;

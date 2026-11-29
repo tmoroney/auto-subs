@@ -137,7 +137,7 @@ export function TranscriptionPanel() {
         actions={<SettingsDropdown />}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 pb-5 pt-3">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3.5 pb-4 pt-1">
         {isProcessing ? (
           <>
             <ProcessingStepsList
@@ -213,7 +213,7 @@ export function TranscriptionPanel() {
 /** Says what the left pane's edits apply to: one file, or a whole batch. */
 function ScopeLine({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-9 shrink-0 items-center gap-2 rounded-full bg-muted px-4 text-xs">
+    <div className="flex min-h-8 shrink-0 items-center gap-2 rounded-full bg-muted px-3.5 text-xs">
       <span className="shrink-0 text-muted-foreground">{icon}</span>
       <span className="min-w-0 truncate">{children}</span>
     </div>
@@ -257,7 +257,7 @@ function ReformatStatus({
   return (
     <div
       role="status"
-      className="-mt-1 flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-muted pl-4 pr-2 text-xs"
+      className="-mt-1 flex min-h-8 shrink-0 items-center gap-2 rounded-full bg-muted pl-3.5 pr-1.5 text-xs"
     >
       {busyLabel && <Spinner className="size-3.5" />}
       <span className="min-w-0 flex-1 text-muted-foreground">
@@ -294,7 +294,7 @@ function TranscriptionSummary() {
   return (
     <section className="flex shrink-0 flex-col gap-2">
       <Label className="px-1">{t("workspace.section.transcription")}</Label>
-      <Slab className="flex min-h-14 items-center gap-3 rounded-[24px] py-2 pl-5 pr-3">
+      <Slab className="flex min-h-11 items-center gap-3 rounded-[20px] py-1.5 pl-4 pr-2">
         <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
           {parts.join(" · ")}
         </span>

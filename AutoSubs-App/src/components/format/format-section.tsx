@@ -182,7 +182,7 @@ export function FormatSection() {
 
   return (
     <Slab id={FORMAT_SECTION_ID} className="flex shrink-0 scroll-mt-3 flex-col overflow-hidden">
-      <div className="flex items-center justify-between gap-3 pl-5 pr-4 pt-4">
+      <div className="flex items-center justify-between gap-3 pl-4 pr-3 pt-3">
         <Label dot="signal">{t("format.sample.label")}</Label>
         <IconButton
           label={t("format.sample.restore")}
@@ -203,8 +203,8 @@ export function FormatSection() {
 
       <Divider />
 
-      <div className="flex flex-col gap-5 p-5">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-4">
+      <div className="flex flex-col gap-4 p-4">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
           <div className="flex flex-col gap-2">
             <Label>{t("actionBar.format.lineCountTitle")}</Label>
             <Segmented
@@ -257,7 +257,7 @@ export function FormatSection() {
                     n,
                   );
                 }}
-                className="h-9 w-20 rounded-full bg-background px-4 text-sm"
+                className="h-8 w-16 rounded-full bg-background px-3 text-[13px]"
               />
               <Segmented<"chars" | "words">
                 size="sm"
@@ -284,7 +284,7 @@ export function FormatSection() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Chip
             pressed={removePunctuation}
             onPressedChange={(pressed) => updateSetting("removePunctuation", pressed)}
@@ -316,7 +316,7 @@ export function FormatSection() {
         </div>
 
         {censorOpen && (
-          <div className="flex flex-col gap-3 rounded-[18px] bg-muted p-4">
+          <div className="flex flex-col gap-3 rounded-[14px] bg-muted p-3">
             <CensorEditor />
             <PillButton variant="link" size="sm" className="self-end" onClick={() => toggleRow(CENSOR_ROW)}>
               {t("common.done")}
@@ -360,7 +360,7 @@ function SamplePreview({
   const first = cues?.[0];
   const lines = first ? first.text.split("\n") : [text];
   const more = cues ? cues.length - 1 : 0;
-  const fontSize = lineCount > 2 || lines.length > 2 ? 22 : 28;
+  const fontSize = lineCount > 2 || lines.length > 2 ? 17 : 21;
 
   const finish = () => {
     setEditing(false);
@@ -368,7 +368,7 @@ function SamplePreview({
   };
 
   return (
-    <div className="flex min-h-[190px] flex-col items-center justify-center gap-3 px-6 pb-4 pt-2">
+    <div className="flex min-h-[140px] flex-col items-center justify-center gap-2.5 px-5 pb-3 pt-1">
       {editing ? (
         <textarea
           ref={textareaRef}
@@ -384,7 +384,7 @@ function SamplePreview({
               setEditing(false);
             }
           }}
-          className="w-full resize-none bg-transparent text-center text-xl font-medium leading-snug outline-none placeholder:text-muted-foreground"
+          className="w-full resize-none bg-transparent text-center text-[17px] font-medium leading-snug outline-none placeholder:text-muted-foreground"
         />
       ) : (
         <button

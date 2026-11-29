@@ -41,17 +41,17 @@ export function TranscriptionSection() {
 
   return (
     <SettingsSection title={t("workspace.section.transcription")}>
-      <SettingRow label={t("actionBar.language.title", "Language")} icon={<Globe size={18} />} fill>
-        <LanguageButton className="h-9 max-w-56 justify-end rounded-full bg-transparent pl-3 pr-2 hover:bg-accent dark:bg-transparent" />
+      <SettingRow label={t("actionBar.language.title", "Language")} icon={<Globe size={16} />} fill>
+        <LanguageButton className="h-8 max-w-56 justify-end rounded-full bg-transparent pl-3 pr-2 text-[13px] hover:bg-accent dark:bg-transparent" />
       </SettingRow>
 
-      <SettingRow label={t("actionBar.model", "Model")} icon={<AudioLines size={18} />} fill>
+      <SettingRow label={t("actionBar.model", "Model")} icon={<AudioLines size={16} />} fill>
         {/* Opens the Models page in this pane: the list needs more room than
             a popover gives it, and it shouldn't cover the source picker. */}
         <Button
           type="button"
           variant="ghost"
-          className="h-9 w-full max-w-56 justify-end gap-2 rounded-full pl-3 pr-2 text-[15px] font-normal"
+          className="h-8 w-full max-w-56 justify-end gap-2 rounded-full pl-3 pr-2 text-[13px] font-normal"
           onClick={() => setLeftSubpage("models")}
         >
           <span className="min-w-0 truncate text-right">
@@ -64,7 +64,7 @@ export function TranscriptionSection() {
       <ExpandableRow
         id="speakers"
         label={t("actionBar.speakers.title")}
-        icon={<Users size={18} />}
+        icon={<Users size={16} />}
         summary={speakerSummary}
         trailing={
           <Switch
@@ -80,7 +80,7 @@ export function TranscriptionSection() {
       <ExpandableRow
         id="vocabulary"
         label={t("actionBar.format.customPromptTitle")}
-        icon={<BookText size={18} />}
+        icon={<BookText size={16} />}
         summary={promptSummary || t("actionBar.common.off")}
       >
         <VocabularyEditor
@@ -92,7 +92,7 @@ export function TranscriptionSection() {
       <ExpandableRow
         id="advanced"
         label={t("actionBar.advanced.title")}
-        icon={<SlidersHorizontal size={18} />}
+        icon={<SlidersHorizontal size={16} />}
         // Speech detection is the one people turn off to fix missed words, so
         // say when it is off; the rest are fine left alone.
         summary={enableVad ? undefined : t("settings.speechDetection.title", "Speech Detection")}

@@ -20,7 +20,7 @@ export function SettingsSection({
   return (
     <section id={id} className={cn("flex scroll-mt-3 flex-col gap-2", className)}>
       {title && <Label className="px-1">{title}</Label>}
-      <Slab className="k-rows rounded-[24px]">{children}</Slab>
+      <Slab className="k-rows rounded-[20px]">{children}</Slab>
     </section>
   );
 }
@@ -141,7 +141,7 @@ export function ExpandableRow({
         )}
       </div>
       {expanded && (
-        <div id={panelId} className="mx-2 mb-2 rounded-[18px] bg-muted p-4">
+        <div id={panelId} className="mx-1.5 mb-1.5 rounded-[14px] bg-muted p-3">
           {children}
         </div>
       )}

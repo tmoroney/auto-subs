@@ -32,7 +32,7 @@ export function SpeakerEditor({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
         <Label>{t("speakerEditor.name")}</Label>
         <Input
@@ -40,7 +40,7 @@ export function SpeakerEditor({
           onChange={(e) => onChange({ ...speaker, name: e.target.value })}
           placeholder={t("speakerEditor.namePlaceholder")}
           aria-label={t("speakerEditor.name")}
-          className="h-10 rounded-full bg-background px-4 text-sm"
+          className="h-8 rounded-full bg-background px-3 text-[13px]"
         />
       </div>
 
@@ -60,7 +60,7 @@ export function SpeakerEditor({
                 type="button"
                 aria-label={preset}
                 aria-pressed={color === preset}
-                className="flex size-7 items-center justify-center rounded-full ring-offset-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--signal))] aria-pressed:ring-2 aria-pressed:ring-foreground/70"
+                className="flex size-6 items-center justify-center rounded-full ring-offset-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--signal))] aria-pressed:ring-2 aria-pressed:ring-foreground/70"
                 style={{ backgroundColor: preset }}
                 onClick={() => onChange({ ...speaker, color: preset })}
               >
@@ -69,7 +69,7 @@ export function SpeakerEditor({
             ))}
             {/* Any other colour, e.g. a brand colour. */}
             <label
-              className="relative flex size-7 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-muted-foreground/50 text-xs text-muted-foreground"
+              className="relative flex size-6 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-muted-foreground/50 text-xs text-muted-foreground"
               title={color}
             >
               <span aria-hidden>+</span>
