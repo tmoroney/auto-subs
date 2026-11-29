@@ -55,6 +55,7 @@
         ],
         "files": {
           "/opt/resolve/Fusion/Scripts/Utility/AutoSubs.lua": "gen-resolve-linux/AutoSubs.lua",
+          "/etc/xdg/autostart/com.autosubs.resolve-launcher.desktop": "gen-resolve-linux/com.autosubs.resolve-launcher.desktop",
           "/usr/lib/autosubs/resources/AutoSubs.lua": "resources/AutoSubs.lua",
           "/usr/lib/autosubs/resources/modules": "resources/modules/"
         }
@@ -73,6 +74,7 @@
         ],
         "files": {
           "/opt/resolve/Fusion/Scripts/Utility/AutoSubs.lua": "gen-resolve-linux/AutoSubs.lua",
+          "/etc/xdg/autostart/com.autosubs.resolve-launcher.desktop": "gen-resolve-linux/com.autosubs.resolve-launcher.desktop",
           "/usr/lib/autosubs/resources/AutoSubs.lua": "resources/AutoSubs.lua",
           "/usr/lib/autosubs/resources/modules": "resources/modules/"
         }
@@ -178,6 +180,14 @@
         {
           "name": "no-gpu",
           "description": "Disable GPU acceleration (CPU only)."
+        },
+        {
+          "name": "no-dtw",
+          "description": "Disable Whisper word refinement (DTW word timestamps)."
+        },
+        {
+          "name": "no-vad",
+          "description": "Disable Speech Detection (VAD); use if words are missed."
         },
         {
           "name": "density",

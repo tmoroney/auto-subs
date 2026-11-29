@@ -30,6 +30,10 @@
       "notFound": "Introuvable",
       "errorTitle": "Outil en ligne de commande"
     },
+    "openFromResolve": {
+      "title": "Ouvrir depuis Resolve",
+      "description": "Ouvre l'app depuis le menu Scripts de Resolve"
+    },
     "openLogsFolder": "Ouvrir le dossier des logs",
     "reset": {
       "button": "Réinitialiser les paramètres",
@@ -69,6 +73,7 @@
     "importFile": "Importer le fichier",
     "exportAsSrt": "Exporter en SRT",
     "exportAsSrtSpeakers": "SRT avec locuteurs",
+    "exportAsSrtColors": "SRT avec couleurs des locuteurs",
     "exportAsTxt": "Exporter en TXT",
     "exportAsJson": "Exporter en JSON",
     "exportFailed": "Impossible d'enregistrer le fichier exporté.",
@@ -83,6 +88,10 @@
       "srtSpeakers": {
         "title": "SRT avec locuteurs",
         "description": "Nom du locuteur sur chaque ligne."
+      },
+      "srtColors": {
+        "title": "SRT couleurs locuteurs",
+        "description": "Un sous-titre par ligne, couleur du locuteur."
       },
       "txt": {
         "title": "Transcription (.txt)",
@@ -131,10 +140,10 @@
       "customCharsDescription": "Caractères par ligne",
       "customPromptButton": "Prompt",
       "customPromptTitle": "Vocabulaire et contexte",
-      "customPromptDescription": "Ajoutez des termes, noms ou contexte pour guider Whisper.",
+      "customPromptDescription": "Ajoutez des termes ou des noms pour mieux transcrire.",
       "customPromptPlaceholder": "Ex. : OpenAI, DaVinci Resolve — tutoriel sur le sous-titrage dans Resolve.",
       "customPromptLanguageWarning": "Rédigez dans la même langue que votre audio — un prompt dans une autre langue peut entraîner une transcription incorrecte.",
-      "customPromptWhisperOnly": "Pris en charge uniquement par les modèles Whisper.",
+      "customPromptHint": "Séparez les noms ou termes par des virgules.",
       "customWordsTitle": "Max mots",
       "customWordsDescription": "Mots par ligne"
     },
@@ -427,6 +436,12 @@
       "details": "Meilleure qualité ouverte pour le kazakh, le kirghize et l'ouzbek, et solide en russe. Produit un texte en minuscules sans ponctuation.",
       "badge": "Multilingue"
     },
+    "gigaam_v4_ctc": {
+      "label": "GigaAM v4",
+      "description": "Russe et anglais",
+      "details": "Ponctuation, majuscules et mise en forme des nombres.",
+      "badge": "Russe et anglais"
+    },
     "omni_asr_1b_ctc": {
       "label": "Omni-ASR",
       "description": "On-device Multilingual",
@@ -440,6 +455,32 @@
       "description": "Local, 25 langues européennes",
       "details": "Plus rapide et précis que Parakeet. CC BY-SA 4.0.",
       "badge": "CC BY-SA 4.0"
+    },
+    "imported": {
+      "importButton": "Importer un modèle…",
+      "groupTitle": "Importés",
+      "builtInTitle": "Intégrés",
+      "badge": "Importé",
+      "englishBadge": "Anglais",
+      "details": "Fichier Whisper importé, utilisé là où il est enregistré.",
+      "fileFilter": "Modèle Whisper (GGML)",
+      "nameTitle": "Nommer ce modèle",
+      "nameLabel": "Nom du modèle",
+      "nameHint": "Laissez vide pour l’appeler {{name}}.",
+      "noWordTiming": "{{feature}} désactivé ici.",
+      "confirm": "Importer",
+      "rename": "Renommer",
+      "remove": "Retirer",
+      "removeConfirmTitle": "Retirer ce modèle ?",
+      "removeConfirmBody": "{{model}} sera retiré d’AutoSubs. Le fichier reste sur votre ordinateur :\n\n{{path}}",
+      "errors": {
+        "title": "Fichier inutilisable",
+        "missingTitle": "Modèle introuvable",
+        "notFound": "Le fichier du modèle a été déplacé ou supprimé :\n\n{{path}}\n\nImportez-le à nouveau depuis son nouvel emplacement.",
+        "notGgml": "Ce n’est pas un fichier de modèle whisper.cpp. Choisissez celui nommé comme ggml-model.bin, et non model.bin ou pytorch_model.bin.",
+        "unreadable": "AutoSubs n’a pas pu lire ce fichier :\n\n{{path}}\n\nVérifiez que vous avez le droit de l’ouvrir.",
+        "incomplete": "Ce fichier de modèle est incomplet ou endommagé, souvent parce qu’un téléchargement n’a pas abouti :\n\n{{path}}\n\nTéléchargez-le à nouveau, puis importez-le."
+      }
     }
   },
   "completion": {
@@ -694,6 +735,16 @@
   "errorDialog": {
     "addToTimelineFailed": "Impossible d'ajouter les sous-titres à la timeline",
     "clipsBlocked": "Impossible de placer les sous-titres sur la piste de sortie. Essayez 'Add to New Track'.",
-    "reformatFailed": "Échec du reformatage"
+    "reformatFailed": "Échec du reformatage",
+    "translationUnavailable": {
+      "title": "Traduction indisponible",
+      "message": "Le service de traduction est injoignable. Les sous-titres restent dans la langue d'origine."
+    },
+    "copyLogsAndReport": "Copier logs et signaler",
+    "copied": "Logs copiés !",
+    "sameLanguageSourceAndTarget": {
+      "title": "Langues source et cible identiques",
+      "message": "Choisissez une autre langue source ou cible avant de traduire."
+    }
   }
 }

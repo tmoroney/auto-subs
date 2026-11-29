@@ -122,8 +122,8 @@ assert.deepEqual(deleteCaptionAt([cue('solo', 0, 1)], 0), { ok: false, reason: '
 assert.deepEqual(deleteCaptionAt(gapped, 2), { ok: false, reason: 'out_of_range' });
 
 // The join follows the transcript language's spacing, the same rule that
-// reformatting uses, so it is never read as a correction that would collapse
-// the two captions' timed words into one.
+// reformatting uses, and reformatting keeps the merged caption rather than
+// splitting it back into its source captions.
 function oneWordCues(texts: string[], word = (text: string) => text): Subtitle[] {
     return texts.map((text, index) => ({ id: index, start: index, end: index + 1, text, speaker_id: '1',
         words: [{ word: word(text), start: index, end: index + 1, line_number: 0 }] }));
@@ -135,7 +135,7 @@ function assertJoin(source: Subtitle[], language: string | undefined, text: stri
     assert.deepEqual(merged.subtitles[0].words.map(word => [word.word.trim(), word.start, word.end]),
         source.flatMap(segment => segment.words.map(word => [word.word.trim(), word.start, word.end])));
     const reformatted = preserveSubtitleEdits(source, merged.subtitles, language);
-    assert.equal(reformatted.changed, false, `${language}: ${text} was read as an edit`);
+    assert.deepEqual(reformatted.segments.map(segment => segment.text), [text], `${language}: ${text} did not survive reformatting`);
 }
 
 // A Chinese or Japanese word inside an English transcript keeps its space.
@@ -152,13 +152,13 @@ assertJoin(oneWordCues(['東京', 'Tokyo']), 'ja-JP', '東京Tokyo');
 assertJoin(oneWordCues(['你好', '世界']), 'auto', '你好世界');
 assertJoin([cue('Visit the', 0, 2), ...oneWordCues(['東京']).map(segment => ({ ...segment, start: 2, end: 3 }))], 'auto', 'Visit the 東京');
 
-// A merged caption renders exactly as its words, so reformatting does not
-// read the delete as a text edit, even when the joining word had no space.
+// A merged caption renders exactly as its words and survives reformatting,
+// even when the joining word had no space.
 const unspaced = [cue('Hello', 0, 1), cue('world', 1, 2)];
 const unspacedDeleted = deleteCaptionAt(unspaced, 1);
 assert.ok(unspacedDeleted.ok);
 assert.equal(unspacedDeleted.subtitles[0].words[1].word, ' world');
-assert.equal(preserveSubtitleEdits(unspaced, unspacedDeleted.subtitles).changed, false);
+assert.deepEqual(preserveSubtitleEdits(unspaced, unspacedDeleted.subtitles).segments.map(segment => segment.text), ['Hello world']);
 
 // Text typed into an added caption survives reformatting, timed inside the
 // caption's span and placed between its neighbours' words.

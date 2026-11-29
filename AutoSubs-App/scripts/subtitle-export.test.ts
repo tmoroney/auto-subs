@@ -59,6 +59,7 @@ const document: RawTranscriptSource = {
   sourceFilePath: "/Users/me/Movies/interview.mp4",
   language: "en",
   processingTime: 12,
+  mediaEnd: 9.72,
   mark_in: 0,
   mark_out: 9.5,
   segments: [{ ...current, text: "stale cue" }],
@@ -128,6 +129,7 @@ test("raw JSON keeps word timings, edits, and source metadata", () => {
   assert.equal(serialized.endsWith("\n"), true);
   assert.match(serialized, /\n {2}"segments"/);
   const roundTrip = JSON.parse(serialized);
+  assert.equal(roundTrip.mediaEnd, 9.72);
   assert.equal(roundTrip.filename, undefined);
   assert.equal(roundTrip.transcriptId, undefined);
   assert.equal(roundTrip.sourceFilePath, undefined);
@@ -147,6 +149,27 @@ test("raw JSON omits source arrays and metadata that were never stored", () => {
   assert.deepEqual(Object.keys(exported), ["speakers", "segments"]);
   assert.equal(exported.segments[0].speaker_id, undefined);
   assert.deepEqual(exported.segments[0].words, []);
+});
+
+test("raw JSON records why translation was skipped, and only when it was", () => {
+  const reason = "translation failed for 5 of 5 segments in batch; service appears unreachable";
+  const skipped = buildRawTranscriptExport({
+    document: { ...document, translationError: reason },
+    subtitles: [current],
+    speakers,
+  });
+  assert.equal(skipped.translationError, reason);
+  assert.equal(skipped.language, "en");
+
+  const translated = buildRawTranscriptExport({ document, subtitles: [current], speakers });
+  assert.equal("translationError" in translated, false);
+
+  const blank = buildRawTranscriptExport({
+    document: { ...document, translationError: "  " },
+    subtitles: [current],
+    speakers,
+  });
+  assert.equal("translationError" in blank, false);
 });
 
 test("visible cues and speakers win over a stale saved document", async () => {
