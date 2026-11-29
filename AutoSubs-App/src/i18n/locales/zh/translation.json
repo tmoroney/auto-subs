@@ -467,7 +467,8 @@
         "unreadable": "AutoSubs 无法读取此文件：\n\n{{path}}\n\n请检查您是否有权限打开它。",
         "incomplete": "此模型文件不完整或已损坏，通常是因为下载未完成：\n\n{{path}}\n\n请重新下载后再导入。"
       }
-    }
+    },
+    "inUse": "使用中"
   },
   "completion": {
     "noSpeechDetected": "未检测到语音。音频文件可能为静音或不包含可识别的语音。"

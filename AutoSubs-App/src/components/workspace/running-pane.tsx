@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/kit";
 import { DraftTranscriptPanel } from "@/components/subtitles/draft-transcript-panel";
 import { useProgress } from "@/contexts/ProgressContext";
 import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
@@ -23,17 +23,18 @@ export function RunningPane({ progress }: { progress: number }) {
           progress={progress}
         />
       </div>
-      <div className="shrink-0 border-t p-3">
-        <Button
+      <div className="shrink-0 px-5 pb-5 pt-1">
+        <PillButton
           onClick={() => void cancel()}
           size="lg"
           variant="outline"
+          mono
           disabled={!isProcessing}
           className="w-full"
         >
-          <X className="size-4" />
+          <X size={14} aria-hidden="true" />
           {t("common.cancel")}
-        </Button>
+        </PillButton>
       </div>
     </div>
   );

@@ -424,7 +424,8 @@
         "unreadable": "AutoSubs가 이 파일을 읽지 못했습니다:\n\n{{path}}\n\n파일을 열 권한이 있는지 확인하세요.",
         "incomplete": "이 모델 파일은 불완전하거나 손상되었습니다. 다운로드가 끝나지 않았을 수 있습니다:\n\n{{path}}\n\n다시 다운로드한 다음 가져오세요."
       }
-    }
+    },
+    "inUse": "사용 중"
   },
   "progressSteps": {
     "download": "모델 다운로드 중",

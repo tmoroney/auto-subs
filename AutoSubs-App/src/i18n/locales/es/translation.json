@@ -470,7 +470,8 @@
         "unreadable": "AutoSubs no pudo leer este archivo:\n\n{{path}}\n\nComprueba que tienes permiso para abrirlo.",
         "incomplete": "Este archivo de modelo está incompleto o dañado, a menudo porque una descarga no terminó:\n\n{{path}}\n\nDescárgalo de nuevo y luego impórtalo."
       }
-    }
+    },
+    "inUse": "En uso"
   },
   "completion": {
     "noSpeechDetected": "No se detectó voz. El archivo de audio puede estar en silencio o no contener voz reconocible."

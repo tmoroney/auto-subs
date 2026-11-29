@@ -3,7 +3,6 @@ import { ask } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
 import { ModelList } from "@/components/settings/model-list";
 import { useModels } from "@/contexts/ModelsContext";
-import { useMediaQuery } from "@/hooks/use-media-query";
 import { modelLabel } from "@/lib/models";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -22,7 +21,6 @@ export function ModelsPage() {
   const updateSetting = useSettingsStore((s) => s.updateSetting);
   const removeImportedModel = useSettingsStore((s) => s.removeImportedModel);
   const setLeftSubpage = useWorkspaceStore((s) => s.setLeftSubpage);
-  const isSmallScreen = useMediaQuery("(max-width: 640px)");
 
   // What is downloaded can change outside the app; check on the way in.
   React.useEffect(() => {
@@ -66,7 +64,6 @@ export function ModelsPage() {
       onRemoveImported={(target) => void handleRemoveImported(target)}
       downloadingModel={null}
       downloadProgress={0}
-      isSmallScreen={isSmallScreen}
     />
   );
 }

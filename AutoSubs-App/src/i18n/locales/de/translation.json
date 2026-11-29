@@ -470,7 +470,8 @@
         "unreadable": "AutoSubs konnte diese Datei nicht lesen:\n\n{{path}}\n\nPrüfe, ob du sie öffnen darfst.",
         "incomplete": "Diese Modelldatei ist unvollständig oder beschädigt, oft weil ein Download abgebrochen ist:\n\n{{path}}\n\nLade sie erneut herunter und importiere sie dann."
       }
-    }
+    },
+    "inUse": "In Verwendung"
   },
   "completion": {
     "noSpeechDetected": "Keine Sprache erkannt. Die Audiodatei enthält möglicherweise keine erkennbare Sprache."

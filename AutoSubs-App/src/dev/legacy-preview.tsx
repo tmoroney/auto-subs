@@ -34,6 +34,8 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { ModelList } from "@/components/settings/model-list"
+import { models } from "@/lib/models"
 
 /** The rebuilt shadcn-API components, to check they open, close and look right. */
 export function LegacyPreview() {
@@ -41,7 +43,25 @@ export function LegacyPreview() {
   const [alertOpen, setAlertOpen] = React.useState(false)
   const [tab, setTab] = React.useState("a")
   const [value, setValue] = React.useState("middle")
+  const [selectedModel, setSelectedModel] = React.useState(0)
+  const sampleModels = React.useMemo(
+    () => models.map((m, i) => ({ ...m, isDownloaded: i < 3 })),
+    [],
+  )
   return (
+    <>
+    <div id="models" className="flex h-[720px] w-[400px] flex-col rounded-slab bg-background p-3.5">
+      <ModelList
+        modelsState={sampleModels}
+        selectedModelIndex={selectedModel}
+        selectedLanguage="en"
+        onSelectModel={setSelectedModel}
+        onDeleteModel={() => {}}
+        onRemoveImported={() => {}}
+        downloadingModel={null}
+        downloadProgress={0}
+      />
+    </div>
     <div id="legacy" className="flex flex-wrap items-center gap-3 rounded-slab border bg-card p-5">
       <Button>Default</Button>
       <Button variant="outline">Outline</Button>
@@ -123,5 +143,6 @@ export function LegacyPreview() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </>
   )
 }

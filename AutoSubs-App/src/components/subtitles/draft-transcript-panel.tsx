@@ -2,7 +2,7 @@ import * as React from "react";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PaneHeader } from "@/components/layout/pane-header";
-import { Button } from "@/components/ui/button";
+import { IconButton, Label } from "@/components/kit";
 import { cn } from "@/lib/utils";
 import { useWordReveal } from "@/hooks/use-word-reveal";
 import { useAlignmentPlayhead } from "@/hooks/use-alignment-playhead";
@@ -231,37 +231,36 @@ export function DraftTranscriptPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <div className="relative shrink-0">
-        <PaneHeader
-          side="right"
-          title={
-            <h2 className="flex select-none items-center gap-2 font-semibold">
-              {t("subtitles.draftTitle", "Draft transcript")}
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-70" />
-                <span className="relative inline-flex size-2 rounded-full bg-primary" />
-              </span>
-            </h2>
-          }
-          actions={
-            onClose && (
-              <Button type="button" variant="ghost" size="icon" onClick={onClose}>
-                <X />
-              </Button>
-            )
-          }
-        />
+      <PaneHeader
+        side="right"
+        className="h-14 pl-5 pr-5"
+        title={
+          <Label strong className="select-none">
+            <span className="relative flex size-2" aria-hidden="true">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[hsl(var(--signal))] opacity-70" />
+              <span className="relative inline-flex size-2 rounded-full bg-[hsl(var(--signal))]" />
+            </span>
+            <h2>{t("subtitles.draftTitle", "Draft transcript")}</h2>
+          </Label>
+        }
+        actions={
+          onClose && (
+            <IconButton label={t("common.close")} onClick={onClose}>
+              <X size={14} aria-hidden="true" />
+            </IconButton>
+          )
+        }
+      />
 
-        {/* Progress bar below the border */}
-        <div className="absolute bottom-[-6px] left-0 right-0 h-1.5 w-full bg-border">
-          <div
-            className="h-full bg-primary"
-            style={{
-              width: `${Math.max(0, Math.min(100, progress ?? 0))}%`,
-              transition: `width ${SETTLE_MS}ms ${DRAFT_EASE}`,
-            }}
-          />
-        </div>
+      {/* The current step's progress, as a thin bar under the header. */}
+      <div className="mx-5 mb-2 h-1 shrink-0 overflow-hidden rounded-full bg-[hsl(var(--tick-off))]">
+        <div
+          className="h-full rounded-full bg-[hsl(var(--signal))]"
+          style={{
+            width: `${Math.max(0, Math.min(100, progress ?? 0))}%`,
+            transition: `width ${SETTLE_MS}ms ${DRAFT_EASE}`,
+          }}
+        />
       </div>
 
       <div
@@ -276,7 +275,7 @@ export function DraftTranscriptPanel({
             </p>
           </div>
         ) : (
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-0.5 px-3 pb-3">
             {present.map((segment, index) => {
               const speakerId = segment.speaker_id;
               const hasSpeaker = Boolean(speakerId) && speakerId !== "?";
@@ -307,13 +306,13 @@ export function DraftTranscriptPanel({
                     else rowRefs.current.delete(index);
                   }}
                   className={cn(
-                    "animate-draft-rise flex flex-col gap-1 border-b px-3 py-2.5",
+                    "animate-draft-rise flex flex-col gap-1.5 rounded-[14px] px-3 py-3",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={cn(
-                        "font-mono text-xs tabular-nums",
+                        "font-mono text-[11px] tabular-nums",
                         // One timestamp, in one fixed place, tracking the word
                         // under the playhead. Monospace and same width, so the
                         // layout does not move as it rolls.
@@ -330,7 +329,7 @@ export function DraftTranscriptPanel({
                       />
                     </span>
                     {hasSpeaker && (
-                      <span className="flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+                      <span className="k-label">
                         <span
                           className="size-1.5 shrink-0 rounded-full"
                           style={{ backgroundColor: color }}
@@ -342,7 +341,7 @@ export function DraftTranscriptPanel({
                       </span>
                     )}
                   </div>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
+                  <p className="text-[15px] leading-relaxed text-muted-foreground">
                     {activeWord !== null && words.length > 0
                       ? words.map((word, wordIndex) => (
                           <React.Fragment key={wordIndex}>
@@ -352,7 +351,7 @@ export function DraftTranscriptPanel({
                                 "rounded px-0.5",
                                 wordIndex < activeWord && "text-foreground",
                                 wordIndex === activeWord &&
-                                  "bg-primary/15 text-foreground",
+                                  "bg-[hsl(var(--signal)/0.15)] text-foreground",
                               )}
                             >
                               {word.word.trim()}

@@ -474,7 +474,8 @@
         "unreadable": "AutoSubs couldn't read this file:\n\n{{path}}\n\nCheck that you have permission to open it.",
         "incomplete": "This model file is incomplete or damaged, often because a download didn't finish:\n\n{{path}}\n\nDownload it again, then import it."
       }
-    }
+    },
+    "inUse": "In use"
   },
   "completion": {
     "noSpeechDetected": "No speech detected. The audio file may be silent or contain no recognizable speech."

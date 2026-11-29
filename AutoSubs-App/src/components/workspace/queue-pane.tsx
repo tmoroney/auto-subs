@@ -14,10 +14,9 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { IconButton, Label, PillButton, Readout, Slab, Tooltip } from "@/components/kit";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ExportPopover, type ExportFormat } from "@/components/common/export-popover";
 import { PaneHeader } from "@/components/layout/pane-header";
 import { TranscriptHistoryPopover } from "@/components/subtitles/transcript-history-popover";
@@ -83,9 +82,22 @@ export function QueuePane({
     <div className="flex h-full min-h-0 flex-col">
       <PaneHeader
         side="right"
-        title={t("workspace.batch.title", { count: items.length })}
+        className="h-14 pl-5 pr-5"
+        title={
+          <Label dot={isProcessing ? "signal" : "off"}>
+            {t("workspace.batch.progress", { done: finishedCount, total: items.length })}
+          </Label>
+        }
         actions={
-          <>
+          <span className="flex items-center gap-2">
+            {!isProcessing && (
+              <Tooltip label={t("common.startNewTranscription")}>
+                <PillButton variant="outline" size="sm" mono onClick={() => void startNew()}>
+                  <Plus size={13} aria-hidden="true" />
+                  {t("workspace.new")}
+                </PillButton>
+              </Tooltip>
+            )}
             <TranscriptHistoryPopover
               subtitleDocuments={transcriptDocuments}
               isLoading={isLoadingTranscriptDocuments}
@@ -93,63 +105,54 @@ export function QueuePane({
               onRefresh={onTranscriptDocumentsRefresh}
               tooltipLabel={t("subtitles.previousSubtitles")}
               trigger={
-                <Button type="button" variant="ghost" size="icon" aria-label={t("subtitles.previousSubtitles")}>
-                  <History />
-                </Button>
+                <IconButton label={t("subtitles.previousSubtitles")} tooltip={false}>
+                  <History size={16} aria-hidden="true" />
+                </IconButton>
               }
             />
-            {!isProcessing && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="ml-1 shrink-0 gap-1"
-                    onClick={() => void startNew()}
-                  >
-                    <Plus className="size-4" />
-                    {t("workspace.new")}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">{t("common.startNewTranscription")}</TooltipContent>
-              </Tooltip>
-            )}
-          </>
+          </span>
         }
       />
 
-      <div className="flex h-10 shrink-0 items-center border-b px-4 text-xs text-muted-foreground">
-        {t("workspace.batch.progress", { done: finishedCount, total: items.length })}
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 pb-2 pt-1">
+        <Readout size={40} className="px-1">
+          {t("workspace.batch.title", { count: items.length })}
+        </Readout>
+        <Slab className="flex shrink-0 flex-col gap-0.5 rounded-[24px] p-1.5">
+          {items.map((item) => (
+            <QueueRow
+              key={item.id}
+              item={item}
+              canRetry={!isProcessing}
+              onOpen={() => void openItem(item)}
+              onRetry={() => void retryBatchItem(item.id)}
+            />
+          ))}
+        </Slab>
       </div>
 
-      <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
-        {items.map((item) => (
-          <QueueRow
-            key={item.id}
-            item={item}
-            canRetry={!isProcessing}
-            onOpen={() => void openItem(item)}
-            onRetry={() => void retryBatchItem(item.id)}
-          />
-        ))}
-      </ul>
-
-      <div className="shrink-0 border-t p-3">
+      <div className="shrink-0 px-5 pb-5 pt-1">
         {isProcessing ? (
-          <Button onClick={() => void cancel()} size="lg" variant="outline" className="w-full">
-            <X className="size-4" />
+          <PillButton onClick={() => void cancel()} size="lg" variant="outline" mono className="w-full">
+            <X size={14} aria-hidden="true" />
             {t("common.cancel")}
-          </Button>
+          </PillButton>
         ) : (
           <ExportPopover
             onExport={exportAll}
             hasSubtitles={doneItems.length > 0}
             trigger={
-              <Button size="lg" className="w-full" disabled={doneItems.length === 0 || isExporting}>
-                {isExporting ? <Spinner /> : <Download className="size-4" />}
+              <button
+                type="button"
+                className="k-btn w-full"
+                data-variant="action"
+                data-size="lg"
+                disabled={doneItems.length === 0 || isExporting}
+                data-disabled={doneItems.length === 0 || isExporting || undefined}
+              >
+                {isExporting ? <Spinner /> : <Download size={16} aria-hidden="true" />}
                 {t("workspace.batch.exportAll", { count: doneItems.length })}
-              </Button>
+              </button>
             }
           />
         )}
@@ -176,9 +179,9 @@ function QueueRow({
   const activeStep = isRunning ? processingSteps.find((step) => step.isActive) : undefined;
 
   const icon = {
-    queued: <Circle className="size-4 text-muted-foreground/60" />,
-    running: <Spinner className="size-4" />,
-    done: <CheckCircle2 className="size-4 text-green-600 dark:text-green-500" />,
+    queued: <Circle className="size-4 text-[hsl(var(--tick-off))]" />,
+    running: <Spinner className="size-4 text-[hsl(var(--signal))]" />,
+    done: <CheckCircle2 className="size-4 text-[hsl(var(--signal))]" />,
     failed: <AlertCircle className="size-4 text-destructive" />,
     cancelled: <CircleSlash className="size-4 text-muted-foreground" />,
   }[item.status];
@@ -195,13 +198,13 @@ function QueueRow({
           : t(`workspace.batch.status.${item.status}`);
 
   return (
-    <li className={cn("flex items-center gap-3 px-4 py-2.5", item.status === "done" && "hover:bg-muted/40")}>
+    <div className={cn("flex items-center gap-3 rounded-[18px] py-2.5 pl-3 pr-2", item.status === "done" && "hover:bg-muted/70")}>
       <span className="flex size-5 shrink-0 items-center justify-center">{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate text-sm font-medium">{item.name}</span>
+        <span className="truncate text-[15px] tracking-tight">{item.name}</span>
         <span
           className={cn(
-            "truncate text-xs",
+            "truncate font-mono text-[11px]",
             item.status === "failed" ? "text-destructive" : "text-muted-foreground",
           )}
           title={detail}
@@ -209,21 +212,21 @@ function QueueRow({
           {detail}
         </span>
         {isRunning && activeStep?.progress !== undefined && (
-          <Progress value={activeStep.progress} className="h-1" />
+          <Progress value={activeStep.progress} className="mt-0.5" />
         )}
       </span>
       {item.status === "done" && (
-        <Button type="button" variant="ghost" size="sm" className="h-7 shrink-0 gap-0.5 px-2 text-xs text-primary" onClick={onOpen}>
+        <PillButton variant="link" size="sm" className="shrink-0" onClick={onOpen}>
           {t("workspace.batch.open")}
-          <ChevronRight className="size-3.5" />
-        </Button>
+          <ChevronRight size={14} aria-hidden="true" />
+        </PillButton>
       )}
       {(item.status === "failed" || item.status === "cancelled") && canRetry && (
-        <Button type="button" variant="ghost" size="sm" className="h-7 shrink-0 gap-1 px-2 text-xs" onClick={onRetry}>
-          <RotateCcw className="size-3.5" />
+        <PillButton variant="ghost" size="sm" className="shrink-0" onClick={onRetry}>
+          <RotateCcw size={13} aria-hidden="true" />
           {t("workspace.batch.retry")}
-        </Button>
+        </PillButton>
       )}
-    </li>
+    </div>
   );
 }

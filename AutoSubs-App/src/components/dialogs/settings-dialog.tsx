@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Gauge, MousePointerClick, Terminal } from "lucide-react";
+import { FolderOpen, Gauge, Languages, MousePointerClick, Terminal } from "lucide-react";
 import { DeleteIcon, type DeleteIconHandle } from "@/components/ui/icons/delete";
 import { useSettingsStore } from "@/stores/settings-store";
 import { ask, message } from "@tauri-apps/plugin-dialog";
@@ -12,17 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
-import { Field, FieldGroup } from "@/components/ui/field";
+import { PillButton, Row, Select as KitSelect, Slab, Switch } from "@/components/kit";
 import { initI18n, normalizeUiLanguage } from "@/i18n";
 import { uiLanguages } from "@/lib/languages";
 import { useRef } from "react";
@@ -174,7 +164,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
           key={i18n.language}
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
-          <DialogHeader className="pb-4">
+          <DialogHeader className="pb-5">
             <DialogTitle>{t("settings.title")}</DialogTitle>
             <DialogDescription className="text-xs">
               {t("settings.description")}
@@ -186,145 +176,110 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3">
-            <FieldGroup className="gap-3">
-              <Field>
-                <Item variant="outline" size="sm">
-                  <ItemContent>
-                    <ItemTitle>{t("settings.uiLanguage.title")}</ItemTitle>
-                    <ItemDescription className="text-xs leading-tight line-clamp-1">
-                      {t("settings.uiLanguage.description")}
-                    </ItemDescription>
-                  </ItemContent>
-
-                  <ItemActions className="w-[170px] shrink-0 justify-end">
-                    <Select
-                      value={normalizeUiLanguage(uiLanguage)}
-                      onValueChange={(value) => {
-                        const normalized = normalizeUiLanguage(value);
-                        updateSetting("uiLanguage", normalized);
-                        initI18n(normalized);
-                      }}
-                    >
-                      <SelectTrigger className="h-9">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {uiLanguages.map((lang) => (
-                          <SelectItem key={lang.value} value={lang.value}>
-                            {lang.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </ItemActions>
-                </Item>
-              </Field>
-
-              <Field>
-                <Item variant="outline" size="sm">
-                  <ItemMedia variant="icon" className="bg-yellow-100 dark:bg-yellow-900/30">
-                    <Gauge className="size-4 text-yellow-600 dark:text-yellow-400" />
-                  </ItemMedia>
-                  <ItemContent>
-                    <ItemTitle>{t("settings.gpu.title")}</ItemTitle>
-                    <ItemDescription className="text-xs leading-tight line-clamp-1">
-                      {t("settings.gpu.description")}
-                    </ItemDescription>
-                  </ItemContent>
-                  <ItemActions>
-                    <Switch
-                      checked={enableGpu}
-                      onCheckedChange={(checked) => updateSetting("enableGpu", checked)}
-                    />
-                  </ItemActions>
-                </Item>
-              </Field>
-
+          <div className="flex flex-col gap-3">
+            <Slab className="k-rows rounded-[20px]">
+              <Row
+                icon={<Languages size={16} />}
+                label={t("settings.uiLanguage.title")}
+                description={t("settings.uiLanguage.description")}
+                trailing={
+                  <KitSelect
+                    aria-label={t("settings.uiLanguage.title")}
+                    value={normalizeUiLanguage(uiLanguage)}
+                    onValueChange={(value) => {
+                      if (!value) return;
+                      const normalized = normalizeUiLanguage(value);
+                      updateSetting("uiLanguage", normalized);
+                      initI18n(normalized);
+                    }}
+                    options={uiLanguages.map((lang) => ({ value: lang.value, label: lang.label }))}
+                  />
+                }
+              />
+              <Row
+                icon={<Gauge size={16} />}
+                label={t("settings.gpu.title")}
+                description={t("settings.gpu.description")}
+                trailing={
+                  <Switch
+                    aria-label={t("settings.gpu.title")}
+                    checked={enableGpu}
+                    onCheckedChange={(checked) => updateSetting("enableGpu", checked)}
+                  />
+                }
+              />
               {openFromResolve?.supported && (
-                <Field>
-                  <Item variant="outline" size="sm">
-                    <ItemMedia variant="icon" className="bg-orange-100 dark:bg-orange-900/30">
-                      <MousePointerClick className="size-4 text-orange-600 dark:text-orange-400" />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle>{t("settings.openFromResolve.title")}</ItemTitle>
-                      <ItemDescription className="text-xs leading-tight line-clamp-1">
-                        {t("settings.openFromResolve.description")}
-                      </ItemDescription>
-                    </ItemContent>
-                    <ItemActions>
-                      <Switch
-                        aria-label={t("settings.openFromResolve.title")}
-                        checked={openFromResolve.enabled}
-                        disabled={openFromResolveBusy}
-                        onCheckedChange={handleOpenFromResolveToggle}
-                      />
-                    </ItemActions>
-                  </Item>
-                </Field>
+                <Row
+                  icon={<MousePointerClick size={16} />}
+                  label={t("settings.openFromResolve.title")}
+                  description={t("settings.openFromResolve.description")}
+                  trailing={
+                    <Switch
+                      aria-label={t("settings.openFromResolve.title")}
+                      checked={openFromResolve.enabled}
+                      disabled={openFromResolveBusy}
+                      onCheckedChange={handleOpenFromResolveToggle}
+                    />
+                  }
+                />
               )}
-
               {cliStatus && (
-                <Field>
-                  <Item variant="outline" size="sm">
-                    <ItemMedia variant="icon" className="bg-green-100 dark:bg-green-900/30">
-                      <Terminal className="size-4 text-green-600 dark:text-green-400" />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle>{t("settings.cli.title", "Command-line tool")}</ItemTitle>
-                      <ItemDescription className="text-xs leading-tight line-clamp-2">
-                        {cliStatus.manageable
-                          ? highlightCommand(
-                              t(
-                                "settings.cli.description",
-                                "Install the {{cmd}} command so you can transcribe files from any terminal.",
-                                { cmd: "autosubs" }
-                              )
-                            )
-                          : cliStatus.note ?? ""}
-                      </ItemDescription>
-                    </ItemContent>
-                    <ItemActions>
-                      {cliStatus.manageable ? (
-                        <Button
-                          variant={cliStatus.installed ? "outline" : "secondary"}
-                          size="sm"
-                          disabled={cliBusy}
-                          onClick={handleCliToggle}
-                        >
-                          {cliStatus.installed
-                            ? t("settings.cli.remove", "Remove")
-                            : t("settings.cli.install", "Install")}
-                        </Button>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">
-                          {cliStatus.installed
-                            ? t("settings.cli.available", "Available")
-                            : t("settings.cli.notFound", "Not found")}
-                        </span>
-                      )}
-                    </ItemActions>
-                  </Item>
-                </Field>
+                <Row
+                  icon={<Terminal size={16} />}
+                  label={t("settings.cli.title", "Command-line tool")}
+                  description={
+                    cliStatus.manageable
+                      ? highlightCommand(
+                          t(
+                            "settings.cli.description",
+                            "Install the {{cmd}} command so you can transcribe files from any terminal.",
+                            { cmd: "autosubs" }
+                          )
+                        )
+                      : cliStatus.note ?? ""
+                  }
+                  trailing={
+                    cliStatus.manageable ? (
+                      <PillButton
+                        variant={cliStatus.installed ? "outline" : "ink"}
+                        size="sm"
+                        mono
+                        disabled={cliBusy}
+                        onClick={handleCliToggle}
+                      >
+                        {cliStatus.installed
+                          ? t("settings.cli.remove", "Remove")
+                          : t("settings.cli.install", "Install")}
+                      </PillButton>
+                    ) : (
+                      <span className="k-row-value" data-muted="">
+                        {cliStatus.installed
+                          ? t("settings.cli.available", "Available")
+                          : t("settings.cli.notFound", "Not found")}
+                      </span>
+                    )
+                  }
+                />
               )}
-            </FieldGroup>
+            </Slab>
 
-            <div className="grid grid-cols-2 gap-3">
-              <Button variant="outline" onClick={handleOpenLogsFolder}>
-                <Terminal className="size-4" />
+            <div className="grid grid-cols-2 gap-2">
+              <PillButton variant="outline" size="lg" mono onClick={handleOpenLogsFolder}>
+                <FolderOpen size={14} aria-hidden="true" />
                 {t("settings.openLogsFolder")}
-              </Button>
-              <Button
+              </PillButton>
+              <PillButton
                 variant="outline"
-                className="text-destructive hover:text-destructive"
+                size="lg"
+                mono
+                className="text-destructive"
                 onClick={handleResetSettings}
                 onMouseEnter={() => deleteIconRef.current?.startAnimation()}
                 onMouseLeave={() => deleteIconRef.current?.stopAnimation()}
               >
-                <DeleteIcon ref={deleteIconRef} />
+                <DeleteIcon ref={deleteIconRef} size={14} />
                 {t("settings.reset.button")}
-              </Button>
+              </PillButton>
             </div>
           </div>
         </DialogContent>
