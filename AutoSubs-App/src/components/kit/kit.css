@@ -547,8 +547,11 @@
 }
 
 /* Corners 3px tighter than the bar's, so the inset stays even round them.
-   The fill and handle glide to the pointer rather than snapping to it. */
+   The fill glides to the pointer rather than snapping to it, and the handle
+   is drawn on the fill so it glides with it; the real thumb stays invisible
+   and only takes input. The fill sits above the preset dots and covers them. */
 .k-pill-slider [data-slot="slider-indicator"] {
+    z-index: 1;
     box-sizing: content-box;
     transition: width 220ms var(--draft-ease);
     margin-inline-start: -19px;
@@ -561,6 +564,23 @@
         0 0 0 1px rgb(0 0 0 / 0.03);
 }
 
+.k-pill-slider [data-slot="slider-indicator"]::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 15px;
+    width: 2px;
+    height: 20px;
+    border-radius: 2px;
+    background: hsl(var(--foreground));
+    translate: 0 -50%;
+}
+
+.k-pill-slider:has([data-slot="slider-thumb"] :focus-visible) [data-slot="slider-indicator"] {
+    outline: 2px solid hsl(var(--signal));
+    outline-offset: 1px;
+}
+
 .dark .k-pill-slider [data-slot="slider-indicator"] {
     background: hsl(240 4% 22%);
     box-shadow: none;
@@ -569,45 +589,23 @@
 .k-pill-mark {
     position: absolute;
     top: 50%;
-    width: 5px;
-    height: 5px;
+    width: 4px;
+    height: 4px;
     border-radius: 9999px;
-    background: hsl(var(--foreground) / 0.7);
+    background: hsl(var(--foreground) / 0.6);
     translate: -50% -50%;
     pointer-events: none;
-    transition: opacity 120ms var(--draft-ease);
-}
-
-.k-pill-mark[data-hidden] {
-    opacity: 0;
 }
 
 .k-pill-slider [data-slot="slider-thumb"] {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
+    z-index: 2;
+    width: 24px;
     height: 38px;
     cursor: grab;
-    transition: inset-inline 220ms var(--draft-ease);
-}
-
-.k-pill-slider [data-slot="slider-thumb"]::after {
-    content: "";
-    width: 2px;
-    height: 20px;
-    border-radius: 2px;
-    background: hsl(var(--foreground));
 }
 
 .k-pill-slider [data-slot="slider-thumb"][data-dragging] {
     cursor: grabbing;
-}
-
-.k-pill-slider [data-slot="slider-thumb"]:has(:focus-visible) {
-    outline: 2px solid hsl(var(--signal));
-    outline-offset: -6px;
-    border-radius: 8px;
 }
 
 .k-pill-slider[data-disabled] {
@@ -958,8 +956,7 @@
     .k-tooltip,
     .k-switch [data-slot="switch-thumb"],
     .k-seg [data-slot="segmented-control-indicator"],
-    .k-pill-slider [data-slot="slider-indicator"],
-    .k-pill-slider [data-slot="slider-thumb"] {
+    .k-pill-slider [data-slot="slider-indicator"] {
         transition: none;
     }
 }

@@ -208,7 +208,6 @@ function PillSlider({
               key={mark}
               aria-hidden="true"
               className="k-pill-mark"
-              data-hidden={mark <= value || undefined}
               style={{ left: `${((mark - min) / range) * 100}%` }}
             />
           ))}

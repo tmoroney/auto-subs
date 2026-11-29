@@ -240,8 +240,7 @@ export function FormatSection() {
               onValueChange={(value) => updateSetting("maxLinesPerSubtitle", Number(value))}
               options={lineCounts.map((count) => ({
                 value: String(count),
-                label: String(count),
-                "aria-label": t("actionBar.format.linesShort", { count }),
+                label: t("actionBar.format.linesShort", { count }),
               }))}
             />
           </div>
