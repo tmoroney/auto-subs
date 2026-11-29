@@ -51,6 +51,8 @@ Select GigaAM v4 CTC with `--model gigaam-v4-ctc --lang ru` for Russian or `--la
 
 **Performance:**
 - `--gpu` / `--no-gpu` - Force GPU on/off (default: auto-detect)
+- `--no-dtw` - Disable Whisper word refinement (DTW word timestamps; on by default)
+- `--no-vad` - Disable Speech Detection (VAD; on by default). Use if words are missed
 
 **Advanced:**
 - `--prompt` - Custom prompt to guide transcription

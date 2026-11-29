@@ -140,10 +140,10 @@
       "customCharsDescription": "Символов в строке",
       "customPromptButton": "Подсказка",
       "customPromptTitle": "Термины и контекст",
-      "customPromptDescription": "Добавьте термины, имена или контекст, чтобы подсказать Whisper.",
+      "customPromptDescription": "Добавьте термины или имена для точной транскрипции.",
       "customPromptPlaceholder": "Например: OpenAI, DaVinci Resolve — урок по монтажу субтитров.",
       "customPromptLanguageWarning": "Пишите на языке аудио: подсказка на другом языке может привести к ошибкам распознавания.",
-      "customPromptWhisperOnly": "Поддерживается только моделями Whisper.",
+      "customPromptHint": "Разделяйте имена или термины запятыми.",
       "customWordsTitle": "Максимум слов",
       "customWordsDescription": "Слов в строке"
     },
@@ -447,6 +447,32 @@
       "description": "Локально, 25 европейских языков",
       "details": "Быстрее и точнее, чем Parakeet. CC BY-SA 4.0.",
       "badge": "CC BY-SA 4.0"
+    },
+    "imported": {
+      "importButton": "Импорт файла модели…",
+      "groupTitle": "Импортированные",
+      "builtInTitle": "Встроенные",
+      "badge": "Импорт",
+      "englishBadge": "Английский",
+      "details": "Импортированный файл Whisper, используется на месте.",
+      "fileFilter": "Модель Whisper (GGML)",
+      "nameTitle": "Название модели",
+      "nameLabel": "Название модели",
+      "nameHint": "Оставьте пустым, чтобы назвать {{name}}.",
+      "noWordTiming": "{{feature}} здесь выключено.",
+      "confirm": "Импортировать",
+      "rename": "Переименовать",
+      "remove": "Убрать",
+      "removeConfirmTitle": "Убрать эту модель?",
+      "removeConfirmBody": "{{model}} будет убрана из AutoSubs. Файл останется на компьютере:\n\n{{path}}",
+      "errors": {
+        "title": "Файл не подходит",
+        "missingTitle": "Файл модели не найден",
+        "notFound": "Файл модели перемещён или удалён:\n\n{{path}}\n\nИмпортируйте его снова из нового места.",
+        "notGgml": "Это не файл модели whisper.cpp. Выберите файл с именем вроде ggml-model.bin, а не model.bin или pytorch_model.bin.",
+        "unreadable": "AutoSubs не удалось прочитать этот файл:\n\n{{path}}\n\nПроверьте, есть ли у вас права на его открытие.",
+        "incomplete": "Файл модели неполный или повреждён, часто из-за незавершённой загрузки:\n\n{{path}}\n\nСкачайте его заново и затем импортируйте."
+      }
     }
   },
   "completion": {
@@ -713,6 +739,12 @@
   "errorDialog": {
     "addToTimelineFailed": "Не удалось добавить субтитры на таймлайн",
     "clipsBlocked": "Не удалось разместить титры на выходной дорожке. Попробуйте 'Add to New Track'.",
-    "reformatFailed": "Ошибка форматирования"
+    "reformatFailed": "Ошибка форматирования",
+    "copyLogsAndReport": "Сообщить с логами",
+    "copied": "Логи скопированы!",
+    "sameLanguageSourceAndTarget": {
+      "title": "Исходный и целевой языки совпадают",
+      "message": "Перед переводом выберите другой исходный или целевой язык."
+    }
   }
 }
