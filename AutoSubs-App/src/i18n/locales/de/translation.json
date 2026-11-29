@@ -206,15 +206,14 @@
     }
   },
   "speakerEditor": {
-    "title": "Sprecher bearbeiten",
-    "description": "Dies sind die im Audio erkannten Sprecher.",
     "name": "Name",
     "namePlaceholder": "Sprechernamen eingeben",
     "outputTrack": "Ausgabespur",
     "colors": {
       "fill": "Füllung",
       "outline": "Kontur"
-    }
+    },
+    "customColor": "Eigene Farbe"
   },
   "modelStatus": {
     "cached": "Im Cache",
@@ -749,6 +748,14 @@
     "rerun": "Erneut",
     "reformatting": "Wird neu formatiert…",
     "reformatted": "Untertitel neu formatiert",
-    "undo": "Rückgängig"
+    "undo": "Rückgängig",
+    "speakers": {
+      "cueCount_one": "{{count}} Untertitel",
+      "cueCount_other": "{{count}} Untertitel",
+      "showOnly": "Nur diese Person zeigen",
+      "showAll": "Alle Sprecher zeigen",
+      "only": "Nur {{name}}",
+      "edit": "{{name}} bearbeiten"
+    }
   }
 }

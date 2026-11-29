@@ -206,15 +206,14 @@
     }
   },
   "speakerEditor": {
-    "title": "Editar hablantes",
-    "description": "Estos son los hablantes detectados en el audio.",
     "name": "Nombre",
     "namePlaceholder": "Introduce el nombre del hablante",
     "outputTrack": "Pista de salida",
     "colors": {
       "fill": "Relleno",
       "outline": "Contorno"
-    }
+    },
+    "customColor": "Color personalizado"
   },
   "modelStatus": {
     "cached": "En caché",
@@ -749,6 +748,14 @@
     "rerun": "Repetir",
     "reformatting": "Reformateando…",
     "reformatted": "Subtítulos reformateados",
-    "undo": "Deshacer"
+    "undo": "Deshacer",
+    "speakers": {
+      "cueCount_one": "{{count}} subtítulo",
+      "cueCount_other": "{{count}} subtítulos",
+      "showOnly": "Mostrar solo este hablante",
+      "showAll": "Mostrar todos",
+      "only": "Solo {{name}}",
+      "edit": "Editar {{name}}"
+    }
   }
 }

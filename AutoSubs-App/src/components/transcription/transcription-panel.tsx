@@ -13,7 +13,10 @@ import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
 import { languages } from "@/lib/languages";
 import { modelLabel } from "@/lib/models";
 import { useSettingsStore } from "@/stores/settings-store";
-import { useWorkspaceStore } from "@/stores/workspace-store";
+import { useWorkspaceStore, type LeftTab } from "@/stores/workspace-store";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/animated-tabs";
+import { SpeakersSection } from "@/components/speakers/speakers-section";
+import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { ProcessingStepsList } from "./processing-steps-list";
 import { RunSummaryCard } from "./run-summary";
 import { SettingsDropdown } from "./settings-dropdown";
@@ -37,8 +40,15 @@ export function TranscriptionPanel() {
   const model = useSettingsStore((s) => s.model);
   const rightView = useWorkspaceStore((s) => s.rightView);
   const collapseRow = useWorkspaceStore((s) => s.collapseRow);
+  const leftTab = useWorkspaceStore((s) => s.leftTab);
+  const setLeftTab = useWorkspaceStore((s) => s.setLeftTab);
+  const setSpeakerFilter = useWorkspaceStore((s) => s.setSpeakerFilter);
+  const { speakers, currentSubtitleDocumentFilename } = useSubtitleDocument();
   const progressContainerRef = React.useRef<HTMLDivElement>(null);
   const isReviewing = rightView === "document";
+  // Speakers only exist once a transcript has speaker labels.
+  const hasSpeakers = speakers.length > 0;
+  const showSpeakers = hasSpeakers && leftTab === "speakers";
 
   React.useEffect(() => {
     if (processingSteps.length > 0 && progressContainerRef.current) {
@@ -48,6 +58,12 @@ export function TranscriptionPanel() {
 
   // An open row belongs to the layout it was opened in.
   React.useEffect(() => collapseRow(), [isReviewing, collapseRow]);
+
+  // Each transcript opens on Format, showing every speaker.
+  React.useEffect(() => {
+    setLeftTab("format");
+    setSpeakerFilter(null);
+  }, [currentSubtitleDocumentFilename, setLeftTab, setSpeakerFilter]);
 
   return (
     <div className="flex h-full flex-col">
@@ -69,29 +85,51 @@ export function TranscriptionPanel() {
           </>
         ) : isReviewing ? (
           <>
-            <FormatSection />
-            {(canUndo || isReformatting) && (
-              <div
-                role="status"
-                className="-mt-2 flex min-h-9 items-center gap-2 rounded-xl bg-muted/60 px-3 text-xs"
+            {hasSpeakers && (
+              <Tabs
+                value={showSpeakers ? "speakers" : "format"}
+                onValueChange={(value) => setLeftTab(value as LeftTab)}
+                className="shrink-0"
               >
-                {isReformatting && <Spinner className="size-3.5" />}
-                <span className="min-w-0 flex-1 text-muted-foreground">
-                  {isReformatting ? t("workspace.reformatting") : t("workspace.reformatted")}
-                </span>
-                {canUndo && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 shrink-0 gap-1.5 px-2 text-xs text-primary"
-                    onClick={() => void undo()}
+                <TabsList className="h-9 w-full p-1">
+                  <TabsTrigger value="format" className="h-7 flex-1 text-sm">
+                    {t("actionBar.rows.format", "Format")}
+                  </TabsTrigger>
+                  <TabsTrigger value="speakers" className="h-7 flex-1 text-sm">
+                    {t("subtitles.speakers")}
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            )}
+            {showSpeakers ? (
+              <SpeakersSection />
+            ) : (
+              <>
+                <FormatSection />
+                {(canUndo || isReformatting) && (
+                  <div
+                    role="status"
+                    className="-mt-2 flex min-h-9 items-center gap-2 rounded-xl bg-muted/60 px-3 text-xs"
                   >
-                    <Undo2 className="size-3.5" />
-                    {t("workspace.undo")}
-                  </Button>
+                    {isReformatting && <Spinner className="size-3.5" />}
+                    <span className="min-w-0 flex-1 text-muted-foreground">
+                      {isReformatting ? t("workspace.reformatting") : t("workspace.reformatted")}
+                    </span>
+                    {canUndo && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 shrink-0 gap-1.5 px-2 text-xs text-primary"
+                        onClick={() => void undo()}
+                      >
+                        <Undo2 className="size-3.5" />
+                        {t("workspace.undo")}
+                      </Button>
+                    )}
+                  </div>
                 )}
-              </div>
+              </>
             )}
             <TranscriptionSummary />
           </>

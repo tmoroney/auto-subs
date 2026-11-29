@@ -212,8 +212,6 @@
     }
   },
   "speakerEditor": {
-    "title": "Редактирование спикеров",
-    "description": "Эти спикеры обнаружены в аудио.",
     "name": "Имя спикера",
     "namePlaceholder": "Введите имя спикера",
     "outputTrack": "Дорожка вывода",
@@ -222,7 +220,8 @@
       "none": "Нет",
       "fill": "Заливка",
       "outline": "Обводка"
-    }
+    },
+    "customColor": "Свой цвет"
   },
   "modelStatus": {
     "cached": "Загружена",
@@ -765,6 +764,16 @@
     "rerun": "Повторить",
     "reformatting": "Форматирование…",
     "reformatted": "Субтитры переформатированы",
-    "undo": "Отменить"
+    "undo": "Отменить",
+    "speakers": {
+      "cueCount_one": "{{count}} субтитр",
+      "cueCount_few": "{{count}} субтитра",
+      "cueCount_many": "{{count}} субтитров",
+      "cueCount_other": "{{count}} субтитра",
+      "showOnly": "Только этот спикер",
+      "showAll": "Все спикеры",
+      "only": "Только {{name}}",
+      "edit": "Изменить: {{name}}"
+    }
   }
 }

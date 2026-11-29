@@ -208,8 +208,6 @@
     }
   },
   "speakerEditor": {
-    "title": "Edit Speakers",
-    "description": "These are the speakers detected in the audio.",
     "name": "Speaker Name",
     "namePlaceholder": "Enter speaker name",
     "outputTrack": "Output Track",
@@ -218,7 +216,8 @@
       "none": "None",
       "fill": "Fill",
       "outline": "Outline"
-    }
+    },
+    "customColor": "Custom colour"
   },
   "modelStatus": {
     "cached": "Downloaded",
@@ -769,6 +768,14 @@
     "rerun": "Re-run",
     "reformatting": "Reformatting…",
     "reformatted": "Subtitles reformatted",
-    "undo": "Undo"
+    "undo": "Undo",
+    "speakers": {
+      "cueCount_one": "{{count}} subtitle",
+      "cueCount_other": "{{count}} subtitles",
+      "showOnly": "Show only this speaker",
+      "showAll": "Show all speakers",
+      "only": "{{name}} only",
+      "edit": "Edit {{name}}"
+    }
   }
 }

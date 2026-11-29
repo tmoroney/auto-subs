@@ -1,4 +1,6 @@
-import { WrapText } from "lucide-react";
+import { WrapText, X } from "lucide-react";
+import { SpeakerSwatch } from "@/components/speakers/speaker-editor";
+import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { FORMAT_SECTION_ID } from "@/components/format/format-section";
@@ -15,6 +17,12 @@ export function TranscriptStatusRow({
   matchCount,
 }: TranscriptStatusRowProps) {
   const { t } = useTranslation();
+  const { speakers } = useSubtitleDocument();
+  const speakerFilter = useWorkspaceStore((s) => s.speakerFilter);
+  const setSpeakerFilter = useWorkspaceStore((s) => s.setSpeakerFilter);
+  const filteredSpeaker = speakerFilter === null ? undefined : speakers[speakerFilter];
+  const filteredSpeakerName =
+    filteredSpeaker?.name || t("subtitles.speakerLabel", { number: (speakerFilter ?? 0) + 1 });
   // While searching, the count segment becomes the results readout.
   const countLabel =
     matchCount === null
@@ -29,6 +37,22 @@ export function TranscriptStatusRow({
     <div className="flex h-10 shrink-0 items-center gap-2 border-b pl-[18px] pr-2 text-xs">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <span className="shrink-0 text-muted-foreground">{countLabel}</span>
+        {filteredSpeaker && (
+          // The list is narrowed to one speaker; say so here, where the count
+          // is, and offer the way back to everyone.
+          <button
+            type="button"
+            onClick={() => setSpeakerFilter(null)}
+            aria-label={`${t("workspace.speakers.showAll")}: ${filteredSpeakerName}`}
+            className="flex min-w-0 items-center gap-1.5 rounded-full border bg-card py-0.5 pl-2 pr-1 hover:bg-muted"
+          >
+            <SpeakerSwatch speaker={filteredSpeaker} className="size-2" />
+            <span className="min-w-0 truncate">
+              {t("workspace.speakers.only", { name: filteredSpeakerName })}
+            </span>
+            <X className="size-3 shrink-0 text-muted-foreground" />
+          </button>
+        )}
       </div>
 
       {/* Formatting lives in the left pane, beside the subtitles it changes;

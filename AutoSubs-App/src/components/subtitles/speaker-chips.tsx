@@ -4,13 +4,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { SpeakerSettings } from "@/components/common/speaker-settings";
+import { SpeakerEditor, SpeakerSwatch } from "@/components/speakers/speaker-editor";
 import type { Speaker, Track } from "@/types";
 
 /**
  * Speakers as a wrapping row of chips rather than a stack of forms. Each chip
- * opens the same settings popover the speaker pills in the transcript list
- * use, so there is one way to edit a speaker regardless of where you click.
+ * opens the same editor the Speakers tab uses, so a speaker is edited the
+ * same way wherever it is reached.
  */
 export function SpeakerChips({
   speakers,
@@ -32,14 +32,7 @@ export function SpeakerChips({
               type="button"
               className="flex max-w-full items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-xs transition-colors hover:bg-muted/60"
             >
-              <span
-                className="size-2.5 shrink-0 rounded-full border"
-                style={{
-                  backgroundColor:
-                    speaker.style === "None" ? "transparent" : speaker.color,
-                  borderColor: speaker.color || "currentColor",
-                }}
-              />
+              <SpeakerSwatch speaker={speaker} />
               <span className="min-w-0 truncate">
                 {speaker.name || t("subtitles.unknownSpeaker")}
               </span>
@@ -47,12 +40,12 @@ export function SpeakerChips({
           </PopoverTrigger>
           <PopoverContent
             align="start"
-            className="w-[300px] p-3 pt-1.5"
+            className="w-[300px] p-3"
             onOpenAutoFocus={(e) => e.preventDefault()}
           >
-            <SpeakerSettings
+            <SpeakerEditor
               speaker={speaker}
-              onSpeakerChange={(updated) => onSpeakerChange(index, updated)}
+              onChange={(updated) => onSpeakerChange(index, updated)}
               tracks={tracks}
             />
           </PopoverContent>

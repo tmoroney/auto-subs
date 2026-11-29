@@ -7,6 +7,12 @@ import { create } from "zustand";
  */
 export type RightView = "source" | "running" | "document";
 
+export type LeftTab = "format" | "speakers";
+
+export function speakerRowId(speakerIndex: number) {
+  return `speaker:${speakerIndex}`;
+}
+
 /** Which pane is visible when the window is too narrow to show both. */
 export type NarrowPane = "left" | "right";
 
@@ -20,6 +26,10 @@ interface WorkspaceStore {
    * in place, one at a time, so the pane never turns into a wall of controls.
    */
   expandedRow: string | null;
+  /** What the left pane shows while a transcript is open. */
+  leftTab: LeftTab;
+  /** Show only this speaker's subtitles (an index into the speakers list). */
+  speakerFilter: number | null;
 
   /** Back to choosing what to transcribe. */
   showSource: () => void;
@@ -29,6 +39,10 @@ interface WorkspaceStore {
   showDocument: () => void;
   setIsNarrow: (isNarrow: boolean) => void;
   setNarrowPane: (pane: NarrowPane) => void;
+  setLeftTab: (tab: LeftTab) => void;
+  setSpeakerFilter: (speakerIndex: number | null) => void;
+  /** Open a speaker's settings in the left pane, e.g. from its dot in the list. */
+  revealSpeaker: (speakerIndex: number) => void;
   toggleRow: (row: string) => void;
   collapseRow: () => void;
 }
@@ -38,6 +52,8 @@ export const useWorkspaceStore = create<WorkspaceStore>((set) => ({
   isNarrow: false,
   narrowPane: "left",
   expandedRow: null,
+  leftTab: "format",
+  speakerFilter: null,
 
   showSource: () => set({ rightView: "source" }),
   // In the single-pane layout the run and its result live on the right, so
@@ -46,6 +62,10 @@ export const useWorkspaceStore = create<WorkspaceStore>((set) => ({
   showDocument: () => set({ rightView: "document", narrowPane: "right" }),
   setIsNarrow: (isNarrow) => set({ isNarrow }),
   setNarrowPane: (narrowPane) => set({ narrowPane }),
+  setLeftTab: (leftTab) => set({ leftTab, expandedRow: null }),
+  setSpeakerFilter: (speakerFilter) => set({ speakerFilter }),
+  revealSpeaker: (speakerIndex) =>
+    set({ leftTab: "speakers", expandedRow: speakerRowId(speakerIndex) }),
   toggleRow: (row) =>
     set((state) => ({ expandedRow: state.expandedRow === row ? null : row })),
   collapseRow: () => set({ expandedRow: null }),

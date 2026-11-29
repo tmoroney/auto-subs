@@ -206,15 +206,14 @@
     }
   },
   "speakerEditor": {
-    "title": "Modifier les intervenants",
-    "description": "Voici les intervenants détectés dans l’audio.",
     "name": "Nom",
     "namePlaceholder": "Saisir le nom de l’intervenant",
     "outputTrack": "Piste de sortie",
     "colors": {
       "fill": "Remplissage",
       "outline": "Contour"
-    }
+    },
+    "customColor": "Couleur perso"
   },
   "modelStatus": {
     "cached": "En cache",
@@ -749,6 +748,14 @@
     "rerun": "Relancer",
     "reformatting": "Mise en forme…",
     "reformatted": "Sous-titres remis en forme",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "speakers": {
+      "cueCount_one": "{{count}} sous-titre",
+      "cueCount_other": "{{count}} sous-titres",
+      "showOnly": "Afficher ce locuteur seul",
+      "showAll": "Afficher tous",
+      "only": "{{name}} seulement",
+      "edit": "Modifier {{name}}"
+    }
   }
 }

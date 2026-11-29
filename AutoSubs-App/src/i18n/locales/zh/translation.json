@@ -204,15 +204,14 @@
     }
   },
   "speakerEditor": {
-    "title": "编辑说话人",
-    "description": "这些是在音频中检测到的说话人。",
     "name": "姓名",
     "namePlaceholder": "输入说话人姓名",
     "outputTrack": "输出轨道",
     "colors": {
       "fill": "填充",
       "outline": "轮廓"
-    }
+    },
+    "customColor": "自定义颜色"
   },
   "modelStatus": {
     "cached": "已缓存",
@@ -747,6 +746,14 @@
     "rerun": "重新运行",
     "reformatting": "正在重新格式化…",
     "reformatted": "字幕已重新格式化",
-    "undo": "撤销"
+    "undo": "撤销",
+    "speakers": {
+      "cueCount_one": "{{count}} 条字幕",
+      "cueCount_other": "{{count}} 条字幕",
+      "showOnly": "仅显示此说话人",
+      "showAll": "显示所有说话人",
+      "only": "仅 {{name}}",
+      "edit": "编辑 {{name}}"
+    }
   }
 }

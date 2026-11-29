@@ -69,3 +69,23 @@ export function srtCueSpeakerLabel(
   if (!id || id === "?") return null;
   return resolveSpeakerLabel(id, speakers, idBase);
 }
+
+/**
+ * Which entry of the speakers list a cue's speaker id refers to. Ids are
+ * numbered from `idBase`; mixed or legacy transcripts fall back to the other
+ * numbering, then to the first speaker.
+ */
+export function speakerIndexOf(
+  speakerId: string | null | undefined,
+  speakerCount: number,
+  idBase: number,
+): number {
+  if (!speakerId) return 0;
+  const n = Number(speakerId);
+  if (!Number.isFinite(n)) return 0;
+  const index = n - idBase;
+  if (index >= 0 && index < speakerCount) return index;
+  if (n >= 0 && n < speakerCount) return n;
+  if (n - 1 >= 0 && n - 1 < speakerCount) return n - 1;
+  return 0;
+}

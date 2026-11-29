@@ -4,16 +4,17 @@ import { defaultRangeExtractor, useVirtualizer, type Range } from "@tanstack/rea
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
-import { ArrowDown, ArrowUp, Check, Plus, Trash2, X } from "lucide-react"
+import { ArrowDown, ArrowUp, Check, Pencil, Plus, Trash2, X } from "lucide-react"
 import { deleteCaptionAt, insertCaptionAfter } from "@/utils/subtitle-caption-ops"
 import { useTranslation } from "react-i18next"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { SpeakerSettings } from "@/components/common/speaker-settings"
+import { useWorkspaceStore } from "@/stores/workspace-store"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { CaptionTimingEditor } from "@/components/subtitles/caption-timing-editor"
 import { cn } from "@/lib/utils"
 import { retimeSubtitle } from "@/utils/caption-timing"
 import { nextSpeakerOption, reassignCaptionSpeaker } from "@/utils/speaker-reassign"
+import { speakerIdBase as speakerIdBaseOf, speakerIndexOf } from "@/utils/speaker-label"
 import { moveEdgeWord, type WordMoveDirection } from "@/utils/word-move"
 
 const ESTIMATED_SUBTITLE_ROW_HEIGHT = 48;
@@ -50,7 +51,10 @@ const SubtitleList = ({
 }: SubtitleListProps) => {
     const { t } = useTranslation();
     const shortcutModifier = navigator.platform.startsWith("Mac") ? "⌘" : "Ctrl";
-    const { subtitles, updateSubtitles, currentSubtitleDocumentFilename, subtitleLanguage, speakers, updateSpeakers, reformatGeneration } = useSubtitleDocument();
+    const { subtitles, updateSubtitles, currentSubtitleDocumentFilename, subtitleLanguage, speakers, reformatGeneration } = useSubtitleDocument();
+    const speakerFilter = useWorkspaceStore((s) => s.speakerFilter);
+    const revealSpeaker = useWorkspaceStore((s) => s.revealSpeaker);
+    const isNarrow = useWorkspaceStore((s) => s.isNarrow);
     const [uncontrolledSelectedIndex, setUncontrolledSelectedIndex] = useState<number | null>(null);
     const selectedIndex = controlledSelectedIndex ?? uncontrolledSelectedIndex;
 
@@ -104,34 +108,24 @@ const SubtitleList = ({
 
     // speaker_id can be either 0-based ("0", "1", ...) or 1-based ("1", "2", ...).
     // Detect base once per transcript so Speaker 1 doesn't get mislabeled as Speaker 2.
-    const speakerIdBase = useMemo(() => {
-        const hasZero = subtitles.some(s => {
-            const sid = s.speaker_id;
-            if (sid === undefined || sid === null) return false;
-            return String(sid) === "0";
-        });
-        return hasZero ? 0 : 1;
-    }, [subtitles]);
+    const speakerIdBase = useMemo(() => speakerIdBaseOf(subtitles), [subtitles]);
 
-    const getSpeakerIndex = useCallback((speakerId: string | undefined) => {
-        if (!speakerId) return 0;
-        const n = Number(speakerId);
-        if (!Number.isFinite(n)) return 0;
-
-        const idx = n - speakerIdBase;
-        if (idx >= 0 && idx < speakers.length) return idx;
-
-        // Fallbacks for safety if the transcript is mixed/legacy.
-        if (n >= 0 && n < speakers.length) return n;
-        if (n - 1 >= 0 && n - 1 < speakers.length) return n - 1;
-        return 0;
-    }, [speakerIdBase, speakers.length]);
+    const getSpeakerIndex = useCallback(
+        (speakerId: string | undefined) => speakerIndexOf(speakerId, speakers.length, speakerIdBase),
+        [speakerIdBase, speakers.length],
+    );
 
     const searchMatches = useMemo(() => {
         const query = searchQuery ?? "";
         return subtitles
             .map((subtitle, index) => ({ subtitle, index }))
             .filter(({ subtitle }) => {
+                if (
+                    speakerFilter !== null &&
+                    (!subtitle.speaker_id || getSpeakerIndex(subtitle.speaker_id) !== speakerFilter)
+                ) {
+                    return false;
+                }
                 if (!query.trim()) return true;
                 
                 // Check speaker name match
@@ -148,7 +142,7 @@ const SubtitleList = ({
                 
                 return matchesQuery(subtitle.text ?? "", query) || speakerMatch;
             });
-    }, [subtitles, searchQuery, matchesQuery, searchCaseSensitive, speakers, getSpeakerIndex]);
+    }, [subtitles, searchQuery, matchesQuery, searchCaseSensitive, speakers, getSpeakerIndex, speakerFilter]);
 
     // The row being edited stays visible during a search, so a caption that is
     // added, or edited until it no longer matches, keeps its editor.
@@ -468,7 +462,10 @@ const SubtitleList = ({
                 const isSelected = selectedIndex === index;
                 const speakerIndex = getSpeakerIndex(subtitle.speaker_id);
                 const rowSpeaker = subtitle.speaker_id ? speakers[speakerIndex] : undefined;
-                const rowSpeakerName = rowSpeaker?.name || t("subtitles.unknownSpeaker");
+                // Unnamed speakers read as "Speaker N", as in the Speakers tab.
+                const rowSpeakerName = rowSpeaker
+                    ? rowSpeaker.name || t("subtitles.speakerLabel", { number: speakerIndex + 1 })
+                    : t("subtitles.unknownSpeaker");
                 const actionClassName = cn(
                     "transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100",
                     !isSelected && "opacity-0",
@@ -494,6 +491,13 @@ const SubtitleList = ({
                                                     onOpenChange={(open) => {
                                                         setEditingSubtitleId(open ? subtitle.id : null);
                                                         setSpeakerFocusIndex(null);
+                                                        // The speaker's settings live in the left pane;
+                                                        // open them there, beside this cue. On a narrow
+                                                        // window that would hide the list, so the
+                                                        // popover offers it instead.
+                                                        if (open && !useWorkspaceStore.getState().isNarrow) {
+                                                            revealSpeaker(speakerIndex);
+                                                        }
                                                     }}
                                                 >
                                                     <PopoverTrigger asChild>
@@ -515,9 +519,11 @@ const SubtitleList = ({
                                                             />
                                                         </Button>
                                                     </PopoverTrigger>
-                                                    <PopoverContent align="end" className="relative bg-card" onClick={(e) => e.stopPropagation()}>
+                                                    {/* Opens over the subtitles, away from the left pane, where
+                                                        this speaker's settings have just been opened. */}
+                                                    <PopoverContent align="start" className="relative w-60 bg-card" onClick={(e) => e.stopPropagation()}>
                                                         <div>
-                                                            <div className="mb-3 space-y-1 border-b pb-3 pr-8">
+                                                            <div className={cn("space-y-1 pr-8", isNarrow && rowSpeaker && "mb-3 border-b pb-3")}>
                                                                 <p id={`assign-speaker-${subtitle.id}`} className="text-xs text-muted-foreground">{t("subtitles.changeSpeaker")}</p>
                                                                 <div
                                                                     role="listbox"
@@ -542,21 +548,33 @@ const SubtitleList = ({
                                                                                 }}
                                                                             >
                                                                                 <Check className={`size-3.5 shrink-0 ${selected ? "opacity-100" : "opacity-0"}`} />
-                                                                                <span className="truncate">{speaker.name || t("subtitles.unknownSpeaker")}</span>
+                                                                                <span className="truncate">{speaker.name || t("subtitles.speakerLabel", { number: speakerIndex + 1 })}</span>
                                                                             </button>
                                                                         );
                                                                     })}
                                                                 </div>
                                                             </div>
-                                                            {rowSpeaker && (
-                                                                    <SpeakerSettings
-                                                                        speaker={rowSpeaker}
-                                                                        onSpeakerChange={(updated) => {
-                                                                            const next = [...speakers];
-                                                                            next[speakerIndex] = updated;
-                                                                            updateSpeakers(next);
-                                                                        }}
-                                                                    />
+                                                            {/* On a wide window the speaker is already open
+                                                                in the left pane; on a narrow one it is hidden,
+                                                                so offer the way there. */}
+                                                            {rowSpeaker && isNarrow && (
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    className="h-8 w-full justify-start gap-2 px-2 text-xs"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        revealSpeaker(speakerIndex);
+                                                                        useWorkspaceStore.getState().setNarrowPane("left");
+                                                                        setEditingSubtitleId(null);
+                                                                    }}
+                                                                >
+                                                                    <Pencil className="size-3.5" />
+                                                                    <span className="truncate">
+                                                                        {t("workspace.speakers.edit", { name: rowSpeakerName })}
+                                                                    </span>
+                                                                </Button>
                                                             )}
                                                             <Button
                                                                 variant="ghost"

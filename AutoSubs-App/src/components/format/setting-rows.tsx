@@ -72,6 +72,7 @@ export function ExpandableRow({
   label,
   summary,
   trailing,
+  leading,
   children,
 }: {
   /** Stable key for the pane's single open row. */
@@ -81,17 +82,27 @@ export function ExpandableRow({
   summary?: React.ReactNode;
   /** A control that stays usable while closed, e.g. an on/off switch. */
   trailing?: React.ReactNode;
+  /** Shown before the label, e.g. a speaker's colour. */
+  leading?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const expanded = useWorkspaceStore((s) => s.expandedRow === id);
   const toggleRow = useWorkspaceStore((s) => s.toggleRow);
   const panelId = `setting-row-${id}`;
+  const rowRef = React.useRef<HTMLDivElement>(null);
+
+  // Rows can be opened from elsewhere (a speaker's dot in the subtitle list),
+  // so bring an opened row into view.
+  React.useEffect(() => {
+    if (expanded) rowRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [expanded]);
 
   return (
-    <div>
+    <div ref={rowRef} className="scroll-my-3">
       <div className="flex min-h-11 items-center gap-3 px-3 py-1.5">
-        <span className="min-w-0 shrink-0 text-sm">{label}</span>
+        {leading}
+        <span className={cn("min-w-0 text-sm", leading ? "truncate" : "shrink-0")}>{label}</span>
         <span className="min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">
           {!expanded && summary}
         </span>

@@ -490,11 +490,10 @@
       "fill": "채우기",
       "outline": "윤곽선"
     },
-    "description": "오디오에서 감지된 화자입니다.",
     "name": "이름",
     "namePlaceholder": "화자 이름 입력",
     "outputTrack": "출력 트랙",
-    "title": "화자 편집"
+    "customColor": "사용자 지정 색상"
   },
   "subtitles": {
     "addToTimeline": "타임라인으로 전송",
@@ -747,6 +746,14 @@
     "rerun": "다시 실행",
     "reformatting": "서식 다시 적용 중…",
     "reformatted": "자막 서식을 다시 적용함",
-    "undo": "실행 취소"
+    "undo": "실행 취소",
+    "speakers": {
+      "cueCount_one": "자막 {{count}}개",
+      "cueCount_other": "자막 {{count}}개",
+      "showOnly": "이 화자만 보기",
+      "showAll": "모든 화자 보기",
+      "only": "{{name}}만",
+      "edit": "{{name}} 편집"
+    }
   }
 }

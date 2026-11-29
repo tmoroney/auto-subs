@@ -490,11 +490,10 @@
       "fill": "塗りつぶし",
       "outline": "アウトライン"
     },
-    "description": "音声で検出された話者の一覧です。",
     "name": "名前",
     "namePlaceholder": "話者名を入力",
     "outputTrack": "出力トラック",
-    "title": "話者を編集"
+    "customColor": "カスタムカラー"
   },
   "subtitles": {
     "addToTimeline": "タイムラインに送信",
@@ -747,6 +746,14 @@
     "rerun": "再実行",
     "reformatting": "再フォーマット中…",
     "reformatted": "字幕を再フォーマットしました",
-    "undo": "元に戻す"
+    "undo": "元に戻す",
+    "speakers": {
+      "cueCount_one": "字幕 {{count}} 件",
+      "cueCount_other": "字幕 {{count}} 件",
+      "showOnly": "この話者のみ表示",
+      "showAll": "すべての話者を表示",
+      "only": "{{name}} のみ",
+      "edit": "{{name}} を編集"
+    }
   }
 }
