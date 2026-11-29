@@ -538,37 +538,43 @@
     touch-action: none;
 }
 
-/* UI SDK sets the fill's top and bottom inline, so the 3px inset comes from
-   the track the fill is placed in. */
+/* The fill's 3px inset comes from the track it is placed in. */
 .k-pill-slider [data-slot="slider-track"] {
     position: relative;
     top: 3px;
     height: calc(100% - 6px);
 }
 
-/* Corners 3px tighter than the bar's, so the inset stays even round them.
-   The fill glides to the pointer rather than snapping to it, and the handle
-   is drawn on the fill so it glides with it; the real thumb stays invisible
-   and only takes input. The fill sits above the preset dots and covers them. */
-.k-pill-slider [data-slot="slider-indicator"] {
+/* The fill is drawn by PillSlider (its width comes from --pill-fill, which
+   it animates), with corners 3px tighter than the bar's so the inset stays
+   even. The handle is drawn on the fill so it glides with it; UI SDK's thumb
+   stays invisible and only takes input. The fill covers the preset dots. */
+.k-pill-fill {
+    position: absolute;
     z-index: 1;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: calc(var(--pill-fill, 0) * 100%);
     box-sizing: content-box;
-    transition: width 220ms var(--draft-ease);
     margin-inline-start: -19px;
-    /* 19px undoes the margin; the other 16px is the gap past the handle. */
-    padding-inline-end: 35px;
+    /* 19px undoes the margin; the other 19px is the gap past the handle, which
+       equals the track's inset less the fill's, so the fill meets the bar's
+       end at the maximum just as it meets its start at the minimum. */
+    padding-inline-end: 38px;
     border-radius: 10px;
     background: hsl(var(--slab-raised));
     box-shadow:
         0 1px 2px rgb(0 0 0 / 0.1),
         0 0 0 1px rgb(0 0 0 / 0.03);
+    pointer-events: none;
 }
 
-.k-pill-slider [data-slot="slider-indicator"]::after {
+.k-pill-fill::after {
     content: "";
     position: absolute;
     top: 50%;
-    inset-inline-end: 15px;
+    inset-inline-end: 18px;
     width: 2px;
     height: 20px;
     border-radius: 2px;
@@ -576,12 +582,12 @@
     translate: 0 -50%;
 }
 
-.k-pill-slider:has([data-slot="slider-thumb"] :focus-visible) [data-slot="slider-indicator"] {
+.k-pill-slider:has([data-slot="slider-thumb"] :focus-visible) .k-pill-fill {
     outline: 2px solid hsl(var(--signal));
     outline-offset: 1px;
 }
 
-.dark .k-pill-slider [data-slot="slider-indicator"] {
+.dark .k-pill-fill {
     background: hsl(240 4% 22%);
     box-shadow: none;
 }
@@ -955,8 +961,7 @@
     .k-backdrop,
     .k-tooltip,
     .k-switch [data-slot="switch-thumb"],
-    .k-seg [data-slot="segmented-control-indicator"],
-    .k-pill-slider [data-slot="slider-indicator"] {
+    .k-seg [data-slot="segmented-control-indicator"] {
         transition: none;
     }
 }

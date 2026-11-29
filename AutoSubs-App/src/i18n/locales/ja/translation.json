@@ -737,9 +737,6 @@
       "choose": "エディターを選択"
     },
     "moreActions": "その他の操作",
-    "section": {
-      "transcription": "文字起こし"
-    },
     "rerun": "再実行",
     "reformatting": "再フォーマット中…",
     "reformatted": "字幕を再フォーマットしました",

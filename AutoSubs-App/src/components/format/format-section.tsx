@@ -72,14 +72,17 @@ function useSampleText(outputLanguage: string) {
   const updateSetting = useSettingsStore((s) => s.updateSetting);
   const fallback = t("format.sample.default");
 
-  const save = (text: string) => {
-    const { sampleTexts } = useSettingsStore.getState();
-    const next = { ...sampleTexts };
-    const trimmed = text.trim();
-    if (trimmed && trimmed !== fallback) next[outputLanguage] = trimmed;
-    else delete next[outputLanguage];
-    updateSetting("sampleTexts", next);
-  };
+  const save = React.useCallback(
+    (text: string) => {
+      const { sampleTexts } = useSettingsStore.getState();
+      const next = { ...sampleTexts };
+      const trimmed = text.trim();
+      if (trimmed && trimmed !== fallback) next[outputLanguage] = trimmed;
+      else delete next[outputLanguage];
+      updateSetting("sampleTexts", next);
+    },
+    [fallback, outputLanguage, updateSetting],
+  );
 
   return { text: saved ?? fallback, isCustom: saved !== undefined, save, reset: () => save("") };
 }
@@ -162,9 +165,6 @@ export function FormatSection() {
   const cues = useFormattedSample(sample.text, outputLanguage);
   const censorOpen = useWorkspaceStore((s) => s.expandedRow === CENSOR_ROW);
   const toggleRow = useWorkspaceStore((s) => s.toggleRow);
-  // The slider's value while dragging; settings change once on release, so an
-  // open transcript isn't reformatted on every step.
-  const [dragChars, setDragChars] = React.useState<number | null>(null);
 
   // Keep an unusual saved line count selectable rather than silently changing it.
   const lineCounts = LINE_COUNTS.includes(maxLinesPerSubtitle)
@@ -188,17 +188,15 @@ export function FormatSection() {
           ? clampChars(customMaxWordsPerLine * 6)
           : clampChars(customMaxCharsPerLine)
         : limits[textDensity];
-  const shownChars = dragChars ?? storedChars;
   const densityLabel = (chars: number) => {
     if (chars <= SINGLE_WORD) return t("actionBar.format.textDensity.single");
-    if (dragChars === null && textDensity === "custom" && customDensityUnit === "words")
+    if (chars === storedChars && textDensity === "custom" && customDensityUnit === "words")
       return t("actionBar.density.wordsShort", { count: customMaxWordsPerLine });
     const preset = presetAt(chars);
     const count = t("actionBar.density.charsShort", { count: preset ? limits[preset] : chars });
     return preset ? `${t(`actionBar.format.textDensity.${preset}`)} · ${count}` : count;
   };
   const commitDensity = (chars: number) => {
-    setDragChars(null);
     if (chars <= SINGLE_WORD) return updateSetting("textDensity", "single");
     const preset = presetAt(chars);
     if (preset) return updateSetting("textDensity", preset);
@@ -231,8 +229,8 @@ export function FormatSection() {
       <Divider />
 
       <div className="flex flex-col gap-6 px-5 pb-5 pt-5">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-4">
-          <div className="flex flex-col gap-2.5">
+        <div className="grid grid-cols-2 gap-4">
+          <div className="flex min-w-0 flex-col gap-2.5">
             <Label>{t("actionBar.format.lineCountTitle")}</Label>
             <Segmented
               aria-label={t("actionBar.format.lineCountTitle")}
@@ -261,24 +259,16 @@ export function FormatSection() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2.5">
-          <div className="flex items-center justify-between gap-3">
-            <Label>{t("actionBar.format.textDensityTitle")}</Label>
-            <Label strong className="truncate">
-              {densityLabel(shownChars)}
-            </Label>
-          </div>
-          <PillSlider
-            aria-label={t("actionBar.format.textDensityTitle")}
-            value={shownChars}
-            onValueChange={setDragChars}
-            onValueCommit={commitDensity}
-            min={SINGLE_WORD}
-            max={MAX_CHARS}
-            marks={PRESETS.map((p) => limits[p])}
-            format={densityLabel}
-          />
-        </div>
+        <PillSlider
+          label={t("actionBar.format.textDensityTitle")}
+          aria-label={t("actionBar.format.textDensityTitle")}
+          value={storedChars}
+          onValueCommit={commitDensity}
+          min={SINGLE_WORD}
+          max={MAX_CHARS}
+          marks={PRESETS.map((p) => limits[p])}
+          valueText={densityLabel}
+        />
 
         <div className="flex flex-wrap items-center gap-1.5">
           <Chip
@@ -316,9 +306,10 @@ export function FormatSection() {
 
 /**
  * The first formatted cue, large and centred. Clicking it swaps in the raw
- * sample text to edit; leaving the field saves it for this language.
+ * sample text to edit; leaving the field saves it for this language. Memoised
+ * so dragging the density slider doesn't re-render it at every step.
  */
-function SamplePreview({
+const SamplePreview = React.memo(function SamplePreview({
   text,
   cues,
   lineCount,
@@ -399,4 +390,4 @@ function SamplePreview({
       </span>
     </div>
   );
-}
+});

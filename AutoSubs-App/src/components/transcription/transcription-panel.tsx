@@ -12,7 +12,7 @@ import { languages } from "@/lib/languages";
 import { modelLabel } from "@/lib/models";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore, type LeftTab } from "@/stores/workspace-store";
-import { Label, PillButton, Segmented, Slab } from "@/components/kit";
+import { PillButton, Segmented, Slab } from "@/components/kit";
 import { SpeakersSection } from "@/components/speakers/speakers-section";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { ModelsPage } from "@/components/models/models-page";
@@ -298,7 +298,6 @@ function TranscriptionSummary() {
 
   return (
     <section className="flex shrink-0 flex-col gap-2">
-      <Label className="px-1">{t("workspace.section.transcription")}</Label>
       <Slab className="flex min-h-11 items-center gap-3 rounded-[20px] py-1.5 pl-4 pr-2">
         <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
           {parts.join(" · ")}

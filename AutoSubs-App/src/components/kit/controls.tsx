@@ -5,7 +5,7 @@ import {
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control"
 import { Switch as SdkSwitch, SwitchThumb } from "@ui-sdk/react/switch"
-import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "@ui-sdk/react/slider"
+import { Slider, SliderControl, SliderThumb, SliderTrack } from "@ui-sdk/react/slider"
 import { Meter } from "@ui-sdk/react/meter"
 import { cn } from "@/lib/utils"
 
@@ -158,35 +158,78 @@ function TickSlider({
 /* ---------- Pill slider ---------- */
 
 interface PillSliderProps {
+  /** The saved value. While dragging, the slider shows its own live value. */
   value: number
-  onValueChange: (value: number) => void
-  onValueCommit?: (value: number) => void
+  /** Runs once per change: when a drag ends, or per key press. */
+  onValueCommit: (value: number) => void
   min?: number
   max?: number
   step?: number
-  /** Values marked with a dot on the empty part of the track, like presets. */
+  /** Values marked with a dot on the bar, like presets. The fill covers them. */
   marks?: number[]
-  format?: (value: number) => string
+  /** Shown above the bar on the left. */
+  label?: React.ReactNode
+  /** The value as text, shown above the bar on the right and read by screen readers. */
+  valueText?: (value: number) => string
   disabled?: boolean
   "aria-label"?: string
   className?: string
 }
 
-/** A slider drawn as a pill: a raised fill up to a dark handle, with dots at presets. */
+/** Time constant of the fill's glide; it settles in about 220ms. */
+const GLIDE_MS = 70
+
+/**
+ * A slider drawn as a bar with a raised fill up to a handle. The live value
+ * during a drag stays inside this component, so a drag re-renders nothing
+ * else, and the fill glides frame by frame (written straight to the DOM)
+ * rather than through a CSS transition that restarts on every pointer event.
+ */
 function PillSlider({
   value,
-  onValueChange,
   onValueCommit,
   min = 0,
   max = 100,
   step = 1,
   marks = [],
-  format,
+  label,
+  valueText,
   disabled,
   "aria-label": ariaLabel,
   className,
 }: PillSliderProps) {
   const range = max - min || 1
+  const [live, setLive] = React.useState<number | null>(null)
+  const shown = live ?? value
+  const fillRef = React.useRef<HTMLSpanElement>(null)
+  const position = React.useRef<number | null>(null)
+  const frame = React.useRef(0)
+  const target = (shown - min) / range
+
+  React.useLayoutEffect(() => {
+    const el = fillRef.current
+    if (!el) return
+    const apply = (p: number) => el.style.setProperty("--pill-fill", String(p))
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (position.current === null || reduced) {
+      position.current = target
+      apply(target)
+      return
+    }
+    let last = performance.now()
+    const tick = (now: number) => {
+      const from = position.current ?? target
+      const next = from + (target - from) * (1 - Math.exp(-(now - last) / GLIDE_MS))
+      last = now
+      position.current = Math.abs(target - next) < 0.0005 ? target : next
+      apply(position.current)
+      if (position.current !== target) frame.current = requestAnimationFrame(tick)
+    }
+    cancelAnimationFrame(frame.current)
+    frame.current = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame.current)
+  }, [target])
+
   // One commit per drag, on pointer release. WebKit reports the hidden range
   // input's change on every step of a drag, which would commit (and so
   // reformat) at each step; commits that arrive mid-drag are dropped.
@@ -195,13 +238,18 @@ function PillSlider({
   const commitRef = React.useRef(onValueCommit)
   commitRef.current = onValueCommit
 
+  const commit = (next: number) => {
+    setLive(null)
+    if (next !== value) commitRef.current(next)
+  }
+
   const startDrag = () => {
-    if (!commitRef.current) return
     dragging.current = true
+    latest.current = shown
     const end = () => {
       window.removeEventListener("pointerup", end, true)
       window.removeEventListener("pointercancel", end, true)
-      commitRef.current?.(latest.current)
+      commit(latest.current)
       // The slider's own commit for this release lands after this handler;
       // stay "dragging" until it has been dropped.
       window.setTimeout(() => {
@@ -213,43 +261,51 @@ function PillSlider({
   }
 
   return (
-    <Slider
-      value={value}
-      onValueChange={(next) => {
-        latest.current = next as number
-        onValueChange(next as number)
-      }}
-      onValueCommit={
-        onValueCommit
-          ? (next) => {
-              if (!dragging.current) onValueCommit(next as number)
-            }
-          : undefined
-      }
-      onPointerDownCapture={startDrag}
-      min={min}
-      max={max}
-      step={step}
-      disabled={disabled}
-      format={format}
-      className={cn("k-pill-slider", className)}
-      data-disabled={disabled || undefined}
-    >
-      <SliderControl>
-        <SliderTrack>
-          <SliderIndicator />
-          {marks.map((mark) => (
-            <span
-              key={mark}
-              aria-hidden="true"
-              className="k-pill-mark"
-              style={{ left: `${((mark - min) / range) * 100}%` }}
-            />
-          ))}
-          <SliderThumb aria-label={ariaLabel} />
-        </SliderTrack>
-      </SliderControl>
-    </Slider>
+    <div className={cn("flex flex-col gap-2.5", className)}>
+      {(label || valueText) && (
+        <div className="flex items-center justify-between gap-3">
+          <span className="k-label">{label}</span>
+          {valueText && (
+            <span className="k-label truncate" data-strong="" aria-hidden="true">
+              {valueText(shown)}
+            </span>
+          )}
+        </div>
+      )}
+      <Slider
+        value={shown}
+        onValueChange={(next) => {
+          latest.current = next as number
+          setLive(next as number)
+        }}
+        onValueCommit={(next) => {
+          if (!dragging.current) commit(next as number)
+        }}
+        onPointerDownCapture={startDrag}
+        min={min}
+        max={max}
+        step={step}
+        disabled={disabled}
+        format={valueText}
+        className="k-pill-slider"
+        data-disabled={disabled || undefined}
+      >
+        <SliderControl>
+          <SliderTrack>
+            {marks.map((mark) => (
+              <span
+                key={mark}
+                aria-hidden="true"
+                className="k-pill-mark"
+                style={{ left: `${((mark - min) / range) * 100}%` }}
+              />
+            ))}
+            <span ref={fillRef} aria-hidden="true" className="k-pill-fill" />
+            <SliderThumb aria-label={ariaLabel} />
+          </SliderTrack>
+        </SliderControl>
+      </Slider>
+    </div>
   )
 }
 
