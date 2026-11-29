@@ -541,6 +541,7 @@
       "deleteCaption": "删除",
       "deleteCaptionTitle": "删除字幕，文字并入相邻字幕"
     },
+    "changeSpeaker": "更改说话人",
     "timing": {
       "edit": "编辑时间",
       "start": "开始",

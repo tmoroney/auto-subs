@@ -561,6 +561,7 @@
       "deleteCaption": "Delete",
       "deleteCaptionTitle": "Delete caption, its text joins the nearest one"
     },
+    "changeSpeaker": "Change speaker",
     "timing": {
       "edit": "Edit timing",
       "start": "Start",

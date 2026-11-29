@@ -551,6 +551,7 @@
       "deleteCaption": "Удалить",
       "deleteCaptionTitle": "Удалить субтитр, текст перейдёт в соседний"
     },
+    "changeSpeaker": "Сменить говорящего",
     "timing": {
       "edit": "Изменить тайминг",
       "start": "Начало",

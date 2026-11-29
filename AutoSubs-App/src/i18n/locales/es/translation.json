@@ -541,6 +541,7 @@
       "deleteCaption": "Eliminar",
       "deleteCaptionTitle": "Elimina el subtítulo y une su texto al vecino"
     },
+    "changeSpeaker": "Cambiar locutor",
     "timing": {
       "edit": "Editar tiempos",
       "start": "Inicio",

@@ -541,6 +541,7 @@
       "deleteCaption": "Löschen",
       "deleteCaptionTitle": "Untertitel löschen, Text wandert zum Nachbarn"
     },
+    "changeSpeaker": "Sprecher ändern",
     "timing": {
       "edit": "Timing bearbeiten",
       "start": "Start",

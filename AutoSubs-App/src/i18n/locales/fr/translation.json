@@ -541,6 +541,7 @@
       "deleteCaption": "Supprimer",
       "deleteCaptionTitle": "Supprime le sous-titre, son texte rejoint le voisin"
     },
+    "changeSpeaker": "Changer le locuteur",
     "timing": {
       "edit": "Modifier le minutage",
       "start": "Début",
