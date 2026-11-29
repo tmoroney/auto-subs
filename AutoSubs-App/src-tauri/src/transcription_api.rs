@@ -10,9 +10,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 use tauri::{AppHandle, Emitter, Manager, Runtime, command};
+use transcription_engine::formatting::process_segments_until;
 use transcription_engine::{
     Callbacks, CensorStyle, ContentFormatting, DiarizeBackend, Engine, EngineConfig, LabeledProgressFn, PostProcessConfig, ProgressType, SegmentStage,
-    Segment as WDSegment, TextCase, TextDensity, TranscribeOptions, process_segments,
+    Segment as WDSegment, TextCase, TextDensity, TranscribeOptions, TranscribeOutput,
 };
 
 // Frontend-compatible progress data type
@@ -212,6 +213,8 @@ pub struct EnsureModelsRequest {
     pub enable_forced_alignment: Option<bool>,
     pub max_speakers: Option<usize>,
     pub diarize_backend: Option<String>,
+    /// Path of an imported Whisper model file, used in place of a download.
+    pub asr_model_path: Option<String>,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -235,6 +238,7 @@ pub async fn ensure_models<R: Runtime>(
     let cache_dir = get_cache_dir(app.clone()).map_err(|e| format!("Failed to get cache directory: {e}"))?;
     let engine = Engine::new(EngineConfig {
         cache_dir,
+        asr_model_path: request.asr_model_path,
         ..Default::default()
     });
 
@@ -271,7 +275,7 @@ pub async fn ensure_models<R: Runtime>(
     let cfg = engine
         .prepare_models(&options, Some(&progress), Some(&is_cancelled))
         .await
-        .map_err(|e| format!("Failed to prepare models: {e}"))?;
+        .map_err(|e| format!("Failed to prepare models: {e:#}"))?;
 
     Ok(EnsureModelsResponse {
         asr_model_path: cfg.asr_model_path.ok_or_else(|| "ASR model path missing".to_string())?,
@@ -434,10 +438,13 @@ pub async fn transcribe_audio<R: Runtime>(
         }
 
         if let Some(prompt) = options.custom_prompt.as_deref().map(str::trim).filter(|prompt| !prompt.is_empty()) {
-            transcribe_options
+            let advanced = transcribe_options
                 .advanced
-                .get_or_insert_with(Default::default)
-                .init_prompt = Some(prompt.to_string());
+                .get_or_insert_with(Default::default);
+            // Whisper consumes the prompt verbatim as its initial prompt; the
+            // ONNX engines instead boost the comma/newline-separated phrases.
+            advanced.init_prompt = Some(prompt.to_string());
+            advanced.keywords = Some(transcription_engine::keyword_boost::parse_keywords(prompt));
         }
 
         // Note: GPU is handled internally by the crate based on platform
@@ -525,7 +532,14 @@ pub async fn transcribe_audio<R: Runtime>(
         // `raw_segments` preserves the engine's pre-formatting word data (used as
         // `originalSegments` for reformatting). `segments` are fully formatted for display.
         tracing::info!("transcription pipeline started");
-        let (raw_segments, segments, output_language) = engine
+        let TranscribeOutput {
+            segments: raw_segments,
+            formatted_segments: segments,
+            language: output_language,
+            media_end,
+            translation_error,
+        } = futures_util::FutureExt::catch_unwind(
+            std::panic::AssertUnwindSafe(engine
             .transcribe_audio(
                 &audio_path.to_string_lossy(),
                 transcribe_options,
@@ -535,8 +549,20 @@ pub async fn transcribe_audio<R: Runtime>(
                 options.custom_max_words_per_line, // custom_max_words_per_line
                 Some(content_formatting),
                 Some(callbacks),
-            )
-            .await
+            )),
+        )
+        .await
+        .unwrap_or_else(|payload| {
+            // A panic inside the pipeline must reach the UI as an error,
+            // otherwise the frontend waits forever.
+            let msg = payload
+                .downcast_ref::<&str>()
+                .map(|s| s.to_string())
+                .or_else(|| payload.downcast_ref::<String>().cloned())
+                .unwrap_or_else(|| "unknown panic".to_string());
+            tracing::error!("transcription panicked: {}", msg);
+            Err(eyre::eyre!("internal error (panic): {}", msg))
+        })
             .map_err(|e| {
                 // Check if this was a cancellation error
                 if let Ok(should_cancel) = SHOULD_CANCEL.lock() {
@@ -596,9 +622,11 @@ pub async fn transcribe_audio<R: Runtime>(
         Ok::<Transcript, String>(Transcript {
             processing_time_sec: 0, // Will be set below
             language: output_language,
+            media_end: Some(media_end + options.offset.unwrap_or(0.0)),
             segments,
             original_segments: app_raw_segments,
             speakers,
+            translation_error,
         })
     }
     .await;
@@ -785,6 +813,7 @@ fn aggregate_speakers_from_segments(segments: &[Segment]) -> (Vec<Speaker>, Vec<
 #[serde(rename_all = "camelCase")]
 pub struct FrontendFormattingOptions {
     pub language: Option<String>,
+    pub media_end: Option<f64>,
     pub max_lines: Option<usize>,
     pub text_density: Option<String>,
     pub custom_max_chars_per_line: Option<usize>,
@@ -874,7 +903,8 @@ pub async fn reformat_subtitles(
     config.censor_style = options.censor_style.unwrap_or_default();
 
     // Run the formatting engine
-    let formatted = process_segments(&engine_segments, &config);
+    let media_end = options.media_end.filter(|end| end.is_finite()).unwrap_or(f64::INFINITY);
+    let formatted = process_segments_until(&engine_segments, &config, media_end);
 
     // Convert back to app segments
     let result: Vec<Segment> = formatted
