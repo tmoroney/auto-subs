@@ -86,6 +86,35 @@ export function preserveSubtitleEdits(
     }
     const aligned = sourceWords.length === flat;
 
+    // Older transcripts can store words differently from how the captions show
+    // them, so the counts differ. An unedited caption still spells the same
+    // characters as its source words, so match captions to source words by
+    // text, from both ends up to the first edited caption. Time cannot be used
+    // for these, since the caption may have been retimed.
+    const textOwner: number[] = sourceWords.map(() => -1);
+    if (!aligned) {
+        const chars = (text: string) => text.replace(/\s+/g, '');
+        const claim = (entries: typeof displayCues, step: 1 | -1, limit: number) => {
+            let index = step > 0 ? 0 : sourceWords.length - 1;
+            for (const entry of entries) {
+                if (entry.changed) break;
+                const need = chars(entry.tokens.join(''));
+                const first = index;
+                let got = '';
+                while (got.length < need.length && (step > 0 ? index < limit : index > limit)) {
+                    const word = chars(sourceWords[index].word.word);
+                    got = step > 0 ? got + word : word + got;
+                    index += step;
+                }
+                if (got !== need) return first;
+                for (let claimed = first; claimed !== index; claimed += step) textOwner[claimed] = entry.cueIndex;
+            }
+            return index;
+        };
+        const head = claim(displayCues, 1, sourceWords.length);
+        claim([...displayCues].reverse(), -1, head - 1);
+    }
+
     // A caption retimed by hand carries word timings the formatter would not
     // produce from the source. The formatter only clamps word ends to a
     // caption end it cut short at the next caption's start. Retimed timings
@@ -110,6 +139,37 @@ export function preserveSubtitleEdits(
                 sourceWords[entry.from + offset] = { ...source, word: { ...source.word, start: word.start, end: word.end } };
             });
         }
+    } else {
+        // Without a word-for-word match, move the caption's source words onto
+        // its new range, keeping their spacing relative to each other.
+        for (const entry of displayCues) {
+            const owned = sourceWords.map((_, index) => index).filter(index => textOwner[index] === entry.cueIndex);
+            if (!owned.length || !entry.words.length) continue;
+            const cueEnd = Number(entry.cue.end);
+            const nextStart = Number(displayed[entry.cueIndex + 1]?.start);
+            const clampTo = Math.abs(cueEnd - nextStart) <= 0.001 ? cueEnd : Infinity;
+            const from = Number(sourceWords[owned[0]].word.start);
+            const to = Math.max(from, Math.min(Number(sourceWords[owned[owned.length - 1]].word.end), clampTo));
+            const start = Number(entry.words[0].start);
+            const end = Number(entry.words[entry.words.length - 1].end);
+            // A retime moves the caption and its words together. Older formatters
+            // let a word overrun its caption, or held a caption past its last
+            // word, and neither of those alone is an edit.
+            const differs = (a: number, b: number) => Math.abs(a - from) > 0.001 || Math.abs(b - to) > 0.001;
+            if (!differs(start, end) || !differs(Number(entry.cue.start), cueEnd)) continue;
+            retimed = true;
+            const place = (time: number) => start + (Math.min(Math.max(time, from), to) - from) * (end - start) / (to - from);
+            owned.forEach((index, offset) => {
+                const word = sourceWords[index].word;
+                const span = to > from
+                    ? { start: place(Number(word.start)), end: place(Number(word.end)) }
+                    : {
+                        start: start + (end - start) * offset / owned.length,
+                        end: start + (end - start) * (offset + 1) / owned.length,
+                    };
+                sourceWords[index] = { ...sourceWords[index], word: { ...word, ...span } };
+            });
+        }
     }
 
     const cueStart = (entry: typeof displayCues[number]) =>
@@ -121,12 +181,15 @@ export function preserveSubtitleEdits(
     // runs past a caption, one that starts early, and an overlap in either
     // direction, so a caption edit cannot take a neighbor's word or leave its own.
     const bounds = displayCues.map(entry => ({ from: cueStart(entry), to: cueEnd(entry) }));
-    const owner = aligned ? [] : sourceWords.map(entry => {
+    const matchedCues = new Set(textOwner.filter(cueIndex => cueIndex >= 0));
+    const owner = aligned ? [] : sourceWords.map((entry, wordIndex) => {
+        if (textOwner[wordIndex] >= 0) return textOwner[wordIndex];
         const start = Number(entry.word.start);
         const end = Number(entry.word.end);
         let best = -1;
         let bestOverlap = 0;
         bounds.forEach((bound, index) => {
+            if (matchedCues.has(index)) return;
             const overlap = Math.min(end, bound.to) - Math.max(start, bound.from);
             const better = overlap > bestOverlap + 0.0001;
             const tied = overlap > 0.0001 && Math.abs(overlap - bestOverlap) <= 0.0001 && index > best;

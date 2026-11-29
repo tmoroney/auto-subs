@@ -115,3 +115,28 @@ test("a timing-only edit keeps source words that hold punctuation", () => {
   assert.deepEqual(kept.segments.map(segment => segment.words.map(word => [word.word, word.start, word.end])),
     [[["你好，", 0, 1]], [["世界。", 1.5, 3]]]);
 });
+
+test("Reformat keeps a retime when an older transcript stored words differently", () => {
+  const source = [cue(0, [["a", 0, 1], ["b", 1, 2]]), cue(1, [["c d", 3, 5]])];
+  const displayed = [source[0], cue(1, [["c", 3, 4], ["d", 4, 5]])];
+  assert.equal(preserveSubtitleEdits(source, displayed).changed, false);
+
+  const kept = preserveSubtitleEdits(source, retimed(displayed, 1, 4, 6));
+  assert.equal(kept.changed, true);
+  assert.deepEqual(
+    kept.segments.map(segment => segment.words.map(word => [word.word.trim(), word.start, word.end])),
+    [[["a", 0, 1], ["b", 1, 2]], [["c d", 4, 6]]],
+  );
+});
+
+test("an older transcript keeps a speaker change on a caption moved clear of its old times", () => {
+  const source = [cue(0, [["a", 0, 1], ["b", 1, 2]]), cue(1, [["c d", 3, 5]])];
+  const displayed = [source[0], cue(1, [["c", 3, 4], ["d", 4, 5]])];
+  const moved = retimed(displayed, 1, 10, 12);
+  moved[1] = { ...moved[1], speaker_id: "2" };
+  const kept = preserveSubtitleEdits(source, moved);
+  assert.deepEqual(
+    kept.segments.map(segment => [segment.speaker_id, segment.text, segment.start, segment.end]),
+    [["1", "a b", 0, 2], ["2", "c d", 10, 12]],
+  );
+});
