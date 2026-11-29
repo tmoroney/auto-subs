@@ -1,0 +1,259 @@
+import * as React from "react"
+import { Globe, AudioLines, Users, BookText, SlidersHorizontal, Settings, History, RotateCcw, Pencil, Plus, ArrowRight, MoreHorizontal } from "lucide-react"
+import {
+  Chip,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+  Divider,
+  IconButton,
+  Label,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  PillButton,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Readout,
+  Row,
+  Rows,
+  Segmented,
+  Select,
+  Slab,
+  Switch,
+  TickMeter,
+  TickSlider,
+} from "@/components/kit"
+
+const DENSITY_MARKS = [4, 12, 20]
+const DENSITY_NAMES: Record<number, string> = { 4: "Compact", 12: "Standard", 20: "Relaxed" }
+
+function snap(value: number) {
+  return DENSITY_MARKS.reduce((a, b) => (Math.abs(b - value) < Math.abs(a - value) ? b : a))
+}
+
+/** Dev-only gallery of the kit, opened with `#kit`. Not shipped in builds. */
+function KitPreview() {
+  const [dark, setDark] = React.useState(false)
+  const [lines, setLines] = React.useState<"1" | "2">("2")
+  const [textCase, setTextCase] = React.useState<"normal" | "upper" | "lower">("normal")
+  const [density, setDensity] = React.useState(12)
+  const [speakers, setSpeakers] = React.useState(true)
+
+  React.useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark)
+  }, [dark])
+
+  return (
+    <div className="min-h-screen bg-background p-8 text-foreground">
+      <div className="mx-auto flex max-w-[960px] flex-col gap-6">
+        <div className="flex items-end justify-between">
+          <div className="flex flex-col gap-1">
+            <Label>AutoSubs kit</Label>
+            <Readout size={40}>Soft hardware</Readout>
+          </div>
+          <div className="flex items-center gap-3">
+            <Label>Dark</Label>
+            <Switch checked={dark} onCheckedChange={setDark} aria-label="Dark mode" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {/* Caption card */}
+          <Slab className="flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-5 pt-4">
+              <Label dot="signal">Caption preview</Label>
+              <IconButton label="Restore sample text" size="sm">
+                <RotateCcw size={14} aria-hidden="true" />
+              </IconButton>
+            </div>
+            <div className="flex h-[180px] items-center justify-center px-8 text-center">
+              <span
+                className="text-[28px] font-medium leading-tight tracking-tight"
+                style={{ textTransform: textCase === "upper" ? "uppercase" : textCase === "lower" ? "lowercase" : "none", maxWidth: lines === "1" ? "100%" : 300 }}
+              >
+                Every word, right on time.
+              </span>
+            </div>
+            <Divider />
+            <div className="flex flex-col gap-5 p-5">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-2">
+                  <Label>Lines</Label>
+                  <Segmented
+                    aria-label="Lines"
+                    value={lines}
+                    onValueChange={setLines}
+                    options={[
+                      { value: "1", label: "1 line" },
+                      { value: "2", label: "2 lines" },
+                    ]}
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label>Case</Label>
+                  <Segmented
+                    aria-label="Case"
+                    value={textCase}
+                    onValueChange={setTextCase}
+                    options={[
+                      { value: "normal", label: "Aa", "aria-label": "Normal case" },
+                      { value: "upper", label: "AA", "aria-label": "Upper case" },
+                      { value: "lower", label: "aa", "aria-label": "Lower case" },
+                    ]}
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <div className="flex justify-between">
+                  <Label>Text density</Label>
+                  <Label strong>{DENSITY_NAMES[density]}</Label>
+                </div>
+                <TickSlider
+                  aria-label="Text density"
+                  value={density}
+                  onValueChange={setDensity}
+                  onValueCommit={(v) => setDensity(snap(v))}
+                  min={0}
+                  max={24}
+                  marks={DENSITY_MARKS}
+                  format={(v) => DENSITY_NAMES[snap(v)]}
+                />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Chip>No punctuation</Chip>
+                <Chip defaultPressed>Censor words</Chip>
+                <IconButton label="Edit censored words" size="sm">
+                  <Pencil size={13} aria-hidden="true" />
+                </IconButton>
+              </div>
+            </div>
+          </Slab>
+
+          {/* Rows */}
+          <div className="flex flex-col gap-6">
+            <Slab>
+              <Rows>
+                <Row icon={<Globe size={18} />} label="Language" value="English" onClick={() => {}} />
+                <Row icon={<AudioLines size={18} />} label="Model" description="Fast and accurate for English" value="Parakeet" onClick={() => {}} />
+                <Row
+                  icon={<Users size={18} />}
+                  label="Speaker labels"
+                  value={speakers ? "Auto" : "Off"}
+                  mutedValue
+                  trailing={<Switch checked={speakers} onCheckedChange={setSpeakers} aria-label="Speaker labels" />}
+                />
+                <Row icon={<BookText size={18} />} label="Vocabulary" value="Off" mutedValue onClick={() => {}} />
+                <Row icon={<SlidersHorizontal size={18} />} label="Advanced" onClick={() => {}} />
+              </Rows>
+            </Slab>
+
+            <Slab tone="ink" className="flex flex-col gap-4 p-5">
+              <div className="flex justify-between">
+                <Label dot="signal">In use</Label>
+                <Label>700 MB · 2 GB RAM</Label>
+              </div>
+              <Readout size={40}>Parakeet</Readout>
+              <div className="flex gap-8">
+                <div className="flex flex-col gap-2">
+                  <Label>Accuracy</Label>
+                  <TickMeter value={5} size="lg" aria-label="Accuracy" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label>Speed</Label>
+                  <TickMeter value={4.5} size="lg" aria-label="Speed" />
+                </div>
+              </div>
+            </Slab>
+          </div>
+        </div>
+
+        {/* Buttons and popups */}
+        <Slab className="flex flex-col gap-5 p-5">
+          <Label>Buttons and popups</Label>
+          <div className="flex flex-wrap items-center gap-3">
+            <PillButton variant="action" size="lg">
+              Generate subtitles
+              <ArrowRight size={16} aria-hidden="true" />
+            </PillButton>
+            <PillButton variant="ink">Ink</PillButton>
+            <PillButton variant="outline" mono>
+              <Plus size={13} aria-hidden="true" />
+              Add files
+            </PillButton>
+            <PillButton variant="ghost">Ghost</PillButton>
+            <PillButton variant="link">
+              <RotateCcw size={14} aria-hidden="true" />
+              Run again
+            </PillButton>
+            <IconButton label="Settings">
+              <Settings size={16} aria-hidden="true" />
+            </IconButton>
+            <IconButton label="History">
+              <History size={16} aria-hidden="true" />
+            </IconButton>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Segmented
+              aria-label="Source"
+              defaultValue="file"
+              options={[
+                { value: "timeline", label: "Timeline" },
+                { value: "file", label: "File" },
+              ]}
+            />
+            <Select
+              aria-label="Text case"
+              defaultValue="normal"
+              options={[
+                { value: "normal", label: "Normal" },
+                { value: "upper", label: "UPPERCASE" },
+                { value: "lower", label: "lowercase" },
+              ]}
+            />
+            <Menu>
+              <MenuTrigger render={<PillButton variant="outline" />}>
+                <MoreHorizontal size={16} aria-hidden="true" />
+                Menu
+              </MenuTrigger>
+              <MenuContent>
+                <MenuItem value="rename">Rename</MenuItem>
+                <MenuItem value="duplicate">Duplicate</MenuItem>
+                <MenuSeparator />
+                <MenuItem value="delete">Delete</MenuItem>
+              </MenuContent>
+            </Menu>
+            <Popover>
+              <PopoverTrigger render={<PillButton variant="outline" />}>Popover</PopoverTrigger>
+              <PopoverContent className="w-[260px] p-4">
+                <div className="flex flex-col gap-3">
+                  <Label>Speaker 2</Label>
+                  <Switch size="sm" defaultChecked aria-label="Fill" />
+                </div>
+              </PopoverContent>
+            </Popover>
+            <Dialog>
+              <DialogTrigger render={<PillButton variant="outline" />}>Dialog</DialogTrigger>
+              <DialogContent>
+                <DialogTitle>Remove this transcript?</DialogTitle>
+                <DialogDescription>It stays in History for 30 days.</DialogDescription>
+                <div className="mt-6 flex justify-end gap-2">
+                  <DialogClose render={<PillButton variant="ghost" />}>Cancel</DialogClose>
+                  <DialogClose render={<PillButton variant="ink" />}>Remove</DialogClose>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </Slab>
+      </div>
+    </div>
+  )
+}
+
+export { KitPreview }

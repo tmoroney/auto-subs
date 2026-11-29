@@ -7,11 +7,17 @@ import "./App.css";
 import { GlobalProvider } from "@/contexts/GlobalProvider";
 import { Toaster } from "@/components/ui/sonner";
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-  <React.StrictMode>
+const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
+
+if (import.meta.env.DEV && window.location.hash === "#kit") {
+  import("./dev/kit-preview").then(({ KitPreview }) => root.render(<KitPreview />));
+} else {
+  root.render(
+    <React.StrictMode>
       <GlobalProvider>
         <App />
         <Toaster />
       </GlobalProvider>
     </React.StrictMode>
-);
+  );
+}
