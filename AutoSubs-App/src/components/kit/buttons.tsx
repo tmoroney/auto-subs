@@ -7,7 +7,7 @@ import { Tooltip } from "./popups"
 type SdkButtonProps = React.ComponentProps<typeof SdkButton>
 
 interface PillButtonProps extends Omit<SdkButtonProps, "className"> {
-  variant?: "action" | "ink" | "outline" | "ghost" | "link"
+  variant?: "action" | "ink" | "outline" | "ghost" | "link" | "destructive"
   size?: "sm" | "md" | "lg"
   mono?: boolean
   className?: string
@@ -28,7 +28,7 @@ function PillButton({ variant = "outline", size = "md", mono, className, type = 
 
 interface IconButtonProps extends Omit<SdkButtonProps, "className" | "aria-label"> {
   label: string
-  variant?: "default" | "ink" | "bare"
+  variant?: "default" | "action" | "ink" | "bare" | "destructive"
   size?: "sm" | "md"
   tooltip?: boolean
   className?: string

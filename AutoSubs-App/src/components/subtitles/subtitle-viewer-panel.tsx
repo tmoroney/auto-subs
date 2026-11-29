@@ -9,7 +9,6 @@ import {
   Search,
   CornerDownRight,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { IconButton, PillButton, Tooltip as KitTooltip } from "@/components/kit";
 import {
   DropdownMenu,
@@ -140,31 +139,34 @@ function SearchSection({
       <SearchActionButton
         key="clear"
         button={
-          <Button
-            variant="ghost"
-            size="icon"
+          <IconButton
+            variant="bare"
+            label={t("subtitles.search.clear")}
+            tooltip={false}
             className="size-7 rounded-full text-muted-foreground hover:text-foreground"
             onClick={() => onSearchQueryChange("")}
           >
             <X className="size-4" />
-          </Button>
+          </IconButton>
         }
-        tooltip={searchAriaLabel}
+        tooltip={t("subtitles.search.clear")}
       />
     ) : null,
     showQueryModifiers ? (
     <SearchActionButton
       key="case-sensitive"
       button={
-        <Button
+        <IconButton
           type="button"
-          variant={searchCaseSensitive ? "default" : "ghost"}
-          size="icon"
+          variant={searchCaseSensitive ? "action" : "bare"}
+          label={t("subtitles.search.caseMatch")}
+          tooltip={false}
+          aria-pressed={searchCaseSensitive}
           className="size-7 text-xs rounded-full"
           onClick={onToggleCaseSensitive}
         >
           Aa
-        </Button>
+        </IconButton>
       }
       tooltip={t("subtitles.search.caseMatch")}
       useAddon
@@ -174,15 +176,17 @@ function SearchSection({
     <SearchActionButton
       key="whole-word"
       button={
-        <Button
+        <IconButton
           type="button"
-          variant={searchWholeWord ? "default" : "ghost"}
-          size="icon"
+          variant={searchWholeWord ? "action" : "bare"}
+          label={t("subtitles.search.wholeWord")}
+          tooltip={false}
+          aria-pressed={searchWholeWord}
           className="size-7 text-xs rounded-full"
           onClick={onToggleWholeWord}
         >
           W
-        </Button>
+        </IconButton>
       }
       tooltip={t("subtitles.search.wholeWord")}
       useAddon
@@ -191,15 +195,17 @@ function SearchSection({
     <SearchActionButton
       key="replace-toggle"
       button={
-        <Button
+        <IconButton
           type="button"
-          variant={showReplace ? "default" : "ghost"}
-          size="icon"
+          variant={showReplace ? "action" : "bare"}
+          label={t("subtitles.search.replaceAll")}
+          tooltip={false}
+          aria-expanded={showReplace}
           className="size-7 rounded-full"
           onClick={onToggleReplace}
         >
           <Repeat2 className="size-4" />
-        </Button>
+        </IconButton>
       }
       tooltip={t("subtitles.search.replaceAll")}
       useAddon
@@ -243,15 +249,15 @@ function SearchSection({
         onChange={(e) => onReplaceValueChange(e.target.value)}
         className="flex-1 text-sm pl-2 pr-3 border-0 bg-transparent shadow-none focus-visible:ring-0 rounded-none"
       />
-      <Button
+      <PillButton
         type="button"
-        variant="default"
+        variant="ink"
         disabled={!canReplace}
         onClick={onReplaceAll}
-        className="m-1 h-8 rounded-full bg-ink px-4 text-background hover:bg-ink/90"
+        className="m-1 h-8 px-4 hover:bg-ink/90"
       >
         {t("subtitles.search.replaceAll")}
-      </Button>
+      </PillButton>
     </div>
   );
 
@@ -330,7 +336,7 @@ function SubtitleContent({
             align="center"
             side="top"
             trigger={
-              <Button
+              <PillButton
                 type="button"
                 variant="outline"
                 size="sm"
@@ -339,7 +345,7 @@ function SubtitleContent({
               >
                 <History className="size-4" />
                 {t("subtitles.previousSubtitles")}
-              </Button>
+              </PillButton>
             }
           />
         </div>
@@ -571,14 +577,14 @@ export function SubtitleViewerPanel({
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <DropdownMenuTrigger asChild>
-                              <Button
+                              <IconButton
                                 type="button"
-                                variant="ghost"
-                                size="icon"
-                                aria-label={t("workspace.moreActions")}
+                                variant="bare"
+                                tooltip={false}
+                                label={t("workspace.moreActions")}
                               >
-                                <MoreHorizontal />
-                              </Button>
+                                <MoreHorizontal className="size-4" />
+                              </IconButton>
                             </DropdownMenuTrigger>
                           </TooltipTrigger>
                           <TooltipContent side="bottom">

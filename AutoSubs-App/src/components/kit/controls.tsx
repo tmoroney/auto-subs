@@ -176,8 +176,7 @@ interface PillSliderProps {
   className?: string
 }
 
-/** Time constant of the fill's glide; it settles in about 220ms. */
-const GLIDE_MS = 70
+const GLIDE_MS = 45
 
 /**
  * A slider drawn as a bar with a raised fill up to a handle. The live value
@@ -203,31 +202,43 @@ function PillSlider({
   const shown = live ?? value
   const fillRef = React.useRef<HTMLSpanElement>(null)
   const position = React.useRef<number | null>(null)
-  const frame = React.useRef(0)
+  const frame = React.useRef<number | null>(null)
   const target = (shown - min) / range
+  const glideTarget = React.useRef(target)
+
+  React.useLayoutEffect(() => () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    frame.current = null
+  }, [])
 
   React.useLayoutEffect(() => {
     const el = fillRef.current
     if (!el) return
+    glideTarget.current = target
     const apply = (p: number) => el.style.setProperty("--pill-fill", String(p))
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (position.current === null || reduced) {
+      if (frame.current !== null) cancelAnimationFrame(frame.current)
+      frame.current = null
       position.current = target
       apply(target)
       return
     }
+
+    // Pointer updates move the target without restarting the frame clock.
+    if (frame.current !== null || position.current === target) return
     let last = performance.now()
     const tick = (now: number) => {
-      const from = position.current ?? target
-      const next = from + (target - from) * (1 - Math.exp(-(now - last) / GLIDE_MS))
-      last = now
-      position.current = Math.abs(target - next) < 0.0005 ? target : next
+      const goal = glideTarget.current
+      const from = position.current ?? goal
+      const elapsed = Math.max(0, now - last)
+      const next = from + (goal - from) * (1 - Math.exp(-elapsed / GLIDE_MS))
+      last = Math.max(last, now)
+      position.current = Math.abs(goal - next) < 0.0005 ? goal : next
       apply(position.current)
-      if (position.current !== target) frame.current = requestAnimationFrame(tick)
+      frame.current = position.current === goal ? null : requestAnimationFrame(tick)
     }
-    cancelAnimationFrame(frame.current)
     frame.current = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame.current)
   }, [target])
 
   // One commit per drag, on pointer release. WebKit reports the hidden range

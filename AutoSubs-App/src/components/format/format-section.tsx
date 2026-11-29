@@ -2,7 +2,7 @@ import * as React from "react";
 import { Pencil, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { Chip, Divider, IconButton, Label, PillButton, PillSlider, Segmented, Select, Slab } from "@/components/kit";
+import { Chip, Divider, IconButton, Label, PillSlider, Segmented, Select, Slab } from "@/components/kit";
 import { getDensityCharLimits, reformatSubtitles } from "@/api/formatting-api";
 import { getActiveCensorWords } from "@/censor/merge";
 import { toFormattingOptions } from "@/lib/format-options";
@@ -291,14 +291,7 @@ export function FormatSection() {
           </Chip>
         </div>
 
-        {censorOpen && (
-          <div className="flex flex-col gap-3 rounded-[14px] bg-muted p-3">
-            <CensorEditor />
-            <PillButton variant="link" size="sm" className="self-end" onClick={() => toggleRow(CENSOR_ROW)}>
-              {t("common.done")}
-            </PillButton>
-          </div>
-        )}
+        {censorOpen && <CensorEditor />}
       </div>
     </Slab>
   );

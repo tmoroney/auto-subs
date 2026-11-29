@@ -1,3 +1,6 @@
+@layer ui-sdk;
+@import "./components/kit/kit.css";
+
 /* src/index.css */
 @tailwind base;
 @tailwind components;

@@ -56,7 +56,7 @@ function PopoverAnchor({ children }: { asChild?: boolean; children?: React.React
 
 /** The kit's popup look in utilities, so callers' classes can override it. */
 const POPUP =
-  "z-50 max-h-[var(--available-height)] overflow-auto rounded-[20px] border border-border bg-popover text-popover-foreground shadow-[0_18px_40px_-18px_rgb(0_0_0/0.4)] outline-none origin-[var(--transform-origin)] transition-[opacity,scale] duration-150 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0"
+  "k-popup-motion z-50 max-h-[var(--available-height)] overflow-auto rounded-[20px] border border-border bg-popover text-popover-foreground shadow-[0_18px_40px_-18px_rgb(0_0_0/0.4)] outline-none"
 
 type SdkContentProps = React.ComponentProps<typeof SdkPopoverContent>
 

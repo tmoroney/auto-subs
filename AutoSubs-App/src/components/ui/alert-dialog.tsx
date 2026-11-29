@@ -9,7 +9,6 @@ import {
   AlertDialogTrigger as SdkAlertDialogTrigger,
 } from "@ui-sdk/react/alert-dialog"
 import { cn } from "@/lib/utils"
-import { buttonVariants } from "./button"
 import { BACKDROP, SURFACE } from "./dialog"
 import { asRender } from "./slot"
 
@@ -75,11 +74,11 @@ type CloseProps = Omit<React.ComponentProps<typeof AlertDialogClose>, "className
 
 /** The agreeing answer. Closes the dialog after its onClick runs. */
 function AlertDialogAction({ className, ...props }: CloseProps) {
-  return <AlertDialogClose value="confirm" className={cn(buttonVariants(), className)} {...props} />
+  return <AlertDialogClose value="confirm" data-variant="action" className={cn("k-btn", className)} {...props} />
 }
 
 function AlertDialogCancel({ className, ...props }: CloseProps) {
-  return <AlertDialogClose value="cancel" className={cn(buttonVariants({ variant: "outline" }), className)} {...props} />
+  return <AlertDialogClose value="cancel" data-variant="outline" className={cn("k-btn", className)} {...props} />
 }
 
 export {

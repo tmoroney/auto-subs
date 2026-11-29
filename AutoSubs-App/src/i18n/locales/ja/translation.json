@@ -508,6 +508,7 @@
     "loading": "字幕を読み込み中...",
     "waitingForSubtitles": "字幕を待機中...",
     "search": {
+      "clear": "検索をクリア",
       "caseMatch": "大文字/小文字を区別",
       "wholeWord": "完全一致",
       "replaceAll": "すべて置換",

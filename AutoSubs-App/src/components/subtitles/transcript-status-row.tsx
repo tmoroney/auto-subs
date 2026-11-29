@@ -2,7 +2,7 @@ import { WrapText, X } from "lucide-react";
 import { SpeakerSwatch } from "@/components/speakers/speaker-editor";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/kit";
 import { FORMAT_SECTION_ID } from "@/components/format/format-section";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
@@ -57,7 +57,7 @@ export function TranscriptStatusRow({
 
       {/* Formatting lives in the left pane, beside the subtitles it changes;
           this takes the user there rather than opening a second copy. */}
-      <Button
+      <PillButton
         type="button"
         variant="ghost"
         // Ghost, not outline: a bordered-and-filled control is a heavy
@@ -69,7 +69,7 @@ export function TranscriptStatusRow({
       >
         <WrapText className="size-3.5" />
         {t("subtitles.reformat")}
-      </Button>
+      </PillButton>
     </div>
   );
 }

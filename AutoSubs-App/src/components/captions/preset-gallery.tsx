@@ -9,7 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { IconButton, PillButton } from "@/components/kit";
 import {
   Dialog,
   DialogContent,
@@ -220,20 +220,21 @@ export function PresetGallery({
           />
           {pasteError && <p className="text-xs text-destructive">{pasteError}</p>}
           <DialogFooter>
-            <Button
+            <PillButton
               type="button"
               variant="outline"
               onClick={() => setPasteOpen(false)}
             >
               {t("captions.preset.action.cancel")}
-            </Button>
-            <Button
+            </PillButton>
+            <PillButton
               type="button"
+              variant="action"
               onClick={handlePasteImport}
               disabled={!pasteValue.trim()}
             >
               {t("captions.preset.importSubmit")}
-            </Button>
+            </PillButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -320,10 +321,10 @@ function PresetCard({
         {/* Built-ins are read-only, so there is nothing to edit in place;
             Duplicate in the menu gives the user their own copy to change. */}
         {!preset.builtIn && (
-          <Button
+          <IconButton
             type="button"
-            variant="ghost"
-            size="icon"
+            variant="bare"
+            tooltip={false}
             className="size-6 text-white/80 opacity-60 transition-opacity hover:bg-white/15 hover:text-white focus-visible:opacity-100 group-hover:opacity-100"
             onClick={(e) => {
               e.stopPropagation();
@@ -331,23 +332,23 @@ function PresetCard({
             }}
             disabled={!isConnected}
             title={isConnected ? undefined : t("captions.preset.needsResolve")}
-            aria-label={t("common.edit", "Edit")}
+            label={t("common.edit", "Edit")}
           >
-            <Pencil />
-          </Button>
+            <Pencil className="size-4" />
+          </IconButton>
         )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
+            <IconButton
               type="button"
-              variant="ghost"
-              size="icon"
+              variant="bare"
+              tooltip={false}
               className="size-6 text-white/80 opacity-60 transition-opacity hover:bg-white/15 hover:text-white focus-visible:opacity-100 data-[open]:opacity-100 group-hover:opacity-100"
               onClick={(e) => e.stopPropagation()}
-              aria-label={t("captions.preset.moreActions", "More actions")}
+              label={t("captions.preset.moreActions", "More actions")}
             >
-              <Ellipsis />
-            </Button>
+              <Ellipsis className="size-4" />
+            </IconButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
             <DropdownMenuItem
@@ -434,34 +435,34 @@ function NewPresetCard({
           {t("captions.preset.new", "New Preset")}
         </span>
         <div className="flex items-center gap-0.5">
-          <Button
+          <IconButton
             type="button"
-            variant="ghost"
-            size="icon"
+            variant="bare"
+            tooltip={false}
             className="size-6"
             onClick={(e) => {
               e.stopPropagation();
               onPasteImport();
             }}
-            aria-label={t("captions.preset.paste")}
+            label={t("captions.preset.paste")}
             title={t("captions.preset.paste")}
           >
-            <ClipboardPaste />
-          </Button>
-          <Button
+            <ClipboardPaste className="size-4" />
+          </IconButton>
+          <IconButton
             type="button"
-            variant="ghost"
-            size="icon"
+            variant="bare"
+            tooltip={false}
             className="size-6"
             onClick={(e) => {
               e.stopPropagation();
               onImportFromFile();
             }}
-            aria-label={t("captions.preset.import")}
+            label={t("captions.preset.import")}
             title={t("captions.preset.import")}
           >
-            <FileUp />
-          </Button>
+            <FileUp className="size-4" />
+          </IconButton>
         </div>
       </div>
     </Card>

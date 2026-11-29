@@ -9,7 +9,7 @@ import {
   Sun,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/kit";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -80,14 +80,13 @@ export function SettingsDropdown() {
         >
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
-              <Button
+              <IconButton
                 type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={t("settings.title", "Settings")}
+                tooltip={false}
+                label={t("settings.title", "Settings")}
               >
-                <SettingsIcon />
-              </Button>
+                <SettingsIcon className="size-4" />
+              </IconButton>
             </DropdownMenuTrigger>
           </TooltipTrigger>
           <TooltipContent side="bottom">

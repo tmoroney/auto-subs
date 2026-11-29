@@ -10,15 +10,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
-  CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command";
+  CommandStatus,
+  IconButton,
+} from "@/components/kit";
 import {
   Popover,
   PopoverAnchor,
@@ -175,84 +175,74 @@ export function TranscriptHistoryPopover({
           onPointerDown={suppressTooltip}
           onClick={suppressTooltip}
         >
-          <Command shouldFilter>
+          <Command
+            status={isLoading ? "loading" : "idle"}
+            onAction={openSubtitleDocument}
+            pendingAnnouncement={t("titlebar.subtitleHistory.loading")}
+          >
             <CommandInput
               placeholder={t("titlebar.subtitleHistory.searchPlaceholder")}
             />
+            {isLoading ? (
+              <CommandStatus className="py-6 text-center text-sm text-muted-foreground">
+                {t("titlebar.subtitleHistory.loading")}
+              </CommandStatus>
+            ) : (
+              <CommandEmpty>
+                {subtitleDocuments.length === 0
+                  ? t("titlebar.subtitleHistory.empty")
+                  : t("titlebar.subtitleHistory.no_results")}
+              </CommandEmpty>
+            )}
             <CommandList className="max-h-[260px]">
-              {isLoading ? (
-                <div className="py-6 text-center text-sm text-muted-foreground">
-                  {t("titlebar.subtitleHistory.loading")}
-                </div>
-              ) : subtitleDocuments.length === 0 ? (
-                <CommandEmpty>
-                  {t("titlebar.subtitleHistory.empty")}
-                </CommandEmpty>
-              ) : (
-                <>
-                  <CommandEmpty>
-                    {t("titlebar.subtitleHistory.no_results")}
-                  </CommandEmpty>
-                  <CommandGroup>
-                    {subtitleDocuments.map((subtitleDocument) => {
-                      const isActive =
-                        currentSubtitleDocumentFilename ===
-                        subtitleDocument.filename;
-                      const dateTime = formatDateTime(
-                        subtitleDocument.createdAt,
-                      );
+              {!isLoading && subtitleDocuments.map((subtitleDocument) => {
+                const isActive =
+                  currentSubtitleDocumentFilename ===
+                  subtitleDocument.filename;
+                const dateTime = formatDateTime(
+                  subtitleDocument.createdAt,
+                );
 
-                      return (
-                        <CommandItem
-                          key={subtitleDocument.filename}
-                          value={[
-                            subtitleDocument.displayName,
-                            subtitleDocument.filename,
-                            subtitleDocument.timelineName,
-                            dateTime,
-                          ]
-                            .filter(Boolean)
-                            .join(" ")}
-                          className={cn(
-                            "group flex h-9 cursor-pointer items-center gap-2 rounded-md px-2",
-                            isActive && "bg-accent text-accent-foreground",
-                          )}
-                          onSelect={() =>
-                            void openSubtitleDocument(
-                              subtitleDocument.filename,
-                            )
-                          }
-                        >
-                          <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                            {subtitleDocument.displayName}
-                          </span>
-                          <span className="shrink-0 text-[11px] text-muted-foreground group-hover:hidden group-focus-within:hidden">
-                            {dateTime}
-                          </span>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="hidden size-6 shrink-0 text-muted-foreground hover:bg-background hover:text-destructive group-hover:inline-flex group-focus-within:inline-flex"
-                            onClick={(event) => {
-                              event.preventDefault();
-                              event.stopPropagation();
-                              setDeletingFilename(
-                                subtitleDocument.filename,
-                              );
-                            }}
-                          >
-                            <Trash2 className="size-3.5" />
-                            <span className="sr-only">
-                              {t("common.delete")}
-                            </span>
-                          </Button>
-                        </CommandItem>
-                      );
-                    })}
-                  </CommandGroup>
-                </>
-              )}
+                return (
+                  <CommandItem
+                    key={subtitleDocument.filename}
+                    value={subtitleDocument.filename}
+                    label={subtitleDocument.displayName}
+                    keywords={[
+                      subtitleDocument.filename,
+                      subtitleDocument.timelineName,
+                      dateTime,
+                    ].filter((keyword) => typeof keyword === "string")}
+                    className={cn(
+                      "group flex h-9 cursor-pointer items-center gap-2 rounded-md px-2",
+                      isActive && "bg-accent text-accent-foreground",
+                    )}
+                  >
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                      {subtitleDocument.displayName}
+                    </span>
+                    <span className="shrink-0 text-[11px] text-muted-foreground group-hover:hidden group-focus-within:hidden">
+                      {dateTime}
+                    </span>
+                    <IconButton
+                      type="button"
+                      variant="bare"
+                      label={t("common.delete")}
+                      tooltip={false}
+                      className="hidden size-6 shrink-0 text-muted-foreground hover:bg-background hover:text-destructive group-hover:inline-flex group-focus-within:inline-flex"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        setDeletingFilename(
+                          subtitleDocument.filename,
+                        );
+                      }}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </IconButton>
+                  </CommandItem>
+                );
+              })}
             </CommandList>
           </Command>
         </PopoverContent>
@@ -275,6 +265,7 @@ export function TranscriptHistoryPopover({
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-agent-confirm={t("titlebar.subtitleHistory.delete_description")}
               onClick={() =>
                 deletingFilename &&
                 void handleDeleteSubtitleDocument(deletingFilename)

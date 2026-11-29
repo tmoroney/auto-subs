@@ -6,17 +6,16 @@ import { useSettingsStore } from "@/stores/settings-store";
 import { useResolve } from "@/contexts/ResolveContext";
 import { useAdobe } from "@/contexts/AdobeContext";
 import { initI18n, normalizeUiLanguage } from "@/i18n";
-import { Button } from "@/components/ui/button";
 import { models, getFirstRecommendedModelForLanguage } from "@/lib/models";
 import { languages, uiLanguages } from "@/lib/languages";
 import {
   Command,
   CommandEmpty,
-  CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command";
+  PillButton,
+} from "@/components/kit";
 import {
   Popover,
   PopoverContent,
@@ -141,49 +140,50 @@ export function GettingStartedOverlay() {
         <div className="space-y-4">
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-              <Button
+              <PillButton
                 variant="outline"
                 size="lg"
-                aria-haspopup="listbox"
-                aria-expanded={open}
                 className="w-full justify-between px-4"
               >
                 {selection
                   ? languages.find((opt) => opt.value === selection)?.label
                   : t("gettingStarted.selectLanguage")}
                 <Globe className="ml-2 size-4 shrink-0 opacity-50" />
-              </Button>
+              </PillButton>
             </PopoverTrigger>
-            <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-              <Command>
+            <PopoverContent
+              className="w-[var(--anchor-width)] p-0"
+              align="start"
+              initialFocus="[data-slot=command-input]"
+            >
+              <Command onAction={handleLanguageSelect}>
                 <CommandInput placeholder={t("gettingStarted.searchLanguage")} />
+                <CommandEmpty>{t("gettingStarted.noLanguageFound")}</CommandEmpty>
                 <CommandList>
-                  <CommandEmpty>{t("gettingStarted.noLanguageFound")}</CommandEmpty>
-                  <CommandGroup>
-                    {languages.map((opt) => (
-                      <CommandItem
-                        key={opt.value}
-                        value={`${opt.label} ${opt.value}`}
-                        onSelect={() => handleLanguageSelect(opt.value)}
-                      >
-                        <Check
-                          className={cn(
-                            "mr-2 size-4",
-                            selection === opt.value ? "opacity-100" : "opacity-0"
-                          )}
-                        />
-                        {opt.label}
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
+                  {languages.map((opt) => (
+                    <CommandItem
+                      key={opt.value}
+                      value={opt.value}
+                      label={opt.label}
+                      keywords={[opt.value]}
+                    >
+                      <Check
+                        className={cn(
+                          "mr-2 size-4",
+                          selection === opt.value ? "opacity-100" : "opacity-0"
+                        )}
+                      />
+                      {opt.label}
+                    </CommandItem>
+                  ))}
                 </CommandList>
               </Command>
             </PopoverContent>
           </Popover>
 
-          <Button onClick={handleContinue} className="w-full">
+          <PillButton variant="action" onClick={handleContinue} className="w-full">
             {t("gettingStarted.continue")}
-          </Button>
+          </PillButton>
         </div>
       </div>
     </div>

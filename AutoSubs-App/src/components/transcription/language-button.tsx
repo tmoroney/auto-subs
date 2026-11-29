@@ -1,17 +1,13 @@
 import * as React from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronsUpDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/kit";
 import {
   Popover,
   PopoverTrigger,
   PopoverContent,
 } from "@/components/ui/popover";
-import {
-  ChevronsUpDownIcon,
-  type ChevronsUpDownIconHandle,
-} from "@/components/ui/icons/chevrons-up-down";
 import { LanguageSelector } from "@/components/settings/language-selector";
 import { useSettingsStore } from "@/stores/settings-store";
 import { languages, translateLanguages } from "@/lib/languages";
@@ -22,7 +18,6 @@ export function LanguageButton({ className }: { className?: string } = {}) {
   const targetLanguage = useSettingsStore((s) => s.targetLanguage);
   const translate = useSettingsStore((s) => s.translate);
   const [open, setOpen] = React.useState(false);
-  const chevronsRef = React.useRef<ChevronsUpDownIconHandle>(null);
 
   const sourceLanguageLabel =
     language === "auto"
@@ -37,14 +32,10 @@ export function LanguageButton({ className }: { className?: string } = {}) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
+        <PillButton
           variant="ghost"
           size="lg"
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          className={cn("group w-full min-w-0 select-none justify-start rounded-lg bg-muted/30 pl-4 pr-3 dark:bg-muted", className)}
-          onMouseEnter={() => chevronsRef.current?.startAnimation()}
-          onMouseLeave={() => chevronsRef.current?.stopAnimation()}
+          className={cn("w-full min-w-0 select-none justify-start rounded-lg bg-muted/30 pl-4 pr-3 dark:bg-muted", className)}
         >
           <span className="flex min-w-0 items-center gap-2 overflow-hidden">
             <span className="min-w-0 truncate text-[13px] leading-5">
@@ -59,11 +50,8 @@ export function LanguageButton({ className }: { className?: string } = {}) {
               </>
             ) : null}
           </span>
-          <ChevronsUpDownIcon
-            ref={chevronsRef}
-            className="ml-auto shrink-0"
-          />
-        </Button>
+          <ChevronsUpDown aria-hidden="true" className="ml-auto size-3.5 shrink-0 text-muted-foreground" />
+        </PillButton>
       </PopoverTrigger>
       <PopoverContent className="w-72 p-0" align="center" side="top">
         <LanguageSelector />

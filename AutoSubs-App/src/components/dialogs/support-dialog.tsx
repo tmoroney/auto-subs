@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/kit";
 import { Card, CardContent } from "@/components/ui/card";
 
 interface SupportDialogProps {
@@ -43,20 +43,13 @@ export function SupportDialog({ open, onOpenChange }: SupportDialogProps) {
                 </p>
               </div>
 
-              <Button
-                asChild
+              <PillButton
+                render={<a href="https://buymeacoffee.com/tmoroney" target="_blank" rel="noopener noreferrer" />}
                 className="w-full bg-[#FFDD00] hover:bg-[#FFDD00]/90 text-black rounded-full font-bold h-10 text-sm shadow-md shadow-yellow-500/20 dark:shadow-none transition-all active:scale-95 border-none"
               >
-                <a
-                  href="https://buymeacoffee.com/tmoroney"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2"
-                >
-                  <Coffee className="size-4" />
-                  Donate
-                </a>
-              </Button>
+                <Coffee className="size-4" />
+                Donate
+              </PillButton>
             </CardContent>
           </Card>
         </div>

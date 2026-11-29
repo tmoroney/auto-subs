@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ask } from "@tauri-apps/plugin-dialog";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/kit";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -64,19 +64,19 @@ function ImportedModelName({ model }: { model: Model }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-1">
       <p className="font-medium text-sm break-all">{model.label}</p>
-      <Button
-        variant="ghost"
-        size="icon"
+      <IconButton
+        variant="bare"
+        tooltip={false}
         className="size-6 shrink-0"
         title={t("models.imported.rename")}
-        aria-label={t("models.imported.rename")}
+        label={t("models.imported.rename")}
         onClick={() => {
           setDraft(model.label);
           setEditing(true);
         }}
       >
         <Pencil className="size-3.5" />
-      </Button>
+      </IconButton>
     </span>
   );
 }
@@ -226,24 +226,24 @@ export function ManageModelsDialog({
                   </div>
                 </div>
                 {model.importedPath ? (
-                  <Button
-                    variant="outline"
-                    size="icon"
+                  <IconButton
+                    tooltip={false}
                     title={t("models.imported.remove")}
-                    aria-label={t("models.imported.remove")}
+                    label={t("models.imported.remove")}
                     onClick={() => void handleRemoveImported(model)}
                   >
                     <Trash2 className="size-4" />
-                  </Button>
+                  </IconButton>
                 ) : (
-                  <Button
+                  <IconButton
                     variant="destructive"
-                    size="icon"
+                    label={t("models.manage.deleteModel")}
+                    tooltip={false}
                     title={t("models.manage.deleteModel")}
                     onClick={() => handleDeleteModel(model.value)}
                   >
                     <Trash2 className="size-4" />
-                  </Button>
+                  </IconButton>
                 )}
               </div>
             ))

@@ -2,7 +2,7 @@ import * as React from "react";
 import { Check, RefreshCw, Sparkles, Type } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/kit";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { PresetGallery } from "@/components/captions/preset-gallery";
@@ -179,10 +179,10 @@ function ResolveTemplateList({
         return (
             <div className="space-y-2 px-1 py-3">
                 <p className="text-xs text-muted-foreground">{error}</p>
-                <Button type="button" variant="outline" size="sm" onClick={refresh}>
+                <PillButton type="button" variant="outline" size="sm" onClick={refresh}>
                     <RefreshCw className="size-3.5" />
                     {t("captions.style.refresh")}
-                </Button>
+                </PillButton>
             </div>
         );
     }
@@ -218,7 +218,7 @@ function ResolveTemplateList({
                     );
                 })}
             </div>
-            <Button
+            <PillButton
                 type="button"
                 variant="ghost"
                 size="sm"
@@ -227,7 +227,7 @@ function ResolveTemplateList({
             >
                 <RefreshCw className="size-3.5" />
                 {t("captions.style.refresh")}
-            </Button>
+            </PillButton>
         </div>
     );
 }

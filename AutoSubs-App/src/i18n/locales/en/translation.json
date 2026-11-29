@@ -515,6 +515,7 @@
     "searchPlaceholder": "Search subtitles...",
     "searchAria": "Search subtitles",
     "search": {
+      "clear": "Clear search",
       "caseMatch": "Case match",
       "wholeWord": "Whole word",
       "replaceAll": "Replace all",

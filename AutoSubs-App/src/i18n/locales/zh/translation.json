@@ -491,6 +491,7 @@
     "searchPlaceholder": "搜索字幕...",
     "searchAria": "搜索字幕",
     "search": {
+      "clear": "清除搜索",
       "caseMatch": "区分大小写",
       "wholeWord": "整词匹配",
       "replaceAll": "全部替换",

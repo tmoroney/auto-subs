@@ -17,7 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Button } from "../ui/button"
+import { PillButton } from "@/components/kit"
 
 interface ErrorReportDialogProps {
   open: boolean
@@ -157,13 +157,13 @@ export function ErrorReportDialog({
         <AlertDialogFooter className="pt-3">
           {reportable ? (
             <>
-              <Button
+              <PillButton
                 variant="outline"
                 onClick={handleOpenLogsFolder}
               >
                 <Terminal className="size-4" />
                 logs/
-              </Button>
+              </PillButton>
               <div className="flex-1" />
               <AlertDialogCancel>{t("common.close", "Close")}</AlertDialogCancel>
               <AlertDialogAction

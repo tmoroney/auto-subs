@@ -3,7 +3,7 @@ import { AlertCircle, MonitorPlay } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/kit";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
@@ -226,7 +226,7 @@ export function FusionPresetEditor({ preset, onDone }: FusionPresetEditorProps) 
             </div>
 
             <div className="flex items-center justify-between gap-2">
-                <Button
+                <PillButton
                     type="button"
                     variant="ghost"
                     size="sm"
@@ -234,13 +234,13 @@ export function FusionPresetEditor({ preset, onDone }: FusionPresetEditorProps) 
                     disabled={phase === "saving"}
                 >
                     {t("captions.preset.action.cancel")}
-                </Button>
-                <Button type="button" onClick={handleSave} disabled={busy}>
+                </PillButton>
+                <PillButton variant="action" type="button" onClick={handleSave} disabled={busy}>
                     {phase === "saving" && <Spinner className="size-3.5" />}
                     {phase === "saving"
                         ? t("captions.preset.action.saving")
                         : t("captions.preset.action.save")}
-                </Button>
+                </PillButton>
             </div>
         </div>
     );

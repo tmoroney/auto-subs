@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { message, open } from "@tauri-apps/plugin-dialog";
 import type { TFunction } from "i18next";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/kit";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -139,10 +139,10 @@ export function ImportModelDialog({ pending, onClose, onImported }: ImportModelD
             ) : null}
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <PillButton type="button" variant="outline" onClick={onClose}>
               {t("common.cancel")}
-            </Button>
-            <Button type="submit">{t("models.imported.confirm")}</Button>
+            </PillButton>
+            <PillButton variant="action" type="submit">{t("models.imported.confirm")}</PillButton>
           </DialogFooter>
         </form>
       </DialogContent>

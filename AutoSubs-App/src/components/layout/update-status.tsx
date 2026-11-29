@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useUpdateStatus } from "@/hooks/use-update-status";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/kit";
 import { Spinner } from "@/components/ui/spinner";
 
 export function UpdateStatusIndicator({
@@ -47,7 +47,7 @@ export function UpdateStatusIndicator({
 
   if (phase === "ready") {
     return (
-      <Button
+      <PillButton
         type="button"
         variant="ghost"
         className="h-7 min-w-0 gap-1.5 rounded-sm px-1.5 text-xs text-green-600 hover:bg-green-100 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-900 dark:hover:text-green-300"
@@ -57,7 +57,7 @@ export function UpdateStatusIndicator({
         <span className="truncate">
           {t("titlebar.update.installUpdateNow", "Install and Restart")}
         </span>
-      </Button>
+      </PillButton>
     );
   }
 

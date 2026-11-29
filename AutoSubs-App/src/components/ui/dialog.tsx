@@ -14,9 +14,9 @@ import { asRender } from "./slot"
 
 /** Shared with the alert dialog so both open and close the same way. */
 const BACKDROP =
-  "fixed inset-0 z-50 bg-black/45 transition-opacity duration-200 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
+  "k-backdrop-motion fixed inset-0 z-50 bg-black/45"
 const SURFACE =
-  "fixed inset-0 z-50 m-auto grid h-fit max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-lg gap-4 overflow-y-auto rounded-[26px] border border-border bg-background p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.5)] outline-none transition-[opacity,scale] duration-200 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0"
+  "k-dialog-motion fixed inset-0 z-50 m-auto grid h-fit max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-lg gap-4 overflow-y-auto rounded-[26px] border border-border bg-background p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.5)] outline-none"
 
 interface DialogProps {
   open?: boolean

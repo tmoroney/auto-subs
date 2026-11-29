@@ -4,7 +4,7 @@ import remarkGfm from "remark-gfm";
 import { getVersion } from "@tauri-apps/api/app";
 import { open as openExternal } from "@tauri-apps/plugin-shell";
 import { useSettingsStore } from "@/stores/settings-store";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/kit";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
@@ -153,10 +153,10 @@ export function WhatsNewDialog() {
                 </p>
                 <p className="text-xs text-muted-foreground">{error}</p>
               </div>
-              <Button variant="outline" size="sm" onClick={handleOpenRelease}>
+              <PillButton variant="outline" size="sm" onClick={handleOpenRelease}>
                 <ExternalLink className="mr-2 size-3.5" />
                 View on GitHub
-              </Button>
+              </PillButton>
             </div>
           )}
 
@@ -165,10 +165,10 @@ export function WhatsNewDialog() {
               <p className="text-sm text-muted-foreground">
                 This release has no detailed notes.
               </p>
-              <Button variant="outline" size="sm" onClick={handleOpenRelease}>
+              <PillButton variant="outline" size="sm" onClick={handleOpenRelease}>
                 <ExternalLink className="mr-2 size-3.5" />
                 View on GitHub
-              </Button>
+              </PillButton>
             </div>
           )}
 
@@ -254,16 +254,16 @@ export function WhatsNewDialog() {
         </ScrollArea>
 
         <DialogFooter className="sm:justify-between">
-          <Button
+          <PillButton
             variant="outline"
             size="sm"
             onClick={handleOpenRelease}
             className="text-muted-foreground"
           >
-            <ExternalLink />
+            <ExternalLink className="size-4" />
             View on GitHub
-          </Button>
-          <Button onClick={handleDismiss}>Got it</Button>
+          </PillButton>
+          <PillButton variant="action" onClick={handleDismiss}>Got it</PillButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

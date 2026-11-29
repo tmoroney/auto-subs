@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Clock } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { Button } from "@/components/ui/button"
+import { IconButton, PillButton } from "@/components/kit"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -74,16 +74,16 @@ export function CaptionTimingEditor({ start, end, onSave, onOpenChange, classNam
     return (
         <Popover open={open} onOpenChange={handleOpenChange}>
             <PopoverTrigger asChild>
-                <Button
-                    variant="ghost"
-                    size="icon"
+                <IconButton
+                    variant="bare"
+                    tooltip={false}
                     title={t("subtitles.timing.edit")}
-                    aria-label={t("subtitles.timing.edit")}
+                    label={t("subtitles.timing.edit")}
                     className={`size-6 text-muted-foreground hover:text-primary ${className}`}
                     onClick={(e) => e.stopPropagation()}
                 >
                     <Clock className="size-3.5" />
-                </Button>
+                </IconButton>
             </PopoverTrigger>
             <PopoverContent
                 align="start"
@@ -103,12 +103,12 @@ export function CaptionTimingEditor({ start, end, onSave, onOpenChange, classNam
                         <p role="alert" className="text-xs text-destructive">{t(`subtitles.timing.errors.${error}`)}</p>
                     ) : null}
                     <div className="flex justify-end gap-2">
-                        <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => handleOpenChange(false)}>
+                        <PillButton variant="outline" size="sm" className="h-7 text-xs" onClick={() => handleOpenChange(false)}>
                             {t("common.cancel")}
-                        </Button>
-                        <Button size="sm" className="h-7 text-xs" onClick={save}>
+                        </PillButton>
+                        <PillButton variant="action" size="sm" className="h-7 text-xs" onClick={save}>
                             {t("common.apply")}
-                        </Button>
+                        </PillButton>
                     </div>
                 </div>
             </PopoverContent>

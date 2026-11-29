@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "autosubs-frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "AutoSubs-App", "run", "dev:frontend"],
+      "port": 1420
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import * as React from "react"
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
 import { defaultRangeExtractor, useVirtualizer, type Range } from "@tanstack/react-virtual";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext"
-import { Button } from "@/components/ui/button"
+import { IconButton, PillButton } from "@/components/kit"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { ArrowDown, ArrowUp, Check, Pencil, Plus, Trash2, X } from "lucide-react"
 import { deleteCaptionAt, insertCaptionAfter } from "@/utils/subtitle-caption-ops"
@@ -501,12 +501,12 @@ const SubtitleList = ({
                                                     }}
                                                 >
                                                     <PopoverTrigger asChild>
-                                                        <Button
+                                                        <IconButton
                                                             type="button"
-                                                            variant="ghost"
-                                                            size="icon"
+                                                            variant="bare"
+                                                            tooltip={false}
                                                             title={rowSpeakerName}
-                                                            aria-label={`${t("subtitles.changeSpeaker")}: ${rowSpeakerName}`}
+                                                            label={`${t("subtitles.changeSpeaker")}: ${rowSpeakerName}`}
                                                             className="size-5 rounded-full"
                                                             onClick={(e) => e.stopPropagation()}
                                                         >
@@ -517,7 +517,7 @@ const SubtitleList = ({
                                                                     borderColor: rowSpeaker?.color || "currentColor",
                                                                 }}
                                                             />
-                                                        </Button>
+                                                        </IconButton>
                                                     </PopoverTrigger>
                                                     {/* Opens over the subtitles, away from the left pane, where
                                                         this speaker's settings have just been opened. */}
@@ -558,7 +558,7 @@ const SubtitleList = ({
                                                                 in the left pane; on a narrow one it is hidden,
                                                                 so offer the way there. */}
                                                             {rowSpeaker && isNarrow && (
-                                                                <Button
+                                                                <PillButton
                                                                     type="button"
                                                                     variant="ghost"
                                                                     size="sm"
@@ -574,11 +574,12 @@ const SubtitleList = ({
                                                                     <span className="truncate">
                                                                         {t("workspace.speakers.edit", { name: rowSpeakerName })}
                                                                     </span>
-                                                                </Button>
+                                                                </PillButton>
                                                             )}
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
+                                                            <IconButton
+                                                                variant="bare"
+                                                                label={t("common.close")}
+                                                                tooltip={false}
                                                                 className="absolute right-2 top-2 size-6"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
@@ -586,7 +587,7 @@ const SubtitleList = ({
                                                                 }}
                                                             >
                                                                 <X className="size-4" />
-                                                            </Button>
+                                                            </IconButton>
                                                         </div>
                                                     </PopoverContent>
                                                 </Popover>
@@ -688,7 +689,7 @@ const SubtitleList = ({
                                         <ButtonGroup className="mt-2 max-w-full flex-wrap">
                                             <Tooltip>
                                                 <TooltipTrigger asChild>
-                                                    <Button
+                                                    <PillButton
                                                         variant="outline"
                                                         className="text-xs h-8"
                                                         disabled={index <= 0 || splitIntoWords(draftText).length === 0}
@@ -698,9 +699,9 @@ const SubtitleList = ({
                                                             handleMoveFirstWordToPrev(index);
                                                         }}
                                                     >
-                                                        <ArrowUp />
+                                                        <ArrowUp className="size-4" />
                                                         {t("subtitles.wordMove.firstWord")}
-                                                    </Button>
+                                                    </PillButton>
                                                 </TooltipTrigger>
                                                 <TooltipContent className="max-w-60">
                                                     <p>{t("subtitles.wordMove.toPrevious", { shortcut: `${shortcutModifier}+↑` })}</p>
@@ -708,7 +709,7 @@ const SubtitleList = ({
                                             </Tooltip>
                                             <Tooltip>
                                                 <TooltipTrigger asChild>
-                                                    <Button
+                                                    <PillButton
                                                         variant="outline"
                                                         className="text-xs h-8"
                                                         disabled={index >= subtitles.length - 1 || splitIntoWords(draftText).length === 0}
@@ -718,9 +719,9 @@ const SubtitleList = ({
                                                             handleMoveLastWordToNext(index);
                                                         }}
                                                     >
-                                                        <ArrowDown />
+                                                        <ArrowDown className="size-4" />
                                                         {t("subtitles.wordMove.lastWord")}
-                                                    </Button>
+                                                    </PillButton>
                                                 </TooltipTrigger>
                                                 <TooltipContent className="max-w-52">
                                                     <p>{t("subtitles.wordMove.toNext", { shortcut: `${shortcutModifier}+↓` })}</p>
@@ -739,20 +740,20 @@ const SubtitleList = ({
                                         />
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <Button
+                                                <IconButton
                                                     type="button"
-                                                    variant="ghost"
-                                                    size="icon"
+                                                    variant="bare"
+                                                    tooltip={false}
                                                     className={cn("size-6 text-muted-foreground", actionClassName)}
                                                     onMouseDown={(e) => e.preventDefault()}
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         handleInsertCaptionAfter(index);
                                                     }}
-                                                    aria-label={t("subtitles.captionActions.addAfter")}
+                                                    label={t("subtitles.captionActions.addAfter")}
                                                 >
                                                     <Plus className="size-4" />
-                                                </Button>
+                                                </IconButton>
                                             </TooltipTrigger>
                                             <TooltipContent className="max-w-60">
                                                 <p>{t("subtitles.captionActions.addAfterTitle")}</p>
@@ -761,20 +762,20 @@ const SubtitleList = ({
                                         {subtitles.length > 1 && (
                                             <Tooltip>
                                                 <TooltipTrigger asChild>
-                                                    <Button
+                                                    <IconButton
                                                         type="button"
-                                                        variant="ghost"
-                                                        size="icon"
+                                                        variant="bare"
+                                                        tooltip={false}
                                                         className={cn("size-6 text-muted-foreground", actionClassName)}
                                                         onMouseDown={(e) => e.preventDefault()}
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             handleDeleteCaption(index);
                                                         }}
-                                                        aria-label={t("subtitles.captionActions.deleteCaption")}
+                                                        label={t("subtitles.captionActions.deleteCaption")}
                                                     >
                                                         <Trash2 className="size-4" />
-                                                    </Button>
+                                                    </IconButton>
                                                 </TooltipTrigger>
                                                 <TooltipContent className="max-w-60">
                                                     <p>{t("subtitles.captionActions.deleteCaptionTitle")}</p>

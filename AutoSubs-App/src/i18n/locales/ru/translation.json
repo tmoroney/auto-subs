@@ -511,6 +511,7 @@
     "searchPlaceholder": "Поиск по субтитрам...",
     "searchAria": "Поиск по субтитрам",
     "search": {
+      "clear": "Очистить поиск",
       "caseMatch": "Учитывать регистр",
       "wholeWord": "Слово целиком",
       "replaceAll": "Заменить все",

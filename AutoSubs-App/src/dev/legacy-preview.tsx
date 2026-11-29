@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Button } from "@/components/ui/button"
+import { PillButton } from "@/components/kit"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -63,11 +63,6 @@ export function LegacyPreview() {
       />
     </div>
     <div id="legacy" className="flex flex-wrap items-center gap-3 rounded-slab border bg-card p-5">
-      <Button>Default</Button>
-      <Button variant="outline">Outline</Button>
-      <Button variant="secondary">Secondary</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="link">Link</Button>
       <Badge>Badge</Badge>
       <Badge variant="secondary">3 models</Badge>
       <Input className="w-40" placeholder="Search" />
@@ -75,19 +70,19 @@ export function LegacyPreview() {
       <Progress value={40} className="w-32" />
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="outline" id="legacy-tooltip">Tooltip</Button>
+          <PillButton variant="outline" id="legacy-tooltip">Tooltip</PillButton>
         </TooltipTrigger>
         <TooltipContent side="bottom">Hello</TooltipContent>
       </Tooltip>
       <Popover>
         <PopoverTrigger asChild>
-          <Button variant="outline" id="legacy-popover">Popover</Button>
+          <PillButton variant="outline" id="legacy-popover">Popover</PillButton>
         </PopoverTrigger>
         <PopoverContent align="start">Popover body</PopoverContent>
       </Popover>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" id="legacy-menu">Menu</Button>
+          <PillButton variant="outline" id="legacy-menu">Menu</PillButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => console.log("rename")}>Rename</DropdownMenuItem>
@@ -112,7 +107,7 @@ export function LegacyPreview() {
           <TabsTrigger value="b">Translate</TabsTrigger>
         </TabsList>
       </Tabs>
-      <Button variant="outline" id="legacy-dialog" onClick={() => setDialogOpen(true)}>Dialog</Button>
+      <PillButton variant="outline" id="legacy-dialog" onClick={() => setDialogOpen(true)}>Dialog</PillButton>
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
@@ -125,11 +120,11 @@ export function LegacyPreview() {
             ))}
           </ScrollArea>
           <DialogFooter>
-            <Button onClick={() => setDialogOpen(false)}>Done</Button>
+            <PillButton variant="action" onClick={() => setDialogOpen(false)}>Done</PillButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <Button variant="outline" id="legacy-alert" onClick={() => setAlertOpen(true)}>Alert</Button>
+      <PillButton variant="outline" id="legacy-alert" onClick={() => setAlertOpen(true)}>Alert</PillButton>
       <AlertDialog open={alertOpen} onOpenChange={setAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

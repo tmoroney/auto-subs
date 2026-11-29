@@ -1,8 +1,6 @@
 import * as React from "react"
 import { Globe, Languages, Check, Cpu, Cloud } from "lucide-react"
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
-import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
+import { Command, CommandEmpty, CommandInput, CommandItem, CommandList, PillButton, Switch } from "@/components/kit"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { useSettingsStore } from "@/stores/settings-store"
 import { languages, translateLanguages, getTranslationMethod } from "@/lib/languages"
@@ -45,151 +43,149 @@ export function LanguageSelector() {
         <TooltipProvider>
             <Tabs value={languageTab} onValueChange={(value) => setLanguageTab(value as 'source' | 'translate')}>
             <TabsContent value="source" className="mt-0 border-b">
-                <Command className="max-h-[240px] rounded-b-none">
+                <Command
+                    className="max-h-[240px] rounded-b-none"
+                    onAction={(value) => updateSetting("language", value)}
+                >
                     <CommandInput ref={sourceInputRef} placeholder={t("actionBar.language.searchSourcePlaceholder")} />
-                    <CommandList>
-                        <CommandEmpty>
-                            <div className="px-4 py-3 text-center">
-                                <p className="text-sm text-muted-foreground">
-                                    {t("actionBar.language.noLanguageFound")}
-                                </p>
-                                {omniAsrIndex !== -1 && (
-                                    <>
-                                        <p className="mt-1 text-xs text-muted-foreground">
-                                            {t("actionBar.language.notListedHint")}
-                                        </p>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="mt-2"
-                                            onClick={() => {
-                                                updateSetting("language", "auto")
-                                                updateSetting("model", omniAsrIndex)
-                                            }}
-                                        >
-                                            {t("actionBar.language.useOmniAsr")}
-                                        </Button>
-                                    </>
-                                )}
-                            </div>
-                        </CommandEmpty>
-                        <CommandGroup>
-                            {languages
-                                .slice()
-                                .map((lang) => {
-                                    const supported = currentModel
-                                        ? modelSupportsLanguage(currentModel, lang.value)
-                                        : true
-                                    // Disable selecting the translation target as the
-                                    // source language — translating a language to itself
-                                    // is a no-op and almost always a mistake.
-                                    const isTargetLang = translate && lang.value === targetLanguage
-                                    return (
-                                    <CommandItem
-                                        value={lang.label}
-                                        key={lang.value}
-                                        disabled={isTargetLang}
-                                        onSelect={() => {
-                                            if (isTargetLang) return
-                                            updateSetting("language", lang.value);
+                    <CommandEmpty className="p-0">
+                        <div className="px-4 py-3 text-center">
+                            <p className="text-sm text-muted-foreground">
+                                {t("actionBar.language.noLanguageFound")}
+                            </p>
+                            {omniAsrIndex !== -1 && (
+                                <>
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                        {t("actionBar.language.notListedHint")}
+                                    </p>
+                                    <PillButton
+                                        variant="outline"
+                                        size="sm"
+                                        className="mt-2"
+                                        onClick={() => {
+                                            updateSetting("language", "auto")
+                                            updateSetting("model", omniAsrIndex)
                                         }}
-                                        className={cn(
-                                            !supported && "opacity-40 pointer-events-auto"
-                                        )}
                                     >
-                                        <Check
-                                            className={cn(
-                                                "mr-2 size-4",
-                                                lang.value === language
-                                                    ? "opacity-100"
-                                                    : "opacity-0"
-                                            )}
-                                        />
-                                        {lang.label}
-                                    </CommandItem>
-                                    )
-                                })}
-                        </CommandGroup>
-                    </CommandList>
-                </Command>
-            </TabsContent>
-
-            <TabsContent value="translate" className="mt-0 border-b">
-                <Command className="max-h-[240px] rounded-b-none">
-                    <div className="relative">
-                        <CommandInput ref={translateInputRef} placeholder={t("actionBar.language.searchTargetPlaceholder")} className="border-0 focus-visible:ring-0 px-0 pr-12" />
-                        <Switch
-                            checked={translate}
-                            onCheckedChange={(checked: boolean) => updateSetting("translate", checked)}
-                            className="absolute right-2 top-1/2 -translate-y-1/2"
-                        />
-                    </div>
+                                        {t("actionBar.language.useOmniAsr")}
+                                    </PillButton>
+                                </>
+                            )}
+                        </div>
+                    </CommandEmpty>
                     <CommandList>
-                        <CommandEmpty>{t("actionBar.language.noLanguageFound")}</CommandEmpty>
-                        <CommandGroup>
-                            {translateLanguages.map((lang) => {
-                                const method = currentModel
-                                    ? getTranslationMethod(currentModel.engine, language, lang.value)
-                                    : "google"
-                                // Disable selecting the source language as the
-                                // translation target — translating a language
-                                // to itself is a no-op and almost always a mistake.
-                                const isSourceLang = lang.value === language
-                                return (
+                        {languages.map((lang) => {
+                            const supported = currentModel
+                                ? modelSupportsLanguage(currentModel, lang.value)
+                                : true
+                            // Disable selecting the translation target as the
+                            // source language — translating a language to itself
+                            // is a no-op and almost always a mistake.
+                            const isTargetLang = translate && lang.value === targetLanguage
+                            return (
                                 <CommandItem
-                                    value={lang.label}
+                                    value={lang.value}
+                                    label={lang.label}
                                     key={lang.value}
-                                    disabled={isSourceLang}
-                                    onSelect={() => {
-                                        if (isSourceLang) return
-                                        updateSetting("targetLanguage", lang.value);
-                                        if (!translate) {
-                                            updateSetting("translate", true);
-                                        }
-                                    }}
+                                    disabled={isTargetLang}
+                                    className={cn(
+                                        !supported && "opacity-40 pointer-events-auto"
+                                    )}
                                 >
                                     <Check
                                         className={cn(
                                             "mr-2 size-4",
-                                            lang.value === targetLanguage
+                                            lang.value === language
                                                 ? "opacity-100"
                                                 : "opacity-0"
                                         )}
                                     />
                                     {lang.label}
-                                    {method === "native" ? (
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <div className="ml-auto mr-2" onPointerDown={(e) => e.stopPropagation()}>
-                                                    <Cpu
-                                                        className="size-3.5 text-muted-foreground"
-                                                        aria-label={t("actionBar.language.nativeTranslation")}
-                                                    />
-                                                </div>
-                                            </TooltipTrigger>
-                                            <TooltipContent>
-                                                <p>Model translation</p>
-                                            </TooltipContent>
-                                        </Tooltip>
-                                    ) : (
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <div className="ml-auto mr-2" onPointerDown={(e) => e.stopPropagation()}>
-                                                    <Cloud
-                                                        className="size-3.5 text-muted-foreground"
-                                                        aria-label={t("actionBar.language.googleTranslation")}
-                                                    />
-                                                </div>
-                                            </TooltipTrigger>
-                                            <TooltipContent>
-                                                <p>Google Translate</p>
-                                            </TooltipContent>
-                                        </Tooltip>
-                                    )}
                                 </CommandItem>
-                                )
-                            })}
-                        </CommandGroup>
+                            )
+                        })}
+                    </CommandList>
+                </Command>
+            </TabsContent>
+
+            <TabsContent value="translate" className="mt-0 border-b">
+                <Command
+                    className="max-h-[240px] rounded-b-none"
+                    onAction={(value) => {
+                        updateSetting("targetLanguage", value)
+                        if (!translate) updateSetting("translate", true)
+                    }}
+                >
+                    <CommandInput
+                        ref={translateInputRef}
+                        placeholder={t("actionBar.language.searchTargetPlaceholder")}
+                        className="pr-2"
+                        endControl={
+                            <Switch
+                                aria-label={t("actionBar.language.translate")}
+                                checked={translate}
+                                onCheckedChange={(checked) => updateSetting("translate", checked)}
+                            />
+                        }
+                    />
+                    <CommandEmpty>{t("actionBar.language.noLanguageFound")}</CommandEmpty>
+                    <CommandList>
+                        {translateLanguages.map((lang) => {
+                            const method = currentModel
+                                ? getTranslationMethod(currentModel.engine, language, lang.value)
+                                : "google"
+                            // Disable selecting the source language as the
+                            // translation target — translating a language
+                            // to itself is a no-op and almost always a mistake.
+                            const isSourceLang = lang.value === language
+                            return (
+                            <CommandItem
+                                value={lang.value}
+                                label={lang.label}
+                                key={lang.value}
+                                disabled={isSourceLang}
+                            >
+                                <Check
+                                    className={cn(
+                                        "mr-2 size-4",
+                                        lang.value === targetLanguage
+                                            ? "opacity-100"
+                                            : "opacity-0"
+                                    )}
+                                />
+                                {lang.label}
+                                {method === "native" ? (
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <div className="ml-auto mr-2" onPointerDown={(e) => e.stopPropagation()}>
+                                                <Cpu
+                                                    className="size-3.5 text-muted-foreground"
+                                                    aria-label={t("actionBar.language.nativeTranslation")}
+                                                />
+                                            </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Model translation</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                ) : (
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <div className="ml-auto mr-2" onPointerDown={(e) => e.stopPropagation()}>
+                                                <Cloud
+                                                    className="size-3.5 text-muted-foreground"
+                                                    aria-label={t("actionBar.language.googleTranslation")}
+                                                />
+                                            </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Google Translate</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                )}
+                            </CommandItem>
+                            )
+                        })}
                     </CommandList>
                 </Command>
             </TabsContent>

@@ -495,6 +495,7 @@
     "searchPlaceholder": "Rechercher des sous-titres...",
     "searchAria": "Rechercher des sous-titres",
     "search": {
+      "clear": "Effacer la recherche",
       "caseMatch": "Respecter la casse",
       "wholeWord": "Mot entier",
       "replaceAll": "Tout remplacer",

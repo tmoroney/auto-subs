@@ -2,7 +2,7 @@ import * as React from "react";
 import { AlertTriangle, ChevronLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/kit";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
@@ -96,7 +96,7 @@ export function OutputSheet({
       <ScrollArea className="min-h-0 flex-1">
         <div className="px-4 pb-4 pt-2">
           {onBack && (
-            <Button
+            <PillButton
               type="button"
               variant="ghost"
               className="-ml-1.5 mb-2 h-7 gap-1 px-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
@@ -104,7 +104,7 @@ export function OutputSheet({
             >
               <ChevronLeft className="size-4" />
               {t("common.back")}
-            </Button>
+            </PillButton>
           )}
 
           <div className="space-y-4">

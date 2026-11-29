@@ -106,6 +106,8 @@
 
 /* ---------- Buttons ---------- */
 
+/* Put button defaults before utilities so callers can size controls for their rows. */
+@layer components {
 .k-btn {
     display: inline-flex;
     align-items: center;
@@ -134,60 +136,50 @@
     cursor: default;
 }
 
-.k-btn[data-size="lg"] {
+.k-btn:where([data-size="lg"]) {
     height: 48px;
     padding: 0 22px;
     font-size: 15px;
 }
 
-.k-btn[data-size="sm"] {
+.k-btn:where([data-size="sm"]) {
     height: 28px;
     padding: 0 10px;
     font-size: 12px;
 }
 
-.k-btn[data-variant="action"] {
-    background: hsl(var(--action));
-    color: #fff;
-}
-
-.k-btn[data-variant="action"]:hover:not([data-disabled]) {
-    background: hsl(var(--action) / 0.92);
-}
-
-.k-btn[data-variant="ink"] {
+.k-btn:where([data-variant="ink"]) {
     background: hsl(var(--ink));
     color: hsl(var(--background));
 }
 
-.k-btn[data-variant="outline"] {
+.k-btn:where([data-variant="outline"]) {
     background: hsl(var(--slab));
     border-color: hsl(var(--border));
     color: hsl(var(--foreground));
 }
 
-.k-btn[data-variant="outline"]:hover:not([data-disabled]),
-.k-btn[data-variant="ghost"]:hover:not([data-disabled]) {
+.k-btn:where([data-variant="outline"], [data-variant="ghost"]):hover:not(:where([data-disabled])) {
     background: hsl(var(--accent));
 }
 
-.k-btn[data-variant="ghost"] {
+.k-btn:where([data-variant="ghost"]) {
     background: transparent;
     color: hsl(var(--foreground));
 }
 
-.k-btn[data-variant="link"] {
+.k-btn:where([data-variant="link"]) {
     height: auto;
     padding: 0;
     background: transparent;
     color: hsl(var(--action));
 }
 
-.dark .k-btn[data-variant="link"] {
+:where(.dark) .k-btn:where([data-variant="link"]) {
     color: hsl(217 91% 70%);
 }
 
-.k-btn[data-mono] {
+.k-btn:where([data-mono]) {
     font-family: var(--font-mono);
     font-size: 10px;
     font-weight: 400;
@@ -210,26 +202,26 @@
     transition: background-color 150ms var(--draft-ease);
 }
 
-.k-icon-btn:hover:not([data-disabled]) {
+.k-icon-btn:hover:not(:where([data-disabled])) {
     background: hsl(var(--accent));
 }
 
-.k-icon-btn[data-size="sm"] {
+.k-icon-btn:where([data-size="sm"]) {
     width: 26px;
     height: 26px;
 }
 
-.k-icon-btn[data-variant="ink"] {
+.k-icon-btn:where([data-variant="ink"]) {
     background: hsl(var(--ink));
     border-color: transparent;
     color: hsl(var(--background));
 }
 
-.k-icon-btn[data-variant="ink"]:hover:not([data-disabled]) {
+.k-icon-btn:where([data-variant="ink"]):hover:not(:where([data-disabled])) {
     background: hsl(var(--ink) / 0.86);
 }
 
-.k-icon-btn[data-variant="bare"] {
+.k-icon-btn:where([data-variant="bare"]) {
     border-color: transparent;
     background: transparent;
 }
@@ -239,8 +231,42 @@
     cursor: default;
 }
 
+.k-btn:where([data-variant="action"]),
+.k-icon-btn:where([data-variant="action"]) {
+    background: hsl(var(--action));
+    border-color: transparent;
+    color: #fff;
+}
+
+.k-btn:where([data-variant="action"]):hover:not(:where([data-disabled])),
+.k-icon-btn:where([data-variant="action"]):hover:not(:where([data-disabled])) {
+    background: hsl(var(--action) / 0.92);
+}
+
+.k-btn:where([data-variant="destructive"]),
+.k-icon-btn:where([data-variant="destructive"]) {
+    background: hsl(var(--destructive));
+    border-color: transparent;
+    color: hsl(var(--destructive-foreground));
+}
+
+.k-btn:where([data-variant="destructive"]):hover:not(:where([data-disabled])),
+.k-icon-btn:where([data-variant="destructive"]):hover:not(:where([data-disabled])) {
+    background: hsl(var(--destructive) / 0.9);
+}
+
+.k-btn:where([data-pending]),
+.k-icon-btn:where([data-pending]) {
+    cursor: progress;
+}
+
 .k-btn:focus-visible,
-.k-icon-btn:focus-visible,
+.k-icon-btn:focus-visible {
+    outline: 2px solid hsl(var(--signal));
+    outline-offset: 2px;
+}
+}
+
 .k-chip:focus-visible,
 .k-row[data-interactive]:focus-visible,
 [data-slot="segmented-control-item"]:focus-visible,
@@ -792,16 +818,24 @@
     background: hsl(var(--popover));
     color: hsl(var(--popover-foreground));
     box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.4);
-    transform-origin: var(--transform-origin);
-    transition:
-        opacity 150ms var(--draft-ease),
-        scale 150ms var(--draft-ease);
 }
 
-.k-popup[data-starting-style],
-.k-popup[data-ending-style] {
+/* Animate the individual scale property without changing popup positioning. */
+.k-popup,
+.k-popup-motion {
+    transform-origin: var(--transform-origin, center);
+    transition-property: opacity, scale;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+}
+
+:is(.k-popup, .k-popup-motion):where([data-starting-style], [data-ending-style]) {
     opacity: 0;
-    scale: 0.97;
+    scale: 0.95;
+}
+
+:is(.k-popup, .k-popup-motion):where([data-ending-style]) {
+    transition-duration: 110ms;
 }
 
 [data-slot="select-content"].k-popup {
@@ -885,12 +919,6 @@
     inset: 0;
     background: rgb(0 0 0 / 0.28);
     backdrop-filter: blur(2px);
-    transition: opacity 180ms var(--draft-ease);
-}
-
-.k-backdrop[data-starting-style],
-.k-backdrop[data-ending-style] {
-    opacity: 0;
 }
 
 .k-dialog {
@@ -907,19 +935,34 @@
     background: hsl(var(--popover));
     color: hsl(var(--popover-foreground));
     box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5);
-    transition:
-        opacity 180ms var(--draft-ease),
-        scale 180ms var(--draft-ease);
 }
 
 .k-dialog::backdrop {
     background: transparent;
 }
 
-.k-dialog[data-starting-style],
-.k-dialog[data-ending-style] {
+.k-dialog,
+.k-dialog-motion,
+.k-backdrop,
+.k-backdrop-motion {
+    transition: opacity 180ms ease-out;
+}
+
+.k-dialog,
+.k-dialog-motion {
+    transition-property: opacity, scale;
+}
+
+:is(.k-dialog, .k-dialog-motion, .k-backdrop, .k-backdrop-motion):where([data-starting-style], [data-ending-style]) {
     opacity: 0;
+}
+
+:is(.k-dialog, .k-dialog-motion):where([data-starting-style], [data-ending-style]) {
     scale: 0.97;
+}
+
+:is(.k-dialog, .k-dialog-motion, .k-backdrop, .k-backdrop-motion):where([data-ending-style]) {
+    transition-duration: 130ms;
 }
 
 .k-dialog-title {
@@ -958,8 +1001,11 @@
     .k-btn,
     .k-chip,
     .k-popup,
+    .k-popup-motion,
     .k-dialog,
+    .k-dialog-motion,
     .k-backdrop,
+    .k-backdrop-motion,
     .k-tooltip,
     .k-switch [data-slot="switch-thumb"],
     .k-seg [data-slot="segmented-control-indicator"] {

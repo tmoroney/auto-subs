@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Captions, FileJson, FileText, LucideIcon, Palette, Users } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { PillButton } from "@/components/kit"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useTranslation } from "react-i18next"
 import type { SubtitleExportFormat } from "@/utils/export-file"
@@ -82,15 +82,15 @@ export const ExportPopover = React.forwardRef<HTMLButtonElement, ExportPopoverPr
             <Popover open={isOpen} onOpenChange={setIsOpen}>
                 <PopoverTrigger asChild>
                     {trigger ?? (
-                        <Button ref={ref} variant="outline" className="w-full flex items-center justify-center gap-2">
+                        <PillButton ref={ref} variant="outline" className="w-full flex items-center justify-center gap-2">
                             {t("importExport.exportTab")}
-                        </Button>
+                        </PillButton>
                     )}
                 </PopoverTrigger>
                 <PopoverContent className="w-80 p-2">
                     <div className="space-y-2">
                         {EXPORT_FORMATS.map(({ format, icon: Icon, titleKey, descriptionKey, ariaLabelKey }) => (
-                            <Button
+                            <PillButton
                                 key={format}
                                 variant="outline"
                                 className="h-auto w-full justify-start border px-4 py-3 hover:border-primary hover:bg-primary/10 shadow-none"
@@ -108,7 +108,7 @@ export const ExportPopover = React.forwardRef<HTMLButtonElement, ExportPopoverPr
                                         </div>
                                     </div>
                                 </div>
-                            </Button>
+                            </PillButton>
                         ))}
                     </div>
                 </PopoverContent>

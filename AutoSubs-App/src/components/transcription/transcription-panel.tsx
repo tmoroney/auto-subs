@@ -10,6 +10,7 @@ import { useModels } from "@/contexts/ModelsContext";
 import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
 import { languages } from "@/lib/languages";
 import { modelLabel } from "@/lib/models";
+import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore, type LeftTab } from "@/stores/workspace-store";
 import { PillButton, Segmented, Slab } from "@/components/kit";
@@ -77,6 +78,7 @@ export function TranscriptionPanel() {
   const progressContainerRef = React.useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = React.useState(false);
   const isReviewing = rightView === "document";
+  const isSetup = !isProcessing && !isBatchScope && !isReviewing;
   const isOutputOpen = outputExpanded && isReviewing && !isNarrow;
   // Speakers only exist once a transcript has speaker labels.
   const hasSpeakers = speakers.length > 0;
@@ -140,7 +142,10 @@ export function TranscriptionPanel() {
       />
 
       <div
-        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3.5 pb-4 pt-3"
+        className={cn(
+          "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3.5 pb-4",
+          !isSetup && "pt-3",
+        )}
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
       >
         {isProcessing ? (

@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { AudioLines, BookText, ChevronRight, Globe, SlidersHorizontal, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/kit";
 import { modelLabel } from "@/lib/models";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { SpeakerSelector } from "@/components/settings/diarize-selector";
@@ -48,7 +48,7 @@ export function TranscriptionSection() {
       <SettingRow label={t("actionBar.model", "Model")} icon={<AudioLines size={16} />} fill>
         {/* Opens the Models page in this pane: the list needs more room than
             a popover gives it, and it shouldn't cover the source picker. */}
-        <Button
+        <PillButton
           type="button"
           variant="ghost"
           className="h-8 w-full max-w-56 justify-end gap-2 rounded-full pl-3 pr-2 text-[13px] font-normal"
@@ -58,7 +58,7 @@ export function TranscriptionSection() {
             {selectedModel ? modelLabel(selectedModel, t) : ""}
           </span>
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-        </Button>
+        </PillButton>
       </SettingRow>
 
       <ExpandableRow

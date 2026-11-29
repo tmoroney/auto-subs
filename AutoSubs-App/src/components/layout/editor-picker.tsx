@@ -2,7 +2,7 @@ import * as React from "react";
 import { ChevronDown, Check, MonitorIcon, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/kit";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   DropdownMenu,
@@ -171,17 +171,16 @@ export function EditorList({ className }: { className?: string }) {
                 </p>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button
+                    <IconButton
                       type="button"
-                      variant="outline"
-                      size="icon"
+                      tooltip={false}
                       className="size-7 shrink-0"
-                      aria-label={t("common.refresh", "Refresh connection")}
+                      label={t("common.refresh", "Refresh connection")}
                       onClick={() => void handleRefresh()}
                       disabled={isRefreshing}
                     >
                       <RotateCcw className={cn("size-3.5", isRefreshing && "animate-spin")} />
-                    </Button>
+                    </IconButton>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">
                     {t("common.refresh", "Refresh connection")}
