@@ -187,11 +187,46 @@ function PillSlider({
   className,
 }: PillSliderProps) {
   const range = max - min || 1
+  // One commit per drag, on pointer release. WebKit reports the hidden range
+  // input's change on every step of a drag, which would commit (and so
+  // reformat) at each step; commits that arrive mid-drag are dropped.
+  const dragging = React.useRef(false)
+  const latest = React.useRef(value)
+  const commitRef = React.useRef(onValueCommit)
+  commitRef.current = onValueCommit
+
+  const startDrag = () => {
+    if (!commitRef.current) return
+    dragging.current = true
+    const end = () => {
+      window.removeEventListener("pointerup", end, true)
+      window.removeEventListener("pointercancel", end, true)
+      commitRef.current?.(latest.current)
+      // The slider's own commit for this release lands after this handler;
+      // stay "dragging" until it has been dropped.
+      window.setTimeout(() => {
+        dragging.current = false
+      }, 0)
+    }
+    window.addEventListener("pointerup", end, true)
+    window.addEventListener("pointercancel", end, true)
+  }
+
   return (
     <Slider
       value={value}
-      onValueChange={(next) => onValueChange(next as number)}
-      onValueCommit={onValueCommit ? (next) => onValueCommit(next as number) : undefined}
+      onValueChange={(next) => {
+        latest.current = next as number
+        onValueChange(next as number)
+      }}
+      onValueCommit={
+        onValueCommit
+          ? (next) => {
+              if (!dragging.current) onValueCommit(next as number)
+            }
+          : undefined
+      }
+      onPointerDownCapture={startDrag}
       min={min}
       max={max}
       step={step}
