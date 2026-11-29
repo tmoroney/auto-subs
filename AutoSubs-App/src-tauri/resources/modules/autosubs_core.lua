@@ -1508,7 +1508,35 @@ local function normalize_speaker_id(id)
     return normalized
 end
 
-local function build_speaker_index_by_id(subtitles)
+-- The app lists speaker N at position N - base, where base is 0 when some
+-- caption uses id "0" and 1 otherwise. Follow that numbering whenever every id
+-- fits it, so reassigning one caption's speaker cannot change which settings
+-- the other captions get. Otherwise fall back to first-appearance order.
+local function build_numeric_speaker_index(subtitles, speakerCount)
+    if not speakerCount or speakerCount < 1 then return nil end
+    local ids = {}
+    local base = 1
+    for _, subtitle in ipairs(subtitles or {}) do
+        local speakerId = normalize_speaker_id(subtitle.speaker_id)
+        if speakerId then
+            local n = tonumber(speakerId)
+            if n == nil or n ~= math.floor(n) or not speakerId:match("^%d+$") then return nil end
+            if n == 0 then base = 0 end
+            ids[speakerId] = n
+        end
+    end
+    local speakerIndexById = {}
+    for speakerId, n in pairs(ids) do
+        local index = n - base + 1
+        if index < 1 or index > speakerCount then return nil end
+        speakerIndexById[speakerId] = index
+    end
+    return speakerIndexById
+end
+
+local function build_speaker_index_by_id(subtitles, speakerCount)
+    local numeric = build_numeric_speaker_index(subtitles, speakerCount)
+    if numeric then return numeric end
     local speakerIndexById = {}
     local nextIndex = 1
     for _, subtitle in ipairs(subtitles or {}) do
@@ -1851,7 +1879,7 @@ function AddSubtitles(req)
             if not subtitles or #subtitles == 0 then
                 return make_error("Failed to add subtitles", "Transcript has no segments")
             end
-            local speakerIndexById = build_speaker_index_by_id(subtitles)
+            local speakerIndexById = build_speaker_index_by_id(subtitles, speakers and #speakers or 0)
             local transcriptId = get_transcript_id(data, filePath)
 
             local speakersExist = false
@@ -2137,7 +2165,7 @@ function BatchApplyStyle(req)
     end
 
     local speakers = data["speakers"] or {}
-    local speakerIndexById = build_speaker_index_by_id(subtitles)
+    local speakerIndexById = build_speaker_index_by_id(subtitles, #speakers)
     local transcriptId = get_transcript_id(data, filePath)
     local matches, discovery = find_subtitle_clips(
         timeline,

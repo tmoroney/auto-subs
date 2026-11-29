@@ -560,7 +560,8 @@
       "addAfterTitle": "Insert an empty caption below this one",
       "deleteCaption": "Delete",
       "deleteCaptionTitle": "Delete caption, its text joins the nearest one"
-    }
+    },
+    "changeSpeaker": "Change speaker"
   },
   "gettingStarted": {
     "title": "Welcome to AutoSubs",

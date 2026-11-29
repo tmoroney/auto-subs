@@ -550,7 +550,8 @@
       "addAfterTitle": "Вставить пустой субтитр ниже",
       "deleteCaption": "Удалить",
       "deleteCaptionTitle": "Удалить субтитр, текст перейдёт в соседний"
-    }
+    },
+    "changeSpeaker": "Сменить говорящего"
   },
   "gettingStarted": {
     "title": "Добро пожаловать в AutoSubs",

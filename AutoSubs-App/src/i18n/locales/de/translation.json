@@ -540,7 +540,8 @@
       "addAfterTitle": "Leeren Untertitel darunter einfügen",
       "deleteCaption": "Löschen",
       "deleteCaptionTitle": "Untertitel löschen, Text wandert zum Nachbarn"
-    }
+    },
+    "changeSpeaker": "Sprecher ändern"
   },
   "gettingStarted": {
     "title": "Willkommen bei AutoSubs",

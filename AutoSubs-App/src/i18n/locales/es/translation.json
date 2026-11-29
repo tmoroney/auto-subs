@@ -540,7 +540,8 @@
       "addAfterTitle": "Inserta un subtítulo vacío debajo",
       "deleteCaption": "Eliminar",
       "deleteCaptionTitle": "Elimina el subtítulo y une su texto al vecino"
-    }
+    },
+    "changeSpeaker": "Cambiar locutor"
   },
   "gettingStarted": {
     "title": "Bienvenido a AutoSubs",
