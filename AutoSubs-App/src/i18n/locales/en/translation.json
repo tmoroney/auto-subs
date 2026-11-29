@@ -171,7 +171,8 @@
       "selectAll": "Select All",
       "clearAll": "Clear All",
       "noneFound": "No audio tracks found.",
-      "createTrack": "No timeline found"
+      "createTrack": "No timeline found",
+      "refresh": "Refresh tracks"
     },
     "fileDrop": {
       "aria": "Drop audio file here or click to select",

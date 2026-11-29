@@ -84,7 +84,8 @@
       "noneSelected": "トラックが選択されていません",
       "selectAll": "すべて選択",
       "selectedLabel": "{{label}} が選択されました",
-      "trackN": "トラック {{n}}"
+      "trackN": "トラック {{n}}",
+      "refresh": "トラックを更新"
     },
     "rows": {
       "format": "書式"

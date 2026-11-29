@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/kit";
 import { OutputSheet } from "@/components/captions/output-sheet";
 import { FusionPresetEditor } from "@/components/captions/fusion-preset-editor";
 import { useCaptionPresets } from "@/components/captions/use-caption-presets";
@@ -365,20 +365,20 @@ export function OutputPanel({
       {/* Summary + primary action. Hidden while the preset editor owns the
           screen so its own Cancel/Save buttons are the only way out. */}
       {!editing && (
-        <div className="shrink-0 border-t bg-background">
+        <div className="shrink-0">
           {/* Without an editor there is nothing to summarise; the row is only
               kept so an expanded sheet still has a way to collapse. */}
           {editorConnected && (!expanded || closing) && (
-            <div className="px-3 pt-3">
+            <div className="px-3.5 pt-2">
               <button
                 type="button"
                 onClick={handleToggle}
                 aria-expanded={expanded}
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-md border px-3 py-2 text-xs transition-colors",
+                  "flex w-full items-center gap-2 rounded-full border px-4 py-2.5 text-xs transition-colors",
                   showWarning
                     ? "border-amber-500/50 bg-amber-500/10 hover:bg-amber-500/15"
-                    : "border-border bg-muted/40 hover:bg-muted/70",
+                    : "border-border bg-slab hover:bg-accent",
                 )}
               >
                 {showWarning && (
@@ -401,11 +401,11 @@ export function OutputPanel({
             </div>
           )}
 
-          <div className="flex flex-wrap justify-end gap-2 p-3">
+          <div className="flex flex-wrap justify-end gap-2 px-3.5 pb-3.5 pt-2">
             {editorConnected && isResolve && expanded && !closing && (
-              <Button
-                type="button"
+              <PillButton
                 variant="outline"
+                size="lg"
                 className="min-w-44 flex-[1_1_11rem]"
                 disabled={
                   isApplyingStyles || !hasSubtitles || !currentSubtitleDocumentFilename
@@ -420,7 +420,7 @@ export function OutputPanel({
                 {isApplyingStyles
                   ? t("captions.batchStyle.updating")
                   : t("captions.batchStyle.applyAll")}
-              </Button>
+              </PillButton>
             )}
             {/* Send and export are one unit: the wrap boundary falls before
                 this group, so the export icon can never end up alone on its
@@ -432,34 +432,36 @@ export function OutputPanel({
                 className={editorConnected ? "h-auto" : "h-auto flex-1"}
               />
               {editorConnected && (
-                <Button
-                  type="button"
-                  variant="secondary"
+                <PillButton
+                  variant="action"
+                  size="lg"
                   className="min-w-36 flex-1"
                   disabled={actionDisabled}
                   onClick={handlePrimaryAction}
                 >
                   {actionLabel}
-                </Button>
+                </PillButton>
               )}
               <ExportPopover
                 onExport={onExport}
                 hasSubtitles={hasSubtitles}
                 trigger={
                   editorConnected ? (
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="shrink-0"
+                    // Plain buttons with the kit's classes: the popover's
+                    // trigger merges its props into this element.
+                    <button
+                      type="button"
+                      className="k-icon-btn size-12"
+                      aria-label={t("importExport.exportTab")}
                       title={t("importExport.exportTab")}
                     >
-                      <Download />
-                    </Button>
+                      <Download size={16} aria-hidden="true" />
+                    </button>
                   ) : (
-                    <Button variant="secondary" size="default" className="shrink-0">
-                      <Download className="size-4" />
+                    <button type="button" className="k-btn shrink-0" data-variant="action" data-size="lg">
+                      <Download size={16} aria-hidden="true" />
                       {t("importExport.exportTab")}
-                    </Button>
+                    </button>
                   )
                 }
               />

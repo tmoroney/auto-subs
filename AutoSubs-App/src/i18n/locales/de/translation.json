@@ -169,7 +169,8 @@
       "selectAll": "Alle auswählen",
       "clearAll": "Alle entfernen",
       "noneFound": "Keine Audiospuren gefunden.",
-      "createTrack": "Keine Timeline gefunden"
+      "createTrack": "Keine Timeline gefunden",
+      "refresh": "Spuren aktualisieren"
     },
     "fileDrop": {
       "aria": "Audio-Datei hier ablegen oder klicken zum Auswählen",

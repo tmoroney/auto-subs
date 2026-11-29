@@ -31,6 +31,7 @@ import {
   TickSlider,
 } from "@/components/kit"
 import { FormatSection } from "@/components/format/format-section"
+import { FileDropArea, SourceModeTabs, TimelineTrackSelector } from "@/components/transcription/source-section"
 import { initI18n } from "@/i18n"
 
 initI18n(new URLSearchParams(window.location.search).get("lang") ?? "en")
@@ -181,6 +182,24 @@ function KitPreview() {
         {/* The real caption card, outside Tauri: the formatter falls back to raw text. */}
         <div className="max-w-[440px]">
           <FormatSection />
+        </div>
+
+        {/* Right pane pieces that run without Tauri. */}
+        <div id="source-preview" className="flex max-w-[480px] flex-col gap-3 rounded-[22px] bg-pane p-4">
+          <SourceModeTabs audioInputMode="timeline" onAudioInputModeChange={() => {}} onSwitchToTimeline={() => {}} />
+          <div className="flex h-[420px] flex-col">
+            <TimelineTrackSelector
+              selectedIntegration="davinci"
+              onRefreshTracks={() => {}}
+              inputTracks={[
+                { value: "1", label: "Host lav" },
+                { value: "2", label: "Guest lav" },
+                { value: "3", label: "Music bed" },
+                { value: "4", label: "Sound effects" },
+              ]}
+            />
+          </div>
+          <FileDropArea selectedFile={null} onFilesChosen={() => {}} className="h-40" />
         </div>
 
         {/* Buttons and popups */}

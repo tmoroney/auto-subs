@@ -10,6 +10,7 @@ import {
   CornerDownRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { IconButton, PillButton, Tooltip as KitTooltip } from "@/components/kit";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,7 +47,6 @@ import { ResolveApiError } from "@/api/resolve-api";
 import { useTranslation } from "react-i18next";
 import { PaneHeader } from "@/components/layout/pane-header";
 import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
-import { cn } from "@/lib/utils";
 import { type SubtitleDocumentListItem } from "@/utils/file-utils";
 
 interface SubtitleViewerPanelProps {
@@ -208,7 +208,7 @@ function SearchSection({
 
   const searchInput = (
     <InputGroup
-      className="rounded-xl overflow-hidden border-slate-200 dark:border-slate-800 bg-card/50"
+      className="h-10 overflow-hidden rounded-full border-border bg-slab"
       onFocus={() => setIsSearchFocused(true)}
       onBlur={(e) => {
         // Focus moving to one of the group's own buttons must not collapse it.
@@ -233,7 +233,7 @@ function SearchSection({
   );
 
   const replaceSection = (
-    <div className="flex w-full items-center rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-card/50 focus-within:ring-1 focus-within:ring-ring">
+    <div className="flex h-10 w-full items-center overflow-hidden rounded-full border border-border bg-slab focus-within:ring-1 focus-within:ring-ring">
       <div className="pl-3 text-muted-foreground flex items-center justify-center">
         <CornerDownRight className="size-4" />
       </div>
@@ -248,7 +248,7 @@ function SearchSection({
         variant="default"
         disabled={!canReplace}
         onClick={onReplaceAll}
-        className="rounded-none px-4 bg-[#0a0a0b] hover:bg-[#0a0a0b]/90 text-white border-l border-slate-200 dark:border-slate-800"
+        className="m-1 h-8 rounded-full bg-ink px-4 text-background hover:bg-ink/90"
       >
         {t("subtitles.search.replaceAll")}
       </Button>
@@ -313,7 +313,7 @@ function SubtitleContent({
           onSelectedIndexChange={onSelectedIndexChange}
           onJumpToTime={onJumpToTime}
           onMatchCountChange={onMatchCountChange}
-          itemClassName="hover:bg-muted dark:hover:bg-slate-900 transition-colors"
+          itemClassName="transition-colors"
         />
       ) : (
         <div className="flex h-full min-h-0 flex-col items-center justify-center px-8 text-center">
@@ -482,7 +482,7 @@ export function SubtitleViewerPanel({
     ? Boolean(adobeTimeline?.timelineId)
     : Boolean(resolveTimeline?.timelineId);
   const shellClassName = "flex h-full min-h-0 flex-col overflow-hidden";
-  const headerClassName = "shrink-0 p-3 pt-0 pb-1";
+  const headerClassName = "shrink-0 px-3.5 pb-1 pt-1";
 
   const handleReplaceAll = () => {
     const re = buildFindRegExp();
@@ -551,7 +551,6 @@ export function SubtitleViewerPanel({
         // says which one is open; the generic title is only a fallback.
         title={outputActive ? t("captions.title") : documentTitle}
         titleTooltip={!outputActive && Boolean(sourceName)}
-        className={cn("transition-colors duration-150", !outputActive && "border-transparent")}
         actions={
           // Document actions belong to the transcript, so they go away while
           // the output sheet is up and can't be used where they don't apply.
@@ -609,21 +608,9 @@ export function SubtitleViewerPanel({
                 />
               ) : (
                 <>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t("importExport.importTab")}
-                        onClick={handleImport}
-                      >
-                        <FileUp />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom">
-                      {t("importExport.importTab")}
-                    </TooltipContent>
-                  </Tooltip>
+                  <IconButton label={t("importExport.importTab")} onClick={handleImport}>
+                    <FileUp size={15} aria-hidden="true" />
+                  </IconButton>
                   <TranscriptHistoryPopover
                     subtitleDocuments={transcriptDocuments}
                     isLoading={isLoadingTranscriptDocuments}
@@ -631,35 +618,19 @@ export function SubtitleViewerPanel({
                     onRefresh={onTranscriptDocumentsRefresh}
                     tooltipLabel={t("subtitles.previousSubtitles")}
                     trigger={
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t("subtitles.previousSubtitles")}
-                      >
-                        <History />
-                      </Button>
+                      <IconButton label={t("subtitles.previousSubtitles")} tooltip={false}>
+                        <History size={15} aria-hidden="true" />
+                      </IconButton>
                     }
                   />
                 </>
               )}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="ml-1 shrink-0 gap-1"
-                    onClick={() => void startNew()}
-                  >
-                    <Plus className="size-4" />
-                    {t("workspace.new")}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">
-                  {t("common.startNewTranscription")}
-                </TooltipContent>
-              </Tooltip>
+              <KitTooltip label={t("common.startNewTranscription")} side="bottom">
+                <PillButton variant="outline" size="sm" mono className="ml-1 shrink-0" onClick={() => void startNew()}>
+                  <Plus size={13} aria-hidden="true" />
+                  {t("workspace.new")}
+                </PillButton>
+              </KitTooltip>
             </>
           )
         }

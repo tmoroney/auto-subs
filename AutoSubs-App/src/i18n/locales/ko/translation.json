@@ -84,7 +84,8 @@
       "noneSelected": "선택된 트랙 없음",
       "selectAll": "모두 선택",
       "selectedLabel": "{{label}} 선택됨",
-      "trackN": "트랙 {{n}}"
+      "trackN": "트랙 {{n}}",
+      "refresh": "트랙 새로고침"
     },
     "rows": {
       "format": "서식"

@@ -478,8 +478,8 @@ const SubtitleList = ({
                         ref={rowVirtualizer.measureElement}
                         style={{ transform: `translateY(${virtualRow.start}px)` }}
                         className={cn(
-                            "group absolute inset-x-0 top-0 flex items-start gap-2 border-l-2 border-l-transparent px-4 py-3 text-sm leading-tight transition-colors duration-150 hover:bg-muted/50 dark:hover:bg-muted/20",
-                            isSelected && "border-l-primary bg-muted/50 dark:bg-muted/20",
+                            "group absolute inset-x-2 top-0 flex items-start gap-2 rounded-[14px] px-3 py-3 text-sm leading-tight transition-colors duration-150 hover:bg-accent/60",
+                            isSelected && "bg-accent",
                             itemClassName,
                         )}
                         onClick={() => selectSubtitle(index)}
@@ -595,7 +595,7 @@ const SubtitleList = ({
                                             type="button"
                                             title={t("subtitles.jumpToTimeline")}
                                             className={cn(
-                                                "h-5 text-left font-mono text-xs tabular-nums text-muted-foreground hover:text-primary",
+                                                "h-5 text-left font-mono text-xs tabular-nums text-muted-foreground hover:text-foreground",
                                                 showHours ? "w-[8ch]" : "w-[5ch]",
                                             )}
                                             onClick={async (e) => {

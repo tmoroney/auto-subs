@@ -169,7 +169,8 @@
       "selectAll": "Seleccionar todo",
       "clearAll": "Limpiar",
       "noneFound": "No se encontraron pistas de audio.",
-      "createTrack": "No se encontró línea de tiempo"
+      "createTrack": "No se encontró línea de tiempo",
+      "refresh": "Actualizar pistas"
     },
     "fileDrop": {
       "aria": "Suelta un archivo de audio aquí o haz clic para seleccionar",

@@ -168,7 +168,8 @@
       "selectAll": "全选",
       "clearAll": "清除全部",
       "noneFound": "未找到音频轨道。",
-      "createTrack": "未找到时间线"
+      "createTrack": "未找到时间线",
+      "refresh": "刷新音轨"
     },
     "fileDrop": {
       "aria": "将音频文件拖放到此处或点击选择",

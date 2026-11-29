@@ -1,9 +1,8 @@
 import * as React from "react";
-import { History, PlayCircle, Plus, X } from "lucide-react";
-import { FileIcon } from "@untitledui/file-icons";
+import { ArrowRight, History, Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { Button } from "@/components/ui/button";
+import { IconButton, PillButton, Readout, Slab } from "@/components/kit";
 import { Spinner } from "@/components/ui/spinner";
 import { PaneHeader } from "@/components/layout/pane-header";
 import { EditorList, EditorPicker, useActiveEditor } from "@/components/layout/editor-picker";
@@ -132,10 +131,20 @@ export function SourcePane({
         ? t("workspace.batch.generateAll", { count: fileInputs.length })
         : t("common.generateSubtitles");
 
+  const [scrolled, setScrolled] = React.useState(false);
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PaneHeader
         side="right"
+        scrolled={scrolled}
+        title={
+          <SourceModeTabs
+            audioInputMode={audioInputMode}
+            onAudioInputModeChange={setAudioInputMode}
+            onSwitchToTimeline={handleRefreshAudioTracks}
+          />
+        }
         actions={
           <TranscriptHistoryPopover
             subtitleDocuments={transcriptDocuments}
@@ -144,109 +153,86 @@ export function SourcePane({
             onRefresh={onTranscriptDocumentsRefresh}
             tooltipLabel={t("subtitles.previousSubtitles")}
             trigger={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={t("subtitles.previousSubtitles")}
-              >
-                <History />
-              </Button>
+              <IconButton label={t("subtitles.previousSubtitles")} tooltip={false}>
+                <History size={16} aria-hidden="true" />
+              </IconButton>
             }
           />
         }
       />
 
-      <div className="flex min-h-0 flex-1 flex-col p-3.5">
-        <div className="mb-2.5 w-full">
-          <SourceModeTabs
-            audioInputMode={audioInputMode}
-            onAudioInputModeChange={setAudioInputMode}
-            onSwitchToTimeline={handleRefreshAudioTracks}
-          />
+      {/* minmax(0, 1fr): a grid column otherwise grows to its widest content,
+          and a long file path would push the list off the pane. */}
+      <div
+        className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-1 px-3.5 pb-2 pt-1"
+        onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
+      >
+        <div
+          className={cn(
+            "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col gap-3 transition-opacity",
+            audioInputMode !== "timeline" && "pointer-events-none opacity-0",
+          )}
+        >
+          {/* Until an editor is connected there are no tracks to show, so the
+              editors take their place. Once connected, switching editor is a
+              rarer need and moves to the foot of the track list. */}
+          {isEditorConnected ? (
+            <TimelineTrackSelector
+              inputTracks={inputTracks}
+              selectedIntegration={selectedIntegration}
+              onRefreshTracks={handleRefreshAudioTracks}
+              isRefreshingTracks={isRefreshingTracks}
+              footer={<EditorPicker showStatus className="max-w-full" />}
+            />
+          ) : (
+            <EditorList />
+          )}
         </div>
-        {/* minmax(0, 1fr): a grid column otherwise grows to its widest
-            content, and a long file path would push the list off the pane. */}
-        <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-1">
-          <div
-            className={cn(
-              "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col gap-2.5 transition-opacity",
-              audioInputMode !== "timeline" && "pointer-events-none opacity-0",
-            )}
-          >
-            {/* Until an editor is connected there are no tracks to show, so
-                the editors take their place. Once connected, switching editor
-                is a rarer need and moves to the foot of the track list. */}
-            {isEditorConnected ? (
-              <TimelineTrackSelector
-                inputTracks={inputTracks}
-                selectedIntegration={selectedIntegration}
-                onRefreshTracks={handleRefreshAudioTracks}
-                isRefreshingTracks={isRefreshingTracks}
-                footer={<EditorPicker showStatus className="max-w-full" />}
-              />
-            ) : (
-              <EditorList />
-            )}
-          </div>
-          <div
-            className={cn(
-              "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col gap-2 transition-opacity",
-              audioInputMode !== "file" && "pointer-events-none opacity-0",
-            )}
-          >
-            {isBatch ? (
-              <FileList files={fileInputs} onRemove={removeFile} />
-            ) : (
-              <FileDropArea
-                selectedFile={fileInput}
-                // Clicking the chosen file swaps it; Add files adds to it.
-                onFilesChosen={(files) => {
-                  setFileInput(null);
-                  addFiles(files);
-                }}
-              />
-            )}
-            {fileInputs.length > 0 && (
-              <div className="flex shrink-0 items-center justify-between gap-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 gap-1.5 px-2 text-xs"
-                  onClick={async () => addFiles(await pickMediaFiles(t))}
-                >
-                  <Plus className="size-3.5" />
-                  {t("workspace.batch.addFiles")}
-                </Button>
-                {!isBatch && fileInput && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 gap-1.5 px-2 text-xs text-muted-foreground"
-                    onClick={() => removeFile(fileInput)}
-                  >
-                    <X className="size-3.5" />
-                    {t("workspace.batch.remove")}
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
+        <div
+          className={cn(
+            "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col gap-3 transition-opacity",
+            audioInputMode !== "file" && "pointer-events-none opacity-0",
+          )}
+        >
+          {isBatch ? (
+            <FileList files={fileInputs} onRemove={removeFile} />
+          ) : (
+            <FileDropArea
+              selectedFile={fileInput}
+              onRemove={fileInput ? () => removeFile(fileInput) : undefined}
+              // Clicking the chosen file swaps it; Add files adds to it.
+              onFilesChosen={(files) => {
+                setFileInput(null);
+                addFiles(files);
+              }}
+            />
+          )}
         </div>
       </div>
 
-      <div className="shrink-0 border-t p-3">
-        <Button
-          onClick={() => void start()}
+      <div className="flex shrink-0 gap-2 px-3.5 pb-3.5 pt-1">
+        {audioInputMode === "file" && fileInputs.length > 0 && (
+          <PillButton
+            variant="outline"
+            size="lg"
+            mono
+            className="px-5"
+            onClick={async () => addFiles(await pickMediaFiles(t))}
+          >
+            <Plus size={14} aria-hidden="true" />
+            {t("workspace.batch.addFiles")}
+          </PillButton>
+        )}
+        <PillButton
+          variant="action"
           size="lg"
+          className="flex-1"
+          onClick={() => void start()}
           disabled={startDisabled}
-          className="w-full"
         >
-          {isStarting ? <Spinner /> : <PlayCircle className="size-4" />}
           {startButtonLabel}
-        </Button>
+          {isStarting ? <Spinner /> : <ArrowRight size={16} aria-hidden="true" />}
+        </PillButton>
       </div>
     </div>
   );
@@ -256,30 +242,37 @@ export function SourcePane({
 function FileList({ files, onRemove }: { files: string[]; onRemove: (path: string) => void }) {
   const { t } = useTranslation();
   return (
-    <ul className="min-h-0 min-w-0 flex-1 divide-y overflow-y-auto overflow-x-hidden rounded-2xl border bg-card">
-      {files.map((path) => {
-        const name = fileNameOf(path);
-        const extension = name.includes(".") ? name.split(".").pop()!.toLowerCase() : "";
-        return (
-          <li key={path} className="flex items-center gap-3 px-3 py-2">
-            <FileIcon type={extension} size={28} />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-medium">{name}</span>
-              <span className="truncate text-xs text-muted-foreground">{path}</span>
-            </span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-7 shrink-0 text-muted-foreground"
-              aria-label={`${t("workspace.batch.remove")}: ${name}`}
-              onClick={() => onRemove(path)}
-            >
-              <X className="size-3.5" />
-            </Button>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+      <Readout size={32} className="px-1">
+        {t("workspace.batch.title", { count: files.length })}
+      </Readout>
+      <Slab className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-[20px] p-1.5">
+        <ul className="flex flex-col gap-px">
+          {files.map((path) => {
+            const name = fileNameOf(path);
+            const extension = name.includes(".") ? name.split(".").pop()!.toUpperCase() : "";
+            return (
+              <li key={path} className="flex items-center gap-3 rounded-[14px] px-3 py-2.5">
+                <span className="k-label w-12 shrink-0 justify-center rounded-full bg-muted px-2 py-1 text-foreground">
+                  {extension}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="truncate text-sm font-medium">{name}</span>
+                  <span className="truncate font-mono text-[11px] text-muted-foreground">{path}</span>
+                </span>
+                <IconButton
+                  label={`${t("workspace.batch.remove")}: ${name}`}
+                  variant="bare"
+                  size="sm"
+                  onClick={() => onRemove(path)}
+                >
+                  <X size={13} aria-hidden="true" />
+                </IconButton>
+              </li>
+            );
+          })}
+        </ul>
+      </Slab>
+    </div>
   );
 }
