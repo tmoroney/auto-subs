@@ -1,7 +1,9 @@
 pub mod align;
 pub mod audio;
 pub mod engine;
+pub mod keyword_boost;
 pub mod engines;
+pub mod vendor;
 pub mod manifest;
 pub mod model_manager;
 pub mod vad;
@@ -10,10 +12,11 @@ pub mod translation_client;
 pub mod translation_pipeline;
 pub mod utils;
 pub mod formatting;
+pub mod ggml_header;
 pub mod post_process;
 
 // Re-exports (crate users only need these)
-pub use engine::{Engine, EngineConfig, ContentFormatting};
+pub use engine::{Engine, EngineConfig, ContentFormatting, TranscribeOutput};
 pub use vad::get_segments;
 pub use types::{Callbacks, DiarizeBackend, LabeledProgressFn, NewSegmentFn, SegmentStage, SpeakersIdentifiedFn, TranscribeOptions, Segment, WordTimestamp, ProgressType};
 pub use model_manager::ModelManager;
