@@ -82,7 +82,9 @@ export function PaneHeader({
   const { t } = useTranslation();
   const isMacOs = useIsMacOs();
   const headerRef = React.useRef<HTMLDivElement>(null);
-  const isCompact = useIsCompact(headerRef);
+  // A bare chevron says nothing, so the label only goes when a count badge
+  // is left to say where back leads.
+  const isCompact = useIsCompact(headerRef) && back?.count !== undefined;
   const isNarrow = useWorkspaceStore((s) => s.isNarrow);
   const narrowPane = useWorkspaceStore((s) => s.narrowPane);
   const setNarrowPane = useWorkspaceStore((s) => s.setNarrowPane);

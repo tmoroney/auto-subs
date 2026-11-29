@@ -17,6 +17,8 @@ import { useWorkspaceStore, type LeftTab } from "@/stores/workspace-store";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/animated-tabs";
 import { SpeakersSection } from "@/components/speakers/speakers-section";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
+import { ModelsPage } from "@/components/models/models-page";
+import { useOutputPanelStore } from "@/stores/output-panel-store";
 import { ProcessingStepsList } from "./processing-steps-list";
 import { RunSummaryCard } from "./run-summary";
 import { SettingsDropdown } from "./settings-dropdown";
@@ -44,8 +46,15 @@ export function TranscriptionPanel() {
   const setLeftTab = useWorkspaceStore((s) => s.setLeftTab);
   const setSpeakerFilter = useWorkspaceStore((s) => s.setSpeakerFilter);
   const { speakers, currentSubtitleDocumentFilename } = useSubtitleDocument();
+  const leftSubpage = useWorkspaceStore((s) => s.leftSubpage);
+  const setLeftSubpage = useWorkspaceStore((s) => s.setLeftSubpage);
+  const setLeftPortal = useWorkspaceStore((s) => s.setLeftPortal);
+  const isNarrow = useWorkspaceStore((s) => s.isNarrow);
+  const outputExpanded = useOutputPanelStore((s) => s.expanded);
+  const requestCloseOutput = useOutputPanelStore((s) => s.requestClose);
   const progressContainerRef = React.useRef<HTMLDivElement>(null);
   const isReviewing = rightView === "document";
+  const isOutputOpen = outputExpanded && isReviewing && !isNarrow;
   // Speakers only exist once a transcript has speaker labels.
   const hasSpeakers = speakers.length > 0;
   const showSpeakers = hasSpeakers && leftTab === "speakers";
@@ -64,6 +73,39 @@ export function TranscriptionPanel() {
     setLeftTab("format");
     setSpeakerFilter(null);
   }, [currentSubtitleDocumentFilename, setLeftTab, setSpeakerFilter]);
+
+  // Output settings open beside the subtitles they apply to. On a narrow window
+  // only one pane shows, so they stay over the subtitles there instead.
+  if (isOutputOpen) {
+    return (
+      <div className="flex h-full flex-col">
+        <PaneHeader
+          side="left"
+          back={{ label: t("actionBar.rows.format", "Format"), onClick: requestCloseOutput }}
+          title={t("captions.title")}
+          actions={<SettingsDropdown />}
+        />
+        {/* The output panel renders its settings into this element. */}
+        <div ref={setLeftPortal} className="relative min-h-0 flex-1" />
+      </div>
+    );
+  }
+
+  if (leftSubpage === "models" && !isProcessing) {
+    return (
+      <div className="flex h-full flex-col">
+        <PaneHeader
+          side="left"
+          back={{ label: t("workspace.paneSwitch.setup"), onClick: () => setLeftSubpage(null) }}
+          title={t("models.manage.title")}
+          actions={<SettingsDropdown />}
+        />
+        <div className="flex min-h-0 flex-1 flex-col p-3.5">
+          <ModelsPage />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col">

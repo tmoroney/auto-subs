@@ -38,6 +38,7 @@ import { useAdobe } from "@/contexts/AdobeContext";
 import { useIntegration } from "@/contexts/IntegrationContext";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useOutputPanelStore } from "@/stores/output-panel-store";
+import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useAudioPreview } from "@/contexts/AudioPreviewContext";
 import { useErrorDialog } from "@/contexts/ErrorDialogContext";
 import { describeError } from "@/components/transcription/utils";
@@ -397,7 +398,11 @@ export function SubtitleViewerPanel({
   // The store keeps `expanded` true through the sheet's exit animation, but
   // the viewer's chrome — title, document actions, header rule — should revert
   // as soon as the close starts, otherwise it reads as lag.
-  const outputActive = useOutputPanelStore((s) => s.expanded && !s.closing);
+  // Only on a narrow window do the output settings cover the subtitles (with
+  // room, they open in the left pane), so only then does this pane's header
+  // become theirs.
+  const isNarrow = useWorkspaceStore((s) => s.isNarrow);
+  const outputActive = useOutputPanelStore((s) => s.expanded && !s.closing) && isNarrow;
   const requestCloseOutputPanel = useOutputPanelStore((s) => s.requestClose);
   const resetOutputPanel = useOutputPanelStore((s) => s.reset);
 

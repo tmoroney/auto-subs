@@ -29,7 +29,8 @@ interface OutputSheetProps {
   showCaptionStyle: boolean;
   focusSection: OutputSection | null;
   onFocusHandled: () => void;
-  onBack: () => void;
+  /** Omitted where a surrounding header already leads back. */
+  onBack?: () => void;
   outputTracks: TimelineInfo["outputTracks"];
   conflictInfo: ConflictInfo | null;
   speakers: Speaker[];
@@ -94,15 +95,17 @@ export function OutputSheet({
     >
       <ScrollArea className="min-h-0 flex-1">
         <div className="px-4 pb-4 pt-2">
-          <Button
-            type="button"
-            variant="ghost"
-            className="-ml-1.5 mb-2 h-7 gap-1 px-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-            onClick={onBack}
-          >
-            <ChevronLeft className="size-4" />
-            {t("common.back")}
-          </Button>
+          {onBack && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="-ml-1.5 mb-2 h-7 gap-1 px-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+              onClick={onBack}
+            >
+              <ChevronLeft className="size-4" />
+              {t("common.back")}
+            </Button>
+          )}
 
           <div className="space-y-4">
             {!isConnected && (

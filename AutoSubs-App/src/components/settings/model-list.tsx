@@ -1,8 +1,7 @@
-import { HardDrive, MemoryStick, Lightbulb, Feather, FileDown } from "lucide-react"
+import { HardDrive, MemoryStick, Lightbulb, Feather, FileDown, Trash2 } from "lucide-react"
 import { CircleCheckIcon } from "@/components/ui/icons/circle-check"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Badge } from "@/components/ui/badge"
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command"
@@ -13,7 +12,6 @@ import { fileNameOf } from "@/lib/imported-models"
 import { ImportModelDialog, pickWhisperModelFile, type PendingImport } from "@/components/settings/import-model-dialog"
 import { cn } from "@/lib/utils"
 import * as React from "react"
-import { ChevronsUpDownIcon, type ChevronsUpDownIconHandle } from "@/components/ui/icons/chevrons-up-down"
 
 /** Tick-only cached marker; the label lives in the tooltip to keep the row quiet. */
 function ModelCachedBadge({ isDownloaded }: { isDownloaded: boolean }) {
@@ -72,39 +70,42 @@ function formatRam(ramMb: number): string {
 
 const SORTS: ModelSort[] = ["recommended", "accuracy", "speed"]
 
-interface ModelPickerProps {
+interface ModelListProps {
   modelsState: Model[]
   selectedModelIndex: number
   selectedLanguage: string
   onSelectModel: (modelIndex: number) => void
+  /** Delete a downloaded model's files; it downloads again when next used. */
+  onDeleteModel: (model: Model) => void
+  /** Forget an imported model; its file stays where it is. */
+  onRemoveImported: (model: Model) => void
   downloadingModel: string | null
   downloadProgress: number
-  open: boolean
-  onOpenChange: (open: boolean) => void
   isSmallScreen: boolean
-  triggerClassName?: string
 }
 
-export function ModelPicker({
+/**
+ * Every model, to choose, import or remove, filling the page it is on. The
+ * list stays put while a model is removed; choosing one is the caller's cue
+ * to move on.
+ */
+export function ModelList({
   modelsState,
   selectedModelIndex,
   selectedLanguage,
   onSelectModel,
+  onDeleteModel,
+  onRemoveImported,
   downloadingModel,
   downloadProgress,
-  open,
-  onOpenChange,
   isSmallScreen,
-  triggerClassName,
-}: ModelPickerProps) {
+}: ModelListProps) {
   const { t } = useTranslation()
-  const chevronsIconRef = React.useRef<ChevronsUpDownIconHandle>(null)
   const [searchQuery, setSearchQuery] = React.useState("")
   const [activeSort, setActiveSort] = React.useState<ModelSort>('recommended')
   const [pendingImport, setPendingImport] = React.useState<PendingImport | null>(null)
 
   const handleImportClick = async () => {
-    onOpenChange(false)
     const picked = await pickWhisperModelFile(t)
     if (picked) setPendingImport(picked)
   }
@@ -129,35 +130,12 @@ export function ModelPicker({
     return [ordered.filter(matches), imported.filter(matches)]
   }, [modelsState, selectedLanguage, searchQuery, activeSort, t])
 
-  const selectedModel = modelsState[selectedModelIndex] ?? modelsState[0]
+  const selectedValue = modelsState[selectedModelIndex]?.value
 
   return (
     <TooltipProvider delayDuration={400}>
-      <Popover open={open} onOpenChange={onOpenChange}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="ghost"
-            size="lg"
-            aria-haspopup="listbox"
-            className={cn(
-              "pl-4 pr-3 bg-muted/30 dark:bg-muted select-none w-full justify-start",
-              triggerClassName,
-            )}
-            aria-expanded={open}
-            onMouseEnter={() => {
-              chevronsIconRef.current?.startAnimation()
-            }}
-            onMouseLeave={() => {
-              chevronsIconRef.current?.stopAnimation()
-            }}
-          >
-            <span className="truncate">{modelLabel(selectedModel, t)}</span>
-            <ChevronsUpDownIcon ref={chevronsIconRef} className="ml-auto" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-96 max-w-[calc(100vw-2rem)] overflow-hidden p-0" align="center">
-          <div className="relative">
-            <Command className="max-h-[350px]">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border bg-card">
+            <Command className="min-h-0 flex-1 bg-transparent">
               <CommandInput
                 placeholder={t("models.searchPlaceholder")}
                 value={searchQuery}
@@ -183,7 +161,7 @@ export function ModelPicker({
                   </Button>
                 ))}
               </div>
-              <CommandList>
+              <CommandList className="max-h-none min-h-0 flex-1">
                 <CommandEmpty>{t("models.noResults")}</CommandEmpty>
                 {(() => {
                   const renderItem = (model: Model, index: number) => {
@@ -192,11 +170,11 @@ export function ModelPicker({
                       <CommandItem
                         key={model.value}
                         value={`${model.value} ${modelLabel(model, t)} ${model.description && t(model.description)}`}
-                        onSelect={() => {
-                          onSelectModel(actualModelIndex)
-                          onOpenChange(false)
-                        }}
-                        className="flex items-center justify-between px-2 py-1.5 cursor-pointer"
+                        onSelect={() => onSelectModel(actualModelIndex)}
+                        className={cn(
+                          "group flex items-center justify-between px-2 py-2 cursor-pointer",
+                          model.value === selectedValue && "bg-accent/60",
+                        )}
                       >
                         <div className="flex items-center gap-2 flex-1 min-w-0">
                           <div className="flex flex-col min-w-0">
@@ -232,6 +210,30 @@ export function ModelPicker({
                           </div>
                         </div>
                         <div className="flex items-center mx-1 flex-shrink-0 gap-2">
+                          {(model.importedPath || model.isDownloaded) && model.value !== selectedValue && (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="size-6 text-muted-foreground opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 group-data-[selected=true]:opacity-100"
+                                  aria-label={`${model.importedPath ? t("models.imported.remove") : t("models.manage.deleteModel")}: ${modelLabel(model, t)}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    if (model.importedPath) onRemoveImported(model)
+                                    else onDeleteModel(model)
+                                  }}
+                                  onPointerDown={(e) => e.stopPropagation()}
+                                >
+                                  <Trash2 className="size-3.5" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                {model.importedPath ? t("models.imported.remove") : t("models.manage.deleteModel")}
+                              </TooltipContent>
+                            </Tooltip>
+                          )}
                           {model.importedPath ? (
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -329,8 +331,6 @@ export function ModelPicker({
               </Button>
             </div>
           </div>
-        </PopoverContent>
-      </Popover>
       <ImportModelDialog
         pending={pendingImport}
         onClose={() => setPendingImport(null)}

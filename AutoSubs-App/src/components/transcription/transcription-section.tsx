@@ -3,11 +3,13 @@ import { useTranslation } from "react-i18next";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { ModelPicker } from "@/components/settings/model-picker";
+import { ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { modelLabel } from "@/lib/models";
+import { useWorkspaceStore } from "@/stores/workspace-store";
 import { SpeakerSelector } from "@/components/settings/diarize-selector";
 import { ExpandableRow, SettingRow, SettingsSection } from "@/components/format/setting-rows";
 import { useModels } from "@/contexts/ModelsContext";
-import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSettingsStore } from "@/stores/settings-store";
 import { LanguageButton } from "./language-button";
 import { migrateCustomPrompt } from "./utils";
@@ -21,14 +23,13 @@ export function TranscriptionSection() {
   const { t } = useTranslation();
   const { modelsState } = useModels();
   const model = useSettingsStore((s) => s.model);
-  const language = useSettingsStore((s) => s.language);
   const enableDiarize = useSettingsStore((s) => s.enableDiarize);
   const maxSpeakers = useSettingsStore((s) => s.maxSpeakers);
   const customPrompt = useSettingsStore((s) => s.customPrompt);
   const enableVad = useSettingsStore((s) => s.enableVad);
   const updateSetting = useSettingsStore((s) => s.updateSetting);
-  const [openModelSelector, setOpenModelSelector] = React.useState(false);
-  const isSmallScreen = useMediaQuery("(max-width: 640px)");
+  const setLeftSubpage = useWorkspaceStore((s) => s.setLeftSubpage);
+  const selectedModel = modelsState[model];
 
   const speakerSummary = enableDiarize
     ? maxSpeakers === null
@@ -45,20 +46,19 @@ export function TranscriptionSection() {
       </SettingRow>
 
       <SettingRow label={t("actionBar.model", "Model")} fill>
-        <div className="w-full max-w-56">
-          <ModelPicker
-            modelsState={modelsState}
-            selectedModelIndex={model}
-            selectedLanguage={language}
-            onSelectModel={(modelIndex) => updateSetting("model", modelIndex)}
-            downloadingModel={null}
-            downloadProgress={0}
-            open={openModelSelector}
-            onOpenChange={setOpenModelSelector}
-            isSmallScreen={isSmallScreen}
-            triggerClassName="h-9 rounded-lg py-0"
-          />
-        </div>
+        {/* Opens the Models page in this pane: the list needs more room than
+            a popover gives it, and it shouldn't cover the source picker. */}
+        <Button
+          type="button"
+          variant="ghost"
+          className="h-9 w-full max-w-56 justify-start gap-2 rounded-lg bg-muted/40 pl-3 pr-2 text-sm font-normal"
+          onClick={() => setLeftSubpage("models")}
+        >
+          <span className="min-w-0 flex-1 truncate text-left">
+            {selectedModel ? modelLabel(selectedModel, t) : ""}
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+        </Button>
       </SettingRow>
 
       <ExpandableRow

@@ -38,6 +38,8 @@ import {
 import type { CaptionPreset, Speaker, TimelineInfo } from "@/types";
 import { cn } from "@/lib/utils";
 import { EditorPicker } from "@/components/layout/editor-picker";
+import { createPortal } from "react-dom";
+import { useWorkspaceStore } from "@/stores/workspace-store";
 
 interface OutputPanelProps {
   timelineInfo?: TimelineInfo;
@@ -123,6 +125,11 @@ export function OutputPanel({
       clearFocusSection: s.clearFocusSection,
     })),
   );
+
+  // Beside the subtitles in the left pane when there is room, else over them.
+  const leftPortal = useWorkspaceStore((s) => s.leftPortal);
+  const isNarrow = useWorkspaceStore((s) => s.isNarrow);
+  const sheetTarget = isNarrow ? null : leftPortal;
 
   const presets = useCaptionPresets();
   const templates = useResolveTemplates(expanded && isResolve);
@@ -323,37 +330,37 @@ export function OutputPanel({
     );
   }
 
+  const sheet = editing ? (
+    <div className="absolute inset-0 z-10 overflow-y-auto bg-background px-4 py-3">
+      <FusionPresetEditor preset={editing.preset} onDone={() => setEditing(null)} />
+    </div>
+  ) : (
+    <OutputSheet
+      closing={closing}
+      isConnected={editorConnected}
+      showCaptionStyle={isResolve && !isStandalone}
+      focusSection={focusSection}
+      onFocusHandled={clearFocusSection}
+      // In the left pane, the pane's own header leads back.
+      onBack={sheetTarget ? undefined : handleToggle}
+      outputTracks={outputTracks}
+      conflictInfo={conflictInfo}
+      speakers={speakers}
+      onSpeakerChange={handleSpeakerChange}
+      captionStyle={captionStyle}
+      presets={presets}
+      templates={templates}
+      onEditPreset={(preset) => setEditing({ preset })}
+    />
+  );
+
   return (
     <>
       <div className="relative flex min-h-0 flex-1 flex-col">
         {children}
-        {expanded &&
-          (editing ? (
-            <div className="absolute inset-0 z-10 overflow-y-auto bg-background px-4 py-3">
-              <FusionPresetEditor
-                preset={editing.preset}
-                onDone={() => setEditing(null)}
-              />
-            </div>
-          ) : (
-            <OutputSheet
-              closing={closing}
-              isConnected={editorConnected}
-              showCaptionStyle={isResolve && !isStandalone}
-              focusSection={focusSection}
-              onFocusHandled={clearFocusSection}
-              onBack={handleToggle}
-              outputTracks={outputTracks}
-              conflictInfo={conflictInfo}
-              speakers={speakers}
-              onSpeakerChange={handleSpeakerChange}
-              captionStyle={captionStyle}
-              presets={presets}
-              templates={templates}
-              onEditPreset={(preset) => setEditing({ preset })}
-            />
-          ))}
+        {expanded && !sheetTarget && sheet}
       </div>
+      {expanded && sheetTarget && createPortal(sheet, sheetTarget)}
 
       {/* Summary + primary action. Hidden while the preset editor owns the
           screen so its own Cancel/Save buttons are the only way out. */}
