@@ -1,30 +1,57 @@
 import * as React from "react"
-import * as TooltipPrimitive from "@radix-ui/react-tooltip"
-
+import {
+  Tooltip as SdkTooltip,
+  TooltipContent as SdkTooltipContent,
+  TooltipTrigger as SdkTooltipTrigger,
+} from "@ui-sdk/react/tooltip"
 import { cn } from "@/lib/utils"
+import { asRender } from "./slot"
 
-const TooltipProvider = TooltipPrimitive.Provider
+/** UI SDK tooltips need no provider; kept so older trees still render. */
+function TooltipProvider({ children }: { children?: React.ReactNode; delayDuration?: number }) {
+  return <>{children}</>
+}
 
-const Tooltip = TooltipPrimitive.Root
+interface TooltipProps {
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Milliseconds before it opens. */
+  delayDuration?: number
+  children?: React.ReactNode
+}
 
-const TooltipTrigger = TooltipPrimitive.Trigger
+function Tooltip({ open, defaultOpen, onOpenChange, delayDuration = 400, children }: TooltipProps) {
+  return (
+    <SdkTooltip
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
+      delay={delayDuration}
+    >
+      {children}
+    </SdkTooltip>
+  )
+}
 
-const TooltipContent = React.forwardRef<
-  React.ElementRef<typeof TooltipPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>
->(({ className, sideOffset = 4, ...props }, ref) => (
-  <TooltipPrimitive.Portal>
-    <TooltipPrimitive.Content
-      ref={ref}
-      sideOffset={sideOffset}
-      className={cn(
-        "z-50 overflow-hidden rounded-md bg-primary border px-3 py-1.5 text-xs text-primary-foreground animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-tooltip-content-transform-origin]",
-        className
-      )}
-      {...props}
-    />
-  </TooltipPrimitive.Portal>
-))
-TooltipContent.displayName = TooltipPrimitive.Content.displayName
+type SdkTriggerProps = React.ComponentProps<typeof SdkTooltipTrigger>
+
+function TooltipTrigger({
+  asChild,
+  children,
+  ...props
+}: Omit<SdkTriggerProps, "children"> & { asChild?: boolean; children?: React.ReactNode }) {
+  return <SdkTooltipTrigger {...(props as SdkTriggerProps)} {...asRender(asChild, children)} />
+}
+
+type SdkContentProps = React.ComponentProps<typeof SdkTooltipContent>
+
+function TooltipContent({
+  className,
+  sideOffset = 6,
+  ...props
+}: Omit<SdkContentProps, "className"> & { className?: string }) {
+  return <SdkTooltipContent sideOffset={sideOffset} className={cn("k-tooltip", className)} {...props} />
+}
 
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }

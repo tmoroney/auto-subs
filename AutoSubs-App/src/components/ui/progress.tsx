@@ -1,28 +1,22 @@
-"use client"
-
-import * as React from "react"
-import * as ProgressPrimitive from "@radix-ui/react-progress"
-
+import { Progress as SdkProgress, ProgressIndicator, ProgressTrack } from "@ui-sdk/react/progress"
 import { cn } from "@/lib/utils"
 
-const Progress = React.forwardRef<
-  React.ElementRef<typeof ProgressPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>
->(({ className, value, ...props }, ref) => (
-  <ProgressPrimitive.Root
-    ref={ref}
-    className={cn(
-      "relative h-2 w-full overflow-hidden rounded-full bg-primary/20",
-      className
-    )}
-    {...props}
-  >
-    <ProgressPrimitive.Indicator
-      className="h-full w-full flex-1 bg-primary transition-all"
-      style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
-    />
-  </ProgressPrimitive.Root>
-))
-Progress.displayName = ProgressPrimitive.Root.displayName
+interface ProgressProps {
+  value?: number | null
+  max?: number
+  className?: string
+  "aria-label"?: string
+}
+
+/** A thin bar filling in the signal blue. */
+function Progress({ value, max = 100, className, "aria-label": ariaLabel }: ProgressProps) {
+  return (
+    <SdkProgress value={value ?? null} max={max} aria-label={ariaLabel} className={cn("w-full", className)}>
+      <ProgressTrack className="relative block h-1.5 w-full overflow-hidden rounded-full bg-[hsl(var(--tick-off))]">
+        <ProgressIndicator className="block h-full rounded-full bg-[hsl(var(--signal))] transition-[width] duration-300" />
+      </ProgressTrack>
+    </SdkProgress>
+  )
+}
 
 export { Progress }

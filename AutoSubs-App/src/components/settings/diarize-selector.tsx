@@ -1,6 +1,6 @@
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Slider } from "@/components/ui/slider";
+import { TickSlider as Slider } from "@/components/kit";
 import { useSettingsStore } from "@/stores/settings-store";
 import { SORTFORMER_MAX_SPEAKERS } from "@/lib/models";
 import { useTranslation } from "react-i18next";
@@ -51,8 +51,9 @@ export function SpeakerSelector() {
           </span>
         </div>
         <Slider
-          value={[sliderIndexFor(maxSpeakers ?? 0)]}
-          onValueChange={([index]: [number]) => {
+          value={sliderIndexFor(maxSpeakers ?? 0)}
+          aria-label={t("actionBar.speakers.countTitle")}
+          onValueChange={(index) => {
             // Choosing a count plainly means the user wants speakers labelled.
             if (!enableDiarize) updateSetting("enableDiarize", true);
             updateSetting("maxSpeakers", speakerValues[index] === 0 ? null : speakerValues[index]);
@@ -60,7 +61,6 @@ export function SpeakerSelector() {
           min={0}
           max={speakerValues.length - 1}
           step={1}
-          className="w-full"
         />
         <div className="flex justify-between text-xs text-muted-foreground">
           <span>{t("actionBar.common.auto")}</span>

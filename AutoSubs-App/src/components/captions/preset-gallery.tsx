@@ -342,7 +342,7 @@ function PresetCard({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-6 text-white/80 opacity-60 transition-opacity hover:bg-white/15 hover:text-white focus-visible:opacity-100 data-[state=open]:opacity-100 group-hover:opacity-100"
+              className="size-6 text-white/80 opacity-60 transition-opacity hover:bg-white/15 hover:text-white focus-visible:opacity-100 data-[open]:opacity-100 group-hover:opacity-100"
               onClick={(e) => e.stopPropagation()}
               aria-label={t("captions.preset.moreActions", "More actions")}
             >

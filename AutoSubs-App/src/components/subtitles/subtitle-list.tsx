@@ -467,7 +467,7 @@ const SubtitleList = ({
                     ? rowSpeaker.name || t("subtitles.speakerLabel", { number: speakerIndex + 1 })
                     : t("subtitles.unknownSpeaker");
                 const actionClassName = cn(
-                    "transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100",
+                    "transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[open]:opacity-100",
                     !isSelected && "opacity-0",
                 );
 

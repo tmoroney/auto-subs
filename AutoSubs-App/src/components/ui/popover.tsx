@@ -1,33 +1,92 @@
-"use client"
-
 import * as React from "react"
-import * as PopoverPrimitive from "@radix-ui/react-popover"
-
+import {
+  Popover as SdkPopover,
+  PopoverContent as SdkPopoverContent,
+  PopoverTrigger as SdkPopoverTrigger,
+} from "@ui-sdk/react/popover"
 import { cn } from "@/lib/utils"
+import { Slot, asRender } from "./slot"
 
-const Popover = PopoverPrimitive.Root
+/** Lets a PopoverAnchor place the content when there is no trigger. */
+const AnchorContext = React.createContext<{
+  anchor: HTMLElement | null
+  setAnchor: (el: HTMLElement | null) => void
+} | null>(null)
 
-const PopoverTrigger = PopoverPrimitive.Trigger
+interface PopoverProps {
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  modal?: boolean
+  children?: React.ReactNode
+}
 
-const PopoverAnchor = PopoverPrimitive.Anchor
+function Popover({ open, defaultOpen, onOpenChange, modal, children }: PopoverProps) {
+  const [anchor, setAnchor] = React.useState<HTMLElement | null>(null)
+  const value = React.useMemo(() => ({ anchor, setAnchor }), [anchor])
+  return (
+    <AnchorContext.Provider value={value}>
+      <SdkPopover
+        open={open}
+        defaultOpen={defaultOpen}
+        onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
+        modal={modal}
+      >
+        {children}
+      </SdkPopover>
+    </AnchorContext.Provider>
+  )
+}
 
-const PopoverContent = React.forwardRef<
-  React.ElementRef<typeof PopoverPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = "center", sideOffset = 4, ...props }, ref) => (
-  <PopoverPrimitive.Portal>
-    <PopoverPrimitive.Content
-      ref={ref}
+type SdkTriggerProps = React.ComponentProps<typeof SdkPopoverTrigger>
+
+function PopoverTrigger({
+  asChild,
+  children,
+  ...props
+}: Omit<SdkTriggerProps, "children"> & { asChild?: boolean; children?: React.ReactNode }) {
+  return <SdkPopoverTrigger {...(props as SdkTriggerProps)} {...asRender(asChild, children)} />
+}
+
+/** Positions the content against this element instead of a trigger. */
+function PopoverAnchor({ children }: { asChild?: boolean; children?: React.ReactNode }) {
+  const ctx = React.useContext(AnchorContext)
+  return <Slot ref={(el: HTMLElement | null) => ctx?.setAnchor(el)}>{children}</Slot>
+}
+
+/** The kit's popup look in utilities, so callers' classes can override it. */
+const POPUP =
+  "z-50 max-h-[var(--available-height)] overflow-auto rounded-[20px] border border-border bg-popover text-popover-foreground shadow-[0_18px_40px_-18px_rgb(0_0_0/0.4)] outline-none origin-[var(--transform-origin)] transition-[opacity,scale] duration-150 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0"
+
+type SdkContentProps = React.ComponentProps<typeof SdkPopoverContent>
+
+interface PopoverContentProps extends Omit<SdkContentProps, "className"> {
+  className?: string
+  /** Radix-style: calling preventDefault keeps focus where it was. */
+  onOpenAutoFocus?: (event: { preventDefault: () => void }) => void
+}
+
+function PopoverContent({
+  className,
+  align = "center",
+  sideOffset = 6,
+  onOpenAutoFocus,
+  initialFocus,
+  ...props
+}: PopoverContentProps) {
+  const ctx = React.useContext(AnchorContext)
+  let keepFocus = false
+  onOpenAutoFocus?.({ preventDefault: () => (keepFocus = true) })
+  return (
+    <SdkPopoverContent
       align={align}
       sideOffset={sideOffset}
-      className={cn(
-        "z-50 w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-popover-content-transform-origin]",
-        className
-      )}
+      anchor={ctx?.anchor ?? undefined}
+      initialFocus={keepFocus ? "none" : initialFocus}
+      className={cn(POPUP, "w-72 p-4", className)}
       {...props}
     />
-  </PopoverPrimitive.Portal>
-))
-PopoverContent.displayName = PopoverPrimitive.Content.displayName
+  )
+}
 
-export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor }
+export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor, POPUP }

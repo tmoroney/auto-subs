@@ -48,7 +48,9 @@ function ImportedModelName({ model }: { model: Model }) {
             e.preventDefault();
             save();
           } else if (e.key === "Escape") {
-            // The dialog ignores this Escape (see onEscapeKeyDown below).
+            // Handled here, so the dialog stays open: a popup leaves an
+            // Escape alone once something inside has prevented it.
+            e.preventDefault();
             setEditing(false);
           }
         }}
@@ -146,15 +148,7 @@ export function ManageModelsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        onEscapeKeyDown={(e) => {
-          // Radix sees Escape before the field does; while renaming, Escape
-          // cancels the rename and leaves the dialog open.
-          if (e.target instanceof HTMLElement && e.target.hasAttribute("data-inline-rename")) {
-            e.preventDefault();
-          }
-        }}
-      >
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>
             <span className="inline-flex items-center gap-2 align-middle">

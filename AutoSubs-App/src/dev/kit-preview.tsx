@@ -33,6 +33,7 @@ import {
 import { FormatSection } from "@/components/format/format-section"
 import { FileDropArea, SourceModeTabs, TimelineTrackSelector } from "@/components/transcription/source-section"
 import { initI18n } from "@/i18n"
+import { LegacyPreview } from "./legacy-preview"
 
 initI18n(new URLSearchParams(window.location.search).get("lang") ?? "en")
 
@@ -280,6 +281,7 @@ function KitPreview() {
           </div>
         </Slab>
       </div>
+      <LegacyPreview />
     </div>
   )
 }

@@ -1,0 +1,127 @@
+import * as React from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Progress } from "@/components/ui/progress"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ScrollArea } from "@/components/ui/scroll-area"
+
+/** The rebuilt shadcn-API components, to check they open, close and look right. */
+export function LegacyPreview() {
+  const [dialogOpen, setDialogOpen] = React.useState(false)
+  const [alertOpen, setAlertOpen] = React.useState(false)
+  const [tab, setTab] = React.useState("a")
+  const [value, setValue] = React.useState("middle")
+  return (
+    <div id="legacy" className="flex flex-wrap items-center gap-3 rounded-slab border bg-card p-5">
+      <Button>Default</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="link">Link</Button>
+      <Badge>Badge</Badge>
+      <Badge variant="secondary">3 models</Badge>
+      <Input className="w-40" placeholder="Search" />
+      <Checkbox defaultChecked aria-label="Check" />
+      <Progress value={40} className="w-32" />
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="outline" id="legacy-tooltip">Tooltip</Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">Hello</TooltipContent>
+      </Tooltip>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="outline" id="legacy-popover">Popover</Button>
+        </PopoverTrigger>
+        <PopoverContent align="start">Popover body</PopoverContent>
+      </Popover>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" id="legacy-menu">Menu</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => console.log("rename")}>Rename</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <a href="#legacy">Link item</a>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Select value={value} onValueChange={setValue}>
+        <SelectTrigger className="w-40" id="legacy-select">
+          <SelectValue placeholder="Pick" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="middle">Middle letters</SelectItem>
+          <SelectItem value="whole">Whole word</SelectItem>
+        </SelectContent>
+      </Select>
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="a">Source</TabsTrigger>
+          <TabsTrigger value="b">Translate</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Button variant="outline" id="legacy-dialog" onClick={() => setDialogOpen(true)}>Dialog</Button>
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Settings</DialogTitle>
+            <DialogDescription>Preferences for the app.</DialogDescription>
+          </DialogHeader>
+          <ScrollArea className="h-24">
+            {Array.from({ length: 12 }, (_, i) => (
+              <p key={i} className="text-sm">Row {i + 1}</p>
+            ))}
+          </ScrollArea>
+          <DialogFooter>
+            <Button onClick={() => setDialogOpen(false)}>Done</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Button variant="outline" id="legacy-alert" onClick={() => setAlertOpen(true)}>Alert</Button>
+      <AlertDialog open={alertOpen} onOpenChange={setAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete preset?</AlertDialogTitle>
+            <AlertDialogDescription>This can't be undone.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => console.log("deleted")}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  )
+}
