@@ -57,7 +57,7 @@ interface PaneHeaderProps {
  */
 const COMPACT_HEADER_WIDTH = 380;
 
-function useIsCompact(ref: React.RefObject<HTMLElement>) {
+function useIsCompact(ref: React.RefObject<HTMLElement | null>) {
   const [isCompact, setIsCompact] = React.useState(false);
   React.useLayoutEffect(() => {
     const element = ref.current;

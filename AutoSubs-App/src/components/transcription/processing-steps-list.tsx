@@ -6,7 +6,7 @@ import type { ProcessingStep } from "./utils";
 interface ProcessingStepsListProps {
   steps: ProcessingStep[];
   isProcessing?: boolean;
-  containerRef: React.RefObject<HTMLDivElement>;
+  containerRef: React.RefObject<HTMLDivElement | null>;
 }
 
 /**

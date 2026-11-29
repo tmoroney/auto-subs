@@ -95,7 +95,7 @@ interface SearchSectionProps {
   searchWholeWord: boolean;
   showReplace: boolean;
   canReplace: boolean;
-  searchInputRef: React.RefObject<HTMLInputElement>;
+  searchInputRef: React.RefObject<HTMLInputElement | null>;
   onSearchQueryChange: (value: string) => void;
   onReplaceValueChange: (value: string) => void;
   onToggleCaseSensitive: () => void;
