@@ -61,11 +61,32 @@ type ToggleProps = React.ComponentProps<typeof Toggle>
 
 interface ChipProps extends Omit<ToggleProps, "className"> {
   className?: string
+  /** Adds an edit button inside the same pill, for options with settings of their own. */
+  onEdit?: () => void
+  editLabel?: string
+  editIcon?: React.ReactNode
+  editExpanded?: boolean
 }
 
 /** An on/off option that belongs to the caption, shown as a pill with a status dot. */
-function Chip({ className, ...props }: ChipProps) {
-  return <Toggle className={cn("k-chip", className)} {...props} />
+function Chip({ className, onEdit, editLabel, editIcon, editExpanded, ...props }: ChipProps) {
+  if (!onEdit) return <Toggle className={cn("k-chip", className)} {...props} />
+  return (
+    <span className={cn("k-chip-split", className)}>
+      <Toggle className="k-chip" {...props} />
+      <Tooltip label={editLabel}>
+        <button
+          type="button"
+          className="k-chip-edit"
+          aria-label={editLabel}
+          aria-expanded={editExpanded}
+          onClick={onEdit}
+        >
+          {editIcon}
+        </button>
+      </Tooltip>
+    </span>
+  )
 }
 
 export { PillButton, IconButton, Chip }

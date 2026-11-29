@@ -1,9 +1,8 @@
 import * as React from "react";
-import { Pencil, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { Pencil, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { Input } from "@/components/ui/input";
-import { Chip, Divider, IconButton, Label, PillButton, Segmented, Slab, TickSlider } from "@/components/kit";
+import { Chip, Divider, IconButton, Label, PillButton, PillSlider, Segmented, Select, Slab } from "@/components/kit";
 import { getDensityCharLimits, reformatSubtitles } from "@/api/formatting-api";
 import { getActiveCensorWords } from "@/censor/merge";
 import { toFormattingOptions } from "@/lib/format-options";
@@ -14,15 +13,16 @@ import type { Settings, Subtitle } from "@/types";
 import { CensorEditor } from "./censor-editor";
 
 type DensityLimits = { less: number; standard: number; more: number };
-type Density = Settings["textDensity"];
 type TextCase = Settings["textCase"];
 
 // Latin-profile fallback shown until the backend resolves real values.
 const DEFAULT_LIMITS: DensityLimits = { less: 27, standard: 38, more: 49 };
 const LINE_COUNTS = [1, 2, 3];
-const DENSITY_STOPS = ["single", "less", "standard", "more"] as const;
-/** Ticks drawn for the density slider; the four stops land on every eighth. */
-const DENSITY_TICKS = 25;
+const PRESETS = ["less", "standard", "more"] as const;
+/** Density slider range in characters per line; its lowest value means one word per line. */
+const SINGLE_WORD = 8;
+const MAX_CHARS = 60;
+const clampChars = (chars: number) => Math.min(MAX_CHARS, Math.max(SINGLE_WORD + 1, Math.round(chars)));
 /** Wait for the user to stop clicking through options before formatting. */
 const DEBOUNCE_MS = 150;
 const CENSOR_ROW = "censor";
@@ -162,6 +162,9 @@ export function FormatSection() {
   const cues = useFormattedSample(sample.text, outputLanguage);
   const censorOpen = useWorkspaceStore((s) => s.expandedRow === CENSOR_ROW);
   const toggleRow = useWorkspaceStore((s) => s.toggleRow);
+  // The slider's value while dragging; settings change once on release, so an
+  // open transcript isn't reformatted on every step.
+  const [dragChars, setDragChars] = React.useState<number | null>(null);
 
   // Keep an unusual saved line count selectable rather than silently changing it.
   const lineCounts = LINE_COUNTS.includes(maxLinesPerSubtitle)
@@ -173,12 +176,36 @@ export function FormatSection() {
     [enableCensor, censoredWords, activeCensorLists],
   );
 
-  const isCustomDensity = textDensity === "custom";
-  const densityIndex = Math.max(0, DENSITY_STOPS.indexOf(textDensity as (typeof DENSITY_STOPS)[number]));
-  const densityValue = (density: Density) =>
-    density === "single" || density === "custom"
-      ? t(`actionBar.format.textDensity.${density}`)
-      : `${t(`actionBar.format.textDensity.${density}`)} · ${t("actionBar.density.charsShort", { count: limits[density] })}`;
+  // Density is one slider in characters per line. The far left is a single
+  // word; landing on a preset's length picks the preset; anywhere else is a
+  // custom length.
+  const presetAt = (chars: number) => PRESETS.find((p) => Math.abs(limits[p] - chars) <= 1);
+  const storedChars =
+    textDensity === "single"
+      ? SINGLE_WORD
+      : textDensity === "custom"
+        ? customDensityUnit === "words"
+          ? clampChars(customMaxWordsPerLine * 6)
+          : clampChars(customMaxCharsPerLine)
+        : limits[textDensity];
+  const shownChars = dragChars ?? storedChars;
+  const densityLabel = (chars: number) => {
+    if (chars <= SINGLE_WORD) return t("actionBar.format.textDensity.single");
+    if (dragChars === null && textDensity === "custom" && customDensityUnit === "words")
+      return t("actionBar.density.wordsShort", { count: customMaxWordsPerLine });
+    const preset = presetAt(chars);
+    const count = t("actionBar.density.charsShort", { count: preset ? limits[preset] : chars });
+    return preset ? `${t(`actionBar.format.textDensity.${preset}`)} · ${count}` : count;
+  };
+  const commitDensity = (chars: number) => {
+    setDragChars(null);
+    if (chars <= SINGLE_WORD) return updateSetting("textDensity", "single");
+    const preset = presetAt(chars);
+    if (preset) return updateSetting("textDensity", preset);
+    updateSetting("customDensityUnit", "chars");
+    updateSetting("customMaxCharsPerLine", chars);
+    updateSetting("textDensity", "custom");
+  };
 
   return (
     <Slab id={FORMAT_SECTION_ID} className="flex shrink-0 scroll-mt-3 flex-col overflow-hidden">
@@ -220,15 +247,16 @@ export function FormatSection() {
           </div>
           <div className="flex min-w-0 flex-col gap-2.5">
             <Label>{t("actionBar.format.textCaseTitle")}</Label>
-            <Segmented<TextCase>
+            <Select<TextCase>
               aria-label={t("actionBar.format.textCaseTitle")}
               value={textCase}
-              onValueChange={(value) => updateSetting("textCase", value)}
+              onValueChange={(value) => value && updateSetting("textCase", value)}
+              className="w-full"
               options={[
-                { value: "none", label: "Aa", "aria-label": t("actionBar.format.textCase.normal") },
-                { value: "uppercase", label: "AA", "aria-label": t("actionBar.format.textCase.uppercase") },
-                { value: "lowercase", label: "aa", "aria-label": t("actionBar.format.textCase.lowercase") },
-                { value: "titlecase", label: "Aa Aa", "aria-label": t("actionBar.format.textCase.titleCase") },
+                { value: "none", label: t("actionBar.format.textCase.normal") },
+                { value: "uppercase", label: t("actionBar.format.textCase.uppercase") },
+                { value: "lowercase", label: t("actionBar.format.textCase.lowercase") },
+                { value: "titlecase", label: t("actionBar.format.textCase.titleCase") },
               ]}
             />
           </div>
@@ -238,62 +266,19 @@ export function FormatSection() {
           <div className="flex items-center justify-between gap-3">
             <Label>{t("actionBar.format.textDensityTitle")}</Label>
             <Label strong className="truncate">
-              {densityValue(textDensity)}
+              {densityLabel(shownChars)}
             </Label>
           </div>
-          <div className="flex items-center gap-3">
-            {isCustomDensity ? (
-              <div className="flex min-h-7 flex-1 items-center gap-2">
-                <Input
-                  type="number"
-                  min="1"
-                  max={customDensityUnit === "words" ? "20" : "100"}
-                  step="1"
-                  aria-label={t("actionBar.format.textDensityTitle")}
-                  value={customDensityUnit === "words" ? customMaxWordsPerLine : customMaxCharsPerLine}
-                  onChange={(e) => {
-                    const n = Math.max(1, Math.floor(Number(e.target.value) || 0));
-                    updateSetting(
-                      customDensityUnit === "words" ? "customMaxWordsPerLine" : "customMaxCharsPerLine",
-                      n,
-                    );
-                  }}
-                  className="h-8 w-16 rounded-full bg-background px-3 text-[13px]"
-                />
-                <Segmented<"chars" | "words">
-                  size="sm"
-                  aria-label={t("actionBar.format.textDensityTitle")}
-                  value={customDensityUnit}
-                  onValueChange={(value) => updateSetting("customDensityUnit", value)}
-                  options={[
-                    { value: "chars", label: t("actionBar.density.characters") },
-                    { value: "words", label: t("actionBar.density.words") },
-                  ]}
-                />
-              </div>
-            ) : (
-              <TickSlider
-                aria-label={t("actionBar.format.textDensityTitle")}
-                value={densityIndex}
-                onValueChange={(index) => updateSetting("textDensity", DENSITY_STOPS[index])}
-                min={0}
-                max={DENSITY_STOPS.length - 1}
-                ticks={DENSITY_TICKS}
-                marks={[0, 1, 2, 3]}
-                format={(index) => densityValue(DENSITY_STOPS[index])}
-                className="flex-1"
-              />
-            )}
-            <IconButton
-              label={t("actionBar.format.textDensity.custom")}
-              size="sm"
-              variant={isCustomDensity ? "ink" : "default"}
-              aria-pressed={isCustomDensity}
-              onClick={() => updateSetting("textDensity", isCustomDensity ? "standard" : "custom")}
-            >
-              <SlidersHorizontal size={13} aria-hidden="true" />
-            </IconButton>
-          </div>
+          <PillSlider
+            aria-label={t("actionBar.format.textDensityTitle")}
+            value={shownChars}
+            onValueChange={setDragChars}
+            onValueCommit={commitDensity}
+            min={SINGLE_WORD}
+            max={MAX_CHARS}
+            marks={PRESETS.map((p) => limits[p])}
+            format={densityLabel}
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -303,22 +288,18 @@ export function FormatSection() {
           >
             {t("actionBar.format.removePunctuationTitle")}
           </Chip>
-          <span className="inline-flex items-center gap-1">
-            <Chip pressed={enableCensor} onPressedChange={(pressed) => updateSetting("enableCensor", pressed)}>
-              {enableCensor
-                ? `${t("actionBar.censor.title")} · ${censorWordCount}`
-                : t("actionBar.censor.title")}
-            </Chip>
-            <IconButton
-              label={`${t("common.edit")}: ${t("actionBar.censor.title")}`}
-              size="sm"
-              variant="bare"
-              aria-expanded={censorOpen}
-              onClick={() => toggleRow(CENSOR_ROW)}
-            >
-              <Pencil size={13} aria-hidden="true" />
-            </IconButton>
-          </span>
+          <Chip
+            pressed={enableCensor}
+            onPressedChange={(pressed) => updateSetting("enableCensor", pressed)}
+            onEdit={() => toggleRow(CENSOR_ROW)}
+            editLabel={`${t("common.edit")}: ${t("actionBar.censor.title")}`}
+            editIcon={<Pencil size={12} aria-hidden="true" />}
+            editExpanded={censorOpen}
+          >
+            {enableCensor
+              ? `${t("actionBar.censor.title")} · ${censorWordCount}`
+              : t("actionBar.censor.title")}
+          </Chip>
         </div>
 
         {censorOpen && (

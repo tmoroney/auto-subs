@@ -5,7 +5,7 @@ import {
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control"
 import { Switch as SdkSwitch, SwitchThumb } from "@ui-sdk/react/switch"
-import { Slider, SliderControl, SliderThumb, SliderTrack } from "@ui-sdk/react/slider"
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "@ui-sdk/react/slider"
 import { Meter } from "@ui-sdk/react/meter"
 import { cn } from "@/lib/utils"
 
@@ -155,6 +155,70 @@ function TickSlider({
   )
 }
 
+/* ---------- Pill slider ---------- */
+
+interface PillSliderProps {
+  value: number
+  onValueChange: (value: number) => void
+  onValueCommit?: (value: number) => void
+  min?: number
+  max?: number
+  step?: number
+  /** Values marked with a dot on the empty part of the track, like presets. */
+  marks?: number[]
+  format?: (value: number) => string
+  disabled?: boolean
+  "aria-label"?: string
+  className?: string
+}
+
+/** A slider drawn as a pill: a raised fill up to a dark handle, with dots at presets. */
+function PillSlider({
+  value,
+  onValueChange,
+  onValueCommit,
+  min = 0,
+  max = 100,
+  step = 1,
+  marks = [],
+  format,
+  disabled,
+  "aria-label": ariaLabel,
+  className,
+}: PillSliderProps) {
+  const range = max - min || 1
+  return (
+    <Slider
+      value={value}
+      onValueChange={(next) => onValueChange(next as number)}
+      onValueCommit={onValueCommit ? (next) => onValueCommit(next as number) : undefined}
+      min={min}
+      max={max}
+      step={step}
+      disabled={disabled}
+      format={format}
+      className={cn("k-pill-slider", className)}
+      data-disabled={disabled || undefined}
+    >
+      <SliderControl>
+        <SliderTrack>
+          <SliderIndicator />
+          {marks.map((mark) => (
+            <span
+              key={mark}
+              aria-hidden="true"
+              className="k-pill-mark"
+              data-hidden={mark <= value || undefined}
+              style={{ left: `${((mark - min) / range) * 100}%` }}
+            />
+          ))}
+          <SliderThumb aria-label={ariaLabel} />
+        </SliderTrack>
+      </SliderControl>
+    </Slider>
+  )
+}
+
 /* ---------- Tick meter ---------- */
 
 interface TickMeterProps {
@@ -186,5 +250,5 @@ function TickMeter({ value, max = 5, resolution = 2, size = "sm", "aria-label": 
   )
 }
 
-export { Segmented, Switch, TickSlider, TickMeter }
+export { Segmented, Switch, TickSlider, PillSlider, TickMeter }
 export type { SegmentOption }

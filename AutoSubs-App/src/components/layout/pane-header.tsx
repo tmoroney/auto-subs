@@ -42,6 +42,8 @@ interface PaneHeaderProps {
   titleTooltip?: boolean;
   /** Trailing actions. */
   actions?: React.ReactNode;
+  /** The content under the header has scrolled, so show a dividing line. */
+  scrolled?: boolean;
   className?: string;
 }
 
@@ -77,6 +79,7 @@ export function PaneHeader({
   title,
   titleTooltip = false,
   actions,
+  scrolled = false,
   className,
 }: PaneHeaderProps) {
   const { t } = useTranslation();
@@ -99,7 +102,8 @@ export function PaneHeader({
     <div
       ref={headerRef}
       className={cn(
-        "flex h-12 shrink-0 items-center gap-2 pr-2",
+        "flex h-12 shrink-0 items-center gap-2 border-b pr-2 transition-colors duration-150",
+        scrolled ? "border-border" : "border-transparent",
         clearsTrafficLights ? "pl-20" : "pl-3",
         className,
       )}

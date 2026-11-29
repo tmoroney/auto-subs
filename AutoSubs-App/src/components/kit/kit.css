@@ -522,6 +522,162 @@
     opacity: 0.45;
 }
 
+/* ---------- Pill slider ---------- */
+
+/* The track sits inset in the pill so the handle never reaches its rounded
+   ends; the fill reaches back to the pill's edge and a little past the
+   handle, so the handle always sits inside it. */
+.k-pill-slider [data-slot="slider-control"] {
+    position: relative;
+    height: 34px;
+    padding: 0 18px;
+    border-radius: 9999px;
+    background: hsl(var(--muted));
+    overflow: hidden;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.k-pill-slider [data-slot="slider-track"] {
+    position: relative;
+    height: 100%;
+}
+
+.k-pill-slider [data-slot="slider-indicator"] {
+    top: 0;
+    bottom: 0;
+    box-sizing: content-box;
+    margin-inline-start: -18px;
+    padding-inline-end: 30px;
+    border-radius: 9999px;
+    background: hsl(var(--slab-raised));
+    box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.1),
+        0 0 0 1px rgb(0 0 0 / 0.03);
+}
+
+.dark .k-pill-slider [data-slot="slider-indicator"] {
+    background: hsl(240 4% 22%);
+    box-shadow: none;
+}
+
+.k-pill-mark {
+    position: absolute;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: hsl(var(--foreground) / 0.55);
+    translate: -50% -50%;
+    pointer-events: none;
+    transition: opacity 120ms var(--draft-ease);
+}
+
+.k-pill-mark[data-hidden] {
+    opacity: 0;
+}
+
+.k-pill-slider [data-slot="slider-thumb"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 34px;
+    cursor: grab;
+}
+
+.k-pill-slider [data-slot="slider-thumb"]::after {
+    content: "";
+    width: 2px;
+    height: 16px;
+    border-radius: 2px;
+    background: hsl(var(--foreground));
+}
+
+.k-pill-slider [data-slot="slider-thumb"][data-dragging] {
+    cursor: grabbing;
+}
+
+.k-pill-slider [data-slot="slider-thumb"]:has(:focus-visible) {
+    outline: 2px solid hsl(var(--signal));
+    outline-offset: -4px;
+    border-radius: 9999px;
+}
+
+.k-pill-slider[data-disabled] {
+    opacity: 0.45;
+}
+
+/* ---------- Split chip ---------- */
+
+.k-chip-split {
+    display: inline-flex;
+    align-items: stretch;
+    height: 28px;
+    border: 1px solid hsl(var(--border));
+    border-radius: 9999px;
+    background: hsl(var(--slab-raised));
+    color: hsl(var(--foreground));
+    overflow: hidden;
+    transition:
+        background-color 150ms var(--draft-ease),
+        border-color 150ms var(--draft-ease),
+        color 150ms var(--draft-ease);
+}
+
+.k-chip-split .k-chip,
+.k-chip-split .k-chip[data-pressed] {
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    padding-inline-end: 9px;
+}
+
+.k-chip-edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    border: 0;
+    border-inline-start: 1px solid hsl(var(--border));
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.k-chip-split .k-chip:hover,
+.k-chip-edit:hover {
+    background: hsl(var(--foreground) / 0.06);
+}
+
+.k-chip-edit:focus-visible {
+    outline: 2px solid hsl(var(--signal));
+    outline-offset: -3px;
+    border-radius: 9999px;
+}
+
+.k-chip-split:has(.k-chip[data-pressed]) {
+    background: hsl(var(--ink));
+    border-color: hsl(var(--ink));
+    color: hsl(var(--background));
+}
+
+.k-chip-split:has(.k-chip[data-pressed]) .k-chip-edit {
+    border-inline-start-color: hsl(var(--background) / 0.2);
+}
+
+.dark .k-chip-split:has(.k-chip[data-pressed]) {
+    background: hsl(240 4% 22%);
+    border-color: hsl(240 4% 22%);
+    color: hsl(var(--foreground));
+}
+
+.dark .k-chip-split:has(.k-chip[data-pressed]) .k-chip-edit {
+    border-inline-start-color: hsl(var(--foreground) / 0.15);
+}
+
 /* ---------- Tick meter (read-only) ---------- */
 
 .k-meter {

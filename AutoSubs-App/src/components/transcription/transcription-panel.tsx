@@ -75,6 +75,7 @@ export function TranscriptionPanel() {
   const outputExpanded = useOutputPanelStore((s) => s.expanded);
   const requestCloseOutput = useOutputPanelStore((s) => s.requestClose);
   const progressContainerRef = React.useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = React.useState(false);
   const isReviewing = rightView === "document";
   const isOutputOpen = outputExpanded && isReviewing && !isNarrow;
   // Speakers only exist once a transcript has speaker labels.
@@ -135,9 +136,13 @@ export function TranscriptionPanel() {
         side="left"
         title={<TitlebarUpdateStatus />}
         actions={<SettingsDropdown />}
+        scrolled={scrolled}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3.5 pb-4 pt-1">
+      <div
+        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3.5 pb-4 pt-1"
+        onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
+      >
         {isProcessing ? (
           <>
             <ProcessingStepsList
