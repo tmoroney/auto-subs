@@ -541,7 +541,17 @@
       "deleteCaption": "Löschen",
       "deleteCaptionTitle": "Untertitel löschen, Text wandert zum Nachbarn"
     },
-    "changeSpeaker": "Sprecher ändern"
+    "changeSpeaker": "Sprecher ändern",
+    "timing": {
+      "edit": "Timing bearbeiten",
+      "start": "Start",
+      "end": "Ende",
+      "errors": {
+        "invalid": "Zeit z. B. als 00:01:23.450",
+        "order": "Ende muss nach dem Start liegen",
+        "overlap": "Überschneidet andere Untertitel"
+      }
+    }
   },
   "gettingStarted": {
     "title": "Willkommen bei AutoSubs",

@@ -541,7 +541,17 @@
       "deleteCaption": "Eliminar",
       "deleteCaptionTitle": "Elimina el subtítulo y une su texto al vecino"
     },
-    "changeSpeaker": "Cambiar locutor"
+    "changeSpeaker": "Cambiar locutor",
+    "timing": {
+      "edit": "Editar tiempos",
+      "start": "Inicio",
+      "end": "Fin",
+      "errors": {
+        "invalid": "Usa un formato como 00:01:23.450",
+        "order": "El fin debe ir después del inicio",
+        "overlap": "Se solapa con otro subtítulo"
+      }
+    }
   },
   "gettingStarted": {
     "title": "Bienvenido a AutoSubs",

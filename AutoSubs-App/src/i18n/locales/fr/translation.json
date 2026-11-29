@@ -541,7 +541,17 @@
       "deleteCaption": "Supprimer",
       "deleteCaptionTitle": "Supprime le sous-titre, son texte rejoint le voisin"
     },
-    "changeSpeaker": "Changer le locuteur"
+    "changeSpeaker": "Changer le locuteur",
+    "timing": {
+      "edit": "Modifier le minutage",
+      "start": "Début",
+      "end": "Fin",
+      "errors": {
+        "invalid": "Format attendu : 00:01:23.450",
+        "order": "La fin doit suivre le début",
+        "overlap": "Chevauche un autre sous-titre"
+      }
+    }
   },
   "gettingStarted": {
     "title": "Bienvenue dans AutoSubs",

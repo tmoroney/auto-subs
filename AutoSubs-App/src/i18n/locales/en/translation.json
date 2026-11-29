@@ -561,7 +561,17 @@
       "deleteCaption": "Delete",
       "deleteCaptionTitle": "Delete caption, its text joins the nearest one"
     },
-    "changeSpeaker": "Change speaker"
+    "changeSpeaker": "Change speaker",
+    "timing": {
+      "edit": "Edit timing",
+      "start": "Start",
+      "end": "End",
+      "errors": {
+        "invalid": "Use a time like 00:01:23.450",
+        "order": "End must be after start",
+        "overlap": "Overlaps another caption"
+      }
+    }
   },
   "gettingStarted": {
     "title": "Welcome to AutoSubs",

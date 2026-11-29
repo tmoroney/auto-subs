@@ -555,7 +555,17 @@
       "deleteCaption": "삭제",
       "deleteCaptionTitle": "자막을 삭제하고 텍스트는 인접 자막에 합침"
     },
-    "changeSpeaker": "화자 변경"
+    "changeSpeaker": "화자 변경",
+    "timing": {
+      "edit": "타이밍 편집",
+      "start": "시작",
+      "end": "끝",
+      "errors": {
+        "invalid": "00:01:23.450 형식으로 입력하세요",
+        "order": "끝은 시작보다 뒤여야 합니다",
+        "overlap": "다른 자막과 겹칩니다"
+      }
+    }
   },
   "theme": {
     "toggle": "테마 전환"
