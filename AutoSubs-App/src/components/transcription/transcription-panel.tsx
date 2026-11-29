@@ -7,7 +7,6 @@ import { useLiveReformat } from "@/hooks/use-live-reformat";
 import { PaneHeader } from "@/components/layout/pane-header";
 import { TitlebarUpdateStatus } from "@/components/layout/update-status";
 import { FormatSection } from "@/components/format/format-section";
-import { SamplePreview } from "@/components/format/sample-preview";
 import { useModels } from "@/contexts/ModelsContext";
 import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
 import { languages } from "@/lib/languages";
@@ -32,7 +31,7 @@ import { TranscriptionSection } from "./transcription-section";
  * The left pane: how the subtitles are made. What to transcribe, the run and
  * its result live in the right pane.
  *
- * - Setup: a formatted sample, then Format, then Transcription.
+ * - Setup: Format, then Transcription.
  * - Running: the run's steps and the settings it started with.
  * - Reviewing a transcript: Format, applied to it as it changes, with the real
  *   subtitles on the right as the preview and one Undo; Transcription shrinks
@@ -203,7 +202,6 @@ export function TranscriptionPanel() {
           </>
         ) : (
           <>
-            <SamplePreview />
             <FormatSection />
             <TranscriptionSection />
           </>

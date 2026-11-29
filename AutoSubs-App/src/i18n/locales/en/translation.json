@@ -759,9 +759,6 @@
       "choose": "Choose an editor"
     },
     "moreActions": "More actions",
-    "sampleText": "Sample text",
-    "moreCues_one": "+{{count}} more subtitle",
-    "moreCues_other": "+{{count}} more subtitles",
     "section": {
       "transcription": "Transcription"
     },

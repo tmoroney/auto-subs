@@ -737,9 +737,6 @@
       "choose": "エディターを選択"
     },
     "moreActions": "その他の操作",
-    "sampleText": "サンプルテキスト",
-    "moreCues_one": "他 {{count}} 件の字幕",
-    "moreCues_other": "他 {{count}} 件の字幕",
     "section": {
       "transcription": "文字起こし"
     },

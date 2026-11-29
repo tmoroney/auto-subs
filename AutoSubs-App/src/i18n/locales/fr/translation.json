@@ -739,9 +739,6 @@
       "choose": "Choisir un éditeur"
     },
     "moreActions": "Plus d'actions",
-    "sampleText": "Exemple de texte",
-    "moreCues_one": "+{{count}} sous-titre",
-    "moreCues_other": "+{{count}} sous-titres",
     "section": {
       "transcription": "Transcription"
     },

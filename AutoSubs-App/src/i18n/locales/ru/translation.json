@@ -753,11 +753,6 @@
       "choose": "Выберите редактор"
     },
     "moreActions": "Другие действия",
-    "sampleText": "Пример текста",
-    "moreCues_one": "Ещё {{count}} субтитр",
-    "moreCues_few": "Ещё {{count}} субтитра",
-    "moreCues_many": "Ещё {{count}} субтитров",
-    "moreCues_other": "Ещё {{count}} субтитра",
     "section": {
       "transcription": "Транскрипция"
     },

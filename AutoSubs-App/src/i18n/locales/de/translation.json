@@ -739,9 +739,6 @@
       "choose": "Editor auswählen"
     },
     "moreActions": "Weitere Aktionen",
-    "sampleText": "Beispieltext",
-    "moreCues_one": "+{{count}} weiterer Untertitel",
-    "moreCues_other": "+{{count}} weitere Untertitel",
     "section": {
       "transcription": "Transkription"
     },

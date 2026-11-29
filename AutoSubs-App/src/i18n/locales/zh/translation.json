@@ -737,9 +737,6 @@
       "choose": "选择编辑器"
     },
     "moreActions": "更多操作",
-    "sampleText": "示例文本",
-    "moreCues_one": "还有 {{count}} 条字幕",
-    "moreCues_other": "还有 {{count}} 条字幕",
     "section": {
       "transcription": "转录"
     },

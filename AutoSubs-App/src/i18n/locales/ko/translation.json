@@ -737,9 +737,6 @@
       "choose": "편집기 선택"
     },
     "moreActions": "추가 작업",
-    "sampleText": "샘플 텍스트",
-    "moreCues_one": "자막 {{count}}개 더",
-    "moreCues_other": "자막 {{count}}개 더",
     "section": {
       "transcription": "전사"
     },
