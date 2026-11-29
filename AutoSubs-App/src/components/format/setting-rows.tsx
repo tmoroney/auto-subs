@@ -7,16 +7,18 @@ import { useWorkspaceStore } from "@/stores/workspace-store";
 
 /** A titled group of rows in the left pane. */
 export function SettingsSection({
+  id,
   title,
   children,
   className,
 }: {
+  id?: string;
   title: string;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <section className={cn("flex flex-col gap-1.5", className)}>
+    <section id={id} className={cn("flex scroll-mt-3 flex-col gap-1.5", className)}>
       <h3 className="px-1 text-xs font-medium text-muted-foreground">{title}</h3>
       <div className="divide-y overflow-hidden rounded-2xl border bg-card">{children}</div>
     </section>

@@ -4,8 +4,6 @@
     "censor": {
       "title": "민감한 단어 검열",
       "wordCount": "{{count}}개 단어",
-      "dialogDescription": "자막에서 검열할 단어를 추가하세요.",
-      "dialogTitle": "민감한 단어 검열",
       "inputPlaceholder": "검열할 단어 추가",
       "lists": "단어 목록",
       "customSection": "사용자 정의 단어",
@@ -27,9 +25,7 @@
       "mediaFiles": "미디어 파일 (ffmpeg 지원)"
     },
     "format": {
-      "lineCountDescription": "자막당 최대 줄 수",
       "lineCountTitle": "줄 수",
-      "removePunctuationDescription": "쉼표, 마침표 등을 제거",
       "removePunctuationTitle": "구두점 제거",
       "textCase": {
         "lowercase": "소문자",
@@ -37,10 +33,8 @@
         "titleCase": "제목 형식",
         "uppercase": "대문자"
       },
-      "textCaseDescription": "자막 대소문자 변경",
       "textCaseTitle": "텍스트 케이스",
       "textDensityTitle": "텍스트 밀도",
-      "textDensityDescription": "줄당 문자 또는 단어 수",
       "textDensity": {
         "single": "단어 단위",
         "less": "적게",
@@ -750,6 +744,9 @@
     "section": {
       "transcription": "전사"
     },
-    "rerun": "다시 실행"
+    "rerun": "다시 실행",
+    "reformatting": "서식 다시 적용 중…",
+    "reformatted": "자막 서식을 다시 적용함",
+    "undo": "실행 취소"
   }
 }

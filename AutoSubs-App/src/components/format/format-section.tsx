@@ -19,6 +19,9 @@ type TextCase = Settings["textCase"];
 const DEFAULT_LIMITS: DensityLimits = { less: 27, standard: 38, more: 49 };
 const LINE_COUNTS = [1, 2, 3];
 
+/** Lets other parts of the app bring the user to the Format controls. */
+export const FORMAT_SECTION_ID = "format-section";
+
 const selectClass = "h-8 w-auto min-w-[7.5rem] gap-2 bg-background text-sm";
 
 /** Resolved characters per line for the density presets, in the output language. */
@@ -102,7 +105,7 @@ export function FormatSection() {
   );
 
   return (
-    <SettingsSection title={t("actionBar.rows.format", "Format")}>
+    <SettingsSection id={FORMAT_SECTION_ID} title={t("actionBar.rows.format", "Format")}>
       <SettingRow label={t("actionBar.format.lineCountTitle")} htmlFor="format-lines">
         <Select
           value={String(maxLinesPerSubtitle)}

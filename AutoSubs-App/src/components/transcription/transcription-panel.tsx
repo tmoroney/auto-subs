@@ -1,7 +1,9 @@
 import * as React from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { useLiveReformat } from "@/hooks/use-live-reformat";
 import { PaneHeader } from "@/components/layout/pane-header";
 import { TitlebarUpdateStatus } from "@/components/layout/update-status";
 import { FormatSection } from "@/components/format/format-section";
@@ -23,12 +25,14 @@ import { TranscriptionSection } from "./transcription-section";
  *
  * - Setup: a formatted sample, then Format, then Transcription.
  * - Running: the run's steps and the settings it started with.
- * - Reviewing a transcript: Format, with the real subtitles on the right as
- *   the preview; Transcription shrinks to one line, since it can't change a
- *   finished transcript.
+ * - Reviewing a transcript: Format, applied to it as it changes, with the real
+ *   subtitles on the right as the preview and one Undo; Transcription shrinks
+ *   to one line, since it can't change a finished transcript.
  */
 export function TranscriptionPanel() {
+  const { t } = useTranslation();
   const { processingSteps, isProcessing } = useTranscriptionRun();
+  const { canUndo, undo, isReformatting } = useLiveReformat();
   const { modelsState } = useModels();
   const model = useSettingsStore((s) => s.model);
   const rightView = useWorkspaceStore((s) => s.rightView);
@@ -66,6 +70,29 @@ export function TranscriptionPanel() {
         ) : isReviewing ? (
           <>
             <FormatSection />
+            {(canUndo || isReformatting) && (
+              <div
+                role="status"
+                className="-mt-2 flex min-h-9 items-center gap-2 rounded-xl bg-muted/60 px-3 text-xs"
+              >
+                {isReformatting && <Spinner className="size-3.5" />}
+                <span className="min-w-0 flex-1 text-muted-foreground">
+                  {isReformatting ? t("workspace.reformatting") : t("workspace.reformatted")}
+                </span>
+                {canUndo && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 shrink-0 gap-1.5 px-2 text-xs text-primary"
+                    onClick={() => void undo()}
+                  >
+                    <Undo2 className="size-3.5" />
+                    {t("workspace.undo")}
+                  </Button>
+                )}
+              </div>
+            )}
             <TranscriptionSummary />
           </>
         ) : (

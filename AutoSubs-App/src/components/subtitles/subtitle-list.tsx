@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
 import { defaultRangeExtractor, useVirtualizer, type Range } from "@tanstack/react-virtual";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext"
 import { Button } from "@/components/ui/button"
@@ -50,7 +50,7 @@ const SubtitleList = ({
 }: SubtitleListProps) => {
     const { t } = useTranslation();
     const shortcutModifier = navigator.platform.startsWith("Mac") ? "⌘" : "Ctrl";
-    const { subtitles, updateSubtitles, currentSubtitleDocumentFilename, subtitleLanguage, speakers, updateSpeakers } = useSubtitleDocument();
+    const { subtitles, updateSubtitles, currentSubtitleDocumentFilename, subtitleLanguage, speakers, updateSpeakers, reformatGeneration } = useSubtitleDocument();
     const [uncontrolledSelectedIndex, setUncontrolledSelectedIndex] = useState<number | null>(null);
     const selectedIndex = controlledSelectedIndex ?? uncontrolledSelectedIndex;
 
@@ -186,6 +186,37 @@ const SubtitleList = ({
 
         overscan: SUBTITLE_ROW_OVERSCAN,
     });
+
+    // Reformatting replaces every cue, so the list would otherwise jump. Track
+    // the time at the top of the view while scrolling, and after a reformat
+    // bring the cue that now holds that moment back to the top.
+    const topCueTimeRef = useRef<number | null>(null);
+    const itemsRef = useRef(filteredSubtitleItems);
+    itemsRef.current = filteredSubtitleItems;
+    const hasRows = filteredSubtitleItems.length > 0;
+    useEffect(() => {
+        const scrollElement = containerRef.current?.parentElement;
+        if (!scrollElement) return;
+        const recordTop = () => {
+            const top = rowVirtualizer
+                .getVirtualItems()
+                .find((row) => row.end > scrollElement.scrollTop + 1);
+            topCueTimeRef.current = top ? itemsRef.current[top.index]?.subtitle.start ?? null : null;
+        };
+        recordTop();
+        scrollElement.addEventListener("scroll", recordTop, { passive: true });
+        return () => scrollElement.removeEventListener("scroll", recordTop);
+    }, [rowVirtualizer, hasRows]);
+
+    const handledReformatRef = useRef(reformatGeneration);
+    useLayoutEffect(() => {
+        if (handledReformatRef.current === reformatGeneration) return;
+        handledReformatRef.current = reformatGeneration;
+        const time = topCueTimeRef.current;
+        if (time === null) return;
+        const index = filteredSubtitleItems.findIndex((item) => item.subtitle.end > time);
+        if (index >= 0) rowVirtualizer.scrollToIndex(index, { align: "start" });
+    }, [reformatGeneration, filteredSubtitleItems, rowVirtualizer]);
 
     // Handle click outside to deselect subtitle
     useEffect(() => {

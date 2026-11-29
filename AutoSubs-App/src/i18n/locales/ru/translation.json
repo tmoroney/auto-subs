@@ -115,9 +115,7 @@
     },
     "format": {
       "removePunctuationTitle": "Убрать пунктуацию",
-      "removePunctuationDescription": "Удаляет запятые, точки и другие знаки",
       "textCaseTitle": "Регистр текста",
-      "textCaseDescription": "Изменить регистр субтитров",
       "textCase": {
         "normal": "Обычный",
         "lowercase": "строчные",
@@ -125,9 +123,7 @@
         "titleCase": "Каждое Слово С Заглавной"
       },
       "lineCountTitle": "Количество строк",
-      "lineCountDescription": "Максимум строк в субтитре",
       "textDensityTitle": "Плотность текста",
-      "textDensityDescription": "Символы или слова в строке",
       "textDensity": {
         "single": "По одному слову",
         "less": "Меньше",
@@ -148,8 +144,6 @@
     "censor": {
       "title": "Цензура слов",
       "wordCount": "Слов: {{count}}",
-      "dialogTitle": "Цензура нежелательных слов",
-      "dialogDescription": "Включайте готовые списки или добавляйте свои слова для цензуры в субтитрах.",
       "inputPlaceholder": "Добавить слово для цензуры",
       "lists": "Списки слов",
       "listBuiltIn": "Встроенный",
@@ -768,6 +762,9 @@
     "section": {
       "transcription": "Транскрипция"
     },
-    "rerun": "Повторить"
+    "rerun": "Повторить",
+    "reformatting": "Форматирование…",
+    "reformatted": "Субтитры переформатированы",
+    "undo": "Отменить"
   }
 }

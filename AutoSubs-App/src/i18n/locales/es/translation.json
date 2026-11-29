@@ -115,9 +115,7 @@
     },
     "format": {
       "removePunctuationTitle": "Quitar puntuación",
-      "removePunctuationDescription": "Elimina comas, puntos, etc.",
       "textCaseTitle": "Mayúsculas/minúsculas",
-      "textCaseDescription": "Modifica el estilo del texto",
       "textCase": {
         "normal": "Normal",
         "lowercase": "minúsculas",
@@ -125,9 +123,7 @@
         "titleCase": "Tipo título"
       },
       "lineCountTitle": "Número de líneas",
-      "lineCountDescription": "Máx. líneas por subtítulo",
       "textDensityTitle": "Densidad de texto",
-      "textDensityDescription": "Caracteres o palabras por línea",
       "textDensity": {
         "single": "Palabra única",
         "less": "Menos",
@@ -146,8 +142,6 @@
     "censor": {
       "title": "Censurar palabras",
       "wordCount": "{{count}} palabras",
-      "dialogTitle": "Censurar palabras sensibles",
-      "dialogDescription": "Añade palabras para censurarlas en los subtítulos.",
       "inputPlaceholder": "Añadir palabra a censurar",
       "lists": "Listas de palabras",
       "customSection": "Palabras personalizadas",
@@ -752,6 +746,9 @@
     "section": {
       "transcription": "Transcripción"
     },
-    "rerun": "Repetir"
+    "rerun": "Repetir",
+    "reformatting": "Reformateando…",
+    "reformatted": "Subtítulos reformateados",
+    "undo": "Deshacer"
   }
 }

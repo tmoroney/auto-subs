@@ -115,9 +115,7 @@
     },
     "format": {
       "removePunctuationTitle": "Remove Punctuation",
-      "removePunctuationDescription": "Removes commas, periods, etc.",
       "textCaseTitle": "Text Case",
-      "textCaseDescription": "Modify subtitle case",
       "textCase": {
         "normal": "Normal",
         "lowercase": "lowercase",
@@ -125,9 +123,7 @@
         "titleCase": "Title Case"
       },
       "lineCountTitle": "Line Count",
-      "lineCountDescription": "Max lines per subtitle",
       "textDensityTitle": "Text Density",
-      "textDensityDescription": "Chars or words per line",
       "textDensity": {
         "single": "Single Word",
         "less": "Less",
@@ -146,8 +142,6 @@
     "censor": {
       "title": "Censor Words",
       "wordCount": "{{count}} words",
-      "dialogTitle": "Censor Sensitive Words",
-      "dialogDescription": "Toggle word lists or add custom words to censor in the subtitles.",
       "inputPlaceholder": "Add word to censor",
       "lists": "Word Lists",
       "listBuiltIn": "Built-in",
@@ -772,6 +766,9 @@
     "section": {
       "transcription": "Transcription"
     },
-    "rerun": "Re-run"
+    "rerun": "Re-run",
+    "reformatting": "Reformatting…",
+    "reformatted": "Subtitles reformatted",
+    "undo": "Undo"
   }
 }

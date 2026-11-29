@@ -359,7 +359,6 @@ export function SubtitleViewerPanel({
   const [showReplace, setShowReplace] = React.useState(false);
   const [replaceValue, setReplaceValue] = React.useState("");
   const [selectedIndex, setSelectedIndex] = React.useState<number | null>(null);
-  const [showReformat, setShowReformat] = React.useState(false);
   const [matchCount, setMatchCount] = React.useState(0);
   const [isAddingToTimeline, setIsAddingToTimeline] = React.useState(false);
   const [justSent, setJustSent] = React.useState(false);
@@ -373,7 +372,6 @@ export function SubtitleViewerPanel({
     flushPendingSubtitleSave,
     exportSubtitlesAs,
     importSubtitles,
-    reformatSubtitles,
     speakers,
   } = useSubtitleDocument();
 
@@ -489,22 +487,6 @@ export function SubtitleViewerPanel({
       text: (s.text ?? "").replace(re, replaceValue),
     }));
     updateSubtitles(next);
-  };
-
-  const handleApplyReformat = async () => {
-    try {
-      await flushPendingSubtitleSave();
-      const timelineId = timelineInfo?.timelineId || "";
-      await reformatSubtitles(useSettingsStore.getState(), null, timelineId);
-      setShowReformat(false);
-    } catch (error) {
-      console.error("Failed to reformat subtitles:", error);
-      const { title, message, detail } = describeError(
-        error,
-        t("errorDialog.reformatFailed"),
-      );
-      showError({ title, message, detail });
-    }
   };
 
   const handleAddToTimeline = async (
@@ -717,9 +699,6 @@ export function SubtitleViewerPanel({
           <TranscriptStatusRow
             subtitleCount={subtitles.length}
             matchCount={searchQuery.trim() ? matchCount : null}
-            showReformat={showReformat}
-            onReformatOpenChange={setShowReformat}
-            onApplyReformat={handleApplyReformat}
           />
         )}
 

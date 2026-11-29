@@ -1,3 +1,4 @@
+import type { FormatSettings } from "@/lib/format-settings";
 // src/utils/fileUtils.ts
 import {
   join,
@@ -58,6 +59,11 @@ export interface StoredSubtitleDocument {
   originalSegments: Subtitle[];
   /** Unformatted source with user corrections, created on the first edited reformat. */
   editedSegments?: Subtitle[];
+  /**
+   * The Format settings `segments` were produced with. Missing on transcripts
+   * from before it was stored.
+   */
+  formatSettings?: FormatSettings;
   segments: Subtitle[];
   metadata: TranscriptMetadata;
   transcriptId?: string;
@@ -90,8 +96,9 @@ export interface GenerateSubtitleDocumentFilenameOptions {
 
 export interface SaveSubtitleDocumentOptions {
   // Content formatting (case, punctuation, censoring) is applied by the Rust backend
-  // during transcription / reformat, so no per-save options are needed.
+  // during transcription / reformat; only which settings it used is recorded.
   metadata?: Partial<TranscriptMetadata>;
+  formatSettings?: FormatSettings;
 }
 
 function stripExtension(fileName: string): string {
@@ -759,6 +766,7 @@ export async function saveSubtitleDocument(
       mark_out: metadata.markOut,
       speakers: speakers,
       originalSegments: originalSegments,
+      ...(options?.formatSettings ? { formatSettings: options.formatSettings } : {}),
       segments: segments,
     };
 
@@ -793,12 +801,18 @@ export async function loadSubtitleDocumentSubtitles(
 // Update the transcript file for the specified timeline with new speakers or subtitles
 export async function updateSubtitleDocument(
   filename: string,
-  opts: { subtitles?: Subtitle[]; speakers?: Speaker[]; editedSegments?: Subtitle[] },
+  opts: {
+    subtitles?: Subtitle[];
+    speakers?: Speaker[];
+    /** `null` removes them: the transcript has no manual corrections. */
+    editedSegments?: Subtitle[] | null;
+    formatSettings?: FormatSettings;
+  },
 ) {
-  const { speakers, subtitles, editedSegments } = opts;
+  const { speakers, subtitles, editedSegments, formatSettings } = opts;
 
-  // if no speakers or subtitles, do nothing
-  if (!speakers && !subtitles && !editedSegments) return;
+  // if nothing to change, do nothing
+  if (!speakers && !subtitles && editedSegments === undefined && !formatSettings) return;
 
   // read current file
   let transcript = await readSubtitleDocument(filename);
@@ -813,8 +827,13 @@ export async function updateSubtitleDocument(
   if (subtitles) {
     transcript.segments = subtitles;
   }
-  if (editedSegments) {
+  if (editedSegments === null) {
+    delete transcript.editedSegments;
+  } else if (editedSegments) {
     transcript.editedSegments = editedSegments;
+  }
+  if (formatSettings) {
+    transcript.formatSettings = formatSettings;
   }
 
   transcript.metadata = metadata;

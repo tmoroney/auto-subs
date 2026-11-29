@@ -2,7 +2,7 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { reformatSubtitles } from "@/api/formatting-api";
-import { getActiveCensorWords } from "@/censor/merge";
+import { toFormattingOptions } from "@/lib/format-options";
 import { SAMPLE_TRANSCRIPT } from "@/lib/sample-transcript";
 import { useSettingsStore } from "@/stores/settings-store";
 import type { Subtitle } from "@/types";
@@ -39,21 +39,8 @@ export function SamplePreview() {
   React.useEffect(() => {
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      const custom = settings.textDensity === "custom";
-      reformatSubtitles(SAMPLE_TRANSCRIPT, {
-        // The sample is English, so format it with the English profile.
-        language: "en",
-        maxLines: settings.maxLinesPerSubtitle,
-        textDensity: settings.textDensity,
-        customMaxCharsPerLine:
-          custom && settings.customDensityUnit !== "words" ? settings.customMaxCharsPerLine : undefined,
-        customMaxWordsPerLine:
-          custom && settings.customDensityUnit === "words" ? settings.customMaxWordsPerLine : undefined,
-        textCase: settings.textCase,
-        removePunctuation: settings.removePunctuation,
-        censoredWords: settings.enableCensor ? getActiveCensorWords(settings) : [],
-        censorStyle: settings.censorStyle,
-      })
+      // The sample is English, so format it with the English profile.
+      reformatSubtitles(SAMPLE_TRANSCRIPT, toFormattingOptions(settings, { language: "en" }))
         .then((result) => {
           if (!cancelled) setCues(result);
         })

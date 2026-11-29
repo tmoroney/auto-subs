@@ -4,8 +4,6 @@
     "censor": {
       "title": "不適切な言葉を検閲",
       "wordCount": "{{count}} 語",
-      "dialogDescription": "字幕で検閲する単語を追加してください。",
-      "dialogTitle": "不適切な言葉を検閲",
       "inputPlaceholder": "検閲する単語を追加",
       "lists": "単語リスト",
       "customSection": "カスタム単語",
@@ -24,9 +22,7 @@
       "supports": "ほとんどの形式に対応"
     },
     "format": {
-      "lineCountDescription": "字幕ごとの最大行数",
       "lineCountTitle": "行数",
-      "removePunctuationDescription": "読点・句点などを削除",
       "removePunctuationTitle": "句読点を削除",
       "textCase": {
         "lowercase": "小文字",
@@ -34,10 +30,8 @@
         "titleCase": "タイトルケース",
         "uppercase": "大文字"
       },
-      "textCaseDescription": "字幕の大文字・小文字を変更",
       "textCaseTitle": "文字ケース",
       "textDensityTitle": "テキスト密度",
-      "textDensityDescription": "1行あたりの文字数・語数",
       "textDensity": {
         "single": "単語単位",
         "less": "少なめ",
@@ -750,6 +744,9 @@
     "section": {
       "transcription": "文字起こし"
     },
-    "rerun": "再実行"
+    "rerun": "再実行",
+    "reformatting": "再フォーマット中…",
+    "reformatted": "字幕を再フォーマットしました",
+    "undo": "元に戻す"
   }
 }

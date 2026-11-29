@@ -115,9 +115,7 @@
     },
     "format": {
       "removePunctuationTitle": "Supprimer la ponctuation",
-      "removePunctuationDescription": "Supprime les virgules, points, etc.",
       "textCaseTitle": "Casse du texte",
-      "textCaseDescription": "Modifier la casse des sous-titres",
       "textCase": {
         "normal": "Normal",
         "lowercase": "minuscules",
@@ -125,9 +123,7 @@
         "titleCase": "Casse titre"
       },
       "lineCountTitle": "Nombre de lignes",
-      "lineCountDescription": "Max. lignes par sous-titre",
       "textDensityTitle": "Densité de texte",
-      "textDensityDescription": "Caractères ou mots par ligne",
       "textDensity": {
         "single": "Mot unique",
         "less": "Moins",
@@ -146,8 +142,6 @@
     "censor": {
       "title": "Censurer des mots",
       "wordCount": "{{count}} mots",
-      "dialogTitle": "Censurer des mots sensibles",
-      "dialogDescription": "Ajoutez des mots à censurer dans les sous-titres.",
       "inputPlaceholder": "Ajouter un mot à censurer",
       "lists": "Listes de mots",
       "customSection": "Mots personnalisés",
@@ -752,6 +746,9 @@
     "section": {
       "transcription": "Transcription"
     },
-    "rerun": "Relancer"
+    "rerun": "Relancer",
+    "reformatting": "Mise en forme…",
+    "reformatted": "Sous-titres remis en forme",
+    "undo": "Annuler"
   }
 }

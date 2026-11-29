@@ -115,9 +115,7 @@
     },
     "format": {
       "removePunctuationTitle": "移除标点符号",
-      "removePunctuationDescription": "移除逗号、句号等。",
       "textCaseTitle": "文本大小写",
-      "textCaseDescription": "修改字幕大小写",
       "textCase": {
         "normal": "正常",
         "lowercase": "小写",
@@ -125,9 +123,7 @@
         "titleCase": "标题大小写"
       },
       "lineCountTitle": "行数",
-      "lineCountDescription": "每个字幕的最大行数",
       "textDensityTitle": "文字密度",
-      "textDensityDescription": "每行的字符数或词数",
       "textDensity": {
         "single": "单词",
         "less": "较少",
@@ -145,8 +141,6 @@
     "censor": {
       "title": "审查词汇",
       "wordCount": "{{count}} 个词",
-      "dialogTitle": "审查敏感词汇",
-      "dialogDescription": "添加要在字幕中审查的词汇。",
       "inputPlaceholder": "添加要审查的词汇",
       "lists": "词汇列表",
       "customSection": "自定义词汇",
@@ -750,6 +744,9 @@
     "section": {
       "transcription": "转录"
     },
-    "rerun": "重新运行"
+    "rerun": "重新运行",
+    "reformatting": "正在重新格式化…",
+    "reformatted": "字幕已重新格式化",
+    "undo": "撤销"
   }
 }

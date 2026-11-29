@@ -115,9 +115,7 @@
     },
     "format": {
       "removePunctuationTitle": "Interpunktion entfernen",
-      "removePunctuationDescription": "Entfernt Kommas, Punkte usw.",
       "textCaseTitle": "Groß-/Kleinschreibung",
-      "textCaseDescription": "Untertitel-Schreibweise ändern",
       "textCase": {
         "normal": "Normal",
         "lowercase": "kleinbuchstaben",
@@ -125,9 +123,7 @@
         "titleCase": "Titel-Schreibweise"
       },
       "lineCountTitle": "Zeilenanzahl",
-      "lineCountDescription": "Max. Zeilen pro Untertitel",
       "textDensityTitle": "Textdichte",
-      "textDensityDescription": "Zeichen oder Wörter je Zeile",
       "textDensity": {
         "single": "Einzelnes Wort",
         "less": "Weniger",
@@ -146,8 +142,6 @@
     "censor": {
       "title": "Wörter zensieren",
       "wordCount": "{{count}} Wörter",
-      "dialogTitle": "Sensible Wörter zensieren",
-      "dialogDescription": "Füge Wörter hinzu, die in Untertiteln zensiert werden sollen.",
       "inputPlaceholder": "Wort zum Zensieren hinzufügen",
       "lists": "Wortlisten",
       "customSection": "Benutzerdefinierte Wörter",
@@ -752,6 +746,9 @@
     "section": {
       "transcription": "Transkription"
     },
-    "rerun": "Erneut"
+    "rerun": "Erneut",
+    "reformatting": "Wird neu formatiert…",
+    "reformatted": "Untertitel neu formatiert",
+    "undo": "Rückgängig"
   }
 }
