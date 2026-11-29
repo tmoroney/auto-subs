@@ -108,15 +108,20 @@ export function preserveSubtitleEdits(
     });
     // Giving one caption to another speaker leaves its text matching its words,
     // so the comparison above misses it. Without this, Reformat rebuilds the
-    // caption from the source speaker and the correction is lost. Older
-    // transcripts whose token counts no longer line up are matched by time.
+    // caption from the source speaker and the correction is lost. The new
+    // speaker is written onto the source words, which keeps their text and
+    // timing. Older transcripts whose token counts no longer line up are
+    // matched by time.
+    let respoken = false;
     for (const entry of displayCues) {
         const speaker = entry.cue.speaker_id;
-        if (!speaker) continue;
-        const sourceSpeakers = aligned
-            ? sourceWords.slice(entry.from, entry.to)
-            : sourceWords.filter((_, index) => owner[index] === entry.cueIndex);
-        if (sourceSpeakers.some(word => word.speaker !== speaker)) entry.changed = true;
+        if (!speaker || entry.changed) continue;
+        sourceWords.forEach((word, index) => {
+            const owned = aligned ? index >= entry.from && index < entry.to : owner[index] === entry.cueIndex;
+            if (!owned || word.speaker === speaker) return;
+            sourceWords[index] = { ...word, speaker };
+            respoken = true;
+        });
     }
 
     // A word moved together with its timing leaves text and words in step, so
@@ -158,7 +163,7 @@ export function preserveSubtitleEdits(
             runs.push([entry]);
         }
     }
-    if (!runs.length) return { segments: source, changed: false };
+    if (!runs.length && !respoken) return { segments: source, changed: false };
 
     type Entry = { word: Word; group: number; speaker: string | undefined };
     const patches: { start: number; count: number; words: Entry[] }[] = [];

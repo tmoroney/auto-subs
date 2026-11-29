@@ -120,3 +120,13 @@ test("a speaker change keeps a text correction on the same caption", () => {
   assert.equal(kept.segments[1].speaker_id, "2");
   assert.equal(kept.segments[0].speaker_id, "1");
 });
+
+test("a speaker-only change keeps source words that hold punctuation", () => {
+  const zh = (id: number, word: string, start: number): Subtitle =>
+    ({ id, start, end: start + 1, text: word, speaker_id: "1", words: [{ word, start, end: start + 1, line_number: 0 }] });
+  const source = [zh(0, "你好，", 0), zh(1, "世界。", 1)];
+  const kept = preserveSubtitleEdits(source, [source[0], { ...source[1], speaker_id: "2" }], "zh");
+  assert.equal(kept.changed, true);
+  assert.deepEqual(kept.segments.map(segment => [segment.speaker_id, segment.words.map(word => [word.word, word.start, word.end])]),
+    [["1", [["你好，", 0, 1]]], ["2", [["世界。", 1, 2]]]]);
+});
