@@ -19,6 +19,7 @@ import type { ProcessingStep } from "@/components/transcription/utils";
 import { getActiveCensorWords } from "@/censor/merge";
 import { describeError } from "@/components/transcription/utils";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import { useBatchStore, type BatchItem } from "@/stores/batch-store";
 import { inspectWhisperModel } from "@/components/settings/import-model-dialog";
 import { tryClaimRun } from "@/lib/run-lock";
 
@@ -34,8 +35,16 @@ interface TranscriptionRunContextValue {
   selectedIntegration: Integration;
   timelineInfo: TimelineInfo;
   refreshAudioTracks: () => Promise<void>;
+  /** The first chosen file: the one a single run transcribes. */
   fileInput: string | null;
+  /** Replace the chosen files with this one (or none). */
   setFileInput: (file: string | null) => void;
+  /** Every chosen file. Two or more run as a batch. */
+  fileInputs: string[];
+  addFiles: (paths: string[]) => void;
+  removeFile: (path: string) => void;
+  /** Run one file of the last batch again (after a failure or cancel). */
+  retryBatchItem: (itemId: string) => Promise<void>;
   processingSteps: ProcessingStep[];
   isProcessing: boolean;
   /**
@@ -68,10 +77,13 @@ export function TranscriptionRunProvider({
   onTranscriptCreated,
   children,
 }: TranscriptionRunProviderProps) {
-  const { processTranscriptionResults } = useSubtitleDocument();
+  const { processTranscriptionResults, saveTranscriptionResult } = useSubtitleDocument();
   const showRunning = useWorkspaceStore((s) => s.showRunning);
   const showDocument = useWorkspaceStore((s) => s.showDocument);
   const showSource = useWorkspaceStore((s) => s.showSource);
+  const showQueue = useWorkspaceStore((s) => s.showQueue);
+  const updateBatchItem = useBatchStore((s) => s.update);
+  const cancelRemainingBatch = useBatchStore((s) => s.cancelRemaining);
   const {
     selectedInputTracksByApp,
     model,
@@ -194,7 +206,23 @@ export function TranscriptionRunProvider({
     type?: string;
     label?: string;
   } | null>(null);
-  const [fileInput, setFileInput] = React.useState<string | null>(null);
+  const [fileInputs, setFileInputs] = React.useState<string[]>([]);
+  const fileInput = fileInputs[0] ?? null;
+  const setFileInput = React.useCallback(
+    (file: string | null) => setFileInputs(file ? [file] : []),
+    [],
+  );
+  const addFiles = React.useCallback(
+    (paths: string[]) =>
+      setFileInputs((current) => [...current, ...paths.filter((path) => !current.includes(path))]),
+    [],
+  );
+  const removeFile = React.useCallback(
+    (path: string) => setFileInputs((current) => current.filter((p) => p !== path)),
+    [],
+  );
+  // Set by Cancel; the batch loop stops before its next file.
+  const batchCancelRef = React.useRef(false);
   const [showSubSlate, setShowSubSlate] = React.useState(false);
 
   const willUseForcedAlignment = enableForcedAlignment && !translate;
@@ -241,7 +269,7 @@ export function TranscriptionRunProvider({
     setExportProgress(0);
     setLabeledProgress(null);
     cancelRequestedRef.current = false;
-    setFileInput(null);
+    setFileInputs([]);
     showSource();
     if (effectiveMode === "timeline") {
       await refreshAudioTracks();
@@ -254,8 +282,69 @@ export function TranscriptionRunProvider({
     effectiveMode,
     setExportProgress,
     setIsExporting,
-    setFileInput,
   ]);
+
+  // The settings a run uses, read when it starts. A batch reads them once,
+  // so every file in it is transcribed the same way.
+  const speakerLimit =
+    typeof maxSpeakers === "number" && !isNaN(maxSpeakers)
+      ? Math.floor(maxSpeakers) || null
+      : null;
+
+  const buildEnsureModelsRequest = (): EnsureModelsRequest => ({
+    model: modelsState[model].value,
+    enableVad,
+    enableDiarize,
+    enableForcedAlignment: willUseForcedAlignment,
+    maxSpeakers: speakerLimit,
+    diarizeBackend,
+    asrModelPath: modelsState[model]?.importedPath,
+  });
+
+  const buildTranscriptionOptions = (
+    audioInfo: { path: string; offset: number },
+    modelPaths: EnsureModelsResponse,
+  ): TranscriptionOptions => {
+    return {
+      audioPath: audioInfo.path,
+      offset: Math.round(audioInfo.offset * 1000) / 1000,
+      model: modelsState[model].value,
+      lang: language,
+      translate,
+      targetLanguage,
+      enableDtw: enableDTW,
+      enableVad,
+      enableForcedAlignment: willUseForcedAlignment,
+      enableGpu,
+      enableDiarize,
+      maxSpeakers: speakerLimit,
+      diarizeBackend,
+      density: textDensity,
+      maxLines: Math.max(1, Math.floor(maxLinesPerSubtitle ?? 1)),
+      // Custom density sends only the active unit's limit; the backend
+      // prefers words for space-separated scripts.
+      customMaxCharsPerLine:
+        textDensity === "custom" && customDensityUnit !== "words"
+          ? Math.max(1, Math.floor(customMaxCharsPerLine ?? 1))
+          : undefined,
+      customMaxWordsPerLine:
+        textDensity === "custom" && customDensityUnit === "words"
+          ? Math.max(1, Math.floor(customMaxWordsPerLine ?? 1))
+          : undefined,
+      textCase,
+      removePunctuation,
+      censoredWords: enableCensor ? getActiveCensorWords(useSettingsStore.getState()) : [],
+      censorStyle,
+      customPrompt: customPrompt.trim() || undefined,
+      asrModelPath: modelPaths.asrModelPath,
+      vadModelPath: modelPaths.vadModelPath,
+      diarizeSegmentPath: modelPaths.diarizeSegmentPath,
+      diarizeEmbeddingPath: modelPaths.diarizeEmbeddingPath,
+      diarizeSortformerPath: modelPaths.diarizeSortformerPath,
+      alignerModelDir: modelPaths.alignerDir,
+    };
+
+  };
 
   // One run at a time, from the click until the run has fully settled. That
   // covers the imported-model file check before isProcessing is set, and a
@@ -271,7 +360,133 @@ export function TranscriptionRunProvider({
     if (!release) return;
     setRunPending(true);
     try {
-      await runTranscription();
+      if (effectiveMode === "file" && fileInputs.length > 1) {
+        await runBatch(useBatchStore.getState().start(fileInputs));
+      } else {
+        await runTranscription();
+      }
+    } finally {
+      release();
+      setRunPending(false);
+    }
+  };
+
+  /** Checks every run needs before anything starts. False: don't start. */
+  const checkReadyToRun = async (): Promise<boolean> => {
+    if (translate && language !== "auto" && language === targetLanguage) {
+      showError({
+        title: tErr("errorDialog.sameLanguageSourceAndTarget.title", "Source and target language are the same"),
+        message: tErr("errorDialog.sameLanguageSourceAndTarget.message", "Please choose a different source or target language before translating."),
+        reportable: false,
+      });
+      return false;
+    }
+    // An imported model is used where it was saved, so it can have been moved
+    // or deleted since. Check before anything starts, in the user's language.
+    const selectedModel = modelsState[model];
+    if (selectedModel?.importedPath) {
+      const info = await inspectWhisperModel(
+        selectedModel.importedPath,
+        tErr,
+        tErr("models.imported.errors.missingTitle"),
+      );
+      if (!info) return false;
+    }
+    return true;
+  };
+
+  /**
+   * Transcribe files one after another with the settings as they are now.
+   * Each result is saved, not opened, so a file finishing never takes over
+   * the screen; a failure is recorded on its file and the rest carry on.
+   */
+  const runBatch = async (items: BatchItem[]) => {
+    if (items.length === 0 || !(await checkReadyToRun())) {
+      for (const item of items) updateBatchItem(item.id, { status: "cancelled" });
+      return;
+    }
+
+    batchCancelRef.current = false;
+    cancelRequestedRef.current = false;
+    setIsProcessing(true);
+    showQueue();
+    const settings = { ...useSettingsStore.getState(), audioInputMode: "file" as const };
+    let completed = 0;
+
+    try {
+      let modelPaths: EnsureModelsResponse;
+      try {
+        modelPaths = await invoke<EnsureModelsResponse>("ensure_models", {
+          request: buildEnsureModelsRequest(),
+        });
+      } catch (error) {
+        const { message } = describeError(error, tErr("errorDialog.transcriptionFailed", "Transcription failed"));
+        for (const item of items) updateBatchItem(item.id, { status: "failed", error: message });
+        return;
+      }
+
+      for (const item of items) {
+        if (batchCancelRef.current) break;
+        updateBatchItem(item.id, { status: "running", error: undefined });
+        clearProgressSteps();
+        setupEventListeners({
+          targetLanguage,
+          language,
+          enableForcedAlignment: willUseForcedAlignment,
+          enableDiarize,
+          audioInputMode: "file",
+        });
+
+        try {
+          const audioInfo = await getSourceAudio("file", item.path, []);
+          if (!audioInfo) throw new Error("cancelled");
+          const transcript = await invoke("transcribe_audio", {
+            options: buildTranscriptionOptions(audioInfo, modelPaths),
+          });
+          completeAllProgressSteps();
+          const saved = await saveTranscriptionResult(transcript as any, settings, item.path, "");
+          updateBatchItem(item.id, {
+            status: "done",
+            filename: saved.filename,
+            speakerCount: saved.speakers.length,
+          });
+          completed++;
+          await onTranscriptCreated?.();
+        } catch (error) {
+          const isCancellation =
+            batchCancelRef.current ||
+            (error instanceof Error && /cancell?ed/i.test(error.message)) ||
+            (typeof error === "string" && /cancell?ed/i.test(error));
+          if (isCancellation) {
+            updateBatchItem(item.id, { status: "cancelled" });
+            break;
+          }
+          console.error(`Transcription of ${item.name} failed:`, error);
+          const { message } = describeError(error, tErr("errorDialog.transcriptionFailed", "Transcription failed"));
+          updateBatchItem(item.id, { status: "failed", error: message });
+          cancelAllProgressSteps();
+        }
+      }
+    } finally {
+      if (batchCancelRef.current) cancelRemainingBatch();
+      setIsProcessing(false);
+      setTranscriptionProgress(0);
+      if (completed > 0) {
+        updateSetting("transcriptionsCompleted", (transcriptionsCompleted ?? 0) + completed);
+      }
+      await checkDownloadedModels();
+    }
+  };
+
+  const retryBatchItem = async (itemId: string) => {
+    const item = useBatchStore.getState().items.find((i) => i.id === itemId);
+    if (!item) return;
+    const release = tryClaimRun(startLockRef);
+    if (!release) return;
+    setRunPending(true);
+    try {
+      updateBatchItem(item.id, { status: "queued", error: undefined });
+      await runBatch([item]);
     } finally {
       release();
       setRunPending(false);
@@ -290,26 +505,7 @@ export function TranscriptionRunProvider({
       return;
     }
 
-    if (translate && language !== "auto" && language === targetLanguage) {
-      showError({
-        title: tErr("errorDialog.sameLanguageSourceAndTarget.title", "Source and target language are the same"),
-        message: tErr("errorDialog.sameLanguageSourceAndTarget.message", "Please choose a different source or target language before translating."),
-        reportable: false,
-      });
-      return;
-    }
-
-    // An imported model is used where it was saved, so it can have been moved
-    // or deleted since. Check before anything starts, in the user's language.
-    const selectedModel = modelsState[model];
-    if (selectedModel?.importedPath) {
-      const info = await inspectWhisperModel(
-        selectedModel.importedPath,
-        tErr,
-        tErr("models.imported.errors.missingTitle"),
-      );
-      if (!info) return;
-    }
+    if (!(await checkReadyToRun())) return;
 
     setIsProcessing(true);
     setTranscriptionProgress(0);
@@ -328,20 +524,7 @@ export function TranscriptionRunProvider({
     });
 
     try {
-      const speakerLimit =
-        typeof maxSpeakers === "number" && !isNaN(maxSpeakers)
-          ? Math.floor(maxSpeakers) || null
-          : null;
-
-      const ensureModelsRequest: EnsureModelsRequest = {
-        model: modelsState[model].value,
-        enableVad,
-        enableDiarize,
-        enableForcedAlignment: willUseForcedAlignment,
-        maxSpeakers: speakerLimit,
-        diarizeBackend,
-        asrModelPath: selectedModel?.importedPath,
-      };
+      const ensureModelsRequest = buildEnsureModelsRequest();
 
       const [audioInfo, modelPaths] = await Promise.all([
         getSourceAudio(
@@ -359,44 +542,7 @@ export function TranscriptionRunProvider({
         return;
       }
 
-      const options: TranscriptionOptions = {
-        audioPath: audioInfo.path,
-        offset: Math.round(audioInfo.offset * 1000) / 1000,
-        model: modelsState[model].value,
-        lang: language,
-        translate,
-        targetLanguage,
-        enableDtw: enableDTW,
-        enableVad,
-        enableForcedAlignment: willUseForcedAlignment,
-        enableGpu,
-        enableDiarize,
-        maxSpeakers: speakerLimit,
-        diarizeBackend,
-        density: textDensity,
-        maxLines: Math.max(1, Math.floor(maxLinesPerSubtitle ?? 1)),
-        // Custom density sends only the active unit's limit; the backend
-        // prefers words for space-separated scripts.
-        customMaxCharsPerLine:
-          textDensity === "custom" && customDensityUnit !== "words"
-            ? Math.max(1, Math.floor(customMaxCharsPerLine ?? 1))
-            : undefined,
-        customMaxWordsPerLine:
-          textDensity === "custom" && customDensityUnit === "words"
-            ? Math.max(1, Math.floor(customMaxWordsPerLine ?? 1))
-            : undefined,
-        textCase,
-        removePunctuation,
-        censoredWords: enableCensor ? getActiveCensorWords(useSettingsStore.getState()) : [],
-        censorStyle,
-        customPrompt: customPrompt.trim() || undefined,
-        asrModelPath: modelPaths.asrModelPath,
-        vadModelPath: modelPaths.vadModelPath,
-        diarizeSegmentPath: modelPaths.diarizeSegmentPath,
-        diarizeEmbeddingPath: modelPaths.diarizeEmbeddingPath,
-        diarizeSortformerPath: modelPaths.diarizeSortformerPath,
-        alignerModelDir: modelPaths.alignerDir,
-      };
+      const options = buildTranscriptionOptions(audioInfo, modelPaths);
 
       const transcript = await invoke("transcribe_audio", { options });
 
@@ -473,6 +619,7 @@ export function TranscriptionRunProvider({
   const handleCancelTranscription = async () => {
     console.log("Cancelling process...");
     cancelRequestedRef.current = true;
+    batchCancelRef.current = true;
 
     try {
       if (isProcessing) {
@@ -511,6 +658,10 @@ export function TranscriptionRunProvider({
     refreshAudioTracks,
     fileInput,
     setFileInput,
+    fileInputs,
+    addFiles,
+    removeFile,
+    retryBatchItem,
     processingSteps,
     isProcessing,
     isStarting: runPending,

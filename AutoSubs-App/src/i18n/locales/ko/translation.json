@@ -754,6 +754,33 @@
       "showAll": "모든 화자 보기",
       "only": "{{name}}만",
       "edit": "{{name}} 편집"
-    }
+    },
+    "batch": {
+      "addFiles": "파일 추가",
+      "remove": "제거",
+      "generateAll": "모두 생성 ({{count}})",
+      "progress": "{{total}}개 중 {{done}}개 완료",
+      "open": "열기",
+      "retry": "다시 시도",
+      "allFiles": "모든 파일",
+      "noSpeakers": "이 파일에는 화자가 없습니다.",
+      "title_one": "파일 {{count}}개",
+      "title_other": "파일 {{count}}개",
+      "exported_one": "파일 {{count}}개 내보냄",
+      "exported_other": "파일 {{count}}개 내보냄",
+      "exportAll": "모두 내보내기 ({{count}})",
+      "status": {
+        "queued": "대기 중",
+        "done": "완료",
+        "failed": "실패",
+        "cancelled": "취소됨"
+      }
+    },
+    "scope": {
+      "oneFile": "{{name}} 편집 중",
+      "allFiles_one": "파일 {{count}}개 편집 중",
+      "allFiles_other": "파일 {{count}}개 모두 편집 중"
+    },
+    "reformattingFiles": "{{total}}개 중 {{done}}개 서식 적용 중…"
   }
 }

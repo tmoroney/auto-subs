@@ -77,6 +77,7 @@ interface SubtitleDocumentContextType {
   updateSubtitles: (newSubtitles: Subtitle[], filename?: string) => Promise<void>;
   flushPendingSubtitleSave: () => Promise<void>;
   processTranscriptionResults: (transcript: any, settings: Settings, fileInput: string | null, timelineId: string) => Promise<string>;
+  saveTranscriptionResult: (transcript: any, settings: Settings, fileInput: string | null, timelineId: string) => Promise<SavedTranscription>;
   /**
    * The Format settings the open transcript was made with, or null when it
    * predates them being stored (or was imported from an SRT).
@@ -87,15 +88,24 @@ interface SubtitleDocumentContextType {
   /** Bumped by every manual edit to the open transcript's subtitles or speakers. */
   editGeneration: number;
   /** Re-lay out the open transcript with these settings, keeping manual corrections. */
-  reformatSubtitles: (format: FormatSettings) => Promise<void>;
-  /** The open transcript's text and format as stored, to restore with Undo. */
-  captureDocumentSnapshot: () => Promise<SubtitleDocumentSnapshot | null>;
+  /** Pass a filename to reformat a transcript that isn't open (a batch). */
+  reformatSubtitles: (format: FormatSettings, filename?: string | null) => Promise<void>;
+  /** A transcript's text and format as stored (the open one by default), to restore with Undo. */
+  captureDocumentSnapshot: (filename?: string | null) => Promise<SubtitleDocumentSnapshot | null>;
   restoreDocumentSnapshot: (snapshot: SubtitleDocumentSnapshot) => Promise<void>;
   exportSubtitlesAs: (format: SubtitleExportFormat, subtitles?: Subtitle[], speakers?: Speaker[]) => Promise<void>;
   importSubtitles: (settings: Settings, fileInput: string | null, timelineId: string) => Promise<void>;
   loadSubtitles: (audioInputMode: "file" | "timeline", fileInput: string | null, timelineId: string) => Promise<void>;
   openStoredSubtitleDocument: (filename: string, transcript: any) => void;
   closeDeletedSubtitleDocument: (filename: string) => void;
+}
+
+export interface SavedTranscription {
+  filename: string;
+  sourceName: string | null;
+  segments: Subtitle[];
+  speakers: Speaker[];
+  formatSettings: FormatSettings;
 }
 
 export interface SubtitleDocumentSnapshot {
@@ -247,28 +257,25 @@ export function SubtitleDocumentProvider({ children }: { children: React.ReactNo
   /**
    * Processes transcription results
    */
-  const processTranscriptionResults = async (
-    transcript: any, 
-    settings: Settings, 
-    fileInput: string | null, 
-    timelineId: string
-  ): Promise<string> => {
-    // Generate filename for new transcript based on mode and input
+  /**
+   * Save a finished transcription as a transcript, without opening it. A batch
+   * saves each file this way, so a file finishing doesn't take over the screen.
+   */
+  const saveTranscriptionResult = async (
+    transcript: any,
+    settings: Settings,
+    fileInput: string | null,
+    timelineId: string,
+  ): Promise<SavedTranscription> => {
+    const isFile = settings.audioInputMode === "file";
     const filename = generateSubtitleDocumentFilename(
-      settings.audioInputMode === "file",
+      isFile,
       fileInput,
       timelineId,
-      settings.audioInputMode === "file" ? undefined : timelineInfo?.name
-    )
-
-    setCurrentSubtitleDocumentFilename(filename);
-    setCurrentSubtitleDocumentSourceName(
-      settings.audioInputMode === "file"
-        ? fileInput?.split(/[/\\]/).pop() || null
-        : timelineInfo?.name || null,
+      isFile ? undefined : timelineInfo?.name,
     );
+    const sourceFileName = isFile && fileInput ? fileInput.split(/[/\\]/).pop() || undefined : undefined;
 
-    // Save transcript to JSON file.
     // Content formatting (case, punctuation, censoring) is already applied by the
     // Rust backend during transcription, so no post-processing is needed here;
     // only record which Format settings it used.
@@ -277,42 +284,63 @@ export function SubtitleDocumentProvider({ children }: { children: React.ReactNo
       formatSettings,
       metadata: {
         sourceType: getTranscriptSourceType(settings.audioInputMode, selectedIntegration),
-        displayName: settings.audioInputMode === "file"
-          ? (fileInput?.split(/[/\\]/).pop()?.replace(/\.[^/.\\]+$/, '') || 'transcript')
+        displayName: isFile
+          ? (sourceFileName?.replace(/\.[^/.\\]+$/, '') || 'transcript')
           : timelineInfo?.name || 'transcript',
-        timelineId: settings.audioInputMode === "file" ? undefined : timelineId,
-        timelineName: settings.audioInputMode === "file" ? undefined : timelineInfo?.name,
-        sourceFilePath: settings.audioInputMode === "file" ? fileInput || undefined : undefined,
-        sourceFileName: settings.audioInputMode === "file" && fileInput
-          ? fileInput.split(/[/\\]/).pop() || undefined
-          : undefined,
+        timelineId: isFile ? undefined : timelineId,
+        timelineName: isFile ? undefined : timelineInfo?.name,
+        sourceFilePath: isFile ? fileInput || undefined : undefined,
+        sourceFileName,
       }
-    })
-    console.log("Transcript saved to:", filename)
+    });
+    console.log("Transcript saved to:", filename);
+    return {
+      filename,
+      sourceName: isFile ? sourceFileName ?? null : timelineInfo?.name || null,
+      segments,
+      speakers,
+      formatSettings,
+    };
+  };
 
-    // Update the global subtitles state to show in sidebar
-    setSpeakers(speakers)
-    setSubtitles(segments)
-    setSubtitleLanguage(transcript?.language)
-    setDocumentFormatSettings(formatSettings)
-    console.log("Subtitle list updated with", segments.length, "subtitles")
+  /** Save a finished transcription and open it. */
+  const processTranscriptionResults = async (
+    transcript: any,
+    settings: Settings,
+    fileInput: string | null,
+    timelineId: string
+  ): Promise<string> => {
+    const saved = await saveTranscriptionResult(transcript, settings, fileInput, timelineId);
+    setCurrentSubtitleDocumentFilename(saved.filename);
+    setCurrentSubtitleDocumentSourceName(saved.sourceName);
+    setSpeakers(saved.speakers);
+    setSubtitles(saved.segments);
+    setSubtitleLanguage(transcript?.language);
+    setDocumentFormatSettings(saved.formatSettings);
+    console.log("Subtitle list updated with", saved.segments.length, "subtitles");
 
     // Ensure the font for the detected transcription language is registered
     // (important when settings.language === "auto").
     loadFontForLanguage(transcript?.language);
 
-    return filename
-  }
+    return saved.filename;
+  };
 
   // Reformats can be requested faster than they finish; only the newest one
   // may land, or a slow earlier result could overwrite a later one.
   const reformatRequestRef = useRef(0);
 
-  const reformatSubtitles = async (format: FormatSettings) => {
-    const request = ++reformatRequestRef.current;
-    await flushPendingSubtitleSave();
-    const filename = documentFilenameRef.current;
+  const reformatSubtitles = async (
+    format: FormatSettings,
+    targetFilename: string | null = documentFilenameRef.current,
+  ) => {
+    const filename = targetFilename;
     if (!filename) return;
+    // Only reformats of the open transcript race each other (live edits);
+    // other transcripts (a batch) are reformatted one after another.
+    const isOpenDocument = filename === documentFilenameRef.current;
+    const request = isOpenDocument ? ++reformatRequestRef.current : 0;
+    await flushPendingSubtitleSave();
     const transcript = await readSubtitleDocument(filename);
     if (!transcript) {
       throw new Error("Failed to read transcript");
@@ -345,7 +373,7 @@ export function SubtitleDocumentProvider({ children }: { children: React.ReactNo
     );
 
     // A newer request, or a switch to another transcript, supersedes this one.
-    if (request !== reformatRequestRef.current || documentFilenameRef.current !== filename) return;
+    if (isOpenDocument && (request !== reformatRequestRef.current || documentFilenameRef.current !== filename)) return;
 
     // Keep the raw transcription intact and persist corrections separately so
     // another reformat (including after reopening the app) retains them.
@@ -354,6 +382,7 @@ export function SubtitleDocumentProvider({ children }: { children: React.ReactNo
       editedSegments: editedSource.changed ? editedSource.segments : undefined,
       formatSettings: format,
     });
+    if (documentFilenameRef.current !== filename) return;
     console.log("Subtitle list updated with", segments.length, "subtitles");
     setSpeakers(transcript.speakers || []);
     setSubtitles(segments);
@@ -362,9 +391,10 @@ export function SubtitleDocumentProvider({ children }: { children: React.ReactNo
     setReformatGeneration((n) => n + 1);
   };
 
-  const captureDocumentSnapshot = async (): Promise<SubtitleDocumentSnapshot | null> => {
+  const captureDocumentSnapshot = async (
+    filename: string | null = documentFilenameRef.current,
+  ): Promise<SubtitleDocumentSnapshot | null> => {
     await flushPendingSubtitleSave();
-    const filename = documentFilenameRef.current;
     if (!filename) return null;
     const transcript = await readSubtitleDocument(filename);
     if (!transcript) return null;
@@ -580,6 +610,7 @@ export function SubtitleDocumentProvider({ children }: { children: React.ReactNo
       flushPendingSubtitleSave,
       processTranscriptionResults,
       reformatSubtitles,
+      saveTranscriptionResult,
       documentFormatSettings,
       reformatGeneration,
       editGeneration,

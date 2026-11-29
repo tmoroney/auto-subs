@@ -754,6 +754,33 @@
       "showAll": "すべての話者を表示",
       "only": "{{name}} のみ",
       "edit": "{{name}} を編集"
-    }
+    },
+    "batch": {
+      "addFiles": "ファイルを追加",
+      "remove": "削除",
+      "generateAll": "すべて生成 ({{count}})",
+      "progress": "{{total}} 件中 {{done}} 件完了",
+      "open": "開く",
+      "retry": "再試行",
+      "allFiles": "すべてのファイル",
+      "noSpeakers": "これらのファイルに話者はいません。",
+      "title_one": "{{count}} ファイル",
+      "title_other": "{{count}} ファイル",
+      "exported_one": "{{count}} ファイルを書き出しました",
+      "exported_other": "{{count}} ファイルを書き出しました",
+      "exportAll": "すべて書き出し ({{count}})",
+      "status": {
+        "queued": "待機中",
+        "done": "完了",
+        "failed": "失敗",
+        "cancelled": "キャンセル"
+      }
+    },
+    "scope": {
+      "oneFile": "{{name}} を編集中",
+      "allFiles_one": "{{count}} ファイルを編集中",
+      "allFiles_other": "全 {{count}} ファイルを編集中"
+    },
+    "reformattingFiles": "{{total}} 件中 {{done}} 件を再フォーマット中…"
   }
 }

@@ -5,6 +5,9 @@ import { TranscriptionPanel } from "@/components/transcription/transcription-pan
 import { SubtitleViewerPanel } from "@/components/subtitles/subtitle-viewer-panel"
 import { SourcePane } from "@/components/workspace/source-pane"
 import { RunningPane } from "@/components/workspace/running-pane"
+import { QueuePane } from "@/components/workspace/queue-pane"
+import { useBatchStore } from "@/stores/batch-store"
+import { useTranslation } from "react-i18next"
 import { useBlurSwap } from "@/hooks/use-blur-swap"
 import { useProgress } from "@/contexts/ProgressContext"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -52,6 +55,10 @@ interface RightPaneProps {
 function RightPane(props: RightPaneProps) {
   const rightView = useWorkspaceStore((s) => s.rightView)
   const showSource = useWorkspaceStore((s) => s.showSource)
+  const showQueue = useWorkspaceStore((s) => s.showQueue)
+  const documentFromBatch = useWorkspaceStore((s) => s.documentFromBatch)
+  const batchSize = useBatchStore((s) => s.items.length)
+  const { t } = useTranslation()
   const { processingSteps } = useProgress()
   const { currentSubtitleDocumentFilename } = useSubtitleDocument()
 
@@ -85,7 +92,17 @@ function RightPane(props: RightPaneProps) {
     <div className={cn("h-full min-h-0", className)}>
       {displayed === "source" && <SourcePane {...props} />}
       {displayed === "running" && <RunningPane progress={heldProgressRef.current} />}
-      {displayed === "document" && <SubtitleViewerPanel {...props} />}
+      {displayed === "queue" && <QueuePane {...props} />}
+      {displayed === "document" && (
+        <SubtitleViewerPanel
+          {...props}
+          back={
+            documentFromBatch
+              ? { label: t("workspace.batch.allFiles"), count: batchSize, onClick: showQueue }
+              : undefined
+          }
+        />
+      )}
     </div>
   )
 }

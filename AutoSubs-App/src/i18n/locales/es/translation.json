@@ -756,6 +756,33 @@
       "showAll": "Mostrar todos",
       "only": "Solo {{name}}",
       "edit": "Editar {{name}}"
-    }
+    },
+    "batch": {
+      "addFiles": "Añadir archivos",
+      "remove": "Quitar",
+      "generateAll": "Generar todo ({{count}})",
+      "progress": "{{done}} de {{total}} listos",
+      "open": "Abrir",
+      "retry": "Reintentar",
+      "allFiles": "Todos los archivos",
+      "noSpeakers": "No hay hablantes en estos archivos.",
+      "title_one": "{{count}} archivo",
+      "title_other": "{{count}} archivos",
+      "exported_one": "{{count}} archivo exportado",
+      "exported_other": "{{count}} archivos exportados",
+      "exportAll": "Exportar todo ({{count}})",
+      "status": {
+        "queued": "En espera",
+        "done": "Listo",
+        "failed": "Error",
+        "cancelled": "Cancelado"
+      }
+    },
+    "scope": {
+      "oneFile": "Editando {{name}}",
+      "allFiles_one": "Editando {{count}} archivo",
+      "allFiles_other": "Editando los {{count}} archivos"
+    },
+    "reformattingFiles": "Reformateando {{done}} de {{total}}…"
   }
 }

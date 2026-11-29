@@ -776,6 +776,33 @@
       "showAll": "Show all speakers",
       "only": "{{name}} only",
       "edit": "Edit {{name}}"
-    }
+    },
+    "batch": {
+      "addFiles": "Add files",
+      "remove": "Remove",
+      "generateAll": "Generate all ({{count}})",
+      "progress": "{{done}} of {{total}} finished",
+      "open": "Open",
+      "retry": "Retry",
+      "allFiles": "All files",
+      "noSpeakers": "No speakers in these files.",
+      "title_one": "{{count}} file",
+      "title_other": "{{count}} files",
+      "exported_one": "Exported {{count}} file",
+      "exported_other": "Exported {{count}} files",
+      "exportAll": "Export all ({{count}})",
+      "status": {
+        "queued": "Waiting",
+        "done": "Done",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "scope": {
+      "oneFile": "Editing {{name}}",
+      "allFiles_one": "Editing {{count}} file",
+      "allFiles_other": "Editing all {{count}} files"
+    },
+    "reformattingFiles": "Reformatting {{done}} of {{total}}…"
   }
 }

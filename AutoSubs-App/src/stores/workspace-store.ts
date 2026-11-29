@@ -5,7 +5,7 @@ import { create } from "zustand";
  * holds the input, the run and the result, so this is the one switch that
  * decides the workspace's state.
  */
-export type RightView = "source" | "running" | "document";
+export type RightView = "source" | "running" | "queue" | "document";
 
 export type LeftTab = "format" | "speakers";
 export type LeftSubpage = "models";
@@ -19,6 +19,8 @@ export type NarrowPane = "left" | "right";
 
 interface WorkspaceStore {
   rightView: RightView;
+  /** The open transcript was opened from the batch queue, which it leads back to. */
+  documentFromBatch: boolean;
   /** True while the window is too narrow for both panes side by side. */
   isNarrow: boolean;
   narrowPane: NarrowPane;
@@ -44,7 +46,9 @@ interface WorkspaceStore {
   /** A run started: the right pane follows it. */
   showRunning: () => void;
   /** A transcript was produced, opened from History, or imported. */
-  showDocument: () => void;
+  showDocument: (options?: { fromBatch?: boolean }) => void;
+  /** The batch queue: its files, their progress, and their results. */
+  showQueue: () => void;
   setIsNarrow: (isNarrow: boolean) => void;
   setNarrowPane: (pane: NarrowPane) => void;
   setLeftTab: (tab: LeftTab) => void;
@@ -59,6 +63,7 @@ interface WorkspaceStore {
 
 export const useWorkspaceStore = create<WorkspaceStore>((set) => ({
   rightView: "source",
+  documentFromBatch: false,
   isNarrow: false,
   narrowPane: "left",
   expandedRow: null,
@@ -71,7 +76,9 @@ export const useWorkspaceStore = create<WorkspaceStore>((set) => ({
   // In the single-pane layout the run and its result live on the right, so
   // reveal it; otherwise the user would start a run and see nothing happen.
   showRunning: () => set({ rightView: "running", narrowPane: "right" }),
-  showDocument: () => set({ rightView: "document", narrowPane: "right" }),
+  showDocument: (options) =>
+    set({ rightView: "document", narrowPane: "right", documentFromBatch: Boolean(options?.fromBatch) }),
+  showQueue: () => set({ rightView: "queue", narrowPane: "right", documentFromBatch: false }),
   setIsNarrow: (isNarrow) => set({ isNarrow }),
   setNarrowPane: (narrowPane) => set({ narrowPane }),
   setLeftTab: (leftTab) => set({ leftTab, expandedRow: null }),

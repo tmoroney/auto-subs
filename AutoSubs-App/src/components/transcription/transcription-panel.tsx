@@ -1,5 +1,5 @@
 import * as React from "react";
-import { RotateCcw, Undo2 } from "lucide-react";
+import { FileAudio, Files, RotateCcw, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -19,6 +19,10 @@ import { SpeakersSection } from "@/components/speakers/speakers-section";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { ModelsPage } from "@/components/models/models-page";
 import { useOutputPanelStore } from "@/stores/output-panel-store";
+import { useBatchStore } from "@/stores/batch-store";
+import { useBatchReformat } from "@/hooks/use-batch-reformat";
+import { BatchSpeakersSection } from "@/components/speakers/batch-speakers-section";
+import { readSubtitleDocument } from "@/utils/file-utils";
 import { ProcessingStepsList } from "./processing-steps-list";
 import { RunSummaryCard } from "./run-summary";
 import { SettingsDropdown } from "./settings-dropdown";
@@ -38,6 +42,12 @@ export function TranscriptionPanel() {
   const { t } = useTranslation();
   const { processingSteps, isProcessing } = useTranscriptionRun();
   const { canUndo, undo, isReformatting } = useLiveReformat();
+  const rightViewForBatch = useWorkspaceStore((s) => s.rightView);
+  const hasBatchResults = useBatchStore((s) => s.items.some((item) => item.status === "done"));
+  const isBatchScope = rightViewForBatch === "queue" && !isProcessing && hasBatchResults;
+  const batch = useBatchReformat(isBatchScope);
+  const documentFromBatch = useWorkspaceStore((s) => s.documentFromBatch);
+  const showDocument = useWorkspaceStore((s) => s.showDocument);
   const { modelsState } = useModels();
   const model = useSettingsStore((s) => s.model);
   const rightView = useWorkspaceStore((s) => s.rightView);
@@ -45,7 +55,21 @@ export function TranscriptionPanel() {
   const leftTab = useWorkspaceStore((s) => s.leftTab);
   const setLeftTab = useWorkspaceStore((s) => s.setLeftTab);
   const setSpeakerFilter = useWorkspaceStore((s) => s.setSpeakerFilter);
-  const { speakers, currentSubtitleDocumentFilename } = useSubtitleDocument();
+  const {
+    speakers,
+    currentSubtitleDocumentFilename,
+    currentSubtitleDocumentSourceName,
+    openStoredSubtitleDocument,
+    flushPendingSubtitleSave,
+  } = useSubtitleDocument();
+
+  const openBatchFile = async (filename: string) => {
+    await flushPendingSubtitleSave();
+    const document = await readSubtitleDocument(filename);
+    if (!document) return;
+    openStoredSubtitleDocument(filename, document);
+    showDocument({ fromBatch: true });
+  };
   const leftSubpage = useWorkspaceStore((s) => s.leftSubpage);
   const setLeftSubpage = useWorkspaceStore((s) => s.setLeftSubpage);
   const setLeftPortal = useWorkspaceStore((s) => s.setLeftPortal);
@@ -66,7 +90,7 @@ export function TranscriptionPanel() {
   }, [processingSteps]);
 
   // An open row belongs to the layout it was opened in.
-  React.useEffect(() => collapseRow(), [isReviewing, collapseRow]);
+  React.useEffect(() => collapseRow(), [isReviewing, isBatchScope, collapseRow]);
 
   // Each transcript opens on Format, showing every speaker.
   React.useEffect(() => {
@@ -125,52 +149,54 @@ export function TranscriptionPanel() {
             />
             <RunSummaryCard modelsState={modelsState} selectedModelIndex={model} />
           </>
+        ) : isBatchScope ? (
+          // The queue is showing: edits apply to every finished file in it.
+          <>
+            <ScopeLine icon={<Files className="size-3.5" />}>
+              {t("workspace.scope.allFiles", { count: batch.fileCount })}
+            </ScopeLine>
+            <FormatSpeakersTabs showSpeakers={leftTab === "speakers"} onChange={setLeftTab} />
+            {leftTab === "speakers" ? (
+              <BatchSpeakersSection onOpenFile={(filename) => void openBatchFile(filename)} />
+            ) : (
+              <>
+                <FormatSection />
+                <ReformatStatus
+                  busyLabel={
+                    batch.progress
+                      ? t("workspace.reformattingFiles", {
+                          done: batch.progress.done + 1,
+                          total: batch.progress.total,
+                        })
+                      : null
+                  }
+                  canUndo={batch.canUndo}
+                  onUndo={() => void batch.undo()}
+                />
+              </>
+            )}
+            <TranscriptionSummary />
+          </>
         ) : isReviewing ? (
           <>
+            {documentFromBatch && currentSubtitleDocumentSourceName && (
+              <ScopeLine icon={<FileAudio className="size-3.5" />}>
+                {t("workspace.scope.oneFile", { name: currentSubtitleDocumentSourceName })}
+              </ScopeLine>
+            )}
             {hasSpeakers && (
-              <Tabs
-                value={showSpeakers ? "speakers" : "format"}
-                onValueChange={(value) => setLeftTab(value as LeftTab)}
-                className="shrink-0"
-              >
-                <TabsList className="h-9 w-full p-1">
-                  <TabsTrigger value="format" className="h-7 flex-1 text-sm">
-                    {t("actionBar.rows.format", "Format")}
-                  </TabsTrigger>
-                  <TabsTrigger value="speakers" className="h-7 flex-1 text-sm">
-                    {t("subtitles.speakers")}
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
+              <FormatSpeakersTabs showSpeakers={showSpeakers} onChange={setLeftTab} />
             )}
             {showSpeakers ? (
               <SpeakersSection />
             ) : (
               <>
                 <FormatSection />
-                {(canUndo || isReformatting) && (
-                  <div
-                    role="status"
-                    className="-mt-2 flex min-h-9 items-center gap-2 rounded-xl bg-muted/60 px-3 text-xs"
-                  >
-                    {isReformatting && <Spinner className="size-3.5" />}
-                    <span className="min-w-0 flex-1 text-muted-foreground">
-                      {isReformatting ? t("workspace.reformatting") : t("workspace.reformatted")}
-                    </span>
-                    {canUndo && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 shrink-0 gap-1.5 px-2 text-xs text-primary"
-                        onClick={() => void undo()}
-                      >
-                        <Undo2 className="size-3.5" />
-                        {t("workspace.undo")}
-                      </Button>
-                    )}
-                  </div>
-                )}
+                <ReformatStatus
+                  busyLabel={isReformatting ? t("workspace.reformatting") : null}
+                  canUndo={canUndo}
+                  onUndo={() => void undo()}
+                />
               </>
             )}
             <TranscriptionSummary />
@@ -183,6 +209,79 @@ export function TranscriptionPanel() {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Says what the left pane's edits apply to: one file, or a whole batch. */
+function ScopeLine({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-8 items-center gap-2 rounded-lg bg-primary/10 px-3 text-xs text-primary">
+      <span className="shrink-0">{icon}</span>
+      <span className="min-w-0 truncate">{children}</span>
+    </div>
+  );
+}
+
+function FormatSpeakersTabs({
+  showSpeakers,
+  onChange,
+}: {
+  showSpeakers: boolean;
+  onChange: (tab: LeftTab) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Tabs
+      value={showSpeakers ? "speakers" : "format"}
+      onValueChange={(value) => onChange(value as LeftTab)}
+      className="shrink-0"
+    >
+      <TabsList className="h-9 w-full p-1">
+        <TabsTrigger value="format" className="h-7 flex-1 text-sm">
+          {t("actionBar.rows.format", "Format")}
+        </TabsTrigger>
+        <TabsTrigger value="speakers" className="h-7 flex-1 text-sm">
+          {t("subtitles.speakers")}
+        </TabsTrigger>
+      </TabsList>
+    </Tabs>
+  );
+}
+
+/** Reformatting in progress, then the one Undo for it. */
+function ReformatStatus({
+  busyLabel,
+  canUndo,
+  onUndo,
+}: {
+  busyLabel: string | null;
+  canUndo: boolean;
+  onUndo: () => void;
+}) {
+  const { t } = useTranslation();
+  if (!busyLabel && !canUndo) return null;
+  return (
+    <div
+      role="status"
+      className="-mt-2 flex min-h-9 items-center gap-2 rounded-xl bg-muted/60 px-3 text-xs"
+    >
+      {busyLabel && <Spinner className="size-3.5" />}
+      <span className="min-w-0 flex-1 text-muted-foreground">
+        {busyLabel ?? t("workspace.reformatted")}
+      </span>
+      {canUndo && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-7 shrink-0 gap-1.5 px-2 text-xs text-primary"
+          onClick={onUndo}
+        >
+          <Undo2 className="size-3.5" />
+          {t("workspace.undo")}
+        </Button>
+      )}
     </div>
   );
 }

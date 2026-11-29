@@ -756,6 +756,33 @@
       "showAll": "Afficher tous",
       "only": "{{name}} seulement",
       "edit": "Modifier {{name}}"
-    }
+    },
+    "batch": {
+      "addFiles": "Ajouter des fichiers",
+      "remove": "Retirer",
+      "generateAll": "Tout générer ({{count}})",
+      "progress": "{{done}} sur {{total}} terminés",
+      "open": "Ouvrir",
+      "retry": "Réessayer",
+      "allFiles": "Tous les fichiers",
+      "noSpeakers": "Aucun locuteur dans ces fichiers.",
+      "title_one": "{{count}} fichier",
+      "title_other": "{{count}} fichiers",
+      "exported_one": "{{count}} fichier exporté",
+      "exported_other": "{{count}} fichiers exportés",
+      "exportAll": "Tout exporter ({{count}})",
+      "status": {
+        "queued": "En attente",
+        "done": "Terminé",
+        "failed": "Échec",
+        "cancelled": "Annulé"
+      }
+    },
+    "scope": {
+      "oneFile": "Modifie {{name}}",
+      "allFiles_one": "Modifie {{count}} fichier",
+      "allFiles_other": "Modifie les {{count}} fichiers"
+    },
+    "reformattingFiles": "Mise en forme {{done}} sur {{total}}…"
   }
 }

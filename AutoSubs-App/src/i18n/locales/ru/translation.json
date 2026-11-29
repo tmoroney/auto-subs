@@ -774,6 +774,39 @@
       "showAll": "Все спикеры",
       "only": "Только {{name}}",
       "edit": "Изменить: {{name}}"
-    }
+    },
+    "batch": {
+      "addFiles": "Добавить файлы",
+      "remove": "Убрать",
+      "generateAll": "Создать все ({{count}})",
+      "progress": "Готово {{done}} из {{total}}",
+      "open": "Открыть",
+      "retry": "Повторить",
+      "allFiles": "Все файлы",
+      "noSpeakers": "В этих файлах нет спикеров.",
+      "title_one": "{{count}} файл",
+      "title_few": "{{count}} файла",
+      "title_many": "{{count}} файлов",
+      "title_other": "{{count}} файла",
+      "exported_one": "Экспортирован {{count}} файл",
+      "exported_few": "Экспортировано {{count}} файла",
+      "exported_many": "Экспортировано {{count}} файлов",
+      "exported_other": "Экспортировано {{count}} файла",
+      "exportAll": "Экспорт всех ({{count}})",
+      "status": {
+        "queued": "В очереди",
+        "done": "Готово",
+        "failed": "Ошибка",
+        "cancelled": "Отменено"
+      }
+    },
+    "scope": {
+      "oneFile": "Правка: {{name}}",
+      "allFiles_one": "Правка {{count}} файла",
+      "allFiles_few": "Правка всех {{count}} файлов",
+      "allFiles_many": "Правка всех {{count}} файлов",
+      "allFiles_other": "Правка всех {{count}} файлов"
+    },
+    "reformattingFiles": "Форматирование {{done}} из {{total}}…"
   }
 }

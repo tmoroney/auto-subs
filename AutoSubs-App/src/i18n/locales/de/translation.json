@@ -756,6 +756,33 @@
       "showAll": "Alle Sprecher zeigen",
       "only": "Nur {{name}}",
       "edit": "{{name}} bearbeiten"
-    }
+    },
+    "batch": {
+      "addFiles": "Dateien hinzufügen",
+      "remove": "Entfernen",
+      "generateAll": "Alle erstellen ({{count}})",
+      "progress": "{{done}} von {{total}} fertig",
+      "open": "Öffnen",
+      "retry": "Wiederholen",
+      "allFiles": "Alle Dateien",
+      "noSpeakers": "Keine Sprecher in diesen Dateien.",
+      "title_one": "{{count}} Datei",
+      "title_other": "{{count}} Dateien",
+      "exported_one": "{{count}} Datei exportiert",
+      "exported_other": "{{count}} Dateien exportiert",
+      "exportAll": "Alle exportieren ({{count}})",
+      "status": {
+        "queued": "Wartet",
+        "done": "Fertig",
+        "failed": "Fehlgeschlagen",
+        "cancelled": "Abgebrochen"
+      }
+    },
+    "scope": {
+      "oneFile": "Bearbeitet {{name}}",
+      "allFiles_one": "Bearbeitet {{count}} Datei",
+      "allFiles_other": "Bearbeitet alle {{count}} Dateien"
+    },
+    "reformattingFiles": "Formatiere {{done}} von {{total}}…"
   }
 }

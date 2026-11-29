@@ -71,8 +71,26 @@ export function SourceModeTabs({
 
 interface FileDropAreaProps {
   selectedFile: string | null;
-  onSelectedFileChange: (file: string | null) => void;
+  /** Files chosen in the picker; several make a batch. */
+  onFilesChosen: (files: string[]) => void;
   className?: string;
+}
+
+/** Ask for one or more media files. Resolves to none if the user cancels. */
+export async function pickMediaFiles(t: (key: string) => string): Promise<string[]> {
+  const picked = await open({
+    multiple: true,
+    directory: false,
+    filters: [
+      {
+        name: t("actionBar.fileDialog.mediaFiles"),
+        extensions: SUPPORTED_MEDIA_EXTENSIONS,
+      },
+    ],
+    defaultPath: await downloadDir(),
+  });
+  if (!picked) return [];
+  return Array.isArray(picked) ? picked : [picked];
 }
 
 function getFileName(filePath: string): string {
@@ -109,7 +127,7 @@ export function formatLocalizedTrackNumber(
 
 export function FileDropArea({
   selectedFile,
-  onSelectedFileChange,
+  onFilesChosen,
   className = "min-h-0 flex-1",
 }: FileDropAreaProps) {
   const { t } = useTranslation();
@@ -123,19 +141,9 @@ export function FileDropArea({
   );
 
   const handleFileSelect = React.useCallback(async () => {
-    const file = await open({
-      multiple: false,
-      directory: false,
-      filters: [
-        {
-          name: t("actionBar.fileDialog.mediaFiles"),
-          extensions: SUPPORTED_MEDIA_EXTENSIONS,
-        },
-      ],
-      defaultPath: await downloadDir(),
-    });
-    onSelectedFileChange(file);
-  }, [t, onSelectedFileChange]);
+    const files = await pickMediaFiles(t);
+    if (files.length > 0) onFilesChosen(files);
+  }, [t, onFilesChosen]);
 
   return (
     <div

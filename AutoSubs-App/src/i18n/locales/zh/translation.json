@@ -754,6 +754,33 @@
       "showAll": "显示所有说话人",
       "only": "仅 {{name}}",
       "edit": "编辑 {{name}}"
-    }
+    },
+    "batch": {
+      "addFiles": "添加文件",
+      "remove": "移除",
+      "generateAll": "全部生成 ({{count}})",
+      "progress": "已完成 {{done}}/{{total}}",
+      "open": "打开",
+      "retry": "重试",
+      "allFiles": "所有文件",
+      "noSpeakers": "这些文件中没有说话人。",
+      "title_one": "{{count}} 个文件",
+      "title_other": "{{count}} 个文件",
+      "exported_one": "已导出 {{count}} 个文件",
+      "exported_other": "已导出 {{count}} 个文件",
+      "exportAll": "全部导出 ({{count}})",
+      "status": {
+        "queued": "等待中",
+        "done": "完成",
+        "failed": "失败",
+        "cancelled": "已取消"
+      }
+    },
+    "scope": {
+      "oneFile": "正在编辑 {{name}}",
+      "allFiles_one": "正在编辑 {{count}} 个文件",
+      "allFiles_other": "正在编辑全部 {{count}} 个文件"
+    },
+    "reformattingFiles": "正在重新格式化 {{done}}/{{total}}…"
   }
 }
