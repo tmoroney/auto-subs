@@ -137,10 +137,10 @@
       },
       "customPromptButton": "Prompt",
       "customPromptTitle": "Vocabulary & Context",
-      "customPromptDescription": "Add terms, names, or context to guide Whisper.",
+      "customPromptDescription": "Add terms, names, or context to improve transcription.",
       "customPromptPlaceholder": "E.g. OpenAI, DaVinci Resolve — tutorial about subtitle editing.",
       "customPromptLanguageWarning": "Write in the same language as your audio — a prompt in a different language can cause incorrect transcription.",
-      "customPromptWhisperOnly": "Only supported by Whisper models.",
+      "customPromptHint": "Separate names or terms with commas.",
       "linesShort_one": "{{count}} line",
       "linesShort_other": "{{count}} lines"
     },
@@ -439,6 +439,12 @@
       "details": "Best open quality for Kazakh, Kyrgyz and Uzbek, and strong on Russian. Outputs lowercase text without punctuation.",
       "badge": "Multilingual"
     },
+    "gigaam_v4_ctc": {
+      "label": "GigaAM v4",
+      "description": "Russian and English",
+      "details": "Adds punctuation, capitalization and number formatting.",
+      "badge": "Russian and English"
+    },
     "omni_asr_1b_ctc": {
       "label": "Omni-ASR",
       "description": "On-device Multilingual",
@@ -452,6 +458,32 @@
       "description": "Local, 25 European languages",
       "details": "Faster and more accurate than Parakeet. CC BY-SA 4.0.",
       "badge": "CC BY-SA 4.0"
+    },
+    "imported": {
+      "importButton": "Import model file…",
+      "groupTitle": "Imported",
+      "builtInTitle": "Built-in",
+      "badge": "Imported",
+      "englishBadge": "English",
+      "details": "A Whisper file you imported, used where it is saved.",
+      "fileFilter": "Whisper model (GGML)",
+      "nameTitle": "Name this model",
+      "nameLabel": "Model name",
+      "nameHint": "Leave blank to name it {{name}}.",
+      "noWordTiming": "{{feature}} is off for this model.",
+      "confirm": "Import",
+      "rename": "Rename",
+      "remove": "Remove",
+      "removeConfirmTitle": "Remove this model?",
+      "removeConfirmBody": "{{model}} will be removed from AutoSubs. The file stays on your computer:\n\n{{path}}",
+      "errors": {
+        "title": "Can't use this file",
+        "missingTitle": "Model file not found",
+        "notFound": "The model file was moved or deleted:\n\n{{path}}\n\nImport it again from where it is now.",
+        "notGgml": "This isn't a whisper.cpp model file. Choose the one named like ggml-model.bin, not model.bin or pytorch_model.bin.",
+        "unreadable": "AutoSubs couldn't read this file:\n\n{{path}}\n\nCheck that you have permission to open it.",
+        "incomplete": "This model file is incomplete or damaged, often because a download didn't finish:\n\n{{path}}\n\nDownload it again, then import it."
+      }
     }
   },
   "completion": {
@@ -521,6 +553,23 @@
       "lastWord": "Last word",
       "toPrevious": "Move first word up ({{shortcut}})",
       "toNext": "Move last word down ({{shortcut}})"
+    },
+    "captionActions": {
+      "addAfter": "Add caption",
+      "addAfterTitle": "Insert an empty caption below this one",
+      "deleteCaption": "Delete",
+      "deleteCaptionTitle": "Delete caption, its text joins the nearest one"
+    },
+    "changeSpeaker": "Change speaker",
+    "timing": {
+      "edit": "Edit timing",
+      "start": "Start",
+      "end": "End",
+      "errors": {
+        "invalid": "Use a time like 00:01:23.450",
+        "order": "End must be after start",
+        "overlap": "Overlaps another caption"
+      }
     }
   },
   "gettingStarted": {
@@ -716,6 +765,16 @@
   "errorDialog": {
     "addToTimelineFailed": "Couldn't add subtitles to timeline",
     "clipsBlocked": "Couldn't place captions on the output track. Try 'Add to New Track'.",
-    "reformatFailed": "Reformat failed"
+    "reformatFailed": "Reformat failed",
+    "translationUnavailable": {
+      "title": "Translation unavailable",
+      "message": "Couldn't reach the translation service. Your subtitles were kept in the original language."
+    },
+    "copyLogsAndReport": "Copy Logs & Report",
+    "copied": "Copied to Clipboard!",
+    "sameLanguageSourceAndTarget": {
+      "title": "Source and target language are the same",
+      "message": "Please choose a different source or target language before translating."
+    }
   }
 }

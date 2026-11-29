@@ -52,10 +52,10 @@
       },
       "customPromptButton": "프롬프트",
       "customPromptTitle": "어휘 및 맥락",
-      "customPromptDescription": "Whisper를 안내하기 위한 용어, 이름 또는 맥락을 추가하세요.",
+      "customPromptDescription": "용어, 이름 또는 맥락을 추가해 전사 정확도를 높이세요.",
       "customPromptPlaceholder": "예: OpenAI, DaVinci Resolve — Resolve의 자막 편집 튜토리얼.",
       "customPromptLanguageWarning": "오디오와 같은 언어로 작성하세요 — 다른 언어의 프롬프트는 잘못된 전사를 유발할 수 있습니다.",
-      "customPromptWhisperOnly": "Whisper 모델에서만 지원됩니다.",
+      "customPromptHint": "이름이나 용어는 쉼표로 구분하세요.",
       "linesShort_other": "{{count}}줄"
     },
     "language": {
@@ -394,6 +394,12 @@
       "details": "카자흐어, 키르기스어, 우즈베크어에서 최고 수준의 오픈 모델 정확도를 제공하며 러시아어에도 강합니다. 문장 부호 없는 소문자 텍스트를 출력합니다.",
       "badge": "다국어"
     },
+    "gigaam_v4_ctc": {
+      "label": "GigaAM v4",
+      "description": "러시아어 및 영어",
+      "details": "문장 부호를 넣고 대소문자와 숫자 표기를 정리합니다.",
+      "badge": "러시아어 및 영어"
+    },
     "omni_asr_1b_ctc": {
       "label": "Omni-ASR",
       "description": "On-device Multilingual",
@@ -407,6 +413,32 @@
       "description": "로컬 처리, 유럽 25개 언어",
       "details": "Parakeet보다 빠르고 정확합니다. CC BY-SA 4.0.",
       "badge": "CC BY-SA 4.0"
+    },
+    "imported": {
+      "importButton": "모델 파일 가져오기…",
+      "groupTitle": "가져온 모델",
+      "builtInTitle": "기본 모델",
+      "badge": "가져옴",
+      "englishBadge": "영어",
+      "details": "가져온 Whisper 파일로, 저장된 위치에서 그대로 사용됩니다.",
+      "fileFilter": "Whisper 모델 (GGML)",
+      "nameTitle": "모델 이름 지정",
+      "nameLabel": "모델 이름",
+      "nameHint": "비워 두면 {{name}}(으)로 지정됩니다.",
+      "noWordTiming": "이 모델에서는 {{feature}}이(가) 꺼집니다.",
+      "confirm": "가져오기",
+      "rename": "이름 바꾸기",
+      "remove": "목록에서 제거",
+      "removeConfirmTitle": "이 모델을 제거할까요?",
+      "removeConfirmBody": "{{model}}이(가) AutoSubs에서 제거됩니다. 파일은 컴퓨터에 그대로 남습니다:\n\n{{path}}",
+      "errors": {
+        "title": "이 파일은 사용할 수 없음",
+        "missingTitle": "모델 파일을 찾을 수 없음",
+        "notFound": "모델 파일이 이동되었거나 삭제되었습니다:\n\n{{path}}\n\n새 위치에서 다시 가져오세요.",
+        "notGgml": "whisper.cpp 모델 파일이 아닙니다. model.bin이나 pytorch_model.bin이 아닌 ggml-model.bin 같은 이름의 파일을 선택하세요.",
+        "unreadable": "AutoSubs가 이 파일을 읽지 못했습니다:\n\n{{path}}\n\n파일을 열 권한이 있는지 확인하세요.",
+        "incomplete": "이 모델 파일은 불완전하거나 손상되었습니다. 다운로드가 끝나지 않았을 수 있습니다:\n\n{{path}}\n\n다시 다운로드한 다음 가져오세요."
+      }
     }
   },
   "progressSteps": {
@@ -513,6 +545,23 @@
       "lastWord": "마지막 단어",
       "toPrevious": "첫 단어 위로 이동 ({{shortcut}})",
       "toNext": "마지막 단어 아래로 이동 ({{shortcut}})"
+    },
+    "captionActions": {
+      "addAfter": "자막 추가",
+      "addAfterTitle": "아래에 빈 자막 삽입",
+      "deleteCaption": "삭제",
+      "deleteCaptionTitle": "자막을 삭제하고 텍스트는 인접 자막에 합침"
+    },
+    "changeSpeaker": "화자 변경",
+    "timing": {
+      "edit": "타이밍 편집",
+      "start": "시작",
+      "end": "끝",
+      "errors": {
+        "invalid": "00:01:23.450 형식으로 입력하세요",
+        "order": "끝은 시작보다 뒤여야 합니다",
+        "overlap": "다른 자막과 겹칩니다"
+      }
     }
   },
   "theme": {
@@ -694,6 +743,16 @@
   "errorDialog": {
     "addToTimelineFailed": "자막을 타임라인에 추가할 수 없습니다",
     "clipsBlocked": "출력 트랙에 캡션을 배치할 수 없습니다. 'Add to New Track'을 시도해 보세요.",
-    "reformatFailed": "서식 변경 실패"
+    "reformatFailed": "서식 변경 실패",
+    "translationUnavailable": {
+      "title": "번역할 수 없음",
+      "message": "번역 서비스에 연결할 수 없습니다. 자막은 원래 언어로 유지됩니다."
+    },
+    "copyLogsAndReport": "로그 복사 및 신고",
+    "copied": "클립보드에 복사됨",
+    "sameLanguageSourceAndTarget": {
+      "title": "원본 언어와 대상 언어가 같습니다",
+      "message": "번역하기 전에 원본 언어 또는 대상 언어를 다르게 선택하세요."
+    }
   }
 }

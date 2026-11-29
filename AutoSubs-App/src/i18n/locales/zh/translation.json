@@ -137,10 +137,10 @@
       },
       "customPromptButton": "提示",
       "customPromptTitle": "词汇和上下文",
-      "customPromptDescription": "添加术语、名称或上下文以引导 Whisper。",
+      "customPromptDescription": "添加术语、名称或上下文以提高转录准确性。",
       "customPromptPlaceholder": "例如：OpenAI, DaVinci Resolve — Resolve 字幕编辑教程。",
       "customPromptLanguageWarning": "请使用与音频相同的语言书写 — 使用不同语言的提示可能导致转录错误。",
-      "customPromptWhisperOnly": "仅 Whisper 模型支持。",
+      "customPromptHint": "用逗号分隔不同的名称或术语。",
       "linesShort_other": "{{count}}行"
     },
     "censor": {
@@ -433,6 +433,12 @@
       "details": "在哈萨克语、吉尔吉斯语和乌兹别克语上具有开源模型的最佳质量，俄语表现也很强。输出不含标点的小写文本。",
       "badge": "多语言"
     },
+    "gigaam_v4_ctc": {
+      "label": "GigaAM v4",
+      "description": "俄语和英语",
+      "details": "自动添加标点、调整大小写并规范数字格式。",
+      "badge": "俄语和英语"
+    },
     "omni_asr_1b_ctc": {
       "label": "Omni-ASR",
       "description": "On-device Multilingual",
@@ -446,6 +452,32 @@
       "description": "本地处理，支持25种欧洲语言",
       "details": "比 Parakeet 更快、更准确。CC BY-SA 4.0。",
       "badge": "CC BY-SA 4.0"
+    },
+    "imported": {
+      "importButton": "导入模型文件…",
+      "groupTitle": "已导入",
+      "builtInTitle": "内置模型",
+      "badge": "已导入",
+      "englishBadge": "英语",
+      "details": "您导入的 Whisper 文件，直接从保存位置使用。",
+      "fileFilter": "Whisper 模型 (GGML)",
+      "nameTitle": "为此模型命名",
+      "nameLabel": "模型名称",
+      "nameHint": "留空则命名为 {{name}}。",
+      "noWordTiming": "此模型已关闭{{feature}}。",
+      "confirm": "导入",
+      "rename": "重命名",
+      "remove": "移除",
+      "removeConfirmTitle": "移除此模型？",
+      "removeConfirmBody": "{{model}} 将从 AutoSubs 中移除。文件仍保留在您的电脑上：\n\n{{path}}",
+      "errors": {
+        "title": "无法使用此文件",
+        "missingTitle": "找不到模型文件",
+        "notFound": "模型文件已被移动或删除：\n\n{{path}}\n\n请从新位置重新导入。",
+        "notGgml": "这不是 whisper.cpp 模型文件。请选择名称类似 ggml-model.bin 的文件，而不是 model.bin 或 pytorch_model.bin。",
+        "unreadable": "AutoSubs 无法读取此文件：\n\n{{path}}\n\n请检查您是否有权限打开它。",
+        "incomplete": "此模型文件不完整或已损坏，通常是因为下载未完成：\n\n{{path}}\n\n请重新下载后再导入。"
+      }
     }
   },
   "completion": {
@@ -499,6 +531,23 @@
       "lastWord": "末词",
       "toPrevious": "首词上移 ({{shortcut}})",
       "toNext": "末词下移 ({{shortcut}})"
+    },
+    "captionActions": {
+      "addAfter": "添加字幕",
+      "addAfterTitle": "在下方插入空字幕",
+      "deleteCaption": "删除",
+      "deleteCaptionTitle": "删除字幕，文字并入相邻字幕"
+    },
+    "changeSpeaker": "更改说话人",
+    "timing": {
+      "edit": "编辑时间",
+      "start": "开始",
+      "end": "结束",
+      "errors": {
+        "invalid": "请使用 00:01:23.450 格式",
+        "order": "结束时间须晚于开始时间",
+        "overlap": "与其他字幕重叠"
+      }
     }
   },
   "gettingStarted": {
@@ -694,6 +743,16 @@
   "errorDialog": {
     "addToTimelineFailed": "无法将字幕添加到时间线",
     "clipsBlocked": "无法在输出轨道上放置字幕。请尝试“Add to New Track”。",
-    "reformatFailed": "重新排版失败"
+    "reformatFailed": "重新排版失败",
+    "translationUnavailable": {
+      "title": "翻译不可用",
+      "message": "无法连接翻译服务，字幕已保留为原语言。"
+    },
+    "copyLogsAndReport": "复制日志并报告",
+    "copied": "已复制到剪贴板！",
+    "sameLanguageSourceAndTarget": {
+      "title": "源语言和目标语言相同",
+      "message": "翻译前请选择不同的源语言或目标语言。"
+    }
   }
 }

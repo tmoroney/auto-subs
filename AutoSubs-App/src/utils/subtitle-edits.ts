@@ -30,6 +30,19 @@ function matchWords(before: string[], after: string[]): Map<number, number> {
     return matches;
 }
 
+/** Whether the formatter separates this transcript's words with spaces. */
+export function usesWordSpaces(source: Subtitle[], language = 'en'): boolean {
+    const primaryLanguage = language.toLowerCase().split(/[-_]/)[0];
+    const renderedWithSpaces = source.some(cue =>
+        normalize(cue.text) !== cue.words.map(word => word.word.trim()).join(''),
+    );
+    // Explicit languages follow the formatter's spacing profile. In auto mode,
+    // use its rendered source rather than guessing from the edited text.
+    return primaryLanguage === 'auto'
+        ? renderedWithSpaces || !source.some(cue => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(cue.text))
+        : primaryLanguage !== 'zh' && primaryLanguage !== 'ja';
+}
+
 /** Apply edits against the displayed word tokens, keeping the unformatted
  * source of unchanged words. Both inputs have been normalized by the Rust
  * formatter, so their flattened word order is independent of cue density. */
@@ -41,15 +54,7 @@ export function preserveSubtitleEdits(
     const sourceWords = source.flatMap((cue, group) =>
         (cue.words ?? []).map(word => ({ word, group, speaker: cue.speaker_id })),
     );
-    const primaryLanguage = language.toLowerCase().split(/[-_]/)[0];
-    const renderedWithSpaces = source.some(cue =>
-        normalize(cue.text) !== cue.words.map(word => word.word.trim()).join(''),
-    );
-    // Explicit languages follow the formatter's spacing profile. In auto mode,
-    // use its rendered source rather than guessing from the edited text.
-    const usesSpaces = primaryLanguage === 'auto'
-        ? renderedWithSpaces || !source.some(cue => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(cue.text))
-        : primaryLanguage !== 'zh' && primaryLanguage !== 'ja';
+    const usesSpaces = usesWordSpaces(source, language);
 
     const tokenize = (text: string) => usesSpaces
         ? text.split(/\s+/).filter(Boolean)
@@ -80,6 +85,138 @@ export function preserveSubtitleEdits(
         entry.to = flat;
     }
     const aligned = sourceWords.length === flat;
+
+    // Older transcripts can store words differently from how the captions show
+    // them, so the counts differ. An unedited caption still spells the same
+    // characters as its source words, so match captions to source words by
+    // text, from both ends up to the first edited caption. Time cannot be used
+    // for these, since the caption may have been retimed.
+    const textOwner: number[] = sourceWords.map(() => -1);
+    if (!aligned) {
+        const chars = (text: string) => text.replace(/\s+/g, '');
+        const claim = (entries: typeof displayCues, step: 1 | -1, limit: number) => {
+            let index = step > 0 ? 0 : sourceWords.length - 1;
+            for (const entry of entries) {
+                if (entry.changed) break;
+                const need = chars(entry.tokens.join(''));
+                const first = index;
+                let got = '';
+                while (got.length < need.length && (step > 0 ? index < limit : index > limit)) {
+                    const word = chars(sourceWords[index].word.word);
+                    got = step > 0 ? got + word : word + got;
+                    index += step;
+                }
+                if (got !== need) return first;
+                for (let claimed = first; claimed !== index; claimed += step) textOwner[claimed] = entry.cueIndex;
+            }
+            return index;
+        };
+        const head = claim(displayCues, 1, sourceWords.length);
+        claim([...displayCues].reverse(), -1, head - 1);
+    }
+
+    // A caption retimed by hand carries word timings the formatter would not
+    // produce from the source. The formatter only clamps word ends to a
+    // caption end it cut short at the next caption's start. Retimed timings
+    // become the source, so Reformat keeps the new times. The text is not
+    // re-read, so a timing-only edit keeps the source words as they are.
+    let retimed = false;
+    if (aligned) {
+        for (const entry of displayCues) {
+            const cueEnd = Number(entry.cue.end);
+            const nextStart = Number(displayed[entry.cueIndex + 1]?.start);
+            const clampTo = Math.abs(cueEnd - nextStart) <= 0.001 ? cueEnd : Infinity;
+            const moved = entry.words.some((word, offset) => {
+                const source = sourceWords[entry.from + offset].word;
+                const end = Math.min(Number(source.end), clampTo);
+                const start = Math.min(Number(source.start), end);
+                return Math.abs(Number(word.start) - start) > 0.001 || Math.abs(Number(word.end) - end) > 0.001;
+            });
+            if (!moved) continue;
+            retimed = true;
+            entry.words.forEach((word, offset) => {
+                const source = sourceWords[entry.from + offset];
+                sourceWords[entry.from + offset] = { ...source, word: { ...source.word, start: word.start, end: word.end } };
+            });
+        }
+    } else {
+        // Without a word-for-word match, move the caption's source words onto
+        // its new range, keeping their spacing relative to each other.
+        for (const entry of displayCues) {
+            const owned = sourceWords.map((_, index) => index).filter(index => textOwner[index] === entry.cueIndex);
+            if (!owned.length || !entry.words.length) continue;
+            const cueEnd = Number(entry.cue.end);
+            const nextStart = Number(displayed[entry.cueIndex + 1]?.start);
+            const clampTo = Math.abs(cueEnd - nextStart) <= 0.001 ? cueEnd : Infinity;
+            const from = Number(sourceWords[owned[0]].word.start);
+            const to = Math.max(from, Math.min(Number(sourceWords[owned[owned.length - 1]].word.end), clampTo));
+            const start = Number(entry.words[0].start);
+            const end = Number(entry.words[entry.words.length - 1].end);
+            // A retime moves the caption and its words together. Older formatters
+            // let a word overrun its caption, or held a caption past its last
+            // word, and neither of those alone is an edit.
+            const differs = (a: number, b: number) => Math.abs(a - from) > 0.001 || Math.abs(b - to) > 0.001;
+            if (!differs(start, end) || !differs(Number(entry.cue.start), cueEnd)) continue;
+            retimed = true;
+            const place = (time: number) => start + (Math.min(Math.max(time, from), to) - from) * (end - start) / (to - from);
+            owned.forEach((index, offset) => {
+                const word = sourceWords[index].word;
+                const span = to > from
+                    ? { start: place(Number(word.start)), end: place(Number(word.end)) }
+                    : {
+                        start: start + (end - start) * offset / owned.length,
+                        end: start + (end - start) * (offset + 1) / owned.length,
+                    };
+                sourceWords[index] = { ...sourceWords[index], word: { ...word, ...span } };
+            });
+        }
+    }
+
+    const cueStart = (entry: typeof displayCues[number]) =>
+        entry.words.length ? Number(entry.words[0].start) : Number(entry.cue.start);
+    const cueEnd = (entry: typeof displayCues[number]) =>
+        entry.words.length ? Number(entry.words[entry.words.length - 1].end) : Number(entry.cue.end);
+    // Each source word belongs to the display caption that covers the most of
+    // it. An equal split goes to the later caption. One rule covers a word that
+    // runs past a caption, one that starts early, and an overlap in either
+    // direction, so a caption edit cannot take a neighbor's word or leave its own.
+    const bounds = displayCues.map(entry => ({ from: cueStart(entry), to: cueEnd(entry) }));
+    const matchedCues = new Set(textOwner.filter(cueIndex => cueIndex >= 0));
+    const owner = aligned ? [] : sourceWords.map((entry, wordIndex) => {
+        if (textOwner[wordIndex] >= 0) return textOwner[wordIndex];
+        const start = Number(entry.word.start);
+        const end = Number(entry.word.end);
+        let best = -1;
+        let bestOverlap = 0;
+        bounds.forEach((bound, index) => {
+            if (matchedCues.has(index)) return;
+            const overlap = Math.min(end, bound.to) - Math.max(start, bound.from);
+            const better = overlap > bestOverlap + 0.0001;
+            const tied = overlap > 0.0001 && Math.abs(overlap - bestOverlap) <= 0.0001 && index > best;
+            if (better || tied) {
+                best = index;
+                bestOverlap = Math.max(bestOverlap, overlap);
+            }
+        });
+        return best;
+    });
+    // Giving one caption to another speaker leaves its text matching its words,
+    // so the comparison above misses it. Without this, Reformat rebuilds the
+    // caption from the source speaker and the correction is lost. The new
+    // speaker is written onto the source words, which keeps their text and
+    // timing. Older transcripts whose token counts no longer line up are
+    // matched by time.
+    let respoken = false;
+    for (const entry of displayCues) {
+        const speaker = entry.cue.speaker_id;
+        if (!speaker || entry.changed) continue;
+        sourceWords.forEach((word, index) => {
+            const owned = aligned ? index >= entry.from && index < entry.to : owner[index] === entry.cueIndex;
+            if (!owned || word.speaker === speaker) return;
+            sourceWords[index] = { ...word, speaker };
+            respoken = true;
+        });
+    }
 
     // A word moved together with its timing leaves text and words in step, so
     // the move shows up as a caption holding words from two source groups.
@@ -120,7 +257,7 @@ export function preserveSubtitleEdits(
             runs.push([entry]);
         }
     }
-    if (!runs.length) return { segments: source, changed: false };
+    if (!runs.length && !retimed && !respoken) return { segments: source, changed: false };
 
     type Entry = { word: Word; group: number; speaker: string | undefined };
     const patches: { start: number; count: number; words: Entry[] }[] = [];
@@ -213,16 +350,24 @@ export function preserveSubtitleEdits(
             patches.push({ start: a, count: b - a, words: replacements });
         } else {
             // Older formatter versions may have used a different token count.
-            // Limit the replacement to the run's timed source range.
-            let start = sourceWords.findIndex(entry => Number(entry.word.end) > runFrom + 0.0001);
-            let count = 0;
-            if (start >= 0) {
-                let end = start;
-                while (end < sourceWords.length && Number(sourceWords[end].word.start) < runTo - 0.0001) end++;
-                count = end - start;
-            } else {
+            // Replace every source word this run owns, including a later
+            // contiguous run, and leave words owned by another caption in place.
+            const runCues = new Set(run.map(entry => entry.cueIndex));
+            const owned = sourceWords.map((_, index) => index).filter(index => runCues.has(owner[index]));
+            const spans: { start: number; end: number }[] = [];
+            for (const index of owned) {
+                const span = spans[spans.length - 1];
+                if (span && span.end === index) span.end = index + 1;
+                else spans.push({ start: index, end: index + 1 });
+            }
+            let start = spans[0]?.start ?? -1;
+            let count = spans[0] ? spans[0].end - spans[0].start : 0;
+            if (start < 0) {
                 const insertAt = sourceWords.findIndex(entry => Number(entry.word.start) >= runFrom);
                 start = insertAt >= 0 ? insertAt : sourceWords.length;
+            }
+            for (const span of spans.slice(1)) {
+                patches.push({ start: span.start, count: span.end - span.start, words: [] });
             }
             const group = sourceWords[start]?.group ?? sourceWords[start - 1]?.group ?? 0;
             const weight = edited.reduce((sum, token) => sum + Array.from(token.text).length, 0);
