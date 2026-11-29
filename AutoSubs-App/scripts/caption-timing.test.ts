@@ -105,3 +105,13 @@ test("words with no duration are spread across the new range by length", () => {
   const next = retimed(subtitles, 0, 2, 2.7);
   assert.deepEqual(next[0].words.map(word => [word.start, word.end]), [[2, 2.2], [2.2, 2.7]]);
 });
+
+test("a timing-only edit keeps source words that hold punctuation", () => {
+  const zh = (id: number, word: string, start: number, end: number): Subtitle =>
+    ({ id, start, end, text: word, speaker_id: "1", words: [{ word, start, end, line_number: 0 }] });
+  const source = [zh(0, "你好，", 0, 1), zh(1, "世界。", 2, 3)];
+  const kept = preserveSubtitleEdits(source, retimed(source, 1, 1.5, 3), "zh");
+  assert.equal(kept.changed, true);
+  assert.deepEqual(kept.segments.map(segment => segment.words.map(word => [word.word, word.start, word.end])),
+    [[["你好，", 0, 1]], [["世界。", 1.5, 3]]]);
+});
