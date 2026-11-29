@@ -1,0 +1,535 @@
+import * as React from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import { useModels } from "@/contexts/ModelsContext";
+import { useProgress } from "@/contexts/ProgressContext";
+import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
+import { useShallow } from "zustand/react/shallow";
+import { useSettingsStore } from "@/stores/settings-store";
+import { useResolve } from "@/contexts/ResolveContext";
+import { useAdobe } from "@/contexts/AdobeContext";
+import { useIntegration } from "@/contexts/IntegrationContext";
+import { useErrorDialog } from "@/contexts/ErrorDialogContext";
+import { ResolveApiError } from "@/api/resolve-api";
+import SubSlateCard from "@/components/ui/SubSlateCard";
+import type { TranscriptionOptions, EnsureModelsRequest, EnsureModelsResponse, TimelineInfo } from "@/types";
+import type { Integration } from "@/contexts/IntegrationContext";
+import type { ProcessingStep } from "@/components/transcription/utils";
+import { getActiveCensorWords } from "@/censor/merge";
+import { describeError } from "@/components/transcription/utils";
+import { useWorkspaceStore } from "@/stores/workspace-store";
+import { inspectWhisperModel } from "@/components/settings/import-model-dialog";
+import { tryClaimRun } from "@/lib/run-lock";
+
+/**
+ * One transcription run, shared by both workspace panes: the right pane picks
+ * the source and starts, follows and cancels the run; the left pane holds the
+ * settings it uses and locks them while it runs.
+ */
+interface TranscriptionRunContextValue {
+  /** File or timeline. Always "file" when no editor is integrated. */
+  audioInputMode: "file" | "timeline";
+  setAudioInputMode: (mode: "file" | "timeline") => void;
+  selectedIntegration: Integration;
+  timelineInfo: TimelineInfo;
+  refreshAudioTracks: () => Promise<void>;
+  fileInput: string | null;
+  setFileInput: (file: string | null) => void;
+  processingSteps: ProcessingStep[];
+  isProcessing: boolean;
+  /**
+   * A run holds the start lock: it is checking the model file before
+   * processing shows, or a cancelled run is still winding down.
+   */
+  isStarting: boolean;
+  start: () => Promise<void>;
+  cancel: () => Promise<void>;
+  /** Clear the finished run and go back to choosing a source. */
+  startNew: () => Promise<void>;
+}
+
+const TranscriptionRunContext = React.createContext<TranscriptionRunContextValue | null>(null);
+
+export function useTranscriptionRun() {
+  const value = React.useContext(TranscriptionRunContext);
+  if (!value) {
+    throw new Error("useTranscriptionRun must be used within TranscriptionRunProvider");
+  }
+  return value;
+}
+
+interface TranscriptionRunProviderProps {
+  onTranscriptCreated?: () => void | Promise<void>;
+  children: React.ReactNode;
+}
+
+export function TranscriptionRunProvider({
+  onTranscriptCreated,
+  children,
+}: TranscriptionRunProviderProps) {
+  const { processTranscriptionResults } = useSubtitleDocument();
+  const showRunning = useWorkspaceStore((s) => s.showRunning);
+  const showDocument = useWorkspaceStore((s) => s.showDocument);
+  const showSource = useWorkspaceStore((s) => s.showSource);
+  const {
+    selectedInputTracksByApp,
+    model,
+    language,
+    translate,
+    targetLanguage,
+    audioInputMode,
+    enableDTW,
+    enableForcedAlignment,
+    enableGpu,
+    enableVad,
+    enableDiarize,
+    maxSpeakers,
+    diarizeBackend,
+    textDensity,
+    maxLinesPerSubtitle,
+    customMaxCharsPerLine,
+    customMaxWordsPerLine,
+    customDensityUnit,
+    textCase,
+    removePunctuation,
+    enableCensor,
+    censorStyle,
+    customPrompt,
+    transcriptionsCompleted,
+    subSlateMilestoneShown,
+  } = useSettingsStore(
+    useShallow((s) => ({
+      selectedInputTracksByApp: s.selectedInputTracksByApp,
+      model: s.model,
+      language: s.language,
+      translate: s.translate,
+      targetLanguage: s.targetLanguage,
+      audioInputMode: s.audioInputMode,
+      enableDTW: s.enableDTW,
+      enableForcedAlignment: s.enableForcedAlignment,
+      enableGpu: s.enableGpu,
+      enableVad: s.enableVad,
+      enableDiarize: s.enableDiarize,
+      maxSpeakers: s.maxSpeakers,
+      diarizeBackend: s.diarizeBackend,
+      textDensity: s.textDensity,
+      maxLinesPerSubtitle: s.maxLinesPerSubtitle,
+      customMaxCharsPerLine: s.customMaxCharsPerLine,
+      customMaxWordsPerLine: s.customMaxWordsPerLine,
+      customDensityUnit: s.customDensityUnit,
+      textCase: s.textCase,
+      removePunctuation: s.removePunctuation,
+      enableCensor: s.enableCensor,
+      censorStyle: s.censorStyle,
+      customPrompt: s.customPrompt,
+      transcriptionsCompleted: s.transcriptionsCompleted,
+      subSlateMilestoneShown: s.subSlateMilestoneShown,
+    })),
+  );
+  const updateSetting = useSettingsStore((s) => s.updateSetting);
+  const { modelsState, checkDownloadedModels } = useModels();
+  const {
+    timelineInfo: resolveTimeline,
+    refresh: refreshResolve,
+    cancelExport: resolveCancelExport,
+    isExporting: resolveIsExporting,
+    exportProgress: resolveExportProgress,
+    setIsExporting: resolveSetIsExporting,
+    setExportProgress: resolveSetExportProgress,
+    cancelRequestedRef: resolveCancelRequestedRef,
+    getSourceAudio: resolveGetSourceAudio,
+  } = useResolve();
+
+  const {
+    timelineInfo: premiereTimeline,
+    refresh: refreshPremiere,
+    isExporting: premiereIsExporting,
+    exportProgress: premiereExportProgress,
+    getSourceAudio: premiereGetSourceAudio,
+  } = useAdobe();
+
+  const { selectedIntegration } = useIntegration();
+
+  // The Timeline tab is always offered; with no editor chosen it shows the
+  // editor picker and nothing can be started from it.
+  const effectiveMode: "file" | "timeline" = audioInputMode;
+
+  const isPremiereActive =
+    selectedIntegration === "premiere" || selectedIntegration === "aftereffects";
+  const timelineInfo = isPremiereActive ? premiereTimeline : resolveTimeline;
+  const refreshAudioTracks = isPremiereActive ? refreshPremiere : refreshResolve;
+  const getSourceAudio = isPremiereActive
+    ? premiereGetSourceAudio
+    : resolveGetSourceAudio;
+  const cancelRequestedRef = resolveCancelRequestedRef;
+  const isExporting = isPremiereActive
+    ? premiereIsExporting
+    : resolveIsExporting;
+  const exportProgress = isPremiereActive
+    ? premiereExportProgress
+    : resolveExportProgress;
+
+  // Senior Pattern: derive active tracks from the app-aware map instead of a global list
+  const activeSelectedTracks =
+    selectedInputTracksByApp[selectedIntegration] || [];
+  const cancelExport = resolveCancelExport; // Fallback for cancel
+  const setIsExporting = resolveSetIsExporting; // Fallback
+  const setExportProgress = resolveSetExportProgress; // Fallback
+  const {
+    processingSteps,
+    clearProgressSteps,
+    completeAllProgressSteps,
+    cancelAllProgressSteps,
+    updateProgressStep,
+    setupEventListeners,
+  } = useProgress();
+  const { showError } = useErrorDialog();
+  const { t: tErr } = useTranslation();
+
+  const [isProcessing, setIsProcessing] = React.useState(false);
+  const [, setTranscriptionProgress] = React.useState(0);
+  const [, setLabeledProgress] = React.useState<{
+    progress: number;
+    type?: string;
+    label?: string;
+  } | null>(null);
+  const [fileInput, setFileInput] = React.useState<string | null>(null);
+  const [showSubSlate, setShowSubSlate] = React.useState(false);
+
+  const willUseForcedAlignment = enableForcedAlignment && !translate;
+
+  React.useEffect(() => {
+    const cleanup = setupEventListeners({
+      targetLanguage,
+      language,
+      enableForcedAlignment: willUseForcedAlignment,
+      enableDiarize,
+      audioInputMode: effectiveMode,
+    });
+
+    return cleanup;
+  }, [
+    setupEventListeners,
+    targetLanguage,
+    language,
+    willUseForcedAlignment,
+    enableDiarize,
+    effectiveMode,
+  ]);
+
+  React.useEffect(() => {
+    if (effectiveMode === "timeline" && isExporting) {
+      updateProgressStep({
+        progress: exportProgress,
+        type: "Prepare",
+        label: "progressSteps.prepare.export",
+      });
+    }
+  }, [
+    isExporting,
+    exportProgress,
+    effectiveMode,
+    updateProgressStep,
+  ]);
+
+  const handleStartNewTranscription = React.useCallback(async () => {
+    clearProgressSteps();
+    setIsProcessing(false);
+    setTranscriptionProgress(0);
+    setIsExporting(false);
+    setExportProgress(0);
+    setLabeledProgress(null);
+    cancelRequestedRef.current = false;
+    setFileInput(null);
+    showSource();
+    if (effectiveMode === "timeline") {
+      await refreshAudioTracks();
+    }
+  }, [
+    showSource,
+    cancelRequestedRef,
+    clearProgressSteps,
+    refreshAudioTracks,
+    effectiveMode,
+    setExportProgress,
+    setIsExporting,
+    setFileInput,
+  ]);
+
+  // One run at a time, from the click until the run has fully settled. That
+  // covers the imported-model file check before isProcessing is set, and a
+  // cancelled export that is still waiting for the editor after isProcessing
+  // is cleared; a new run started then would share progress and cleanup with
+  // the old one. runPending mirrors the lock so Generate shows it is busy
+  // instead of ignoring clicks.
+  const startLockRef = React.useRef(false);
+  const [runPending, setRunPending] = React.useState(false);
+
+  const handleStartTranscription = async () => {
+    const release = tryClaimRun(startLockRef);
+    if (!release) return;
+    setRunPending(true);
+    try {
+      await runTranscription();
+    } finally {
+      release();
+      setRunPending(false);
+    }
+  };
+
+  const runTranscription = async () => {
+    if (effectiveMode === "timeline" && !timelineInfo.timelineId) {
+      console.error("No timeline selected");
+      return;
+    }
+
+    cancelRequestedRef.current = false;
+    if (effectiveMode === "file" && !fileInput) {
+      console.error("No file selected");
+      return;
+    }
+
+    if (translate && language !== "auto" && language === targetLanguage) {
+      showError({
+        title: tErr("errorDialog.sameLanguageSourceAndTarget.title", "Source and target language are the same"),
+        message: tErr("errorDialog.sameLanguageSourceAndTarget.message", "Please choose a different source or target language before translating."),
+        reportable: false,
+      });
+      return;
+    }
+
+    // An imported model is used where it was saved, so it can have been moved
+    // or deleted since. Check before anything starts, in the user's language.
+    const selectedModel = modelsState[model];
+    if (selectedModel?.importedPath) {
+      const info = await inspectWhisperModel(
+        selectedModel.importedPath,
+        tErr,
+        tErr("models.imported.errors.missingTitle"),
+      );
+      if (!info) return;
+    }
+
+    setIsProcessing(true);
+    setTranscriptionProgress(0);
+    clearProgressSteps();
+    showRunning();
+    // Anything short of a saved transcript (failure, cancel, a cancelled
+    // export) sends the right pane back to the source it came from.
+    let succeeded = false;
+
+    setupEventListeners({
+      targetLanguage,
+      language,
+      enableForcedAlignment: willUseForcedAlignment,
+      enableDiarize,
+      audioInputMode: effectiveMode,
+    });
+
+    try {
+      const speakerLimit =
+        typeof maxSpeakers === "number" && !isNaN(maxSpeakers)
+          ? Math.floor(maxSpeakers) || null
+          : null;
+
+      const ensureModelsRequest: EnsureModelsRequest = {
+        model: modelsState[model].value,
+        enableVad,
+        enableDiarize,
+        enableForcedAlignment: willUseForcedAlignment,
+        maxSpeakers: speakerLimit,
+        diarizeBackend,
+        asrModelPath: selectedModel?.importedPath,
+      };
+
+      const [audioInfo, modelPaths] = await Promise.all([
+        getSourceAudio(
+          effectiveMode,
+          fileInput,
+          activeSelectedTracks,
+        ),
+        invoke<EnsureModelsResponse>("ensure_models", { request: ensureModelsRequest }),
+      ]);
+
+      if (!audioInfo) {
+        // `getSourceAudio` returns null only on user-initiated cancellation.
+        // Silently clean up without showing an error dialog.
+        console.log("Audio source unavailable (cancelled or missing)");
+        return;
+      }
+
+      const options: TranscriptionOptions = {
+        audioPath: audioInfo.path,
+        offset: Math.round(audioInfo.offset * 1000) / 1000,
+        model: modelsState[model].value,
+        lang: language,
+        translate,
+        targetLanguage,
+        enableDtw: enableDTW,
+        enableVad,
+        enableForcedAlignment: willUseForcedAlignment,
+        enableGpu,
+        enableDiarize,
+        maxSpeakers: speakerLimit,
+        diarizeBackend,
+        density: textDensity,
+        maxLines: Math.max(1, Math.floor(maxLinesPerSubtitle ?? 1)),
+        // Custom density sends only the active unit's limit; the backend
+        // prefers words for space-separated scripts.
+        customMaxCharsPerLine:
+          textDensity === "custom" && customDensityUnit !== "words"
+            ? Math.max(1, Math.floor(customMaxCharsPerLine ?? 1))
+            : undefined,
+        customMaxWordsPerLine:
+          textDensity === "custom" && customDensityUnit === "words"
+            ? Math.max(1, Math.floor(customMaxWordsPerLine ?? 1))
+            : undefined,
+        textCase,
+        removePunctuation,
+        censoredWords: enableCensor ? getActiveCensorWords(useSettingsStore.getState()) : [],
+        censorStyle,
+        customPrompt: customPrompt.trim() || undefined,
+        asrModelPath: modelPaths.asrModelPath,
+        vadModelPath: modelPaths.vadModelPath,
+        diarizeSegmentPath: modelPaths.diarizeSegmentPath,
+        diarizeEmbeddingPath: modelPaths.diarizeEmbeddingPath,
+        diarizeSortformerPath: modelPaths.diarizeSortformerPath,
+        alignerModelDir: modelPaths.alignerDir,
+      };
+
+      const transcript = await invoke("transcribe_audio", { options });
+
+      completeAllProgressSteps();
+
+      if ((transcript as { translationError?: string }).translationError) {
+        toast.warning(
+          tErr("errorDialog.translationUnavailable.title", "Translation unavailable"),
+          {
+            description: tErr(
+              "errorDialog.translationUnavailable.message",
+              "Couldn't reach the translation service. Your subtitles were kept in the original language.",
+            ),
+            duration: 10000,
+          },
+        );
+      }
+
+      await processTranscriptionResults(
+        transcript as any,
+        useSettingsStore.getState(),
+        fileInput,
+        timelineInfo.timelineId,
+      );
+      await onTranscriptCreated?.();
+      succeeded = true;
+      showDocument();
+
+      const nextCount = (transcriptionsCompleted ?? 0) + 1;
+      updateSetting("transcriptionsCompleted", nextCount);
+      if (nextCount >= 10 && !subSlateMilestoneShown) {
+        setShowSubSlate(true);
+      }
+    } catch (error) {
+      console.error("Transcription failed:", error);
+
+      // User-initiated cancellation is a normal path, not an error.
+      const isCancellation =
+        (error instanceof Error && /cancell?ed/i.test(error.message)) ||
+        (typeof error === "string" && /cancell?ed/i.test(error));
+      if (isCancellation) {
+        return;
+      }
+
+      // End the run explicitly. Nothing else does, and a run that is neither
+      // complete nor cancelled leaves the stepper mid-flight and pins the right
+      // panel to a draft transcript that will never finish.
+      cancelAllProgressSteps();
+
+      // Distinguish export-stage failures (thrown by `getSourceAudio` via
+      // `exportAudio`) from transcription-stage failures so the dialog title
+      // accurately reflects where things went wrong.
+      const isExportFailure =
+        error instanceof ResolveApiError &&
+        (error.func === "ExportAudio" || error.func === "GetExportProgress");
+
+      const fallbackTitle = isExportFailure
+        ? tErr("errorDialog.exportFailed", "Audio export failed")
+        : tErr("errorDialog.transcriptionFailed", "Transcription failed");
+
+      const { title, message, detail } = describeError(error, fallbackTitle);
+      showError({ title, message, detail });
+    } finally {
+      setIsProcessing(false);
+      setTranscriptionProgress(0);
+      setIsExporting(false);
+      setExportProgress(0);
+      setLabeledProgress(null);
+      if (!succeeded) showSource();
+      await checkDownloadedModels();
+    }
+  };
+
+  const handleCancelTranscription = async () => {
+    console.log("Cancelling process...");
+    cancelRequestedRef.current = true;
+
+    try {
+      if (isProcessing) {
+        await invoke("cancel_transcription");
+        console.log("Transcription cancellation request sent to backend");
+      }
+
+      if (isExporting && !isProcessing) {
+        const cancelResult = await cancelExport();
+        console.log("Export cancellation result:", cancelResult);
+      }
+
+      cancelAllProgressSteps();
+      setIsProcessing(false);
+      setTranscriptionProgress(0);
+      setIsExporting(false);
+      setExportProgress(0);
+      setLabeledProgress(null);
+    } catch (error) {
+      console.error("Failed to cancel process:", error);
+      setIsProcessing(false);
+      setTranscriptionProgress(0);
+      setIsExporting(false);
+      setExportProgress(0);
+      setLabeledProgress(null);
+    } finally {
+      cancelRequestedRef.current = true;
+    }
+  };
+
+  const value: TranscriptionRunContextValue = {
+    audioInputMode: effectiveMode,
+    setAudioInputMode: (mode) => updateSetting("audioInputMode", mode),
+    selectedIntegration,
+    timelineInfo,
+    refreshAudioTracks,
+    fileInput,
+    setFileInput,
+    processingSteps,
+    isProcessing,
+    isStarting: runPending,
+    start: handleStartTranscription,
+    cancel: handleCancelTranscription,
+    startNew: handleStartNewTranscription,
+  };
+
+  return (
+    <TranscriptionRunContext.Provider value={value}>
+      {children}
+      <SubSlateCard
+        open={showSubSlate}
+        onClose={() => {
+          setShowSubSlate(false);
+          updateSetting("subSlateMilestoneShown", true);
+        }}
+        milestone="10 transcriptions complete"
+      />
+    </TranscriptionRunContext.Provider>
+  );
+}

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/command";
 import {
   Popover,
+  PopoverAnchor,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
@@ -47,6 +48,14 @@ interface TranscriptHistoryPopoverProps {
   align?: "start" | "center" | "end";
   side?: "top" | "right" | "bottom" | "left";
   tooltipLabel?: string;
+  /** Controlled open state, for opening the list from somewhere else. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /**
+   * The trigger only positions the list and doesn't toggle it, for when
+   * another control (such as an overflow menu) opens it via `open`.
+   */
+  anchorOnly?: boolean;
 }
 
 export function TranscriptHistoryPopover({
@@ -58,9 +67,20 @@ export function TranscriptHistoryPopover({
   align = "end",
   side = "bottom",
   tooltipLabel,
+  open: openProp,
+  onOpenChange,
+  anchorOnly = false,
 }: TranscriptHistoryPopoverProps) {
   const { t, i18n } = useTranslation();
-  const [open, setOpen] = React.useState(false);
+  const [openState, setOpenState] = React.useState(false);
+  const open = openProp ?? openState;
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      setOpenState(next);
+      onOpenChange?.(next);
+    },
+    [onOpenChange],
+  );
   const [tooltipOpen, setTooltipOpen] = React.useState(false);
   const suppressTooltipUntilRef = React.useRef(0);
   const [deletingFilename, setDeletingFilename] = React.useState<string | null>(
@@ -127,7 +147,9 @@ export function TranscriptHistoryPopover({
   return (
     <>
       <Popover open={open} onOpenChange={handleOpenChange}>
-        {tooltipLabel ? (
+        {anchorOnly ? (
+          <PopoverAnchor asChild>{trigger}</PopoverAnchor>
+        ) : tooltipLabel ? (
           <Tooltip
             open={tooltipOpen}
             onOpenChange={(nextOpen) => {

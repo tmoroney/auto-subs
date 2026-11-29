@@ -213,6 +213,8 @@ interface TimelineTrackSelectorProps {
   selectedIntegration: Integration;
   onRefreshTracks?: () => void;
   isRefreshingTracks?: boolean;
+  /** Pinned under the track list, e.g. the control for switching editor. */
+  footer?: React.ReactNode;
   className?: string;
 }
 
@@ -221,6 +223,7 @@ export function TimelineTrackSelector({
   selectedIntegration,
   onRefreshTracks,
   isRefreshingTracks = false,
+  footer,
   className,
 }: TimelineTrackSelectorProps) {
   const { t, i18n } = useTranslation();
@@ -366,12 +369,16 @@ export function TimelineTrackSelector({
             </div>
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-card to-transparent" />
           </div>
+          {footer && <div className="flex shrink-0 border-t p-2">{footer}</div>}
         </div>
       ) : (
-        <div className="flex h-full items-center justify-center rounded-lg border border-dashed bg-muted/10 px-4 text-center">
-          <p className="text-sm text-muted-foreground">
-            {t("actionBar.tracks.createTrack")}
-          </p>
+        <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-dashed bg-muted/10">
+          <div className="flex flex-1 items-center justify-center px-4 text-center">
+            <p className="text-sm text-muted-foreground">
+              {t("actionBar.tracks.createTrack")}
+            </p>
+          </div>
+          {footer && <div className="flex shrink-0 p-2">{footer}</div>}
         </div>
       )}
     </div>

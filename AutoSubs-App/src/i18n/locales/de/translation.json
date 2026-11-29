@@ -135,7 +135,6 @@
         "more": "Mehr",
         "custom": "Benutzerdefiniert"
       },
-      "customPromptButton": "Prompt",
       "customPromptTitle": "Vokabular & Kontext",
       "customPromptDescription": "Begriffe oder Namen für bessere Erkennung hinzufügen.",
       "customPromptPlaceholder": "Z.B. OpenAI, DaVinci Resolve – Tutorial über Untertitelbearbeitung.",
@@ -150,10 +149,8 @@
       "dialogTitle": "Sensible Wörter zensieren",
       "dialogDescription": "Füge Wörter hinzu, die in Untertiteln zensiert werden sollen.",
       "inputPlaceholder": "Wort zum Zensieren hinzufügen",
-      "empty": "Noch keine zensierten Wörter.",
       "lists": "Wortlisten",
       "customSection": "Benutzerdefinierte Wörter",
-      "customSectionDescription": "Einzelne Wörter zur Zensur eingeben.",
       "listWordCount": "{{count}} Wörter",
       "styleTitle": "Zensurstil",
       "styleMiddle": "Mitte (H***o)",
@@ -161,9 +158,7 @@
     },
     "speakers": {
       "title": "Sprecher-Labels",
-      "description": "Unterschiedliche Sprecher erkennen",
       "countTitle": "Anzahl der Sprecher",
-      "disabled": "Deaktiviert",
       "liteTitle": "Leichteres Sprechermodell",
       "liteDescription": "Kleinerer Download, weniger genau.",
       "liteForced": "Wird bei 9 oder mehr Sprechern immer genutzt."
@@ -203,8 +198,7 @@
       "googleTranslation": "Google Translate"
     },
     "rows": {
-      "format": "Format",
-      "options": "Optionen"
+      "format": "Format"
     },
     "advanced": {
       "title": "Erweiterte Optionen"
@@ -483,12 +477,7 @@
     }
   },
   "completion": {
-    "processingComplete": "Verarbeitung abgeschlossen",
-    "subtitlesReady": "Deine Untertitel sind bereit!",
-    "noSpeechDetected": "Keine Sprache erkannt. Die Audiodatei enthält möglicherweise keine erkennbare Sprache.",
-    "viewSubtitles": "Untertitel anzeigen",
-    "exportToFile": "In Datei exportieren",
-    "addToTimeline": "Zur Timeline senden"
+    "noSpeechDetected": "Keine Sprache erkannt. Die Audiodatei enthält möglicherweise keine erkennbare Sprache."
   },
   "progressSteps": {
     "download": "Modell wird geladen",
@@ -615,14 +604,6 @@
         "disconnected": "Erweiterung getrennt",
         "openAfterEffects": "Öffnen Sie After Effects, um automatisch zu verbinden."
       }
-    },
-    "standalone": {
-      "productName": "Eigenständig",
-      "description": "Dateien transkribieren, ohne Editor",
-      "tooltip": {
-        "ready": "Bereit",
-        "helper": "Transkribiert Audio- oder Videodateien und exportiert die Untertitel."
-      }
     }
   },
   "theme": {
@@ -670,7 +651,6 @@
     "notConnected": "Verbinde DaVinci Resolve, um Untertitel an eine Timeline zu senden.",
     "noSubtitles": "Keine Untertitel zum Senden",
     "chooseTrack": "Ausgabespur wählen",
-    "reviewAndSend": "Prüfen & Senden",
     "errors": {
       "notConnected": "Kein Editor verbunden. Verbinde DaVinci Resolve, Adobe Premiere Pro oder After Effects, um Vorlagen anzupassen.",
       "timedOut": "Zeitüberschreitung. Stelle sicher, dass deine Schnittsoftware läuft, und versuche es erneut."
@@ -756,5 +736,22 @@
       "title": "Quell- und Zielsprache sind gleich",
       "message": "Bitte wähle vor dem Übersetzen eine andere Quell- oder Zielsprache."
     }
+  },
+  "workspace": {
+    "paneSwitch": {
+      "setup": "Einrichtung"
+    },
+    "new": "Neu",
+    "editor": {
+      "choose": "Editor auswählen"
+    },
+    "moreActions": "Weitere Aktionen",
+    "sampleText": "Beispieltext",
+    "moreCues_one": "+{{count}} weiterer Untertitel",
+    "moreCues_other": "+{{count}} weitere Untertitel",
+    "section": {
+      "transcription": "Transkription"
+    },
+    "rerun": "Erneut"
   }
 }

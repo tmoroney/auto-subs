@@ -37,6 +37,7 @@ import {
 } from "@/lib/caption-style";
 import type { CaptionPreset, Speaker, TimelineInfo } from "@/types";
 import { cn } from "@/lib/utils";
+import { EditorPicker } from "@/components/layout/editor-picker";
 
 interface OutputPanelProps {
   timelineInfo?: TimelineInfo;
@@ -417,7 +418,12 @@ export function OutputPanel({
             {/* Send and export are one unit: the wrap boundary falls before
                 this group, so the export icon can never end up alone on its
                 own line. */}
-            <div className="flex flex-[1_1_12rem] justify-end gap-2">
+            <div className="flex min-w-0 flex-[1_1_12rem] justify-end gap-2">
+              {/* The editor these subtitles go to. Disconnected it says so, and
+                  picking another editor here is how to send somewhere else. */}
+              <EditorPicker
+                className={editorConnected ? "h-auto" : "h-auto flex-1"}
+              />
               {editorConnected && (
                 <Button
                   type="button"
@@ -443,7 +449,7 @@ export function OutputPanel({
                       <Download />
                     </Button>
                   ) : (
-                    <Button variant="secondary" size="default" className="w-full">
+                    <Button variant="secondary" size="default" className="shrink-0">
                       <Download className="size-4" />
                       {t("importExport.exportTab")}
                     </Button>

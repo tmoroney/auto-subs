@@ -17,11 +17,20 @@ import { BLUR_SWAP_MS, prefersReducedMotion } from "@/lib/draft-motion";
 export function useBlurSwap<T>(value: T): { displayed: T; className: string } {
   const [displayed, setDisplayed] = React.useState<T>(value);
   const [phase, setPhase] = React.useState<"idle" | "out" | "in">("idle");
+  // Read through a ref so the swap itself does not re-run the effect: that
+  // would clear the settle timer and leave the class applied.
+  const displayedRef = React.useRef(value);
 
   React.useEffect(() => {
-    if (Object.is(displayed, value)) return;
+    if (Object.is(displayedRef.current, value)) {
+      // The target changed and came back before the swap happened. Nothing
+      // needs to change, but the blur that started must not be left on.
+      setPhase("idle");
+      return;
+    }
 
     if (prefersReducedMotion()) {
+      displayedRef.current = value;
       setDisplayed(value);
       return;
     }
@@ -30,6 +39,7 @@ export function useBlurSwap<T>(value: T): { displayed: T; className: string } {
     const swap = window.setTimeout(() => {
       // At the peak: the new content mounts already scrolled to the top, which
       // is exactly the reposition we want and costs nothing to perform.
+      displayedRef.current = value;
       setDisplayed(value);
       setPhase("in");
     }, BLUR_SWAP_MS);
@@ -39,7 +49,7 @@ export function useBlurSwap<T>(value: T): { displayed: T; className: string } {
       window.clearTimeout(swap);
       window.clearTimeout(settle);
     };
-  }, [value, displayed]);
+  }, [value]);
 
   const className =
     phase === "out"

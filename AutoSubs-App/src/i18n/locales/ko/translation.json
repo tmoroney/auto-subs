@@ -6,11 +6,9 @@
       "wordCount": "{{count}}개 단어",
       "dialogDescription": "자막에서 검열할 단어를 추가하세요.",
       "dialogTitle": "민감한 단어 검열",
-      "empty": "검열된 단어가 없습니다.",
       "inputPlaceholder": "검열할 단어 추가",
       "lists": "단어 목록",
       "customSection": "사용자 정의 단어",
-      "customSectionDescription": "검열할 개별 단어를 입력하세요.",
       "listWordCount": "{{count}}개 단어",
       "styleTitle": "검열 방식",
       "styleMiddle": "가운데 글자 (H***o)",
@@ -50,7 +48,6 @@
         "more": "많이",
         "custom": "사용자 지정"
       },
-      "customPromptButton": "프롬프트",
       "customPromptTitle": "어휘 및 맥락",
       "customPromptDescription": "용어, 이름 또는 맥락을 추가해 전사 정확도를 높이세요.",
       "customPromptPlaceholder": "예: OpenAI, DaVinci Resolve — Resolve의 자막 편집 튜토리얼.",
@@ -76,8 +73,6 @@
     },
     "speakers": {
       "countTitle": "화자 수",
-      "description": "다른 화자 식별",
-      "disabled": "비활성화됨",
       "title": "화자 레이블",
       "liteTitle": "가벼운 화자 모델",
       "liteDescription": "가볍지만 정확도는 낮습니다.",
@@ -98,8 +93,7 @@
       "trackN": "트랙 {{n}}"
     },
     "rows": {
-      "format": "서식",
-      "options": "옵션"
+      "format": "서식"
     },
     "advanced": {
       "title": "고급 옵션"
@@ -126,12 +120,7 @@
     "edit": "편집"
   },
   "completion": {
-    "processingComplete": "처리 완료",
-    "subtitlesReady": "자막이 준비되었습니다!",
-    "noSpeechDetected": "음성이 감지되지 않았습니다. 오디오 파일이 무음이거나 인식 가능한 음성이 포함되어 있지 않을 수 있습니다.",
-    "viewSubtitles": "자막 보기",
-    "exportToFile": "파일로 내보내기",
-    "addToTimeline": "타임라인으로 전송"
+    "noSpeechDetected": "음성이 감지되지 않았습니다. 오디오 파일이 무음이거나 인식 가능한 음성이 포함되어 있지 않을 수 있습니다."
   },
   "importExport": {
     "button": "내보내기 / 가져오기",
@@ -616,14 +605,6 @@
     },
     "status": {
       "disconnected": "연결 끊김"
-    },
-    "standalone": {
-      "productName": "독립 실행",
-      "description": "편집기 없이 파일 전사",
-      "tooltip": {
-        "ready": "준비됨",
-        "helper": "오디오 또는 비디오 파일을 전사하고 자막을 내보냅니다."
-      }
     }
   },
   "replaceStrings": {
@@ -668,7 +649,6 @@
     "notConnected": "타임라인으로 자막을 보내려면 DaVinci Resolve에 연결하세요.",
     "noSubtitles": "보낼 자막이 없습니다",
     "chooseTrack": "출력 트랙 선택",
-    "reviewAndSend": "검토 후 보내기",
     "errors": {
       "notConnected": "연결된 편집기가 없습니다. 템플릿을 사용자화하려면 DaVinci Resolve, Adobe Premiere Pro 또는 After Effects에 연결하세요.",
       "timedOut": "연결 시간이 초과되었습니다. 편집 소프트웨어가 실행 중인지 확인한 후 다시 시도하세요."
@@ -754,5 +734,22 @@
       "title": "원본 언어와 대상 언어가 같습니다",
       "message": "번역하기 전에 원본 언어 또는 대상 언어를 다르게 선택하세요."
     }
+  },
+  "workspace": {
+    "paneSwitch": {
+      "setup": "설정"
+    },
+    "new": "새로 만들기",
+    "editor": {
+      "choose": "편집기 선택"
+    },
+    "moreActions": "추가 작업",
+    "sampleText": "샘플 텍스트",
+    "moreCues_one": "자막 {{count}}개 더",
+    "moreCues_other": "자막 {{count}}개 더",
+    "section": {
+      "transcription": "전사"
+    },
+    "rerun": "다시 실행"
   }
 }

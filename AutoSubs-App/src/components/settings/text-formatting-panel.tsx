@@ -1,11 +1,10 @@
 import * as React from "react"
-import { Settings2, X } from "lucide-react"
+import { Settings2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { Badge } from "@/components/ui/badge"
 import {
     Dialog,
     DialogClose,
@@ -19,10 +18,9 @@ import {
 import { useShallow } from "zustand/react/shallow"
 import { useSettingsStore } from "@/stores/settings-store"
 import { useTranslation } from "react-i18next"
-import { BUILT_IN_CENSOR_LISTS } from "@/censor/built-in-lists"
 import { getActiveCensorWords } from "@/censor/merge"
 import { getDensityCharLimits } from "@/api/formatting-api"
-import { CensorStyle } from "@/types"
+import { CensorEditor } from "@/components/format/censor-editor"
 
 type DensityLimits = { less: number; standard: number; more: number }
 
@@ -55,7 +53,6 @@ export function TextFormattingPanel({
         enableCensor,
         activeCensorLists,
         censoredWords,
-        censorStyle,
         language,
         targetLanguage,
         translate,
@@ -71,7 +68,6 @@ export function TextFormattingPanel({
             enableCensor: s.enableCensor,
             activeCensorLists: s.activeCensorLists,
             censoredWords: s.censoredWords,
-            censorStyle: s.censorStyle,
             language: s.language,
             targetLanguage: s.targetLanguage,
             translate: s.translate,
@@ -79,7 +75,6 @@ export function TextFormattingPanel({
     )
     const updateSetting = useSettingsStore((s) => s.updateSetting)
     const [openCensorDialog, setOpenCensorDialog] = React.useState(false)
-    const [newCensoredWord, setNewCensoredWord] = React.useState("")
     const [limits, setLimits] = React.useState<DensityLimits>(DEFAULT_LIMITS)
     const outputLanguage = translate ? targetLanguage : language
 
@@ -255,129 +250,10 @@ export function TextFormattingPanel({
                                     </DialogDescription>
                                 </DialogHeader>
 
-                                <div className="grid gap-4">
-                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                        <Label htmlFor="censor-style" className="text-sm font-medium">
-                                            {t("actionBar.censor.styleTitle")}
-                                        </Label>
-                                        <Select
-                                            value={censorStyle}
-                                            onValueChange={(value: CensorStyle) => updateSetting("censorStyle", value)}
-                                        >
-                                            <SelectTrigger id="censor-style" className="w-full sm:w-[240px]">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="middle">
-                                                    {t("actionBar.censor.styleMiddle")}
-                                                </SelectItem>
-                                                <SelectItem value="whole">
-                                                    {t("actionBar.censor.styleWhole")}
-                                                </SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-
-                                    {/* Word Lists Toggles */}
-                                    <div className="space-y-2">
-                                        <span className="text-sm font-medium">{t("actionBar.censor.lists")}</span>
-                                        <div className="rounded-lg border bg-muted/20 p-3 space-y-2">
-                                            {BUILT_IN_CENSOR_LISTS.map((list) => {
-                                                const isActive = (activeCensorLists ?? []).includes(list.id);
-                                                return (
-                                                    <div key={list.id} className="flex items-center justify-between">
-                                                        <div className="flex-1 min-w-0 pr-2">
-                                                            <span className="text-sm">{list.name}</span>
-                                                            {list.description && (
-                                                                <p className="text-xs text-muted-foreground truncate">{list.description}</p>
-                                                            )}
-                                                        </div>
-                                                        <div className="flex items-center gap-2 shrink-0">
-                                                            <span className="text-xs text-muted-foreground whitespace-nowrap">{t("actionBar.censor.listWordCount", { count: list.words.length })}</span>
-                                                            <Switch
-                                                                checked={isActive}
-                                                                onCheckedChange={(checked: boolean) => {
-                                                                    const current = activeCensorLists ?? [];
-                                                                    if (checked) {
-                                                                        updateSetting("activeCensorLists", [...current, list.id]);
-                                                                    } else {
-                                                                        updateSetting("activeCensorLists", current.filter((id: string) => id !== list.id));
-                                                                    }
-                                                                    if (checked && !enableCensor) {
-                                                                        updateSetting("enableCensor", true);
-                                                                    }
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-
-                                    {/* Divider */}
-                                    <div className="border-t" />
-
-                                    {/* Custom Words */}
-                                    <div className="space-y-2">
-                                        <span className="text-sm font-medium">{t("actionBar.censor.customSection")}</span>
-                                        <p className="text-xs text-muted-foreground">{t("actionBar.censor.customSectionDescription")}</p>
-                                        <form
-                                            className="flex items-center gap-2 rounded-lg border bg-muted/30 pr-1"
-                                            onSubmit={(e) => {
-                                                e.preventDefault();
-                                                if (!newCensoredWord.trim() || (censoredWords || []).includes(newCensoredWord.trim())) return;
-                                                updateSetting("censoredWords", [...(censoredWords || []), newCensoredWord.trim()]);
-                                                if (!enableCensor) updateSetting("enableCensor", true);
-                                                setNewCensoredWord("");
-                                            }}
-                                        >
-                                            <Input
-                                                value={newCensoredWord}
-                                                onChange={(e) => setNewCensoredWord(e.target.value)}
-                                                placeholder={t("actionBar.censor.inputPlaceholder")}
-                                                className="flex-1 h-10 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 pl-4"
-                                            />
-                                            <Button
-                                                type="submit"
-                                                size="sm"
-                                                disabled={!newCensoredWord.trim() || (censoredWords || []).includes(newCensoredWord.trim())}
-                                            >
-                                                {t("common.add")}
-                                            </Button>
-                                        </form>
-
-                                        <div className="max-h-[150px] overflow-y-auto rounded-lg border bg-muted/20 p-3">
-                                            {(censoredWords || []).length === 0 ? (
-                                                <div className="text-sm text-muted-foreground text-center py-4">
-                                                    {t("actionBar.censor.empty")}
-                                                </div>
-                                            ) : (
-                                                <div className="flex flex-wrap gap-2">
-                                                    {(censoredWords || []).map((word: string, index: number) => (
-                                                        <Badge
-                                                            key={word}
-                                                            variant="secondary"
-                                                            className="cursor-pointer select-none px-3 py-1.5 text-sm hover:bg-destructive hover:text-destructive-foreground"
-                                                            onClick={() => {
-                                                                const updatedWords = (censoredWords || []).filter((_: string, i: number) => i !== index);
-                                                                updateSetting("censoredWords", updatedWords);
-                                                            }}
-                                                        >
-                                                            <span className="flex items-center gap-1.5">
-                                                                {word}
-                                                                <X className="opacity-50 size-4" />
-                                                            </span>
-                                                        </Badge>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
+                                <CensorEditor />
                                 <DialogFooter>
                                     <DialogClose asChild>
-                                        <Button variant="outline" onClick={() => setNewCensoredWord("")}>{t("common.done")}</Button>
+                                        <Button variant="outline">{t("common.done")}</Button>
                                     </DialogClose>
                                 </DialogFooter>
                             </DialogContent>

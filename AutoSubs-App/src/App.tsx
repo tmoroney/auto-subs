@@ -1,79 +1,113 @@
 // App.tsx
-import { ThemeProvider, useTheme } from "@/components/providers/theme-provider"
-import { Moon, Sun } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { ThemeProvider } from "@/components/providers/theme-provider"
 import React from "react"
 import { TranscriptionPanel } from "@/components/transcription/transcription-panel"
 import { SubtitleViewerPanel } from "@/components/subtitles/subtitle-viewer-panel"
-import { DraftTranscriptPanel } from "@/components/subtitles/draft-transcript-panel"
+import { SourcePane } from "@/components/workspace/source-pane"
+import { RunningPane } from "@/components/workspace/running-pane"
 import { useBlurSwap } from "@/hooks/use-blur-swap"
 import { useProgress } from "@/contexts/ProgressContext"
-import { useTranslation } from "react-i18next"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { GettingStartedOverlay } from "@/components/dialogs/getting-started-overlay"
 import { WhatsNewDialog } from "@/components/dialogs/whats-new-dialog"
 import { DEFAULT_SETTINGS, useSettingsStore } from "@/stores/settings-store"
+import { useWorkspaceStore } from "@/stores/workspace-store"
 import { getVersion } from "@tauri-apps/api/app"
 import { EditorWorkspaceProviders } from "@/contexts/GlobalProvider"
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { TranscriptionRunProvider } from "@/contexts/TranscriptionRunContext"
+import { cn } from "@/lib/utils"
 import {
   listSubtitleDocumentIndex,
   type SubtitleDocumentListItem,
 } from "@/utils/file-utils"
 
-const MIN_TRANSCRIPTION_PANEL_WIDTH = 400
-const MIN_SUBTITLE_PANEL_WIDTH = 240
-const PANEL_GAP = 16
-const SUBTITLE_VIEWER_EXIT_ANIMATION_MS = 180
+const MIN_LEFT_PANE_WIDTH = 400
+// The right pane holds the source picker as well as the subtitles, so it needs
+// room for the Timeline/File switch and a track list.
+const MIN_RIGHT_PANE_WIDTH = 320
+/** Below this the panes take turns instead of sitting side by side. */
+const NARROW_LAYOUT_WIDTH = MIN_LEFT_PANE_WIDTH + MIN_RIGHT_PANE_WIDTH
 
-export function ThemeToggle() {
-  const { setTheme, theme } = useTheme()
-  const { t } = useTranslation()
+function useNarrowLayout() {
+  const setIsNarrow = useWorkspaceStore((s) => s.setIsNarrow)
+  React.useLayoutEffect(() => {
+    const update = () => setIsNarrow(window.innerWidth < NARROW_LAYOUT_WIDTH)
+    update()
+    window.addEventListener("resize", update)
+    return () => window.removeEventListener("resize", update)
+  }, [setIsNarrow])
+}
 
-  const handleToggle = () => {
-    setTheme(theme === "dark" ? "light" : "dark")
-  }
+interface RightPaneProps {
+  transcriptDocuments: SubtitleDocumentListItem[]
+  isLoadingTranscriptDocuments: boolean
+  onTranscriptDocumentsRefresh: () => Promise<void>
+}
+
+/**
+ * Input, progress and output: the source before a run, the live draft during
+ * it, and the subtitles after.
+ */
+function RightPane(props: RightPaneProps) {
+  const rightView = useWorkspaceStore((s) => s.rightView)
+  const showSource = useWorkspaceStore((s) => s.showSource)
+  const { processingSteps } = useProgress()
+  const { currentSubtitleDocumentFilename } = useSubtitleDocument()
+
+  // Deleting the open transcript from History leaves nothing to show. Keyed
+  // on the transcript going away rather than on "none is open": opening one
+  // switches the view a render before the transcript itself arrives, and
+  // that gap must not bounce straight back to the source.
+  const previousFilenameRef = React.useRef(currentSubtitleDocumentFilename)
+  React.useEffect(() => {
+    const previous = previousFilenameRef.current
+    previousFilenameRef.current = currentSubtitleDocumentFilename
+    if (previous && !currentSubtitleDocumentFilename && rightView === "document") {
+      showSource()
+    }
+  }, [rightView, currentSubtitleDocumentFilename, showSource])
+
+  // The hairline tracks the running step. Between steps there is nothing to
+  // track, so hold the last value rather than letting it snap back to zero.
+  const isRunning = rightView === "running"
+  const activeStepProgress = processingSteps.find((step) => step.isActive)?.progress
+  const heldProgressRef = React.useRef(0)
+  if (!isRunning) heldProgressRef.current = 0
+  else if (activeStepProgress !== undefined) heldProgressRef.current = activeStepProgress
+
+  // Formatting re-segments the whole transcript, so the draft is replaced
+  // wholesale rather than refined in place. Hold each view for one blur-out
+  // and swap under cover of it.
+  const { displayed, className } = useBlurSwap(rightView)
 
   return (
-    <Button variant="ghost" size="icon" onClick={handleToggle} className="rounded-full">
-      <Sun className="rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 size-5" />
-      <Moon className="absolute rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 size-5" />
-      <span className="sr-only">{t("theme.toggle")}</span>
-    </Button>
+    <div className={cn("h-full min-h-0", className)}>
+      {displayed === "source" && <SourcePane {...props} />}
+      {displayed === "running" && <RunningPane progress={heldProgressRef.current} />}
+      {displayed === "document" && <SubtitleViewerPanel {...props} />}
+    </div>
   )
 }
 
 function AppContentBody() {
-  const [showSubtitleViewer, setShowSubtitleViewer] = React.useState(() => {
-    // Open by default on desktop if there's enough screen space
-    const minRequiredWidth = MIN_TRANSCRIPTION_PANEL_WIDTH + MIN_SUBTITLE_PANEL_WIDTH + PANEL_GAP
-    const hasEnoughSpace = typeof window !== 'undefined' && window.innerWidth >= minRequiredWidth
-    return hasEnoughSpace
-  })
-  const [isSubtitleViewerExpanded, setIsSubtitleViewerExpanded] =
-    React.useState(() => {
-      const minRequiredWidth = MIN_TRANSCRIPTION_PANEL_WIDTH + MIN_SUBTITLE_PANEL_WIDTH + PANEL_GAP
-      const hasEnoughSpace = typeof window !== 'undefined' && window.innerWidth >= minRequiredWidth
-      return hasEnoughSpace
-    })
-  const [isSubtitleViewerClosing, setIsSubtitleViewerClosing] =
-    React.useState(false)
-  const [isSubtitleViewerResizing, setIsSubtitleViewerResizing] =
-    React.useState(false)
-  const [isSubtitleViewerResizeHovered, setIsSubtitleViewerResizeHovered] =
-    React.useState(false)
+  useNarrowLayout()
+  const isNarrow = useWorkspaceStore((s) => s.isNarrow)
+  const narrowPane = useWorkspaceStore((s) => s.narrowPane)
+
+  const [isResizing, setIsResizing] = React.useState(false)
+  const [isResizeHovered, setIsResizeHovered] = React.useState(false)
   // Settings are hydrated before this mounts (SettingsProvider gates on it),
-  // so the persisted panel width is already in the store. Clamp it against the
+  // so the persisted width is already in the store. Clamp it against the
   // restored window size in case the stored width no longer fits.
-  const [subtitlePanelWidth, setSubtitlePanelWidth] = React.useState(() =>
+  const [rightPaneWidth, setRightPaneWidth] = React.useState(() =>
     Math.max(
-      MIN_SUBTITLE_PANEL_WIDTH,
+      MIN_RIGHT_PANE_WIDTH,
       Math.min(
         import.meta.env.DEV
           ? DEFAULT_SETTINGS.subtitlePanelWidth
           : useSettingsStore.getState().subtitlePanelWidth,
-        window.innerWidth - MIN_TRANSCRIPTION_PANEL_WIDTH - PANEL_GAP,
+        window.innerWidth - MIN_LEFT_PANE_WIDTH,
       ),
     ),
   )
@@ -82,19 +116,13 @@ function AppContentBody() {
   >([])
   const [hasLoadedTranscriptDocuments, setHasLoadedTranscriptDocuments] =
     React.useState(false)
-  const { processingSteps, isRunActive, livePreviewSegments } = useProgress()
   const onboardingCompleted = useSettingsStore((s) => s.onboardingCompleted)
   const lastSeenVersion = useSettingsStore((s) => s.lastSeenVersion)
   const isHydrated = useSettingsStore((s) => s.isHydrated)
   const updateSetting = useSettingsStore((s) => s.updateSetting)
-  const { subtitles } = useSubtitleDocument()
   const [currentVersion, setCurrentVersion] = React.useState<string>("")
-  const isMobile = useIsMobile()
   const mainContentRef = React.useRef<HTMLDivElement>(null)
-  const subtitlePanelRef = React.useRef<HTMLDivElement>(null)
-  const subtitleViewerCloseTimeoutRef = React.useRef<number | null>(null)
-  const subtitleViewerOpenTimeoutRef = React.useRef<number | null>(null)
-  const wasMobileRef = React.useRef(false)
+  const rightPaneRef = React.useRef<HTMLDivElement>(null)
 
   const loadTranscriptDocuments = React.useCallback(async () => {
     try {
@@ -132,150 +160,33 @@ function AppContentBody() {
     !!currentVersion &&
     lastSeenVersion !== currentVersion
 
-  const handleCloseSubtitleViewer = React.useCallback(() => {
-    if (!showSubtitleViewer || isSubtitleViewerClosing) return
-
-    if (subtitleViewerOpenTimeoutRef.current !== null) {
-      window.clearTimeout(subtitleViewerOpenTimeoutRef.current)
-      subtitleViewerOpenTimeoutRef.current = null
-    }
-
-    setIsSubtitleViewerClosing(true)
-    setIsSubtitleViewerExpanded(false)
-    subtitleViewerCloseTimeoutRef.current = window.setTimeout(() => {
-      setShowSubtitleViewer(false)
-      setIsSubtitleViewerClosing(false)
-      subtitleViewerCloseTimeoutRef.current = null
-    }, SUBTITLE_VIEWER_EXIT_ANIMATION_MS)
-  }, [isSubtitleViewerClosing, showSubtitleViewer])
-
-  const handleOpenSubtitleViewer = React.useCallback(() => {
-    if (
-      showSubtitleViewer &&
-      isSubtitleViewerExpanded &&
-      !isSubtitleViewerClosing
-    ) {
-      return
-    }
-
-    if (subtitleViewerCloseTimeoutRef.current !== null) {
-      window.clearTimeout(subtitleViewerCloseTimeoutRef.current)
-      subtitleViewerCloseTimeoutRef.current = null
-    }
-    if (subtitleViewerOpenTimeoutRef.current !== null) {
-      window.clearTimeout(subtitleViewerOpenTimeoutRef.current)
-      subtitleViewerOpenTimeoutRef.current = null
-    }
-
-    setIsSubtitleViewerClosing(false)
-    setIsSubtitleViewerExpanded(false)
-    setShowSubtitleViewer(true)
-
-    subtitleViewerOpenTimeoutRef.current = window.setTimeout(() => {
-      setIsSubtitleViewerExpanded(true)
-      subtitleViewerOpenTimeoutRef.current = null
-    }, 20)
-  }, [
-    handleCloseSubtitleViewer,
-    isMobile,
-    isSubtitleViewerClosing,
-    isSubtitleViewerExpanded,
-    showSubtitleViewer,
-    subtitles.length,
-  ])
-
-  React.useEffect(() => {
-    return () => {
-      if (subtitleViewerCloseTimeoutRef.current !== null) {
-        window.clearTimeout(subtitleViewerCloseTimeoutRef.current)
-      }
-      if (subtitleViewerOpenTimeoutRef.current !== null) {
-        window.clearTimeout(subtitleViewerOpenTimeoutRef.current)
-      }
-    }
-  }, [])
-
-  // Reopen the subtitle viewer when the viewport grows past the mobile breakpoint.
-  React.useEffect(() => {
-    if (wasMobileRef.current && !isMobile) {
-      handleOpenSubtitleViewer()
-    }
-    wasMobileRef.current = isMobile
-  }, [isMobile, handleOpenSubtitleViewer])
-
-  const handleTranscriptCreated = React.useCallback(async () => {
-    await loadTranscriptDocuments()
-  }, [loadTranscriptDocuments])
-
-  // While a run is in progress the right panel shows the live draft instead of
-  // the previous, unrelated transcript. Showing a stale transcript during
-  // processing was actively misleading — it looked like the result.
-  //
-  // Keyed on the run, not on "some step is active": steps hand over with a gap,
-  // and during that gap no step is active, which would blur the panel back to
-  // the old transcript and straight out again between every single step.
-  const isDraftMode = isRunActive
-
-  // The hairline tracks the running step. Between steps there is nothing to
-  // track, so hold the last value rather than letting it snap back to zero.
-  const activeStepProgress = processingSteps.find((step) => step.isActive)?.progress
-  const heldProgressRef = React.useRef(0)
-  if (!isDraftMode) heldProgressRef.current = 0
-  else if (activeStepProgress !== undefined) heldProgressRef.current = activeStepProgress
-
-  // Formatting re-segments the whole transcript, so the draft list is replaced
-  // wholesale rather than refined in place. Hold the draft for one blur-out,
-  // swap under cover of it, and blur back in on the final subtitles.
-  const { displayed: showDraftPanel, className: panelSwapClassName } =
-    useBlurSwap(isDraftMode)
-
-  // A run implies the user wants to watch it, so surface the panel if it is shut,
-  // but only when the viewport is wide enough to show both panels side-by-side.
-  React.useEffect(() => {
-    const minRequiredWidth = MIN_TRANSCRIPTION_PANEL_WIDTH + MIN_SUBTITLE_PANEL_WIDTH + PANEL_GAP
-    if (
-      isDraftMode &&
-      !showSubtitleViewer &&
-      typeof window !== "undefined" &&
-      window.innerWidth >= minRequiredWidth
-    ) {
-      handleOpenSubtitleViewer()
-    }
-  }, [isDraftMode, showSubtitleViewer, handleOpenSubtitleViewer])
-
-  const getMaxSubtitlePanelWidth = React.useCallback(() => {
+  const getMaxRightPaneWidth = React.useCallback(() => {
     const containerWidth = mainContentRef.current?.getBoundingClientRect().width ?? window.innerWidth
-    return Math.max(
-      MIN_SUBTITLE_PANEL_WIDTH,
-      containerWidth - MIN_TRANSCRIPTION_PANEL_WIDTH - PANEL_GAP,
-    )
+    return Math.max(MIN_RIGHT_PANE_WIDTH, containerWidth - MIN_LEFT_PANE_WIDTH)
   }, [])
 
-  const handleSubtitleResizeStart = React.useCallback((event: React.PointerEvent<HTMLDivElement>) => {
-    if (isMobile) return
-
+  const handleResizeStart = React.useCallback((event: React.PointerEvent<HTMLDivElement>) => {
     event.preventDefault()
     document.body.classList.add("app-panel-resizing")
-    setIsSubtitleViewerResizing(true)
+    setIsResizing(true)
 
     const startX = event.clientX
-    const startWidth = subtitlePanelWidth
+    const startWidth = rightPaneWidth
     let latestWidth = startWidth
-
-    const maxWidth = getMaxSubtitlePanelWidth()
+    const maxWidth = getMaxRightPaneWidth()
     let frame: number | null = null
 
     // Write the width straight to the DOM while dragging (one write per frame)
-    // so both panels aren't re-rendered on every pointermove; React state
+    // so both panes aren't re-rendered on every pointermove; React state
     // catches up once on release.
     const handlePointerMove = (moveEvent: PointerEvent) => {
       const nextWidth = startWidth + startX - moveEvent.clientX
-      latestWidth = Math.min(maxWidth, Math.max(MIN_SUBTITLE_PANEL_WIDTH, nextWidth))
+      latestWidth = Math.min(maxWidth, Math.max(MIN_RIGHT_PANE_WIDTH, nextWidth))
       if (frame !== null) return
       frame = window.requestAnimationFrame(() => {
         frame = null
-        const panel = subtitlePanelRef.current
-        if (panel) panel.style.width = `${latestWidth}px`
+        const pane = rightPaneRef.current
+        if (pane) pane.style.width = `${latestWidth}px`
       })
     }
 
@@ -284,11 +195,11 @@ function AppContentBody() {
         window.cancelAnimationFrame(frame)
         frame = null
       }
-      latestWidth = Math.min(getMaxSubtitlePanelWidth(), latestWidth)
-      const panel = subtitlePanelRef.current
-      if (panel) panel.style.width = `${latestWidth}px`
-      setSubtitlePanelWidth(latestWidth)
-      setIsSubtitleViewerResizing(false)
+      latestWidth = Math.min(getMaxRightPaneWidth(), latestWidth)
+      const pane = rightPaneRef.current
+      if (pane) pane.style.width = `${latestWidth}px`
+      setRightPaneWidth(latestWidth)
+      setIsResizing(false)
       document.body.classList.remove("app-panel-resizing")
       if (!import.meta.env.DEV) {
         // Persist the user's chosen width once per drag, not per pointermove.
@@ -302,93 +213,78 @@ function AppContentBody() {
     window.addEventListener("pointermove", handlePointerMove)
     window.addEventListener("pointerup", handlePointerUp)
     window.addEventListener("pointercancel", handlePointerUp)
-  }, [getMaxSubtitlePanelWidth, isMobile, subtitlePanelWidth, updateSetting])
+  }, [getMaxRightPaneWidth, rightPaneWidth, updateSetting])
 
-  // Adjust subtitle panel width when window is resized
+  // Keep the right pane inside the window when the window shrinks.
   React.useEffect(() => {
-    if (isMobile) return
-
+    if (isNarrow) return
     const handleResize = () => {
-      const maxWidth = getMaxSubtitlePanelWidth()
-      if (subtitlePanelWidth > maxWidth) {
-        setSubtitlePanelWidth(maxWidth)
-      }
+      const maxWidth = getMaxRightPaneWidth()
+      if (rightPaneWidth > maxWidth) setRightPaneWidth(maxWidth)
     }
-
+    handleResize()
     window.addEventListener("resize", handleResize)
     return () => window.removeEventListener("resize", handleResize)
-  }, [getMaxSubtitlePanelWidth, subtitlePanelWidth, isMobile])
+  }, [getMaxRightPaneWidth, rightPaneWidth, isNarrow])
 
-  const subtitleViewerClassName = isMobile
-    ? `${isSubtitleViewerClosing ? "animate-subtitle-sidebar-out" : "animate-subtitle-sidebar-in"} absolute inset-0 z-50 min-h-0 overflow-hidden bg-background`
-    : `${isSubtitleViewerClosing ? "animate-subtitle-sidebar-out" : "animate-subtitle-sidebar-in"} ${isSubtitleViewerResizing ? "subtitle-sidebar-shell-resizing" : "subtitle-sidebar-shell"} ${isSubtitleViewerResizing || isSubtitleViewerResizeHovered ? "border-foreground/30 dark:border-foreground/25" : "border-border"} relative min-h-0 shrink-0 overflow-hidden border-l transition-color bg-background [contain:layout_style]`
+  // Both panes stay mounted in the single-pane layout so switching keeps their
+  // state (scroll, search, drag-and-drop); only one is shown at a time.
+  const hideLeft = isNarrow && narrowPane !== "left"
+  const hideRight = isNarrow && narrowPane !== "right"
 
   return (
-    <TooltipProvider>
-      <div className="flex flex-col h-screen overflow-hidden bg-background relative">
-          {/* Main Content Area with Resizable Panels */}
-          <div ref={mainContentRef} className="flex-1 min-h-0 pb-0 relative">
+    <TranscriptionRunProvider onTranscriptCreated={loadTranscriptDocuments}>
+      <TooltipProvider>
+        <div className="relative flex h-screen flex-col overflow-hidden bg-background">
+          <div ref={mainContentRef} className="relative min-h-0 flex-1">
             <div className="flex h-full min-w-0">
-              <div className="min-h-0 min-w-[400px] flex-1 overflow-hidden bg-card">
-                <TranscriptionPanel
-                  onViewSubtitles={handleOpenSubtitleViewer}
-                  onTranscriptCreated={handleTranscriptCreated}
-                  isSubtitleViewerOpen={
-                    showSubtitleViewer && !isSubtitleViewerClosing
-                  }
+              <div
+                className={cn(
+                  "min-h-0 flex-1 overflow-hidden bg-card",
+                  !isNarrow && "min-w-[400px]",
+                  hideLeft && "hidden",
+                )}
+              >
+                <TranscriptionPanel />
+              </div>
+              <div
+                ref={rightPaneRef}
+                className={cn(
+                  "relative min-h-0 overflow-hidden bg-background [contain:layout_style]",
+                  isNarrow ? "flex-1" : "shrink-0 border-l transition-colors",
+                  !isNarrow &&
+                    (isResizing || isResizeHovered
+                      ? "border-foreground/30 dark:border-foreground/25"
+                      : "border-border"),
+                  hideRight && "hidden",
+                )}
+                style={isNarrow ? undefined : { width: rightPaneWidth }}
+              >
+                {!isNarrow && (
+                  <div
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label="Resize panes"
+                    className="absolute inset-y-0 -left-2 z-30 w-5 cursor-col-resize touch-none"
+                    onPointerDown={handleResizeStart}
+                    onPointerEnter={() => setIsResizeHovered(true)}
+                    onPointerLeave={() => setIsResizeHovered(false)}
+                  />
+                )}
+                <RightPane
+                  transcriptDocuments={transcriptDocuments}
+                  isLoadingTranscriptDocuments={!hasLoadedTranscriptDocuments}
+                  onTranscriptDocumentsRefresh={loadTranscriptDocuments}
                 />
               </div>
-              {showSubtitleViewer && (
-                <div
-                  ref={subtitlePanelRef}
-                  className={subtitleViewerClassName}
-                  style={{
-                    width: isMobile
-                      ? "100%"
-                      : isSubtitleViewerExpanded
-                        ? subtitlePanelWidth
-                        : 0,
-                  }}
-                >
-                  {!isMobile && (
-                    <div
-                      role="separator"
-                      aria-orientation="vertical"
-                      aria-label="Resize subtitles panel"
-                      className="absolute inset-y-0 -left-2 z-30 w-5 cursor-col-resize touch-none"
-                      onPointerDown={handleSubtitleResizeStart}
-                      onPointerEnter={() => setIsSubtitleViewerResizeHovered(true)}
-                      onPointerLeave={() => setIsSubtitleViewerResizeHovered(false)}
-                    />
-                  )}
-                  <div className={`h-full min-h-0 ${panelSwapClassName}`}>
-                    {showDraftPanel ? (
-                      <DraftTranscriptPanel
-                        segments={livePreviewSegments}
-                        isComplete={!isDraftMode}
-                        progress={heldProgressRef.current}
-                        isFullScreen={isMobile}
-                        onClose={handleCloseSubtitleViewer}
-                      />
-                    ) : (
-                      <SubtitleViewerPanel
-                        isFullScreen={isMobile}
-                        onClose={handleCloseSubtitleViewer}
-                        transcriptDocuments={transcriptDocuments}
-                        isLoadingTranscriptDocuments={!hasLoadedTranscriptDocuments}
-                        onTranscriptDocumentsRefresh={loadTranscriptDocuments}
-                      />
-                    )}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
 
           {showGettingStarted && <GettingStartedOverlay />}
           {showWhatsNew && <WhatsNewDialog />}
-      </div>
-    </TooltipProvider>
+        </div>
+      </TooltipProvider>
+    </TranscriptionRunProvider>
   )
 }
 

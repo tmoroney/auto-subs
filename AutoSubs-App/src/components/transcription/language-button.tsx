@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -15,7 +16,7 @@ import { LanguageSelector } from "@/components/settings/language-selector";
 import { useSettingsStore } from "@/stores/settings-store";
 import { languages, translateLanguages } from "@/lib/languages";
 
-export function LanguageButton() {
+export function LanguageButton({ className }: { className?: string } = {}) {
   const { t } = useTranslation();
   const language = useSettingsStore((s) => s.language);
   const targetLanguage = useSettingsStore((s) => s.targetLanguage);
@@ -41,7 +42,7 @@ export function LanguageButton() {
           size="lg"
           aria-haspopup="listbox"
           aria-expanded={open}
-          className="group w-full min-w-0 select-none justify-start rounded-lg bg-muted/30 pl-4 pr-3 dark:bg-muted"
+          className={cn("group w-full min-w-0 select-none justify-start rounded-lg bg-muted/30 pl-4 pr-3 dark:bg-muted", className)}
           onMouseEnter={() => chevronsRef.current?.startAnimation()}
           onMouseLeave={() => chevronsRef.current?.stopAnimation()}
         >

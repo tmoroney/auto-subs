@@ -6,11 +6,9 @@
       "wordCount": "{{count}} 語",
       "dialogDescription": "字幕で検閲する単語を追加してください。",
       "dialogTitle": "不適切な言葉を検閲",
-      "empty": "検閲する単語がありません。",
       "inputPlaceholder": "検閲する単語を追加",
       "lists": "単語リスト",
       "customSection": "カスタム単語",
-      "customSectionDescription": "検閲する個別の単語を入力してください。",
       "listWordCount": "{{count}} 語",
       "styleTitle": "伏せ字の形式",
       "styleMiddle": "中央の文字 (H***o)",
@@ -47,7 +45,6 @@
         "more": "多め",
         "custom": "カスタム"
       },
-      "customPromptButton": "プロンプト",
       "customPromptTitle": "語彙とコンテキスト",
       "customPromptDescription": "用語や名前を追加して転写の精度を向上させます。",
       "customPromptPlaceholder": "例: OpenAI, DaVinci Resolve — Resolveでのサブタイトル編集チュートリアル。",
@@ -76,8 +73,6 @@
     },
     "speakers": {
       "countTitle": "話者数",
-      "description": "異なる話者を識別",
-      "disabled": "無効",
       "title": "話者ラベル",
       "liteTitle": "軽量な話者モデル",
       "liteDescription": "軽量ですが精度はやや低め。",
@@ -98,8 +93,7 @@
       "trackN": "トラック {{n}}"
     },
     "rows": {
-      "format": "書式",
-      "options": "オプション"
+      "format": "書式"
     },
     "advanced": {
       "title": "詳細オプション"
@@ -126,12 +120,7 @@
     "edit": "編集"
   },
   "completion": {
-    "processingComplete": "処理完了",
-    "subtitlesReady": "字幕の準備ができました！",
-    "noSpeechDetected": "音声が検出されませんでした。オーディオファイルが無音か、認識可能な音声が含まれていない可能性があります。",
-    "viewSubtitles": "字幕を表示",
-    "exportToFile": "ファイルに書き出し",
-    "addToTimeline": "タイムラインに送信"
+    "noSpeechDetected": "音声が検出されませんでした。オーディオファイルが無音か、認識可能な音声が含まれていない可能性があります。"
   },
   "importExport": {
     "button": "エクスポート / インポート",
@@ -616,14 +605,6 @@
     },
     "status": {
       "disconnected": "未接続"
-    },
-    "standalone": {
-      "productName": "スタンドアロン",
-      "description": "エディターなしでファイルを文字起こし",
-      "tooltip": {
-        "ready": "準備完了",
-        "helper": "音声または動画ファイルを文字起こしし、字幕をエクスポートします。"
-      }
     }
   },
   "replaceStrings": {
@@ -668,7 +649,6 @@
     "notConnected": "タイムラインに字幕を送るには DaVinci Resolve に接続してください。",
     "noSubtitles": "送信する字幕がありません",
     "chooseTrack": "出力トラックを選択",
-    "reviewAndSend": "確認して送信",
     "errors": {
       "notConnected": "エディターが接続されていません。テンプレートをカスタマイズするには DaVinci Resolve、Adobe Premiere Pro、または After Effects に接続してください。",
       "timedOut": "接続がタイムアウトしました。編集ソフトが起動しているか確認して、もう一度お試しください。"
@@ -754,5 +734,22 @@
       "title": "元の言語と翻訳先の言語が同じです",
       "message": "翻訳する前に、元の言語または翻訳先の言語を変更してください。"
     }
+  },
+  "workspace": {
+    "paneSwitch": {
+      "setup": "設定"
+    },
+    "new": "新規",
+    "editor": {
+      "choose": "エディターを選択"
+    },
+    "moreActions": "その他の操作",
+    "sampleText": "サンプルテキスト",
+    "moreCues_one": "他 {{count}} 件の字幕",
+    "moreCues_other": "他 {{count}} 件の字幕",
+    "section": {
+      "transcription": "文字起こし"
+    },
+    "rerun": "再実行"
   }
 }

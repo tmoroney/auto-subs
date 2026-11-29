@@ -135,7 +135,6 @@
         "more": "More",
         "custom": "Custom"
       },
-      "customPromptButton": "Prompt",
       "customPromptTitle": "Vocabulary & Context",
       "customPromptDescription": "Add terms, names, or context to improve transcription.",
       "customPromptPlaceholder": "E.g. OpenAI, DaVinci Resolve — tutorial about subtitle editing.",
@@ -150,12 +149,10 @@
       "dialogTitle": "Censor Sensitive Words",
       "dialogDescription": "Toggle word lists or add custom words to censor in the subtitles.",
       "inputPlaceholder": "Add word to censor",
-      "empty": "No censored words yet.",
       "lists": "Word Lists",
       "listBuiltIn": "Built-in",
       "noLists": "No word lists available.",
       "customSection": "Custom Words",
-      "customSectionDescription": "Enter individual words to censor.",
       "listWordCount": "{{count}} words",
       "styleTitle": "Censor Style",
       "styleMiddle": "Middle letters (H***o)",
@@ -163,9 +160,7 @@
     },
     "speakers": {
       "title": "Speaker Labels",
-      "description": "Identify different speakers",
       "countTitle": "Number of Speakers",
-      "disabled": "Disabled",
       "liteTitle": "Lighter Speaker Model",
       "liteDescription": "Smaller download, less accurate.",
       "liteForced": "Always used for 9 or more speakers."
@@ -205,8 +200,7 @@
       "googleTranslation": "Google Translate"
     },
     "rows": {
-      "format": "Format",
-      "options": "Options"
+      "format": "Format"
     },
     "advanced": {
       "title": "Advanced Options"
@@ -487,12 +481,7 @@
     }
   },
   "completion": {
-    "processingComplete": "Processing Complete",
-    "subtitlesReady": "Your subtitles are ready to use!",
-    "noSpeechDetected": "No speech detected. The audio file may be silent or contain no recognizable speech.",
-    "viewSubtitles": "View Subtitles",
-    "exportToFile": "Export to File",
-    "addToTimeline": "Send to Timeline"
+    "noSpeechDetected": "No speech detected. The audio file may be silent or contain no recognizable speech."
   },
   "progressSteps": {
     "processing": "Processing",
@@ -635,14 +624,6 @@
         "disconnected": "Extension disconnected",
         "openAfterEffects": "Open After Effects to connect automatically."
       }
-    },
-    "standalone": {
-      "productName": "Standalone",
-      "description": "Transcribe files, no editor needed",
-      "tooltip": {
-        "ready": "Ready",
-        "helper": "Transcribe audio or video files and export the subtitles."
-      }
     }
   },
   "theme": {
@@ -690,7 +671,6 @@
     "notConnected": "Connect DaVinci Resolve to send subtitles to a timeline.",
     "noSubtitles": "No subtitles to send",
     "chooseTrack": "Choose an output track",
-    "reviewAndSend": "Review & Send",
     "errors": {
       "notConnected": "No editor connected. Connect to DaVinci Resolve, Adobe Premiere Pro, or After Effects to customise templates.",
       "timedOut": "Connection timed out. Ensure your editing software is running and try again."
@@ -776,5 +756,22 @@
       "title": "Source and target language are the same",
       "message": "Please choose a different source or target language before translating."
     }
+  },
+  "workspace": {
+    "paneSwitch": {
+      "setup": "Setup"
+    },
+    "new": "New",
+    "editor": {
+      "choose": "Choose an editor"
+    },
+    "moreActions": "More actions",
+    "sampleText": "Sample text",
+    "moreCues_one": "+{{count}} more subtitle",
+    "moreCues_other": "+{{count}} more subtitles",
+    "section": {
+      "transcription": "Transcription"
+    },
+    "rerun": "Re-run"
   }
 }

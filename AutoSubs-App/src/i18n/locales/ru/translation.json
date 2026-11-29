@@ -135,7 +135,6 @@
         "more": "Больше",
         "custom": "Своя"
       },
-      "customPromptButton": "Подсказка",
       "customPromptTitle": "Термины и контекст",
       "customPromptDescription": "Добавьте термины или имена для точной транскрипции.",
       "customPromptPlaceholder": "Например: OpenAI, DaVinci Resolve — урок по монтажу субтитров.",
@@ -152,12 +151,10 @@
       "dialogTitle": "Цензура нежелательных слов",
       "dialogDescription": "Включайте готовые списки или добавляйте свои слова для цензуры в субтитрах.",
       "inputPlaceholder": "Добавить слово для цензуры",
-      "empty": "Список цензуры пока пуст.",
       "lists": "Списки слов",
       "listBuiltIn": "Встроенный",
       "noLists": "Списки слов недоступны.",
       "customSection": "Свои слова",
-      "customSectionDescription": "Введите отдельные слова для цензуры.",
       "listWordCount": "Слов: {{count}}",
       "styleTitle": "Стиль цензуры",
       "styleMiddle": "Середина (H***o)",
@@ -165,9 +162,7 @@
     },
     "speakers": {
       "title": "Метки спикеров",
-      "description": "Определять разных говорящих",
       "countTitle": "Количество спикеров",
-      "disabled": "Отключено",
       "liteTitle": "Лёгкая модель спикеров",
       "liteDescription": "Легче, но менее точная.",
       "liteForced": "Всегда используется для 9+ спикеров."
@@ -207,8 +202,7 @@
       "googleTranslation": "Google Переводчик"
     },
     "rows": {
-      "format": "Формат",
-      "options": "Опции"
+      "format": "Формат"
     },
     "advanced": {
       "title": "Доп. параметры"
@@ -479,12 +473,7 @@
     }
   },
   "completion": {
-    "processingComplete": "Обработка завершена",
-    "subtitlesReady": "Субтитры готовы к использованию!",
-    "noSpeechDetected": "Речь не обнаружена. Возможно, аудиофайл беззвучный или не содержит распознаваемой речи.",
-    "viewSubtitles": "Посмотреть субтитры",
-    "exportToFile": "Экспорт в файл",
-    "addToTimeline": "Отправить на таймлайн"
+    "noSpeechDetected": "Речь не обнаружена. Возможно, аудиофайл беззвучный или не содержит распознаваемой речи."
   },
   "progressSteps": {
     "processing": "Обработка",
@@ -629,14 +618,6 @@
         "disconnected": "Расширение отключено",
         "openAfterEffects": "Откройте After Effects для автоматического подключения."
       }
-    },
-    "standalone": {
-      "productName": "Автономный",
-      "description": "Транскрибация файлов без редактора",
-      "tooltip": {
-        "ready": "Готов",
-        "helper": "Транскрибирует аудио- или видеофайлы и экспортирует субтитры."
-      }
     }
   },
   "theme": {
@@ -684,7 +665,6 @@
     "notConnected": "Подключите DaVinci Resolve, чтобы отправлять субтитры на таймлайн.",
     "noSubtitles": "Нет субтитров для отправки",
     "chooseTrack": "Выберите выходную дорожку",
-    "reviewAndSend": "Проверить и отправить",
     "errors": {
       "notConnected": "Редактор не подключён. Подключите DaVinci Resolve, Adobe Premiere Pro или After Effects, чтобы настраивать шаблоны.",
       "timedOut": "Время ожидания истекло. Убедитесь, что программа монтажа запущена, и повторите попытку."
@@ -770,5 +750,24 @@
       "title": "Исходный и целевой языки совпадают",
       "message": "Перед переводом выберите другой исходный или целевой язык."
     }
+  },
+  "workspace": {
+    "paneSwitch": {
+      "setup": "Настройка"
+    },
+    "new": "Новая",
+    "editor": {
+      "choose": "Выберите редактор"
+    },
+    "moreActions": "Другие действия",
+    "sampleText": "Пример текста",
+    "moreCues_one": "Ещё {{count}} субтитр",
+    "moreCues_few": "Ещё {{count}} субтитра",
+    "moreCues_many": "Ещё {{count}} субтитров",
+    "moreCues_other": "Ещё {{count}} субтитра",
+    "section": {
+      "transcription": "Транскрипция"
+    },
+    "rerun": "Повторить"
   }
 }

@@ -6,20 +6,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { TextFormattingPanel } from "@/components/settings/text-formatting-panel";
 
 interface TranscriptStatusRowProps {
-  /**
-   * What was transcribed — the source audio filename, or the timeline name.
-   * Null when neither is known, in which case no name is shown at all: the
-   * generated document id is noise, not information.
-   */
-  sourceName: string | null | undefined;
   subtitleCount: number;
   /** Number of subtitles matching the active search, or null when not searching. */
   matchCount: number | null;
@@ -29,7 +18,6 @@ interface TranscriptStatusRowProps {
 }
 
 export function TranscriptStatusRow({
-  sourceName,
   subtitleCount,
   matchCount,
   showReformat,
@@ -37,10 +25,7 @@ export function TranscriptStatusRow({
   onApplyReformat,
 }: TranscriptStatusRowProps) {
   const { t } = useTranslation();
-  const displayName = sourceName?.trim() ?? "";
-
-  // While searching, the count segment becomes the results readout. The name
-  // stays put so the row doesn't reflow as the user types.
+  // While searching, the count segment becomes the results readout.
   const countLabel =
     matchCount === null
       ? t("subtitles.status.count", { count: subtitleCount })
@@ -48,25 +33,11 @@ export function TranscriptStatusRow({
 
   return (
     // Left padding matches the subtitle rows below (p-4 + border-l-2 = 18px)
-    // so the name sits in the same column as the transcript text it labels.
+    // so the count sits in the same column as the transcript text. The file
+    // name is the pane's title, so it isn't repeated here.
     // Right padding matches the search field above, which the button belongs to.
     <div className="flex h-10 shrink-0 items-center gap-2 border-b pl-[18px] pr-2 text-xs">
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        {displayName && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              {/* Monospaced and boxed so it reads as a value from the user's
-                  filesystem rather than as UI copy — matching how timecodes
-                  are set apart in the list below. The negative margin pulls
-                  the pill's *text* onto the same column as the subtitle text,
-                  which the plain count below also sits on. */}
-              <span className="-ml-1.5 min-w-0 max-w-[60%] truncate rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">
-                {displayName}
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">{displayName}</TooltipContent>
-          </Tooltip>
-        )}
         <span className="shrink-0 text-muted-foreground">{countLabel}</span>
       </div>
 

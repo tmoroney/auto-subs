@@ -1,14 +1,21 @@
 import * as React from "react";
-import { platform } from "@tauri-apps/plugin-os";
 import {
   FileUp,
   History,
+  MoreHorizontal,
+  Plus,
   Repeat2,
   X,
   Search,
   CornerDownRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   InputGroup,
@@ -36,12 +43,18 @@ import { useErrorDialog } from "@/contexts/ErrorDialogContext";
 import { describeError } from "@/components/transcription/utils";
 import { ResolveApiError } from "@/api/resolve-api";
 import { useTranslation } from "react-i18next";
+import { PaneHeader } from "@/components/layout/pane-header";
+import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
+import { cn } from "@/lib/utils";
 import { type SubtitleDocumentListItem } from "@/utils/file-utils";
 
 interface SubtitleViewerPanelProps {
-  isOpen?: boolean;
-  isFullScreen?: boolean;
-  onClose?: () => void;
+  /**
+   * Set when this transcript was opened from a list (a batch), so the header
+   * leads back to it. History and Import then fold into an overflow menu to
+   * leave the file name room.
+   */
+  back?: { label: string; count?: number; onClick: () => void };
   transcriptDocuments: SubtitleDocumentListItem[];
   isLoadingTranscriptDocuments: boolean;
   onTranscriptDocumentsRefresh: () => Promise<void>;
@@ -253,6 +266,8 @@ function SearchSection({
 
 interface SubtitleContentProps {
   subtitlesLength: number;
+  /** A transcript is open, so an empty list means the run found no speech. */
+  hasDocument: boolean;
   searchQuery: string;
   searchCaseSensitive: boolean;
   searchWholeWord: boolean;
@@ -268,6 +283,7 @@ interface SubtitleContentProps {
 
 function SubtitleContent({
   subtitlesLength,
+  hasDocument,
   searchQuery,
   searchCaseSensitive,
   searchWholeWord,
@@ -301,7 +317,9 @@ function SubtitleContent({
       ) : (
         <div className="flex h-full min-h-0 flex-col items-center justify-center px-8 text-center">
           <p className="text-sm text-foreground">
-            {t("subtitles.empty.noSubtitlesAvailable")}
+            {hasDocument
+              ? t("completion.noSpeechDetected")
+              : t("subtitles.empty.noSubtitlesAvailable")}
           </p>
           <TranscriptHistoryPopover
             subtitleDocuments={transcriptDocuments}
@@ -330,9 +348,7 @@ function SubtitleContent({
 }
 
 export function SubtitleViewerPanel({
-  isOpen = true,
-  isFullScreen = false,
-  onClose,
+  back,
   transcriptDocuments,
   isLoadingTranscriptDocuments,
   onTranscriptDocumentsRefresh,
@@ -347,7 +363,6 @@ export function SubtitleViewerPanel({
   const [matchCount, setMatchCount] = React.useState(0);
   const [isAddingToTimeline, setIsAddingToTimeline] = React.useState(false);
   const [justSent, setJustSent] = React.useState(false);
-  const [isMacOs, setIsMacOs] = React.useState(true);
   const searchInputRef = React.useRef<HTMLInputElement>(null);
 
   const {
@@ -415,36 +430,28 @@ export function SubtitleViewerPanel({
   );
 
   const { t } = useTranslation();
+  const { startNew } = useTranscriptionRun();
+  const [historyOpen, setHistoryOpen] = React.useState(false);
+  const sourceName = currentSubtitleDocumentSourceName?.trim() || null;
+  const documentTitle = sourceName ?? t("subtitles.title");
+  const handleImport = () => {
+    void importSubtitles(useSettingsStore.getState(), null, "");
+  };
   const hasSubtitles = subtitles.length > 0;
 
   React.useEffect(() => {
     setJustSent(false);
   }, [subtitles]);
 
-  React.useEffect(() => {
-    try {
-      setIsMacOs(platform() === "macos");
-    } catch {
-      setIsMacOs(true);
-    }
-  }, []);
-
   // Reopening the viewer should always land on the transcript, never on a
   // sheet left expanded from a previous session.
   React.useEffect(() => resetOutputPanel, [resetOutputPanel]);
 
+  // Escape backs out of the output sheet.
   React.useEffect(() => {
-    if (!isOpen || !onClose) return;
-
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        // Escape backs out of the output sheet first; only a second press
-        // closes the whole panel.
-        if (useOutputPanelStore.getState().expanded) {
-          requestCloseOutputPanel();
-          return;
-        }
-        onClose();
+      if (e.key === "Escape" && useOutputPanelStore.getState().expanded) {
+        requestCloseOutputPanel();
       }
     };
 
@@ -452,7 +459,7 @@ export function SubtitleViewerPanel({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose, requestCloseOutputPanel]);
+  }, [requestCloseOutputPanel]);
 
   
 
@@ -548,79 +555,128 @@ export function SubtitleViewerPanel({
     [exportSubtitlesAs, subtitles, speakers],
   );
 
-  if (!isOpen) return null;
-
   return (
     <div className={shellClassName}>
-      <div
-        className={`flex h-12 shrink-0 items-center justify-between gap-3 border-b pr-2 transition-colors duration-150 ${outputActive ? "border-border" : "border-transparent"} ${isFullScreen && isMacOs ? "pl-24" : "pl-4"}`}
-        data-tauri-drag-region={isMacOs ? true : undefined}
-      >
-        <div className="min-w-0">
-          {/* The drag attribute has to be on the element the pointer actually
-              lands on, so it belongs on the heading itself — a mousedown on
-              the text hits the h2, not its wrapper. */}
-          <h2
-            className="font-semibold select-none truncate"
-            data-tauri-drag-region={isMacOs ? true : undefined}
-          >
-            {outputActive ? t("captions.title") : t("subtitles.title")}
-          </h2>
-        </div>
-        <div
-          className="z-20 flex items-center"
-          data-tauri-drag-region={isMacOs ? "false" : undefined}
-        >
-          {/* Document actions belong to the transcript, so they go away while
-              the output sheet is up. That leaves only the panel close here,
-              which reinforces that the sheet is a different mode — and stops
-              these being clicked in a context where they don't apply. */}
-          {!outputActive && (
+      <PaneHeader
+        side="right"
+        back={outputActive ? undefined : back}
+        // The transcript is named after what was transcribed, so the header
+        // says which one is open; the generic title is only a fallback.
+        title={outputActive ? t("captions.title") : documentTitle}
+        titleTooltip={!outputActive && Boolean(sourceName)}
+        className={cn("transition-colors duration-150", !outputActive && "border-transparent")}
+        actions={
+          // Document actions belong to the transcript, so they go away while
+          // the output sheet is up and can't be used where they don't apply.
+          !outputActive && (
             <>
+              {back ? (
+                <TranscriptHistoryPopover
+                  subtitleDocuments={transcriptDocuments}
+                  isLoading={isLoadingTranscriptDocuments}
+                  onTranscriptOpen={() => {}}
+                  onRefresh={onTranscriptDocumentsRefresh}
+                  open={historyOpen}
+                  onOpenChange={setHistoryOpen}
+                  anchorOnly
+                  trigger={
+                    <span className="inline-flex">
+                      <DropdownMenu>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label={t("workspace.moreActions")}
+                              >
+                                <MoreHorizontal />
+                              </Button>
+                            </DropdownMenuTrigger>
+                          </TooltipTrigger>
+                          <TooltipContent side="bottom">
+                            {t("workspace.moreActions")}
+                          </TooltipContent>
+                        </Tooltip>
+                        <DropdownMenuContent
+                          align="end"
+                          // Focus going back to the button would count as a
+                          // click outside the history list and shut it.
+                          onCloseAutoFocus={(event) => event.preventDefault()}
+                        >
+                          <DropdownMenuItem
+                            onSelect={() => window.setTimeout(() => setHistoryOpen(true), 0)}
+                          >
+                            <History className="size-4" />
+                            {t("subtitles.previousSubtitles")}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={handleImport}>
+                            <FileUp className="size-4" />
+                            {t("importExport.importTab")}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </span>
+                  }
+                />
+              ) : (
+                <>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("importExport.importTab")}
+                        onClick={handleImport}
+                      >
+                        <FileUp />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">
+                      {t("importExport.importTab")}
+                    </TooltipContent>
+                  </Tooltip>
+                  <TranscriptHistoryPopover
+                    subtitleDocuments={transcriptDocuments}
+                    isLoading={isLoadingTranscriptDocuments}
+                    onTranscriptOpen={() => {}}
+                    onRefresh={onTranscriptDocumentsRefresh}
+                    tooltipLabel={t("subtitles.previousSubtitles")}
+                    trigger={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("subtitles.previousSubtitles")}
+                      >
+                        <History />
+                      </Button>
+                    }
+                  />
+                </>
+              )}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
+                    type="button"
                     variant="ghost"
-                    size="icon"
-                    onClick={() => importSubtitles(useSettingsStore.getState(), null, "")}
+                    size="sm"
+                    className="ml-1 shrink-0 gap-1"
+                    onClick={() => void startNew()}
                   >
-                    <FileUp />
+                    <Plus className="size-4" />
+                    {t("workspace.new")}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom">
-                  {t("importExport.importTab")}
+                  {t("common.startNewTranscription")}
                 </TooltipContent>
               </Tooltip>
-              <TranscriptHistoryPopover
-                subtitleDocuments={transcriptDocuments}
-                isLoading={isLoadingTranscriptDocuments}
-                onTranscriptOpen={() => {}}
-                onRefresh={onTranscriptDocumentsRefresh}
-                tooltipLabel={t("subtitles.previousSubtitles")}
-                trigger={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("subtitles.previousSubtitles")}
-                  >
-                    <History />
-                  </Button>
-                }
-              />
             </>
-          )}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={onClose}
-            disabled={!onClose}
-          >
-            <X />
-          </Button>
-        </div>
-      </div>
+          )
+        }
+      />
 
       {/* The transcript is handed to OutputPanel so the settings sheet can
           overlay it rather than replace it — it stays mounted (keeping scroll
@@ -659,7 +715,6 @@ export function SubtitleViewerPanel({
 
         {hasSubtitles && (
           <TranscriptStatusRow
-            sourceName={currentSubtitleDocumentSourceName}
             subtitleCount={subtitles.length}
             matchCount={searchQuery.trim() ? matchCount : null}
             showReformat={showReformat}
@@ -670,6 +725,7 @@ export function SubtitleViewerPanel({
 
         <SubtitleContent
           subtitlesLength={subtitles.length}
+          hasDocument={Boolean(currentSubtitleDocumentFilename)}
           searchQuery={searchQuery}
           searchCaseSensitive={searchCaseSensitive}
           searchWholeWord={searchWholeWord}

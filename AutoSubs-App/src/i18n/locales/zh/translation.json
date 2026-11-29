@@ -135,7 +135,6 @@
         "more": "较多",
         "custom": "自定义"
       },
-      "customPromptButton": "提示",
       "customPromptTitle": "词汇和上下文",
       "customPromptDescription": "添加术语、名称或上下文以提高转录准确性。",
       "customPromptPlaceholder": "例如：OpenAI, DaVinci Resolve — Resolve 字幕编辑教程。",
@@ -149,10 +148,8 @@
       "dialogTitle": "审查敏感词汇",
       "dialogDescription": "添加要在字幕中审查的词汇。",
       "inputPlaceholder": "添加要审查的词汇",
-      "empty": "暂无审查词汇。",
       "lists": "词汇列表",
       "customSection": "自定义词汇",
-      "customSectionDescription": "输入要审查的个别词汇。",
       "listWordCount": "{{count}} 个词",
       "styleTitle": "屏蔽方式",
       "styleMiddle": "中间字符 (H***o)",
@@ -160,9 +157,7 @@
     },
     "speakers": {
       "title": "说话人标签",
-      "description": "识别不同的说话人",
       "countTitle": "说话人数量",
-      "disabled": "已禁用",
       "liteTitle": "轻量说话人模型",
       "liteDescription": "更轻量，但准确度较低。",
       "liteForced": "说话人为9位及以上时始终使用。"
@@ -202,8 +197,7 @@
       "googleTranslation": "Google翻译"
     },
     "rows": {
-      "format": "格式",
-      "options": "选项"
+      "format": "格式"
     },
     "advanced": {
       "title": "高级选项"
@@ -481,12 +475,7 @@
     }
   },
   "completion": {
-    "processingComplete": "处理完成",
-    "subtitlesReady": "您的字幕已准备就绪！",
-    "noSpeechDetected": "未检测到语音。音频文件可能为静音或不包含可识别的语音。",
-    "viewSubtitles": "查看字幕",
-    "exportToFile": "导出到文件",
-    "addToTimeline": "发送到时间线"
+    "noSpeechDetected": "未检测到语音。音频文件可能为静音或不包含可识别的语音。"
   },
   "progressSteps": {
     "download": "正在下载模型",
@@ -613,14 +602,6 @@
         "disconnected": "扩展已断开",
         "openAfterEffects": "打开 After Effects 以自动连接。"
       }
-    },
-    "standalone": {
-      "productName": "独立模式",
-      "description": "无需编辑器即可转录文件",
-      "tooltip": {
-        "ready": "就绪",
-        "helper": "转录音频或视频文件并导出字幕。"
-      }
     }
   },
   "theme": {
@@ -668,7 +649,6 @@
     "notConnected": "连接 DaVinci Resolve 后即可将字幕发送到时间线。",
     "noSubtitles": "没有可发送的字幕",
     "chooseTrack": "选择输出轨道",
-    "reviewAndSend": "检查并发送",
     "errors": {
       "notConnected": "未连接编辑软件。请连接 DaVinci Resolve、Adobe Premiere Pro 或 After Effects 以自定义模板。",
       "timedOut": "连接超时。请确认剪辑软件正在运行，然后重试。"
@@ -754,5 +734,22 @@
       "title": "源语言和目标语言相同",
       "message": "翻译前请选择不同的源语言或目标语言。"
     }
+  },
+  "workspace": {
+    "paneSwitch": {
+      "setup": "设置"
+    },
+    "new": "新建",
+    "editor": {
+      "choose": "选择编辑器"
+    },
+    "moreActions": "更多操作",
+    "sampleText": "示例文本",
+    "moreCues_one": "还有 {{count}} 条字幕",
+    "moreCues_other": "还有 {{count}} 条字幕",
+    "section": {
+      "transcription": "转录"
+    },
+    "rerun": "重新运行"
   }
 }

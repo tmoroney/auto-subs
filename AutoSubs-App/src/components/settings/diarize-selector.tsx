@@ -5,6 +5,10 @@ import { useSettingsStore } from "@/stores/settings-store";
 import { SORTFORMER_MAX_SPEAKERS } from "@/lib/models";
 import { useTranslation } from "react-i18next";
 
+/**
+ * How speakers are labelled: how many to expect and which model to use. The
+ * on/off switch sits on the Speaker labels row that opens this.
+ */
 export function SpeakerSelector() {
   const { t } = useTranslation();
   const enableDiarize = useSettingsStore((s) => s.enableDiarize);
@@ -38,99 +42,50 @@ export function SpeakerSelector() {
   }
 
   return (
-    <>
-      <div className="px-4 py-5">
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <Label className="text-sm font-medium">
-              {t("actionBar.speakers.countTitle")}
-            </Label>
-
-            <span
-              className={`text-sm font-medium ${
-                enableDiarize ? "text-primary" : "text-red-500"
-              }`}
-            >
-              {enableDiarize
-                ? maxSpeakers === null
-                  ? t("actionBar.common.auto")
-                  : maxSpeakers
-                : t("actionBar.speakers.disabled")}
-            </span>
-          </div>
-
-          <Slider
-            value={[
-              sliderIndexFor(
-                enableDiarize ? (maxSpeakers ?? 0) : 0,
-              ),
-            ]}
-            onValueChange={([index]: [number]) => {
-              // Dragging the slider automatically enables diarization
-              if (!enableDiarize) {
-                updateSetting("enableDiarize", true);
-              }
-
-              updateSetting(
-                "maxSpeakers",
-                speakerValues[index] === 0 ? null : speakerValues[index],
-              );
-            }}
-            min={0}
-            max={speakerValues.length - 1}
-            step={1}
-            className="w-full"
-          />
-
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>{t("actionBar.common.auto")}</span>
-            <span>10</span>
-          </div>
+    <div className="flex flex-col gap-3">
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <Label className="text-sm">{t("actionBar.speakers.countTitle")}</Label>
+          <span className="text-sm font-medium text-primary">
+            {maxSpeakers === null ? t("actionBar.common.auto") : maxSpeakers}
+          </span>
+        </div>
+        <Slider
+          value={[sliderIndexFor(maxSpeakers ?? 0)]}
+          onValueChange={([index]: [number]) => {
+            // Choosing a count plainly means the user wants speakers labelled.
+            if (!enableDiarize) updateSetting("enableDiarize", true);
+            updateSetting("maxSpeakers", speakerValues[index] === 0 ? null : speakerValues[index]);
+          }}
+          min={0}
+          max={speakerValues.length - 1}
+          step={1}
+          className="w-full"
+        />
+        <div className="flex justify-between text-xs text-muted-foreground">
+          <span>{t("actionBar.common.auto")}</span>
+          <span>10</span>
         </div>
       </div>
 
-      <div className="border-t bg-muted/30">
-        <div className="p-4 pt-2 space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label className="text-sm font-medium">
-                {t("actionBar.speakers.title")}
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                {t("actionBar.speakers.description")}
-              </p>
-            </div>
-
-            <Switch
-              checked={enableDiarize}
-              onCheckedChange={(checked: boolean) =>
-                updateSetting("enableDiarize", checked)
-              }
-            />
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label className="text-sm font-medium">
-                {t("actionBar.speakers.liteTitle")}
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                {liteForced
-                  ? t("actionBar.speakers.liteForced")
-                  : t("actionBar.speakers.liteDescription")}
-              </p>
-            </div>
-
-            <Switch
-              checked={liteForced || diarizeBackend === "pyannote"}
-              disabled={!enableDiarize || liteForced}
-              onCheckedChange={(checked: boolean) =>
-                updateSetting("diarizeBackend", checked ? "pyannote" : "sortformer")
-              }
-            />
-          </div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0 space-y-0.5">
+          <Label className="text-sm">{t("actionBar.speakers.liteTitle")}</Label>
+          <p className="text-xs text-muted-foreground">
+            {liteForced
+              ? t("actionBar.speakers.liteForced")
+              : t("actionBar.speakers.liteDescription")}
+          </p>
         </div>
+        <Switch
+          checked={liteForced || diarizeBackend === "pyannote"}
+          disabled={!enableDiarize || liteForced}
+          aria-label={t("actionBar.speakers.liteTitle")}
+          onCheckedChange={(checked: boolean) =>
+            updateSetting("diarizeBackend", checked ? "pyannote" : "sortformer")
+          }
+        />
       </div>
-    </>
+    </div>
   );
 }

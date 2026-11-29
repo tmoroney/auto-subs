@@ -1,25 +1,11 @@
-import * as React from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { PanelRight, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { platform } from "@tauri-apps/plugin-os";
+import { useUpdateStatus } from "@/hooks/use-update-status";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { IntegrationStatus } from "@/components/layout/integration-status";
-import { useUpdateStatus } from "@/hooks/use-update-status";
-import { SettingsDropdown } from "./settings-dropdown";
 
-interface TranscriptionHeaderProps {
-  onViewSubtitles?: () => void;
-  isSubtitleViewerOpen?: boolean;
-}
-
-function UpdateStatusIndicator({
+export function UpdateStatusIndicator({
   phase,
   percentage,
   version,
@@ -95,74 +81,15 @@ function UpdateStatusIndicator({
   return null;
 }
 
-export function TranscriptionHeader({
-  onViewSubtitles,
-  isSubtitleViewerOpen = false,
-}: TranscriptionHeaderProps) {
-  const { t } = useTranslation();
-  const [isMacOs, setIsMacOs] = React.useState(true);
+/** The update indicator, shown only while an update needs attention. */
+export function TitlebarUpdateStatus() {
   const { phase, percentage, version } = useUpdateStatus();
-
-  React.useEffect(() => {
-    try {
-      setIsMacOs(platform() === "macos");
-    } catch {
-      setIsMacOs(true);
-    }
-  }, []);
-
-  const shouldShowUpdateStatus =
+  const visible =
     phase === "downloading" ||
     phase === "ready" ||
     phase === "installing" ||
     phase === "restarting" ||
     phase === "available-link";
-
-  return (
-    <>
-      <div
-        className={`flex h-12 shrink-0 items-center justify-between gap-3 border-b mb-2 pr-2 ${isMacOs ? "pl-20" : "pl-4"}`}
-        data-tauri-drag-region={isMacOs ? true : undefined}
-      >
-        <div
-          className={`min-w-0 ${isMacOs ? "ml-1" : ""}`}
-          data-tauri-drag-region={isMacOs ? "false" : undefined}
-        >
-          {shouldShowUpdateStatus ? (
-            <UpdateStatusIndicator
-              phase={phase}
-              percentage={percentage}
-              version={version}
-            />
-          ) : (
-            <IntegrationStatus />
-          )}
-        </div>
-        <div
-          className="flex shrink-0 items-center"
-          data-tauri-drag-region={isMacOs ? "false" : undefined}
-        >
-          <SettingsDropdown />
-          {onViewSubtitles && !isSubtitleViewerOpen && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("completion.viewSubtitles", "View Subtitles")}
-                  onClick={onViewSubtitles}
-                >
-                  <PanelRight />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                {t("completion.viewSubtitles", "View Subtitles")}
-              </TooltipContent>
-            </Tooltip>
-          )}
-        </div>
-      </div>
-    </>
-  );
+  if (!visible) return null;
+  return <UpdateStatusIndicator phase={phase} percentage={percentage} version={version} />;
 }
