@@ -175,7 +175,9 @@
     "fileDrop": {
       "aria": "Suelta un archivo de audio aquí o haz clic para seleccionar",
       "prompt": "Suelta o haz clic",
-      "supports": "La mayoría de formatos"
+      "supports": "La mayoría de formatos",
+      "ready_one": "{{count}} archivo listo",
+      "ready_other": "{{count}} archivos listos"
     },
     "fileDialog": {
       "mediaFiles": "Archivos multimedia (compatibles con ffmpeg)"
@@ -771,7 +773,8 @@
         "done": "Listo",
         "failed": "Error",
         "cancelled": "Cancelado"
-      }
+      },
+      "totalLength": "duración total"
     },
     "scope": {
       "oneFile": "Editando {{name}}",

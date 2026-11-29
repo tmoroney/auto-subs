@@ -1,10 +1,11 @@
 import * as React from "react";
-import { ArrowRight, History, Plus, X } from "lucide-react";
+import { ArrowRight, History, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { IconButton, PillButton, Readout, Slab } from "@/components/kit";
+import { IconButton, PillButton } from "@/components/kit";
 import { Spinner } from "@/components/ui/spinner";
 import { PaneHeader } from "@/components/layout/pane-header";
+import { BatchFileList } from "./batch-file-list";
 import { EditorList, EditorPicker, useActiveEditor } from "@/components/layout/editor-picker";
 import {
   FileDropArea,
@@ -17,7 +18,6 @@ import { TranscriptHistoryPopover } from "@/components/subtitles/transcript-hist
 import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import { fileNameOf } from "@/stores/batch-store";
 import { cn } from "@/lib/utils";
 import type { SubtitleDocumentListItem } from "@/utils/file-utils";
 import type { Track } from "@/types";
@@ -138,6 +138,7 @@ export function SourcePane({
       <PaneHeader
         side="right"
         scrolled={scrolled}
+        className="h-14 pl-5 pr-5"
         title={
           <SourceModeTabs
             audioInputMode={audioInputMode}
@@ -164,7 +165,7 @@ export function SourcePane({
       {/* minmax(0, 1fr): a grid column otherwise grows to its widest content,
           and a long file path would push the list off the pane. */}
       <div
-        className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-1 px-3.5 pb-2 pt-1"
+        className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-1 px-5 pb-2 pt-1"
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
       >
         <div
@@ -195,7 +196,7 @@ export function SourcePane({
           )}
         >
           {isBatch ? (
-            <FileList files={fileInputs} onRemove={removeFile} />
+            <BatchFileList files={fileInputs} onRemove={removeFile} />
           ) : (
             <FileDropArea
               selectedFile={fileInput}
@@ -210,7 +211,7 @@ export function SourcePane({
         </div>
       </div>
 
-      <div className="flex shrink-0 gap-2 px-3.5 pb-3.5 pt-1">
+      <div className="flex shrink-0 gap-2 px-5 pb-5 pt-1">
         {audioInputMode === "file" && fileInputs.length > 0 && (
           <PillButton
             variant="outline"
@@ -234,45 +235,6 @@ export function SourcePane({
           {isStarting ? <Spinner /> : <ArrowRight size={16} aria-hidden="true" />}
         </PillButton>
       </div>
-    </div>
-  );
-}
-
-/** The chosen files when there are several: they run as one batch. */
-function FileList({ files, onRemove }: { files: string[]; onRemove: (path: string) => void }) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
-      <Readout size={32} className="px-1">
-        {t("workspace.batch.title", { count: files.length })}
-      </Readout>
-      <Slab className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-[20px] p-1.5">
-        <ul className="flex flex-col gap-px">
-          {files.map((path) => {
-            const name = fileNameOf(path);
-            const extension = name.includes(".") ? name.split(".").pop()!.toUpperCase() : "";
-            return (
-              <li key={path} className="flex items-center gap-3 rounded-[14px] px-3 py-2.5">
-                <span className="k-label w-12 shrink-0 justify-center rounded-full bg-muted px-2 py-1 text-foreground">
-                  {extension}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-sm font-medium">{name}</span>
-                  <span className="truncate font-mono text-[11px] text-muted-foreground">{path}</span>
-                </span>
-                <IconButton
-                  label={`${t("workspace.batch.remove")}: ${name}`}
-                  variant="bare"
-                  size="sm"
-                  onClick={() => onRemove(path)}
-                >
-                  <X size={13} aria-hidden="true" />
-                </IconButton>
-              </li>
-            );
-          })}
-        </ul>
-      </Slab>
     </div>
   );
 }

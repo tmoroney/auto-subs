@@ -175,7 +175,9 @@
     "fileDrop": {
       "aria": "Audio-Datei hier ablegen oder klicken zum Auswählen",
       "prompt": "Ablegen oder klicken",
-      "supports": "Die meisten Formate"
+      "supports": "Die meisten Formate",
+      "ready_one": "{{count}} Datei bereit",
+      "ready_other": "{{count}} Dateien bereit"
     },
     "fileDialog": {
       "mediaFiles": "Mediendateien (ffmpeg-unterstützt)"
@@ -771,7 +773,8 @@
         "done": "Fertig",
         "failed": "Fehlgeschlagen",
         "cancelled": "Abgebrochen"
-      }
+      },
+      "totalLength": "Gesamtlänge"
     },
     "scope": {
       "oneFile": "Bearbeitet {{name}}",

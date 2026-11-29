@@ -174,7 +174,8 @@
     "fileDrop": {
       "aria": "将音频文件拖放到此处或点击选择",
       "prompt": "拖放文件或点击",
-      "supports": "支持大多数格式"
+      "supports": "支持大多数格式",
+      "ready_other": "{{count}} 个文件已就绪"
     },
     "fileDialog": {
       "mediaFiles": "媒体文件（ffmpeg 支持）"
@@ -769,7 +770,8 @@
         "done": "完成",
         "failed": "失败",
         "cancelled": "已取消"
-      }
+      },
+      "totalLength": "总时长"
     },
     "scope": {
       "oneFile": "正在编辑 {{name}}",

@@ -1,21 +1,8 @@
 import * as React from "react";
-import {
-  Play,
-  Pause,
-  Volume2,
-  VolumeX,
-  Loader2,
-  ChevronDown,
-} from "lucide-react";
+import { Play, Pause, VolumeX, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { invoke } from "@tauri-apps/api/core";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { IconButton, Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/kit";
 import { useAudioPreview } from "@/contexts/AudioPreviewContext";
 
 interface MediaPlayerProps {
@@ -28,6 +15,26 @@ interface MediaPlayerProps {
   onReady?: () => void;
   onEnded?: () => void;
   onDurationChange?: (duration: number) => void;
+  /** A smaller waveform, time and buttons, for a player inside a list. */
+  compact?: boolean;
+}
+
+const BAR_WIDTH = 3;
+const BAR_GAP = 4;
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+function formatRate(rate: number): string {
+  return `${rate.toFixed(rate * 100 % 10 === 0 ? 1 : 2)}\u00d7`;
+}
+
+/**
+ * A bar's height as a share of the waveform. Peaks are scaled to the loudest
+ * one and curved, so quiet and loud passages read apart instead of every bar
+ * sitting near full height.
+ */
+function barHeight(peak: number, max: number): string {
+  const level = Math.max(0, Math.min(1, peak / max));
+  return `${Math.round(10 + 90 * level ** 1.8)}%`;
 }
 
 function formatTime(seconds: number): string {
@@ -54,6 +61,7 @@ export function MediaPlayer({
   onReady,
   onEnded,
   onDurationChange,
+  compact = false,
 }: MediaPlayerProps) {
   const mediaRef = React.useRef<HTMLMediaElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -80,7 +88,7 @@ export function MediaPlayer({
     if (!el) return;
     const resize = () => {
       const w = el.clientWidth;
-      const count = Math.max(20, Math.floor(w / 3));
+      const count = Math.max(16, Math.floor((w + BAR_GAP) / (BAR_WIDTH + BAR_GAP)));
       if (count !== barCountRef.current) {
         barCountRef.current = count;
         setBarCount(count);
@@ -170,9 +178,9 @@ export function MediaPlayer({
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [duration, setDuration] = React.useState(0);
-  const [volume, setVolume] = React.useState(1);
-  const [isMuted, setIsMuted] = React.useState(false);
-  const [buffered, setBuffered] = React.useState(0);
+  const [, setVolume] = React.useState(1);
+  const [, setIsMuted] = React.useState(false);
+  const [, setBuffered] = React.useState(0);
   const [playbackRate, setPlaybackRate] = React.useState(1);
 
   const hasCalledOnReadyRef = React.useRef(false);
@@ -186,6 +194,10 @@ export function MediaPlayer({
   const isVideo = type === "video";
 
   const waveformBarsRef = React.useRef<HTMLDivElement[]>([]);
+  const lastPctRef = React.useRef(0);
+  /** Where the pointer is over the waveform, 0 to 1, or null when it is not. */
+  const hoverRatioRef = React.useRef<number | null>(null);
+  const hoverChipRef = React.useRef<HTMLSpanElement>(null);
 
   const applyProgress = React.useCallback((pct: number) => {
     if (progressBarRef.current) {
@@ -195,14 +207,25 @@ export function MediaPlayer({
       progressThumbRef.current.style.left = `${pct}%`;
     }
 
+    lastPctRef.current = pct;
     const bars = waveformBarsRef.current;
+    const last = Math.max(1, bars.length - 1);
+    const played = pct / 100;
+    const hover = hoverRatioRef.current;
     for (let i = 0; i < bars.length; i++) {
       const bar = bars[i];
       if (!bar) continue;
-      const played = i / bars.length <= pct / 100;
-      bar.style.background = played
-        ? "hsl(var(--primary))"
-        : "hsl(var(--muted-foreground) / 0.2)";
+      // Bars are spread edge to edge, so bar i sits at i / (n - 1) of the width.
+      const at = i / last;
+      const isPlayed = at <= played;
+      const inHover = hover !== null && (isPlayed ? at > hover : at <= hover);
+      bar.style.background = isPlayed
+        ? inHover
+          ? "hsl(var(--signal) / 0.55)"
+          : "hsl(var(--signal))"
+        : inHover
+          ? "hsl(var(--signal) / 0.3)"
+          : "hsl(var(--tick-off))";
     }
   }, []);
 
@@ -216,7 +239,7 @@ export function MediaPlayer({
           : 0;
       applyProgress(pct);
       if (timeDisplayRef.current) {
-        timeDisplayRef.current.textContent = `${formatTime(media.currentTime)} / ${formatTime(durationRef.current)}`;
+        timeDisplayRef.current.textContent = formatTime(media.currentTime);
       }
       onTimeUpdate?.(media.currentTime);
     }
@@ -236,7 +259,7 @@ export function MediaPlayer({
         durationRef.current > 0 ? (clamped / durationRef.current) * 100 : 0;
       applyProgress(pct);
       if (timeDisplayRef.current) {
-        timeDisplayRef.current.textContent = `${formatTime(clamped)} / ${formatTime(durationRef.current)}`;
+        timeDisplayRef.current.textContent = formatTime(clamped);
       }
       void media.play().catch(() => {});
     });
@@ -484,40 +507,35 @@ export function MediaPlayer({
     [togglePlay, toggleMute],
   );
 
-  const bufferedPct = duration > 0 ? (buffered / duration) * 100 : 0;
+  const ready = !isLoading && !error;
+  // Drop refs to bars from an earlier, longer waveform, or progress would be
+  // measured against bars that are no longer drawn.
+  waveformBarsRef.current.length = peaks?.length ?? 0;
 
-  const [hoverTime, setHoverTime] = React.useState<number | null>(null);
-  const [hoverX, setHoverX] = React.useState(0);
-  const [isHoveringSeek, setIsHoveringSeek] = React.useState(false);
+  const onWaveHover = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    hoverRatioRef.current = ratio;
+    const chip = hoverChipRef.current;
+    if (chip) {
+      chip.textContent = formatTime(ratio * (durationRef.current || 0));
+      chip.style.left = `${ratio * 100}%`;
+      chip.style.opacity = "1";
+    }
+    applyProgress(lastPctRef.current);
+  };
 
-  const onSeekHover = React.useCallback((e: React.MouseEvent) => {
-    const el = seekRef.current;
-    const media = mediaRef.current;
-    if (!el || !media?.duration) return;
-    const rect = el.getBoundingClientRect();
-    const ratio = Math.max(
-      0,
-      Math.min(1, (e.clientX - rect.left) / rect.width),
-    );
-    setHoverTime(ratio * media.duration);
-    setHoverX(e.clientX - rect.left);
-    setIsHoveringSeek(true);
-  }, []);
-
-  const onSeekLeave = React.useCallback(() => {
-    setIsHoveringSeek(false);
-    setHoverTime(null);
-  }, []);
+  const onWaveLeave = () => {
+    hoverRatioRef.current = null;
+    if (hoverChipRef.current) hoverChipRef.current.style.opacity = "0";
+    applyProgress(lastPctRef.current);
+  };
+  const peakMax = React.useMemo(() => (peaks ? Math.max(...peaks, 1e-6) : 1), [peaks]);
 
   return (
     <div
       ref={containerRef}
-      className={cn(
-        "group relative overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm",
-        "[contain:layout]",
-        isVideo ? "h-40" : "",
-        className,
-      )}
+      className={cn(compact ? "flex flex-col gap-3 rounded-[16px] outline-none [contain:layout]" : "flex flex-col gap-5 rounded-[16px] outline-none [contain:layout]", className)}
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="application"
@@ -531,18 +549,32 @@ export function MediaPlayer({
           className="hidden"
         />
       ) : (
-        <video
-          ref={mediaRef as React.RefObject<HTMLVideoElement>}
-          src={src}
-          preload={preload}
-          className="block h-full w-full object-contain bg-black"
-          playsInline
-          onClick={togglePlay}
-        />
+        <div className="relative aspect-video overflow-hidden rounded-[16px] bg-black">
+          <video
+            ref={mediaRef as React.RefObject<HTMLVideoElement>}
+            src={src}
+            preload={preload}
+            className="block h-full w-full object-contain"
+            playsInline
+            onClick={togglePlay}
+          />
+          <div
+            ref={seekRef}
+            className="absolute inset-x-0 bottom-0 h-3 cursor-pointer"
+            onMouseDown={onSeekStart}
+          >
+            <div ref={progressBarRef} className="absolute bottom-0 left-0 h-[3px] bg-[hsl(var(--signal))]" style={{ width: "0%" }} />
+          </div>
+        </div>
       )}
 
       {type === "audio" && (
-        <div ref={waveformOuterRef} className="relative h-20 bg-muted/20">
+        <div ref={waveformOuterRef} className={cn("relative", compact ? "h-11" : "h-16")}>
+          <span
+            ref={hoverChipRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-full z-10 mb-1.5 -translate-x-1/2 rounded-full bg-[hsl(var(--ink))] px-2 py-0.5 font-mono text-[11px] tabular-nums text-background opacity-0 transition-opacity duration-100"
+          />
           {isLoading && (
             <div className="flex h-full items-center justify-center">
               <Loader2 className="size-5 animate-spin text-muted-foreground/60" />
@@ -554,10 +586,12 @@ export function MediaPlayer({
               <span className="text-xs text-muted-foreground">{error}</span>
             </div>
           )}
-          {!isLoading && !error && (
+          {ready && (
             <div
-              className="flex h-full w-full cursor-pointer items-end gap-px py-2.5"
+              className="flex h-full w-full cursor-pointer items-center justify-between"
               onMouseDown={onSeekStart}
+              onMouseMove={onWaveHover}
+              onMouseLeave={onWaveLeave}
             >
               {peaks ? (
                 peaks.map((peak, i) => (
@@ -566,10 +600,11 @@ export function MediaPlayer({
                     ref={(el) => {
                       if (el) waveformBarsRef.current[i] = el;
                     }}
-                    className="w-[2px] shrink-0 rounded-[1px]"
+                    className="shrink-0 rounded-full"
                     style={{
-                      height: `${Math.max(8, peak * 80)}%`,
-                      background: "hsl(var(--muted-foreground) / 0.2)",
+                      width: BAR_WIDTH,
+                      height: barHeight(peak, peakMax),
+                      background: i === 0 ? "hsl(var(--signal))" : "hsl(var(--tick-off))",
                     }}
                   />
                 ))
@@ -583,130 +618,52 @@ export function MediaPlayer({
         </div>
       )}
 
-      <div
-        className={cn(
-          "flex items-center gap-1 px-2 py-1.5",
-          isVideo &&
-            "absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-8",
-        )}
-      >
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={togglePlay}
-          className={cn(
-            "size-8 focus-visible:ring-0",
-            isVideo
-              ? "text-white hover:bg-white/20 hover:text-white"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-          )}
-          aria-label={isPlaying ? "Pause" : "Play"}
-        >
-          {isLoading ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : isPlaying ? (
-            <Pause className="size-4" />
-          ) : (
-            <Play className="size-4 ml-0.5" />
-          )}
-        </Button>
+      <div className={cn("flex justify-between gap-3", compact ? "items-center" : "items-end")}>
+        <span className="flex min-w-0 items-baseline gap-2 select-none">
+          <span ref={timeDisplayRef} className="k-readout" style={{ fontSize: compact ? 24 : 48 }}>
+            0:00
+          </span>
+          <span className="whitespace-nowrap font-mono text-[12px] text-muted-foreground">
+            / {formatTime(duration)}
+          </span>
+        </span>
 
-        {!isVideo && !isLoading && !error && (
-          <>
-            <div
-              ref={seekRef}
-              className="relative flex-1 h-5 flex items-center cursor-pointer group/seek"
-              onMouseDown={onSeekStart}
-              onMouseMove={onSeekHover}
-              onMouseLeave={onSeekLeave}
+        <span className={cn("flex shrink-0 items-center gap-2", !compact && "pb-1")}>
+          <Menu onAction={(value) => handleSpeedChange(Number(value))}>
+            <MenuTrigger
+              className={cn("k-btn", compact ? "h-9 px-3" : "h-11 px-4")}
+              data-variant="outline"
+              data-mono=""
+              aria-label="Playback speed"
+              disabled={!ready}
             >
-              {isHoveringSeek && hoverTime !== null && (
-                <div
-                  className="absolute -top-7 left-1/2 -translate-x-1/2 rounded-md bg-foreground px-1.5 py-0.5 text-[11px] font-medium text-background shadow-md whitespace-nowrap pointer-events-none z-10"
-                  style={{ left: hoverX }}
-                >
-                  {formatTime(hoverTime)}
-                </div>
-              )}
-              <div className="relative w-full h-1 rounded-full bg-muted-foreground/10 group-hover/seek:h-[5px] transition-all duration-150">
-                <div
-                  className="absolute inset-y-0 left-0 rounded-full bg-muted-foreground/15"
-                  style={{ width: `${bufferedPct}%` }}
-                />
-                <div
-                  ref={progressBarRef}
-                  className="absolute inset-y-0 left-0 rounded-full bg-primary"
-                  style={{ width: "0%" }}
-                />
-                <div
-                  ref={progressThumbRef}
-                  className={cn(
-                    "absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rounded-full bg-primary shadow-sm",
-                    "opacity-0 group-hover/seek:opacity-100 transition-opacity",
-                    "h-2.5 w-2.5",
-                  )}
-                  style={{ left: "0%" }}
-                />
-              </div>
-            </div>
-
-            <span
-              ref={timeDisplayRef}
-              className="min-w-[70px] text-center tabular-nums text-[11px] text-muted-foreground select-none"
-            >
-              0:00 / {formatTime(duration)}
-            </span>
-          </>
-        )}
-
-        <div className="flex items-center gap-0.5 ml-auto">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className={cn(
-                  "h-7 px-1.5 text-[11px] gap-1 focus-visible:ring-0",
-                  isVideo
-                    ? "text-white/90 hover:bg-white/20 hover:text-white"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
-              >
-                {playbackRate}x
-                <ChevronDown className="size-3" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {[0.25, 0.5, 0.75, 1, 1.25, 1.5, 2].map((s) => (
-                <DropdownMenuItem
-                  key={s}
-                  onClick={() => handleSpeedChange(s)}
-                  className="text-xs"
-                >
-                  {s}x
-                </DropdownMenuItem>
+              {formatRate(playbackRate)}
+            </MenuTrigger>
+            <MenuContent align="end">
+              {SPEEDS.map((speed) => (
+                <MenuItem key={speed} value={String(speed)} className="font-mono text-xs">
+                  {formatRate(speed)}
+                </MenuItem>
               ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleMute}
-            className={cn(
-              "size-7 focus-visible:ring-0",
-              isVideo
-                ? "text-white/80 hover:bg-white/20 hover:text-white"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-            aria-label={isMuted ? "Unmute" : "Mute"}
+            </MenuContent>
+          </Menu>
+          <IconButton
+            label={isPlaying ? "Pause" : "Play"}
+            tooltip={false}
+            variant="ink"
+            onClick={togglePlay}
+            disabled={!ready}
+            className={compact ? "!size-9" : "!size-11"}
           >
-            {isMuted || volume === 0 ? (
-              <VolumeX className="size-3.5" />
+            {isLoading ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : isPlaying ? (
+              <Pause size={16} fill="currentColor" strokeWidth={0} />
             ) : (
-              <Volume2 className="size-3.5" />
+              <Play size={16} fill="currentColor" strokeWidth={0} className="ml-0.5" />
             )}
-          </Button>
-        </div>
+          </IconButton>
+        </span>
       </div>
     </div>
   );

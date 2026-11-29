@@ -19,7 +19,8 @@
     "fileDrop": {
       "aria": "오디오 파일을 여기에 놓거나 클릭하여 선택",
       "prompt": "파일을 놓거나 클릭",
-      "supports": "대부분의 형식 지원"
+      "supports": "대부분의 형식 지원",
+      "ready_other": "파일 {{count}}개 준비됨"
     },
     "fileDialog": {
       "mediaFiles": "미디어 파일 (ffmpeg 지원)"
@@ -769,7 +770,8 @@
         "done": "완료",
         "failed": "실패",
         "cancelled": "취소됨"
-      }
+      },
+      "totalLength": "총 길이"
     },
     "scope": {
       "oneFile": "{{name}} 편집 중",

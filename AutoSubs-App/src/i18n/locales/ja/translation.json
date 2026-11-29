@@ -19,7 +19,8 @@
     "fileDrop": {
       "aria": "音声ファイルをここにドロップするかクリックして選択",
       "prompt": "ファイルをドロップまたはクリック",
-      "supports": "ほとんどの形式に対応"
+      "supports": "ほとんどの形式に対応",
+      "ready_other": "{{count}} 件のファイル準備完了"
     },
     "format": {
       "lineCountTitle": "行数",
@@ -769,7 +770,8 @@
         "done": "完了",
         "failed": "失敗",
         "cancelled": "キャンセル"
-      }
+      },
+      "totalLength": "合計時間"
     },
     "scope": {
       "oneFile": "{{name}} を編集中",

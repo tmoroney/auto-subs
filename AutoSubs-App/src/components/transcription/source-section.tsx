@@ -3,7 +3,7 @@ import { MonitorIcon, RefreshCw, Scissors, Upload, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { downloadDir } from "@tauri-apps/api/path";
+import { downloadDir, homeDir } from "@tauri-apps/api/path";
 import { IconButton, Label, Row, Segmented, Slab, Switch } from "@/components/kit";
 import {
   UploadIcon,
@@ -31,7 +31,6 @@ export function SourceModeTabs({
 
   return (
     <Segmented<"file" | "timeline">
-      size="sm"
       aria-label={t("actionBar.mode.timeline")}
       value={audioInputMode}
       onValueChange={(mode) => {
@@ -43,7 +42,7 @@ export function SourceModeTabs({
           value: "timeline",
           label: (
             <>
-              <MonitorIcon size={13} aria-hidden="true" />
+              <MonitorIcon size={14} aria-hidden="true" />
               {t("actionBar.mode.timeline")}
             </>
           ),
@@ -52,7 +51,7 @@ export function SourceModeTabs({
           value: "file",
           label: (
             <>
-              <Upload size={13} aria-hidden="true" />
+              <Upload size={14} aria-hidden="true" />
               {t("actionBar.mode.fileInput")}
             </>
           ),
@@ -92,13 +91,6 @@ function getFileName(filePath: string): string {
   return filePath.split(/[/\\]/).pop() || filePath;
 }
 
-function getFileExtension(filePath: string): string {
-  const fileName = getFileName(filePath);
-  const extension = fileName.split(".").pop();
-  return extension && extension !== fileName
-    ? extension.toUpperCase()
-    : "Media";
-}
 
 const localizedDigits: Record<string, string[]> = {
   ja: ["〇", "一", "二", "三", "四", "五", "六", "七", "八", "九"],
@@ -129,6 +121,7 @@ export function FileDropArea({
   const { t } = useTranslation();
   const iconRef = React.useRef<UploadIconHandle>(null);
 
+  const home = useHomeDir();
   const isVideo = selectedFile ? isVideoExtension(selectedFile) : false;
 
   const audioSrc = React.useMemo(
@@ -165,23 +158,28 @@ export function FileDropArea({
     );
   }
 
+  const folder = displayFolder(selectedFile, home);
+
   return (
-    <Slab tone="raised" className={cn("flex flex-col gap-4 rounded-[22px] p-4", className)}>
-      <div className="flex items-start gap-3">
+    <Slab tone="raised" className={cn("flex flex-col gap-5 rounded-[24px] p-5 !shadow-none", className)}>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <Label dot="signal">{t("actionBar.fileDrop.ready", { count: 1 })}</Label>
+          {onRemove && (
+            <IconButton label={t("workspace.batch.remove")} onClick={onRemove}>
+              <X size={14} aria-hidden="true" />
+            </IconButton>
+          )}
+        </div>
         <button
           type="button"
           onClick={handleFileSelect}
-          className="flex min-w-0 flex-1 flex-col gap-1 rounded-[12px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))]"
+          title={selectedFile}
+          className="flex min-w-0 flex-col gap-1 rounded-[12px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))]"
         >
-          <Label>{getFileExtension(selectedFile)}</Label>
-          <span className="truncate text-lg font-medium tracking-tight">{getFileName(selectedFile)}</span>
-          <span className="truncate font-mono text-[11px] text-muted-foreground">{selectedFile}</span>
+          <span className="truncate text-[22px] font-medium tracking-tight">{getFileName(selectedFile)}</span>
+          <span className="truncate font-mono text-[12px] text-muted-foreground">{folder}</span>
         </button>
-        {onRemove && (
-          <IconButton label={t("workspace.batch.remove")} size="sm" onClick={onRemove}>
-            <X size={13} aria-hidden="true" />
-          </IconButton>
-        )}
       </div>
 
       {audioSrc ? (
@@ -191,6 +189,24 @@ export function FileDropArea({
       ) : null}
     </Slab>
   );
+}
+
+/** The user's home folder, for showing paths as ~/… . Null until known, or outside Tauri. */
+function useHomeDir() {
+  const [home, setHome] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    homeDir().then(setHome).catch(() => {});
+  }, []);
+  return home;
+}
+
+/** The folder a file is in, with the home folder shortened to ~ on macOS and Linux. */
+function displayFolder(path: string, home: string | null) {
+  const cut = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
+  const folder = cut >= 0 ? path.slice(0, cut + 1) : path;
+  if (!home || folder.includes("\\")) return folder;
+  const base = home.replace(/\/+$/, "");
+  return folder.startsWith(`${base}/`) ? `~${folder.slice(base.length)}` : folder;
 }
 
 interface TimelineTrackSelectorProps {
