@@ -744,6 +744,10 @@
     "addToTimelineFailed": "Couldn't add subtitles to timeline",
     "clipsBlocked": "Couldn't place captions on the output track. Try 'Add to New Track'.",
     "reformatFailed": "Reformat failed",
+    "translationUnavailable": {
+      "title": "Translation unavailable",
+      "message": "Couldn't reach the translation service. Your subtitles were kept in the original language."
+    },
     "copyLogsAndReport": "Copy Logs & Report",
     "copied": "Copied to Clipboard!",
     "sameLanguageSourceAndTarget": {
