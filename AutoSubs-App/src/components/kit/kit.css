@@ -524,14 +524,14 @@
 
 /* ---------- Pill slider ---------- */
 
-/* The track sits inset in the pill so the handle never reaches its rounded
-   ends; the fill reaches back to the pill's edge and a little past the
-   handle, so the handle always sits inside it. */
+/* The track sits inset in the rounded bar so the handle never reaches its
+   ends; the fill reaches back to the bar's edge and a handle's width past the
+   handle, so the handle always sits inside the fill, short of its edge. */
 .k-pill-slider [data-slot="slider-control"] {
     position: relative;
-    height: 34px;
-    padding: 0 18px;
-    border-radius: 9999px;
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 13px;
     background: hsl(var(--muted));
     overflow: hidden;
     cursor: pointer;
@@ -547,9 +547,10 @@
     top: 0;
     bottom: 0;
     box-sizing: content-box;
-    margin-inline-start: -18px;
-    padding-inline-end: 30px;
-    border-radius: 9999px;
+    margin-inline-start: -22px;
+    /* 22px undoes the margin; the other 16px is the gap past the handle. */
+    padding-inline-end: 38px;
+    border-radius: 13px;
     background: hsl(var(--slab-raised));
     box-shadow:
         0 1px 2px rgb(0 0 0 / 0.1),
@@ -564,10 +565,10 @@
 .k-pill-mark {
     position: absolute;
     top: 50%;
-    width: 4px;
-    height: 4px;
+    width: 5px;
+    height: 5px;
     border-radius: 9999px;
-    background: hsl(var(--foreground) / 0.55);
+    background: hsl(var(--foreground) / 0.7);
     translate: -50% -50%;
     pointer-events: none;
     transition: opacity 120ms var(--draft-ease);
@@ -582,14 +583,14 @@
     align-items: center;
     justify-content: center;
     width: 20px;
-    height: 34px;
+    height: 44px;
     cursor: grab;
 }
 
 .k-pill-slider [data-slot="slider-thumb"]::after {
     content: "";
     width: 2px;
-    height: 16px;
+    height: 20px;
     border-radius: 2px;
     background: hsl(var(--foreground));
 }
@@ -600,8 +601,8 @@
 
 .k-pill-slider [data-slot="slider-thumb"]:has(:focus-visible) {
     outline: 2px solid hsl(var(--signal));
-    outline-offset: -4px;
-    border-radius: 9999px;
+    outline-offset: -6px;
+    border-radius: 8px;
 }
 
 .k-pill-slider[data-disabled] {
