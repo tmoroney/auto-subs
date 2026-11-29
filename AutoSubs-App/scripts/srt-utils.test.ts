@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { parseSrt, generateSrt } from "../src/utils/srt-utils.ts";
 import {
   buildSubtitleExportContent,
@@ -216,5 +217,47 @@ const txtContent = buildSubtitleExportContent(
   [speaker("Alex"), speaker("Blair")],
 );
 assert.match(txtContent, /Alex:\nHello world/);
+
+const endOfRecordingCues: Subtitle[] = [
+  { id: 0, start: 11, end: 11.9, text: "Previous cue", words: [] },
+  { id: 1, start: 11.9, end: 12, text: "Final cue", words: [] },
+];
+
+test("all SRT export formats stop a short final cue at the recording end", () => {
+  for (const format of ["srt", "srt-speakers", "srt-colors"] as const) {
+    const cues = parseSrt(buildSubtitleExportContent(format, endOfRecordingCues, [], 12));
+    assert.equal(cues.length, 2, format);
+    assert.equal(cues[1].text, "Final cue", format);
+    assert.equal(cues[1].end, 12, format);
+  }
+});
+
+test("SRT preserves all cues when their durations compete for space at the recording end", () => {
+  const overlapping: Subtitle[] = [
+    { id: 0, start: 0.994, end: 0.998, text: "First", words: [] },
+    { id: 1, start: 0.994, end: 1, text: "Second", words: [] },
+    { id: 2, start: 0.995, end: 1, text: "Third", words: [] },
+  ];
+  const cues = parseSrt(generateSrt(overlapping, { mediaEnd: 1 }));
+  assert.deepEqual(cues.map(({ text }) => text), ["First", "Second", "Third"]);
+  assert.equal(cues[2].end, 1);
+  for (const [index, cue] of cues.entries()) {
+    assert.ok(cue.end > cue.start);
+    if (index > 0) assert.ok(cues[index - 1].end <= cue.start);
+  }
+});
+
+test("SRT preserves a one-millisecond cue at the recording end", () => {
+  const cues: Subtitle[] = [
+    { id: 0, start: 0, end: 1, text: "Previous cue", words: [] },
+    { id: 1, start: 1, end: 1.001, text: "Final cue", words: [] },
+  ];
+  assert.match(generateSrt(cues, { mediaEnd: 1.001 }), /00:00:01,000 --> 00:00:01,001\nFinal cue/);
+});
+
+test("SRT still pads a short final cue when the recording end is unknown", () => {
+  const cues = parseSrt(buildSubtitleExportContent("srt", endOfRecordingCues, []));
+  assert.equal(cues[1].end, 12.3);
+});
 
 console.log("srt-utils tests passed");

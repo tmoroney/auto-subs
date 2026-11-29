@@ -773,23 +773,6 @@ export async function saveSubtitleDocument(
   }
 }
 
-// Load transcript and return subtitles
-export async function loadSubtitleDocumentSubtitles(
-  filename: string,
-): Promise<Subtitle[]> {
-  const storageDir = await getSubtitleDocumentsDir();
-  const filePath = await join(storageDir, filename);
-
-  if (!(await exists(filePath))) {
-    console.log("Transcript file not found:", filename);
-    return [];
-  }
-
-  const contents = await readTextFile(filePath);
-  const transcript = JSON.parse(contents);
-  return transcript.segments || [];
-}
-
 // Update the transcript file for the specified timeline with new speakers or subtitles
 export async function updateSubtitleDocument(
   filename: string,
