@@ -538,17 +538,19 @@
     touch-action: none;
 }
 
+/* UI SDK sets the fill's top and bottom inline, so the 3px inset comes from
+   the track the fill is placed in. */
 .k-pill-slider [data-slot="slider-track"] {
     position: relative;
-    height: 100%;
+    top: 3px;
+    height: calc(100% - 6px);
 }
 
-/* The fill is inset 3px inside the bar, with corners 3px tighter so the gap
-   stays even. */
+/* Corners 3px tighter than the bar's, so the inset stays even round them.
+   The fill and handle glide to the pointer rather than snapping to it. */
 .k-pill-slider [data-slot="slider-indicator"] {
-    top: 3px;
-    bottom: 3px;
     box-sizing: content-box;
+    transition: width 220ms var(--draft-ease);
     margin-inline-start: -19px;
     /* 19px undoes the margin; the other 16px is the gap past the handle. */
     padding-inline-end: 35px;
@@ -585,8 +587,9 @@
     align-items: center;
     justify-content: center;
     width: 20px;
-    height: 44px;
+    height: 38px;
     cursor: grab;
+    transition: inset-inline 220ms var(--draft-ease);
 }
 
 .k-pill-slider [data-slot="slider-thumb"]::after {
@@ -954,7 +957,9 @@
     .k-backdrop,
     .k-tooltip,
     .k-switch [data-slot="switch-thumb"],
-    .k-seg [data-slot="segmented-control-indicator"] {
+    .k-seg [data-slot="segmented-control-indicator"],
+    .k-pill-slider [data-slot="slider-indicator"],
+    .k-pill-slider [data-slot="slider-thumb"] {
         transition: none;
     }
 }

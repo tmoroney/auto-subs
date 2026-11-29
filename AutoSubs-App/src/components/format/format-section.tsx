@@ -17,7 +17,7 @@ type TextCase = Settings["textCase"];
 
 // Latin-profile fallback shown until the backend resolves real values.
 const DEFAULT_LIMITS: DensityLimits = { less: 27, standard: 38, more: 49 };
-const LINE_COUNTS = [1, 2, 3];
+const LINE_COUNTS = [1, 2];
 const PRESETS = ["less", "standard", "more"] as const;
 /** Density slider range in characters per line; its lowest value means one word per line. */
 const SINGLE_WORD = 8;
