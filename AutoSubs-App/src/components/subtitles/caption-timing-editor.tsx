@@ -36,7 +36,9 @@ export function CaptionTimingEditor({ start, end, onSave, onOpenChange, classNam
     const save = () => {
         const nextStart = parseEditableTime(startText);
         const nextEnd = parseEditableTime(endText);
-        const result = nextStart === null || nextEnd === null ? "invalid" : onSave(nextStart, nextEnd);
+        const unchanged = nextStart !== null && nextEnd !== null &&
+            Math.abs(nextStart - Number(start)) < 0.0005 && Math.abs(nextEnd - Number(end)) < 0.0005;
+        const result = nextStart === null || nextEnd === null ? "invalid" : unchanged ? null : onSave(nextStart, nextEnd);
         if (result) {
             setError(result);
             return;
