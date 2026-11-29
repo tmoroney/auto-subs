@@ -51,6 +51,7 @@ export interface StoredSubtitleDocument {
   createdAt: string;
   processingTime?: number;
   language?: string;
+  mediaEnd?: number;
   /** Why translation was skipped; the segments are then in the source language. */
   translationError?: string;
   speakers: Speaker[];
@@ -746,6 +747,7 @@ export async function saveSubtitleDocument(
       createdAt: metadata.createdAt,
       processingTime: transcript.processing_time_sec,
       language: transcript.language,
+      mediaEnd: transcript.mediaEnd,
       ...(transcript.translationError ? { translationError: transcript.translationError } : {}),
       metadata,
       timelineId: metadata.timelineId,

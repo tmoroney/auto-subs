@@ -1,4 +1,4 @@
-use crate::formatting::{CensorStyle, PostProcessConfig, TextCase, TextDensity, process_segments};
+use crate::formatting::{CensorStyle, PostProcessConfig, TextCase, TextDensity, process_segments_until};
 use crate::post_process::vad_snap::{snap_timestamps_to_vad, extract_vad_intervals, VadSnapConfig};
 use crate::types::{Callbacks, DiarizeBackend, LabeledProgressFn, NewSegmentFn, Segment, SpeechSegment};
 use std::path::PathBuf;
@@ -391,6 +391,8 @@ pub struct TranscribeOutput {
     pub formatted_segments: Vec<Segment>,
     /// Language the segments are in.
     pub language: String,
+    /// End of the decoded media on the same timeline as the segments.
+    pub media_end: f64,
     /// Set when translation was requested but the service was unreachable.
     /// The segments are then in the source language rather than the target.
     pub translation_error: Option<String>,
@@ -823,7 +825,8 @@ impl Engine {
         if let Some(callback) = cb.progress.as_deref() {
             callback(0, crate::ProgressType::Finish, "progressSteps.finish");
         }
-        let formatted_segments = process_segments(&segments, &pp_cfg);
+        let media_end = user_offset + original_samples.len() as f64 / 16_000.0;
+        let formatted_segments = process_segments_until(&segments, &pp_cfg, media_end);
         if let Some(callback) = cb.progress.as_deref() {
             callback(100, crate::ProgressType::Finish, "progressSteps.finish");
         }
@@ -840,6 +843,7 @@ impl Engine {
             segments,
             formatted_segments,
             language: output_lang,
+            media_end,
             translation_error,
         })
     }

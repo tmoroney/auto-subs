@@ -17,6 +17,7 @@ export interface RawTranscriptExport {
   /** Why translation was skipped; the segments are then in the source language. */
   translationError?: string;
   processingTime?: number;
+  mediaEnd?: number;
   speakers: Speaker[];
   segments: Subtitle[];
   originalSegments?: Subtitle[];
@@ -40,6 +41,7 @@ export interface RawTranscriptSource {
   language?: string;
   translationError?: string;
   processingTime?: number;
+  mediaEnd?: number;
   createdAt?: string;
   speakers?: Speaker[];
   originalSegments?: Subtitle[];
@@ -234,6 +236,7 @@ export function buildRawTranscriptExport(input: {
   const language = cleanString(document?.language);
   const translationError = cleanString(document?.translationError);
   const processingTime = cleanNumber(document?.processingTime);
+  const mediaEnd = cleanNumber(document?.mediaEnd);
   const originalSegments = segmentList(document?.originalSegments);
   const editedSegments = segmentList(document?.editedSegments);
   const metadata = pickMetadata(document);
@@ -242,6 +245,7 @@ export function buildRawTranscriptExport(input: {
     ...(language ? { language } : {}),
     ...(translationError ? { translationError } : {}),
     ...(processingTime !== undefined ? { processingTime } : {}),
+    ...(mediaEnd !== undefined ? { mediaEnd } : {}),
     speakers: input.speakers ?? [],
     segments: input.subtitles ?? [],
     ...(originalSegments ? { originalSegments } : {}),
