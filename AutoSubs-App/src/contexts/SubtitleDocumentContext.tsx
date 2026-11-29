@@ -388,11 +388,19 @@ export function SubtitleDocumentProvider({ children }: { children: React.ReactNo
         return;
       }
 
+      let mediaEnd: number | undefined;
+      if (startedFilename && format !== 'txt') {
+        try {
+          mediaEnd = (await readSubtitleDocument(startedFilename))?.mediaEnd;
+        } catch (error) {
+          console.warn('Failed to read the recording end for SRT export:', error);
+        }
+      }
       const sameDocument = documentFilenameRef.current === startedFilename;
       const exportSubtitles = sameDocument ? subtitlesRef.current : startedSubtitles;
       const exportSpeakers = sameDocument ? speakersRef.current : startedSpeakers;
 
-      const content = buildSubtitleExportContent(format, exportSubtitles, exportSpeakers);
+      const content = buildSubtitleExportContent(format, exportSubtitles, exportSpeakers, mediaEnd);
       if (!content || content.trim() === '') {
         console.error(`Generated ${format} data is empty`);
         throw new Error(`Generated ${format} data is empty`);
