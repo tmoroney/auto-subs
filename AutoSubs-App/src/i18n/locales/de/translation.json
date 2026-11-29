@@ -781,5 +781,18 @@
       "allFiles_other": "Bearbeitet alle {{count}} Dateien"
     },
     "reformattingFiles": "Formatiere {{done}} von {{total}}…"
+  },
+  "format": {
+    "sample": {
+      "label": "Untertitel-Vorschau",
+      "restore": "Beispieltext zurücksetzen",
+      "default": "Jedes Wort erscheint genau im richtigen Moment, ohne Verzögerung.",
+      "placeholder": "Tippe eine Zeile in deiner Sprache",
+      "edit": "Beispieltext bearbeiten",
+      "hint": "Klicke auf den Text und teste eigene Wörter",
+      "editingHint": "Zum Speichern daneben klicken",
+      "more_one": "+{{count}} weiterer Untertitel",
+      "more_other": "+{{count}} weitere Untertitel"
+    }
   }
 }

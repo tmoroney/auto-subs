@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { ChevronRight } from "lucide-react";
+import { AudioLines, BookText, ChevronRight, Globe, SlidersHorizontal, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { modelLabel } from "@/lib/models";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -41,20 +41,20 @@ export function TranscriptionSection() {
 
   return (
     <SettingsSection title={t("workspace.section.transcription")}>
-      <SettingRow label={t("actionBar.language.title", "Language")} fill>
-        <LanguageButton className="h-9 max-w-56 bg-muted/40 pl-3" />
+      <SettingRow label={t("actionBar.language.title", "Language")} icon={<Globe size={18} />} fill>
+        <LanguageButton className="h-9 max-w-56 justify-end rounded-full bg-transparent pl-3 pr-2 hover:bg-accent dark:bg-transparent" />
       </SettingRow>
 
-      <SettingRow label={t("actionBar.model", "Model")} fill>
+      <SettingRow label={t("actionBar.model", "Model")} icon={<AudioLines size={18} />} fill>
         {/* Opens the Models page in this pane: the list needs more room than
             a popover gives it, and it shouldn't cover the source picker. */}
         <Button
           type="button"
           variant="ghost"
-          className="h-9 w-full max-w-56 justify-start gap-2 rounded-lg bg-muted/40 pl-3 pr-2 text-sm font-normal"
+          className="h-9 w-full max-w-56 justify-end gap-2 rounded-full pl-3 pr-2 text-[15px] font-normal"
           onClick={() => setLeftSubpage("models")}
         >
-          <span className="min-w-0 flex-1 truncate text-left">
+          <span className="min-w-0 truncate text-right">
             {selectedModel ? modelLabel(selectedModel, t) : ""}
           </span>
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
@@ -64,6 +64,7 @@ export function TranscriptionSection() {
       <ExpandableRow
         id="speakers"
         label={t("actionBar.speakers.title")}
+        icon={<Users size={18} />}
         summary={speakerSummary}
         trailing={
           <Switch
@@ -79,6 +80,7 @@ export function TranscriptionSection() {
       <ExpandableRow
         id="vocabulary"
         label={t("actionBar.format.customPromptTitle")}
+        icon={<BookText size={18} />}
         summary={promptSummary || t("actionBar.common.off")}
       >
         <VocabularyEditor
@@ -90,6 +92,7 @@ export function TranscriptionSection() {
       <ExpandableRow
         id="advanced"
         label={t("actionBar.advanced.title")}
+        icon={<SlidersHorizontal size={18} />}
         // Speech detection is the one people turn off to fix missed words, so
         // say when it is off; the rest are fine left alone.
         summary={enableVad ? undefined : t("settings.speechDetection.title", "Speech Detection")}

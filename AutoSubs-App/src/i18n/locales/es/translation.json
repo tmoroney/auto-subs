@@ -781,5 +781,18 @@
       "allFiles_other": "Editando los {{count}} archivos"
     },
     "reformattingFiles": "Reformateando {{done}} de {{total}}…"
+  },
+  "format": {
+    "sample": {
+      "label": "Vista previa del subtítulo",
+      "restore": "Restaurar texto de ejemplo",
+      "default": "Cada palabra llega justo a tiempo, para que nadie se pierda nada.",
+      "placeholder": "Escribe una línea en tu idioma",
+      "edit": "Editar texto de ejemplo",
+      "hint": "Haz clic en el texto para probar tus palabras",
+      "editingHint": "Haz clic fuera para guardar",
+      "more_one": "+{{count}} subtítulo más",
+      "more_other": "+{{count}} subtítulos más"
+    }
   }
 }

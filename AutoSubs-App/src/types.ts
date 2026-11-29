@@ -195,6 +195,8 @@ export interface Settings {
     customMaxCharsPerLine: number,
     customMaxWordsPerLine: number,
     customDensityUnit: "chars" | "words",
+    // Caption preview text the user typed, per transcription language.
+    sampleTexts: Record<string, string>,
 
     // Adobe integrations
     selectedInputTracksByApp: Record<Integration, string[]>;

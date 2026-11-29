@@ -1,11 +1,11 @@
 import * as React from "react";
 import { Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import { IconButton, Label, PillButton, Slab } from "@/components/kit";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
-/** A titled group of rows in the left pane. */
+/** A group of rows in the left pane, on one slab, with an optional mono heading. */
 export function SettingsSection({
   id,
   title,
@@ -13,49 +13,48 @@ export function SettingsSection({
   className,
 }: {
   id?: string;
-  title: string;
+  title?: string;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <section id={id} className={cn("flex scroll-mt-3 flex-col gap-1.5", className)}>
-      <h3 className="px-1 text-xs font-medium text-muted-foreground">{title}</h3>
-      <div className="divide-y overflow-hidden rounded-2xl border bg-card">{children}</div>
+    <section id={id} className={cn("flex scroll-mt-3 flex-col gap-2", className)}>
+      {title && <Label className="px-1">{title}</Label>}
+      <Slab className="k-rows rounded-[24px]">{children}</Slab>
     </section>
   );
 }
 
 /**
- * One setting: its name on the left, its control on the right. `fill` gives
- * the control the rest of the row, for pickers whose value is a long name.
+ * One setting: an icon and mono label on the left, its control on the right.
+ * `fill` gives the control the rest of the row, for pickers with long values.
  */
 export function SettingRow({
   label,
+  icon,
   htmlFor,
   fill = false,
   children,
   className,
 }: {
   label: string;
+  icon?: React.ReactNode;
   htmlFor?: string;
   fill?: boolean;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-h-11 items-center gap-3 px-3 py-1.5", className)}>
-      <label
-        htmlFor={htmlFor}
-        className={cn("min-w-0 truncate text-sm", fill ? "w-24 shrink-0" : "flex-1")}
-      >
-        {label}
+    <div className={cn("k-row", className)}>
+      {icon && (
+        <span className="k-row-icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <label htmlFor={htmlFor} className={cn("k-row-text", fill && "flex-none")}>
+        <span className="k-label">{label}</span>
       </label>
-      <div
-        className={cn(
-          "flex items-center gap-2",
-          fill ? "min-w-0 flex-1 justify-end" : "shrink-0",
-        )}
-      >
+      <div className={cn("flex items-center gap-2", fill ? "min-w-0 flex-1 justify-end" : "shrink-0")}>
         {children}
       </div>
     </div>
@@ -70,6 +69,7 @@ export function SettingRow({
 export function ExpandableRow({
   id,
   label,
+  icon,
   summary,
   trailing,
   leading,
@@ -78,6 +78,7 @@ export function ExpandableRow({
   /** Stable key for the pane's single open row. */
   id: string;
   label: string;
+  icon?: React.ReactNode;
   /** What the row is set to, shown while it is closed. */
   summary?: React.ReactNode;
   /** A control that stays usable while closed, e.g. an on/off switch. */
@@ -100,42 +101,47 @@ export function ExpandableRow({
 
   return (
     <div ref={rowRef} className="scroll-my-3">
-      <div className="flex min-h-11 items-center gap-3 px-3 py-1.5">
+      <div className="k-row">
+        {icon && (
+          <span className="k-row-icon" aria-hidden="true">
+            {icon}
+          </span>
+        )}
         {leading}
-        <span className={cn("min-w-0 text-sm", leading ? "truncate" : "shrink-0")}>{label}</span>
-        <span className="min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">
-          {!expanded && summary}
+        <span className="k-row-text">
+          <span className="k-label truncate">{label}</span>
         </span>
+        {!expanded && summary && (
+          <span className="k-row-value min-w-0 truncate" data-muted="">
+            {summary}
+          </span>
+        )}
         {trailing}
         {expanded ? (
-          <Button
-            type="button"
-            variant="ghost"
+          <PillButton
+            variant="link"
             size="sm"
-            className="h-7 shrink-0 px-2 text-xs text-primary"
             aria-expanded
             aria-controls={panelId}
             onClick={() => toggleRow(id)}
           >
             {t("common.done")}
-          </Button>
+          </PillButton>
         ) : (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-7 shrink-0 text-muted-foreground"
+          <IconButton
+            label={`${t("common.edit")}: ${label}`}
+            variant="bare"
+            size="sm"
             aria-expanded={false}
             aria-controls={panelId}
-            aria-label={`${t("common.edit")}: ${label}`}
             onClick={() => toggleRow(id)}
           >
-            <Pencil className="size-3.5" />
-          </Button>
+            <Pencil size={13} aria-hidden="true" />
+          </IconButton>
         )}
       </div>
       {expanded && (
-        <div id={panelId} className="mx-2 mb-2 rounded-xl bg-muted/40 p-3">
+        <div id={panelId} className="mx-2 mb-2 rounded-[18px] bg-muted p-4">
           {children}
         </div>
       )}

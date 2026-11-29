@@ -30,6 +30,10 @@ import {
   TickMeter,
   TickSlider,
 } from "@/components/kit"
+import { FormatSection } from "@/components/format/format-section"
+import { initI18n } from "@/i18n"
+
+initI18n(new URLSearchParams(window.location.search).get("lang") ?? "en")
 
 const DENSITY_MARKS = [4, 12, 20]
 const DENSITY_NAMES: Record<number, string> = { 4: "Compact", 12: "Standard", 20: "Relaxed" }
@@ -172,6 +176,11 @@ function KitPreview() {
               </div>
             </Slab>
           </div>
+        </div>
+
+        {/* The real caption card, outside Tauri: the formatter falls back to raw text. */}
+        <div className="max-w-[440px]">
+          <FormatSection />
         </div>
 
         {/* Buttons and popups */}

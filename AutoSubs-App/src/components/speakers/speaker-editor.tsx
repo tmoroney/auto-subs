@@ -1,8 +1,7 @@
 import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label, Segmented, Select } from "@/components/kit";
 import { cn } from "@/lib/utils";
 import type { Speaker, Track } from "@/types";
 
@@ -33,45 +32,35 @@ export function SpeakerEditor({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1.5">
-        <Label className="text-xs text-muted-foreground">{t("speakerEditor.name")}</Label>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <Label>{t("speakerEditor.name")}</Label>
         <Input
           value={speaker.name}
           onChange={(e) => onChange({ ...speaker, name: e.target.value })}
           placeholder={t("speakerEditor.namePlaceholder")}
-          className="h-8 bg-background text-sm"
+          aria-label={t("speakerEditor.name")}
+          className="h-10 rounded-full bg-background px-4 text-sm"
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label className="text-xs text-muted-foreground">{t("speakerEditor.style")}</Label>
-        <div role="radiogroup" className="flex rounded-lg bg-background p-0.5">
-          {STYLES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={style === value}
-              onClick={() => onChange({ ...speaker, style: value })}
-              className={cn(
-                "h-7 flex-1 rounded-md text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                style === value ? "bg-muted font-medium" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {styleLabel[value]}
-            </button>
-          ))}
-        </div>
+      <div className="flex flex-col gap-2">
+        <Label>{t("speakerEditor.style")}</Label>
+        <Segmented<Speaker["style"]>
+          aria-label={t("speakerEditor.style")}
+          value={style}
+          onValueChange={(value) => onChange({ ...speaker, style: value })}
+          options={STYLES.map((value) => ({ value, label: styleLabel[value] }))}
+        />
         {style !== "None" && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             {SPEAKER_COLORS.map((preset) => (
               <button
                 key={preset}
                 type="button"
                 aria-label={preset}
                 aria-pressed={color === preset}
-                className="flex size-6 items-center justify-center rounded-full ring-offset-2 ring-offset-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-foreground"
+                className="flex size-7 items-center justify-center rounded-full ring-offset-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--signal))] aria-pressed:ring-2 aria-pressed:ring-foreground/70"
                 style={{ backgroundColor: preset }}
                 onClick={() => onChange({ ...speaker, color: preset })}
               >
@@ -80,7 +69,7 @@ export function SpeakerEditor({
             ))}
             {/* Any other colour, e.g. a brand colour. */}
             <label
-              className="relative flex size-6 cursor-pointer items-center justify-center overflow-hidden rounded-full border bg-background text-[10px] text-muted-foreground"
+              className="relative flex size-7 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-muted-foreground/50 text-xs text-muted-foreground"
               title={color}
             >
               <span aria-hidden>+</span>
@@ -98,22 +87,13 @@ export function SpeakerEditor({
 
       {tracks && tracks.length > 0 && (
         <div className="flex items-center justify-between gap-3">
-          <Label className="text-xs text-muted-foreground">{t("speakerEditor.outputTrack")}</Label>
+          <Label>{t("speakerEditor.outputTrack")}</Label>
           <Select
-            value={speaker.track || ""}
-            onValueChange={(value) => onChange({ ...speaker, track: value })}
-          >
-            <SelectTrigger className="h-8 w-auto min-w-[7.5rem] bg-background text-sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="end">
-              {tracks.map((track) => (
-                <SelectItem key={track.value} value={track.value}>
-                  {track.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            aria-label={t("speakerEditor.outputTrack")}
+            value={speaker.track || null}
+            onValueChange={(value) => value && onChange({ ...speaker, track: value })}
+            options={tracks.map((track) => ({ value: track.value, label: track.label }))}
+          />
         </div>
       )}
     </div>

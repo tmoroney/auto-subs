@@ -75,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   customMaxCharsPerLine: 38,
   customMaxWordsPerLine: 3,
   customDensityUnit: "words",
+  sampleTexts: {},
 
   // Resolve settings
   selectedInputTracksByApp: {

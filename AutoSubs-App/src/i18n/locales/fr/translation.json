@@ -781,5 +781,18 @@
       "allFiles_other": "Modifie les {{count}} fichiers"
     },
     "reformattingFiles": "Mise en forme {{done}} sur {{total}}…"
+  },
+  "format": {
+    "sample": {
+      "label": "Aperçu du sous-titre",
+      "restore": "Rétablir le texte d'exemple",
+      "default": "Chaque mot arrive pile au bon moment, sans rien manquer.",
+      "placeholder": "Écrivez une ligne dans votre langue",
+      "edit": "Modifier le texte d'exemple",
+      "hint": "Cliquez sur le texte pour tester vos mots",
+      "editingHint": "Cliquez ailleurs pour enregistrer",
+      "more_one": "+{{count}} sous-titre de plus",
+      "more_other": "+{{count}} sous-titres de plus"
+    }
   }
 }

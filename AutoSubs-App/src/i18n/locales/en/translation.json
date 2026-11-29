@@ -801,5 +801,18 @@
       "allFiles_other": "Editing all {{count}} files"
     },
     "reformattingFiles": "Reformatting {{done}} of {{total}}…"
+  },
+  "format": {
+    "sample": {
+      "label": "Caption preview",
+      "restore": "Restore sample text",
+      "default": "Every word lands right on time, so nobody misses a beat.",
+      "placeholder": "Type a line in your language",
+      "edit": "Edit sample text",
+      "hint": "Click the text to try your own words",
+      "editingHint": "Click outside to save",
+      "more_one": "+{{count}} more subtitle",
+      "more_other": "+{{count}} more subtitles"
+    }
   }
 }

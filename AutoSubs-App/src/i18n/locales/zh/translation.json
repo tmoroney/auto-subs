@@ -779,5 +779,17 @@
       "allFiles_other": "正在编辑全部 {{count}} 个文件"
     },
     "reformattingFiles": "正在重新格式化 {{done}}/{{total}}…"
+  },
+  "format": {
+    "sample": {
+      "label": "字幕预览",
+      "restore": "恢复示例文本",
+      "default": "每一个字都准时出现在画面上，观众不会错过任何内容。",
+      "placeholder": "用你的语言输入一句话",
+      "edit": "编辑示例文本",
+      "hint": "点击文字，试试你自己的内容",
+      "editingHint": "点击外部即可保存",
+      "more_other": "还有 {{count}} 条字幕"
+    }
   }
 }

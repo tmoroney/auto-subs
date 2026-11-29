@@ -779,5 +779,17 @@
       "allFiles_other": "全 {{count}} ファイルを編集中"
     },
     "reformattingFiles": "{{total}} 件中 {{done}} 件を再フォーマット中…"
+  },
+  "format": {
+    "sample": {
+      "label": "字幕プレビュー",
+      "restore": "サンプルテキストを元に戻す",
+      "default": "すべての言葉が、ぴったりのタイミングで画面に表示されます。",
+      "placeholder": "あなたの言語で一文を入力",
+      "edit": "サンプルテキストを編集",
+      "hint": "テキストをクリックして自分の言葉で試す",
+      "editingHint": "外側をクリックして保存",
+      "more_other": "ほか {{count}} 件の字幕"
+    }
   }
 }

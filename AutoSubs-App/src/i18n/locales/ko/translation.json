@@ -779,5 +779,17 @@
       "allFiles_other": "파일 {{count}}개 모두 편집 중"
     },
     "reformattingFiles": "{{total}}개 중 {{done}}개 서식 적용 중…"
+  },
+  "format": {
+    "sample": {
+      "label": "자막 미리보기",
+      "restore": "샘플 텍스트 복원",
+      "default": "모든 단어가 정확한 타이밍에 화면에 나타납니다.",
+      "placeholder": "사용하는 언어로 한 줄을 입력하세요",
+      "edit": "샘플 텍스트 편집",
+      "hint": "텍스트를 클릭해 직접 입력해 보세요",
+      "editingHint": "바깥을 클릭하면 저장됩니다",
+      "more_other": "자막 {{count}}개 더"
+    }
   }
 }

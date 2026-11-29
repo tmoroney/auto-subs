@@ -1,7 +1,6 @@
 import * as React from "react";
 import { FileAudio, Files, RotateCcw, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useLiveReformat } from "@/hooks/use-live-reformat";
 import { PaneHeader } from "@/components/layout/pane-header";
@@ -13,7 +12,7 @@ import { languages } from "@/lib/languages";
 import { modelLabel } from "@/lib/models";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore, type LeftTab } from "@/stores/workspace-store";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/animated-tabs";
+import { Label, PillButton, Segmented, Slab } from "@/components/kit";
 import { SpeakersSection } from "@/components/speakers/speakers-section";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { ModelsPage } from "@/components/models/models-page";
@@ -138,7 +137,7 @@ export function TranscriptionPanel() {
         actions={<SettingsDropdown />}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3.5">
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 pb-5 pt-3">
         {isProcessing ? (
           <>
             <ProcessingStepsList
@@ -214,8 +213,8 @@ export function TranscriptionPanel() {
 /** Says what the left pane's edits apply to: one file, or a whole batch. */
 function ScopeLine({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-8 items-center gap-2 rounded-lg bg-primary/10 px-3 text-xs text-primary">
-      <span className="shrink-0">{icon}</span>
+    <div className="flex min-h-9 shrink-0 items-center gap-2 rounded-full bg-muted px-4 text-xs">
+      <span className="shrink-0 text-muted-foreground">{icon}</span>
       <span className="min-w-0 truncate">{children}</span>
     </div>
   );
@@ -230,20 +229,16 @@ function FormatSpeakersTabs({
 }) {
   const { t } = useTranslation();
   return (
-    <Tabs
-      value={showSpeakers ? "speakers" : "format"}
-      onValueChange={(value) => onChange(value as LeftTab)}
+    <Segmented<LeftTab>
+      aria-label={t("actionBar.rows.format", "Format")}
       className="shrink-0"
-    >
-      <TabsList className="h-9 w-full p-1">
-        <TabsTrigger value="format" className="h-7 flex-1 text-sm">
-          {t("actionBar.rows.format", "Format")}
-        </TabsTrigger>
-        <TabsTrigger value="speakers" className="h-7 flex-1 text-sm">
-          {t("subtitles.speakers")}
-        </TabsTrigger>
-      </TabsList>
-    </Tabs>
+      value={showSpeakers ? "speakers" : "format"}
+      onValueChange={onChange}
+      options={[
+        { value: "format", label: t("actionBar.rows.format", "Format") },
+        { value: "speakers", label: t("subtitles.speakers") },
+      ]}
+    />
   );
 }
 
@@ -262,23 +257,17 @@ function ReformatStatus({
   return (
     <div
       role="status"
-      className="-mt-2 flex min-h-9 items-center gap-2 rounded-xl bg-muted/60 px-3 text-xs"
+      className="-mt-1 flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-muted pl-4 pr-2 text-xs"
     >
       {busyLabel && <Spinner className="size-3.5" />}
       <span className="min-w-0 flex-1 text-muted-foreground">
         {busyLabel ?? t("workspace.reformatted")}
       </span>
       {canUndo && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-7 shrink-0 gap-1.5 px-2 text-xs text-primary"
-          onClick={onUndo}
-        >
-          <Undo2 className="size-3.5" />
+        <PillButton variant="link" size="sm" className="px-2" onClick={onUndo}>
+          <Undo2 size={14} aria-hidden="true" />
           {t("workspace.undo")}
-        </Button>
+        </PillButton>
       )}
     </div>
   );
@@ -303,28 +292,20 @@ function TranscriptionSummary() {
   const parts = [languageLabel, selectedModel ? modelLabel(selectedModel, t) : null].filter(Boolean);
 
   return (
-    <section className="flex flex-col gap-1.5">
-      <h3 className="px-1 text-xs font-medium text-muted-foreground">
-        {t("workspace.section.transcription")}
-      </h3>
-      <div className="flex min-h-11 items-center gap-3 rounded-2xl border bg-card px-3 py-1.5">
+    <section className="flex shrink-0 flex-col gap-2">
+      <Label className="px-1">{t("workspace.section.transcription")}</Label>
+      <Slab className="flex min-h-14 items-center gap-3 rounded-[24px] py-2 pl-5 pr-3">
         <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
           {parts.join(" · ")}
         </span>
         {/* Back to the source picker, which keeps the file or tracks chosen
             for this transcript, so changing a setting and running again is
             two clicks. */}
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-7 shrink-0 gap-1.5 px-2 text-xs text-primary"
-          onClick={showSource}
-        >
-          <RotateCcw className="size-3.5" />
+        <PillButton variant="link" size="sm" className="px-2" onClick={showSource}>
+          <RotateCcw size={14} aria-hidden="true" />
           {t("workspace.rerun")}
-        </Button>
-      </div>
+        </PillButton>
+      </Slab>
     </section>
   );
 }
