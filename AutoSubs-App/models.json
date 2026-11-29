@@ -427,6 +427,24 @@
         "image": "arctic-wolf.png",
         "languageSupport": { "kind": "restricted", "languages": ["ru", "en"] }
       }
+    },
+    {
+      "id": "gigaam-multilingual-v2",
+      "engine": "gigaam_multilingual_v2",
+      "quantization": "int8",
+      "source": {
+        "type": "hf",
+        "repo": "ai-babai/gigaam-multilingual-v2-onnx",
+        "files": [
+          { "path": "multilingual_v2_rnnt_encoder.int8.onnx", "revision": "2ba2f3882940b11703320abcbf3163b0247a57ef" },
+          { "path": "multilingual_v2_rnnt_advance.onnx", "revision": "2ba2f3882940b11703320abcbf3163b0247a57ef" },
+          { "path": "multilingual_v2_rnnt_e2e_tokenizer.model", "revision": "2ba2f3882940b11703320abcbf3163b0247a57ef" },
+          { "path": "LICENSE", "dest": "LICENSE-WEIGHTS.txt", "revision": "2ba2f3882940b11703320abcbf3163b0247a57ef" },
+          { "path": "LICENSE-APACHE-2.0", "dest": "LICENSE-APACHE-2.0.txt", "revision": "2ba2f3882940b11703320abcbf3163b0247a57ef" },
+          { "path": "NOTICE", "dest": "NOTICE.txt", "revision": "2ba2f3882940b11703320abcbf3163b0247a57ef" }
+        ]
+      },
+      "ui": {"size": "811MB", "ramMb": 3072, "accuracy": null, "speed": null, "bestFor": [], "image": "snow-leopard.png", "languageSupport": {"kind": "restricted", "languages": ["ru", "en", "kk", "ky", "uz", "be", "fr", "es", "ba", "ka", "hy", "ro", "tk", "az", "tg", "de", "it", "nl", "pl", "pt", "tt"]}}
     }
   ],
   "_vad_comment": "Voice-activity detection model, auto-downloaded during transcription (not user-selectable).",

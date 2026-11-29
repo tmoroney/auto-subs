@@ -282,6 +282,7 @@ impl ModelManager {
             }
             MEngine::Canary => ("canary", entry.id.clone()),
             MEngine::Gigaam => ("gigaam", entry.id.clone()),
+            MEngine::GigaamMultilingualV2 => ("gigaam_multilingual_v2", entry.id.clone()),
             MEngine::Cohere => ("cohere", entry.id.clone()),
             MEngine::SenseVoice => ("sense_voice", entry.id.clone()),
             MEngine::Parakeet => ("parakeet", entry.id.clone()),
@@ -1373,6 +1374,9 @@ fn validate_model_blob(blob_path: &Path, path: &Path) -> Result<()> {
         // Smallest Whisper model (tiny.en) is ~77 MB; 50 MB catches partial downloads that
         // would otherwise pass the old 100 KB floor and cause a native crash in whisper.cpp.
         50_000_000
+    } else if stem == "multilingual_v2_rnnt_e2e_tokenizer.model" {
+        // The published SentencePiece model is roughly 54 KB.
+        10_000
     } else {
         match ext {
             "json" | "txt" => 1,
@@ -1532,6 +1536,20 @@ mod tests {
             }
         });
         format!("http://{addr}/model.onnx")
+    }
+
+    #[test]
+    fn multilingual_v2_accepts_small_tokenizer_without_lowering_onnx_floor() {
+        let dir = tempfile::tempdir().unwrap();
+        let tokenizer = dir.path().join("multilingual_v2_rnnt_e2e_tokenizer.model");
+        fs::File::create(&tokenizer).unwrap().set_len(54_214).unwrap();
+        assert!(validate_model_file(&tokenizer).is_ok());
+        fs::write(&tokenizer, []).unwrap();
+        assert!(validate_model_file(&tokenizer).is_err());
+
+        let onnx_path = dir.path().join("model.onnx");
+        fs::File::create(&onnx_path).unwrap().set_len(54_214).unwrap();
+        assert!(validate_model_file(&onnx_path).is_err());
     }
 
     #[tokio::test]
