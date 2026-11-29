@@ -257,7 +257,7 @@ function AppContentBody() {
             <div className="flex h-full min-w-0">
               <div
                 className={cn(
-                  "min-h-0 flex-1 overflow-hidden bg-card",
+                  "min-h-0 flex-1 overflow-hidden bg-background",
                   !isNarrow && "min-w-[400px]",
                   hideLeft && "hidden",
                 )}
@@ -267,7 +267,7 @@ function AppContentBody() {
               <div
                 ref={rightPaneRef}
                 className={cn(
-                  "relative min-h-0 overflow-hidden bg-background [contain:layout_style]",
+                  "relative min-h-0 overflow-hidden bg-pane [contain:layout_style]",
                   isNarrow ? "flex-1" : "shrink-0 border-l transition-colors",
                   !isNarrow &&
                     (isResizing || isResizeHovered

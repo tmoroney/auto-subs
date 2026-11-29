@@ -47,13 +47,13 @@ export function LanguageButton({ className }: { className?: string } = {}) {
           onMouseLeave={() => chevronsRef.current?.stopAnimation()}
         >
           <span className="flex min-w-0 items-center gap-2 overflow-hidden">
-            <span className="min-w-0 truncate text-sm leading-5 group-hover:text-primary transition-colors">
+            <span className="min-w-0 truncate text-[13px] leading-5">
               {sourceLanguageLabel}
             </span>
             {translate ? (
               <>
                 <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 truncate text-sm leading-5 group-hover:text-primary transition-colors">
+                <span className="min-w-0 truncate text-[13px] leading-5">
                   {targetLanguageLabel}
                 </span>
               </>

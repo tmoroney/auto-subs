@@ -10,6 +10,7 @@
         --signal: 217.2 91.2% 59.8%;   /* AutoSubs blue: dots, ticks, focus */
         --action: 221.2 83.2% 53.3%;   /* blue under white text (5.2:1) */
         --slab: 60 9.1% 97.8%;
+        --pane: 60 4.8% 95.5%;           /* right pane, a step lighter than the ground */
         --slab-raised: 0 0% 100%;
         --ink: 0 0% 8.6%;
         --tick-off: 60 2.6% 79.2%;
@@ -93,6 +94,7 @@
         --signal: 217.2 91.2% 59.8%;
         --action: 221.2 83.2% 53.3%;
         --slab: 240 3.7% 10.6%;
+        --pane: 240 3.4% 5.7%;
         --slab-raised: 240 4.1% 14.3%;
         --ink: 0 0% 94.9%;
         --tick-off: 240 3.3% 23.5%;

@@ -66,6 +66,7 @@ export default {
   				raised: 'hsl(var(--slab-raised))'
   			},
   			ink: 'hsl(var(--ink))',
+  			pane: 'hsl(var(--pane))',
   			'tick-off': 'hsl(var(--tick-off))',
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',

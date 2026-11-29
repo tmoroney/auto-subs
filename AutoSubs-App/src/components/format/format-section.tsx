@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Pencil, RotateCcw } from "lucide-react";
+import { Pencil, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { Input } from "@/components/ui/input";
@@ -203,9 +203,9 @@ export function FormatSection() {
 
       <Divider />
 
-      <div className="flex flex-col gap-4 p-4">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
-          <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-6 px-5 pb-5 pt-5">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-4">
+          <div className="flex flex-col gap-2.5">
             <Label>{t("actionBar.format.lineCountTitle")}</Label>
             <Segmented
               aria-label={t("actionBar.format.lineCountTitle")}
@@ -218,7 +218,7 @@ export function FormatSection() {
               }))}
             />
           </div>
-          <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2.5">
             <Label>{t("actionBar.format.textCaseTitle")}</Label>
             <Segmented<TextCase>
               aria-label={t("actionBar.format.textCaseTitle")}
@@ -234,54 +234,66 @@ export function FormatSection() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-3">
             <Label>{t("actionBar.format.textDensityTitle")}</Label>
             <Label strong className="truncate">
               {densityValue(textDensity)}
             </Label>
           </div>
-          {isCustomDensity ? (
-            <div className="flex items-center gap-2">
-              <Input
-                type="number"
-                min="1"
-                max={customDensityUnit === "words" ? "20" : "100"}
-                step="1"
+          <div className="flex items-center gap-3">
+            {isCustomDensity ? (
+              <div className="flex min-h-7 flex-1 items-center gap-2">
+                <Input
+                  type="number"
+                  min="1"
+                  max={customDensityUnit === "words" ? "20" : "100"}
+                  step="1"
+                  aria-label={t("actionBar.format.textDensityTitle")}
+                  value={customDensityUnit === "words" ? customMaxWordsPerLine : customMaxCharsPerLine}
+                  onChange={(e) => {
+                    const n = Math.max(1, Math.floor(Number(e.target.value) || 0));
+                    updateSetting(
+                      customDensityUnit === "words" ? "customMaxWordsPerLine" : "customMaxCharsPerLine",
+                      n,
+                    );
+                  }}
+                  className="h-8 w-16 rounded-full bg-background px-3 text-[13px]"
+                />
+                <Segmented<"chars" | "words">
+                  size="sm"
+                  aria-label={t("actionBar.format.textDensityTitle")}
+                  value={customDensityUnit}
+                  onValueChange={(value) => updateSetting("customDensityUnit", value)}
+                  options={[
+                    { value: "chars", label: t("actionBar.density.characters") },
+                    { value: "words", label: t("actionBar.density.words") },
+                  ]}
+                />
+              </div>
+            ) : (
+              <TickSlider
                 aria-label={t("actionBar.format.textDensityTitle")}
-                value={customDensityUnit === "words" ? customMaxWordsPerLine : customMaxCharsPerLine}
-                onChange={(e) => {
-                  const n = Math.max(1, Math.floor(Number(e.target.value) || 0));
-                  updateSetting(
-                    customDensityUnit === "words" ? "customMaxWordsPerLine" : "customMaxCharsPerLine",
-                    n,
-                  );
-                }}
-                className="h-8 w-16 rounded-full bg-background px-3 text-[13px]"
+                value={densityIndex}
+                onValueChange={(index) => updateSetting("textDensity", DENSITY_STOPS[index])}
+                min={0}
+                max={DENSITY_STOPS.length - 1}
+                ticks={DENSITY_TICKS}
+                marks={[0, 1, 2, 3]}
+                format={(index) => densityValue(DENSITY_STOPS[index])}
+                className="flex-1"
               />
-              <Segmented<"chars" | "words">
-                size="sm"
-                aria-label={t("actionBar.format.textDensityTitle")}
-                value={customDensityUnit}
-                onValueChange={(value) => updateSetting("customDensityUnit", value)}
-                options={[
-                  { value: "chars", label: t("actionBar.density.characters") },
-                  { value: "words", label: t("actionBar.density.words") },
-                ]}
-              />
-            </div>
-          ) : (
-            <TickSlider
-              aria-label={t("actionBar.format.textDensityTitle")}
-              value={densityIndex}
-              onValueChange={(index) => updateSetting("textDensity", DENSITY_STOPS[index])}
-              min={0}
-              max={DENSITY_STOPS.length - 1}
-              ticks={DENSITY_TICKS}
-              marks={[0, 1, 2, 3]}
-              format={(index) => densityValue(DENSITY_STOPS[index])}
-            />
-          )}
+            )}
+            <IconButton
+              label={t("actionBar.format.textDensity.custom")}
+              size="sm"
+              variant={isCustomDensity ? "ink" : "default"}
+              aria-pressed={isCustomDensity}
+              onClick={() => updateSetting("textDensity", isCustomDensity ? "standard" : "custom")}
+            >
+              <SlidersHorizontal size={13} aria-hidden="true" />
+            </IconButton>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -290,12 +302,6 @@ export function FormatSection() {
             onPressedChange={(pressed) => updateSetting("removePunctuation", pressed)}
           >
             {t("actionBar.format.removePunctuationTitle")}
-          </Chip>
-          <Chip
-            pressed={isCustomDensity}
-            onPressedChange={(pressed) => updateSetting("textDensity", pressed ? "custom" : "standard")}
-          >
-            {t("actionBar.format.textDensity.custom")}
           </Chip>
           <span className="inline-flex items-center gap-1">
             <Chip pressed={enableCensor} onPressedChange={(pressed) => updateSetting("enableCensor", pressed)}>
