@@ -14,6 +14,8 @@ import type { Speaker, Subtitle } from "@/types";
  */
 export interface RawTranscriptExport {
   language?: string;
+  /** Why translation was skipped; the segments are then in the source language. */
+  translationError?: string;
   processingTime?: number;
   mediaEnd?: number;
   speakers: Speaker[];
@@ -37,6 +39,7 @@ export interface RawTranscriptExportMetadata {
 /** Fields read from a saved subtitle document. Storage-only keys are ignored. */
 export interface RawTranscriptSource {
   language?: string;
+  translationError?: string;
   processingTime?: number;
   mediaEnd?: number;
   createdAt?: string;
@@ -231,6 +234,7 @@ export function buildRawTranscriptExport(input: {
 }): RawTranscriptExport {
   const document = input.document ?? undefined;
   const language = cleanString(document?.language);
+  const translationError = cleanString(document?.translationError);
   const processingTime = cleanNumber(document?.processingTime);
   const mediaEnd = cleanNumber(document?.mediaEnd);
   const originalSegments = segmentList(document?.originalSegments);
@@ -239,6 +243,7 @@ export function buildRawTranscriptExport(input: {
 
   return {
     ...(language ? { language } : {}),
+    ...(translationError ? { translationError } : {}),
     ...(processingTime !== undefined ? { processingTime } : {}),
     ...(mediaEnd !== undefined ? { mediaEnd } : {}),
     speakers: input.speakers ?? [],

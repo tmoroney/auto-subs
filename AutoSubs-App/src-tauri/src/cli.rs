@@ -46,6 +46,7 @@ const MODELS: &[&str] = &[
     "parakeet",
     // GigaAM
     "gigaam-v3",
+    "gigaam-v4-ctc",
     "gigaam-multilingual",
     // Omni-ASR
     "omni-asr-1b-ctc",
@@ -206,11 +207,11 @@ async fn run_transcribe<R: Runtime>(app: AppHandle<R>, m: Matches) -> ! {
         lang: arg_str(&m, "lang"),
         translate: Some(translate),
         target_language: arg_str(&m, "target-language"),
-        enable_dtw: None,
+        enable_dtw: arg_flag(&m, "no-dtw").then_some(false),
         enable_gpu,
         enable_diarize: Some(arg_flag(&m, "diarize")),
         enable_forced_alignment: Some(forced_alignment),
-        enable_vad: None,
+        enable_vad: arg_flag(&m, "no-vad").then_some(false),
         max_speakers: arg_num(&m, "max-speakers"),
         diarize_backend,
         density,
@@ -282,6 +283,11 @@ async fn run_transcribe<R: Runtime>(app: AppHandle<R>, m: Matches) -> ! {
 
     match result {
         Ok(transcript) => {
+            if let Some(err) = &transcript.translation_error {
+                eprintln!(
+                    "autosubs: warning: translation service unreachable, output is in the source language ({err})"
+                );
+            }
             let mut rendered = match format {
                 OutputFormat::Json => serde_json::to_string_pretty(&transcript)
                     .unwrap_or_else(|e| fail(&format!("failed to serialize transcript: {e}"))),

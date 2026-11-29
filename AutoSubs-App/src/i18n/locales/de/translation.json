@@ -140,10 +140,10 @@
       "customCharsDescription": "Zeichen pro Zeile",
       "customPromptButton": "Prompt",
       "customPromptTitle": "Vokabular & Kontext",
-      "customPromptDescription": "Begriffe, Namen oder Kontext hinzufügen, um Whisper zu leiten.",
+      "customPromptDescription": "Begriffe oder Namen für bessere Erkennung hinzufügen.",
       "customPromptPlaceholder": "Z.B. OpenAI, DaVinci Resolve – Tutorial über Untertitelbearbeitung.",
       "customPromptLanguageWarning": "In der gleichen Sprache wie das Audio schreiben – ein Prompt in einer anderen Sprache kann zu falschen Transkriptionen führen.",
-      "customPromptWhisperOnly": "Nur von Whisper-Modellen unterstuetzt.",
+      "customPromptHint": "Namen oder Begriffe mit Kommas trennen.",
       "customWordsTitle": "Max. Wörter",
       "customWordsDescription": "Wörter pro Zeile"
     },
@@ -436,6 +436,12 @@
       "details": "Beste offene Qualität für Kasachisch, Kirgisisch und Usbekisch, stark auch bei Russisch. Gibt Kleinbuchstaben ohne Zeichensetzung aus.",
       "badge": "Mehrsprachig"
     },
+    "gigaam_v4_ctc": {
+      "label": "GigaAM v4",
+      "description": "Russisch und Englisch",
+      "details": "Setzt Satzzeichen, Großbuchstaben und formatiert Zahlen.",
+      "badge": "Russisch und Englisch"
+    },
     "omni_asr_1b_ctc": {
       "label": "Omni-ASR",
       "description": "On-device Multilingual",
@@ -449,6 +455,32 @@
       "description": "Lokal, 25 europäische Sprachen",
       "details": "Schneller und genauer als Parakeet. CC BY-SA 4.0.",
       "badge": "CC BY-SA 4.0"
+    },
+    "imported": {
+      "importButton": "Modelldatei importieren…",
+      "groupTitle": "Importiert",
+      "builtInTitle": "Integriert",
+      "badge": "Importiert",
+      "englishBadge": "Englisch",
+      "details": "Importierte Whisper-Datei, genutzt an ihrem Speicherort.",
+      "fileFilter": "Whisper-Modell (GGML)",
+      "nameTitle": "Modell benennen",
+      "nameLabel": "Modellname",
+      "nameHint": "Leer lassen, um es {{name}} zu nennen.",
+      "noWordTiming": "{{feature}} ist hier aus.",
+      "confirm": "Importieren",
+      "rename": "Umbenennen",
+      "remove": "Entfernen",
+      "removeConfirmTitle": "Modell entfernen?",
+      "removeConfirmBody": "{{model}} wird aus AutoSubs entfernt. Die Datei bleibt auf deinem Computer:\n\n{{path}}",
+      "errors": {
+        "title": "Datei nicht nutzbar",
+        "missingTitle": "Modell nicht gefunden",
+        "notFound": "Die Modelldatei wurde verschoben oder gelöscht:\n\n{{path}}\n\nImportiere sie erneut von ihrem neuen Ort.",
+        "notGgml": "Das ist keine whisper.cpp-Modelldatei. Wähle die Datei mit einem Namen wie ggml-model.bin, nicht model.bin oder pytorch_model.bin.",
+        "unreadable": "AutoSubs konnte diese Datei nicht lesen:\n\n{{path}}\n\nPrüfe, ob du sie öffnen darfst.",
+        "incomplete": "Diese Modelldatei ist unvollständig oder beschädigt, oft weil ein Download abgebrochen ist:\n\n{{path}}\n\nLade sie erneut herunter und importiere sie dann."
+      }
     }
   },
   "completion": {
@@ -697,6 +729,16 @@
   "errorDialog": {
     "addToTimelineFailed": "Untertitel konnten nicht zur Timeline hinzugefügt werden",
     "clipsBlocked": "Untertitel konnten nicht auf der Ausgabespur platziert werden. 'Add to New Track' wählen.",
-    "reformatFailed": "Formatfehler"
+    "reformatFailed": "Formatfehler",
+    "translationUnavailable": {
+      "title": "Übersetzung nicht möglich",
+      "message": "Der Übersetzungsdienst war nicht erreichbar. Die Untertitel bleiben in der Originalsprache."
+    },
+    "copyLogsAndReport": "Logs kopieren & melden",
+    "copied": "Logs kopiert!",
+    "sameLanguageSourceAndTarget": {
+      "title": "Quell- und Zielsprache sind gleich",
+      "message": "Bitte wähle vor dem Übersetzen eine andere Quell- oder Zielsprache."
+    }
   }
 }
