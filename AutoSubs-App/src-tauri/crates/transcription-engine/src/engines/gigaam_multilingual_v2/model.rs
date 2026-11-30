@@ -18,6 +18,7 @@ const HOP_LENGTH: usize = 160;
 const MEL_BINS: usize = 64;
 const LANGUAGE_SLOTS: usize = 32;
 const MAX_SAMPLES: usize = 30 * SAMPLE_RATE;
+const CPU_INTRA_OP_THREADS: usize = 3;
 
 /// The reference front end's exact window and filterbank as little-endian f32:
 /// the window (320 values), then the filterbank as [64 mels][161 bins].
@@ -84,8 +85,8 @@ impl GigaamMultilingualV2Model {
         let (window, filterbank) = mel_frontend();
         Ok(Self {
             // Core ML can claim operators in this INT8 graph but fail at execution.
-            encoder: create_cpu_session(&encoder)?,
-            advance: create_cpu_session(&advance)?,
+            encoder: create_cpu_session(&encoder, CPU_INTRA_OP_THREADS)?,
+            advance: create_cpu_session(&advance, CPU_INTRA_OP_THREADS)?,
             tokenizer,
             window,
             filterbank,

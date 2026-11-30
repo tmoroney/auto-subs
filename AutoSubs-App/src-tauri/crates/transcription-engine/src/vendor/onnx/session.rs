@@ -204,8 +204,8 @@ pub fn create_session_with_threads(path: &Path, num_threads: usize) -> Result<Se
     build_session(path, Some(num_threads), true, get_ort_accelerator())
 }
 
-pub(crate) fn create_cpu_session(path: &Path) -> Result<Session, ort::Error> {
-    build_session(path, None, true, OrtAccelerator::CpuOnly)
+pub(crate) fn create_cpu_session(path: &Path, num_threads: usize) -> Result<Session, ort::Error> {
+    build_session(path, Some(num_threads), true, OrtAccelerator::CpuOnly)
 }
 
 /// Resolve a model file path for the requested quantization level.
