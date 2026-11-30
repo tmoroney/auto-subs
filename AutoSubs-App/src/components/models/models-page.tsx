@@ -5,22 +5,19 @@ import { ModelList } from "@/components/settings/model-list";
 import { useModels } from "@/contexts/ModelsContext";
 import { modelLabel } from "@/lib/models";
 import { useSettingsStore } from "@/stores/settings-store";
-import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { Model } from "@/types";
 
 /**
  * Choosing, importing and removing models, as a page of the left pane rather
- * than a popover, so the list has room. Choosing a model is the end of the
- * errand and goes back to Setup; removing one stays here.
+ * than a popover, so the list has room.
  */
 export function ModelsPage() {
   const { t } = useTranslation();
-  const { modelsState, checkDownloadedModels, handleDeleteModel } = useModels();
+  const { modelsState, checkDownloadedModels, handleDeleteModel, handleDownloadModel, downloadingModel, downloadProgress } = useModels();
   const model = useSettingsStore((s) => s.model);
   const language = useSettingsStore((s) => s.language);
   const updateSetting = useSettingsStore((s) => s.updateSetting);
   const removeImportedModel = useSettingsStore((s) => s.removeImportedModel);
-  const setLeftSubpage = useWorkspaceStore((s) => s.setLeftSubpage);
 
   // What is downloaded can change outside the app; check on the way in.
   React.useEffect(() => {
@@ -56,14 +53,12 @@ export function ModelsPage() {
       modelsState={modelsState}
       selectedModelIndex={model}
       selectedLanguage={language}
-      onSelectModel={(index) => {
-        updateSetting("model", index);
-        setLeftSubpage(null);
-      }}
+      onSelectModel={(index) => updateSetting("model", index)}
       onDeleteModel={(target) => void handleDelete(target)}
       onRemoveImported={(target) => void handleRemoveImported(target)}
-      downloadingModel={null}
-      downloadProgress={0}
+      onDownloadModel={(target) => void handleDownloadModel(target.value)}
+      downloadingModel={downloadingModel}
+      downloadProgress={downloadProgress}
     />
   );
 }

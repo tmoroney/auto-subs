@@ -235,7 +235,13 @@
       "accuracy": "Genauigkeit",
       "recommended": "Empfohlen",
       "search": "Suche",
-      "speed": "Tempo"
+      "speed": "Tempo",
+      "filter": "Filter",
+      "onDevice": "Auf diesem Gerät",
+      "allModels": "Alle Modelle",
+      "incompatible": "Sprache in Einrichtung ändern",
+      "currentLanguage": "Aktuelle Sprache",
+      "orderLabel": "Sortierung: {{order}}"
     },
     "englishOnly": {
       "title": "Nur-Englisch-Modelle",
@@ -248,7 +254,9 @@
       "deleteModel": "Modell löschen",
       "confirmTitle": "Bist du sicher?",
       "confirmBody": "Dadurch wird das Modell {{model}} von deinem Gerät gelöscht. Wenn du es später verwendest, muss es erneut heruntergeladen werden.",
-      "unused": "Ungenutzt"
+      "unused": "Ungenutzt",
+      "downloadModel": "{{model}} herunterladen",
+      "downloadFailed": "Modelldownload fehlgeschlagen"
     },
     "diarize": {
       "label": "Leichteres Sprechermodell",
@@ -438,7 +446,6 @@
       "badge": "Multilingual"
     },
     "bestPick": "Beste Wahl",
-    "availableCount": "{{count}} Modelle verfügbar",
     "orukeet": {
       "label": "Orukeet",
       "description": "Lokal, 25 europäische Sprachen",

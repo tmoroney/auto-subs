@@ -235,7 +235,13 @@
       "accuracy": "Précision",
       "recommended": "Recommandé",
       "search": "Recherche",
-      "speed": "Vitesse"
+      "speed": "Vitesse",
+      "filter": "Filtrer",
+      "onDevice": "Sur cet appareil",
+      "allModels": "Tous les modèles",
+      "incompatible": "Changer la langue dans Réglages",
+      "currentLanguage": "Langue actuelle",
+      "orderLabel": "Tri : {{order}}"
     },
     "englishOnly": {
       "title": "Modèles uniquement anglais",
@@ -248,7 +254,9 @@
       "deleteModel": "Supprimer le modèle",
       "confirmTitle": "Êtes-vous sûr ?",
       "confirmBody": "Cela supprimera le modèle {{model}} de votre appareil. Si vous l’utilisez plus tard, il devra être retéléchargé.",
-      "unused": "Inutilisé"
+      "unused": "Inutilisé",
+      "downloadModel": "Télécharger {{model}}",
+      "downloadFailed": "Impossible de télécharger le modèle"
     },
     "diarize": {
       "label": "Modèle de voix léger",
@@ -438,7 +446,6 @@
       "badge": "Multilingual"
     },
     "bestPick": "Meilleur choix",
-    "availableCount": "{{count}} modèles disponibles",
     "orukeet": {
       "label": "Orukeet",
       "description": "Local, 25 langues européennes",

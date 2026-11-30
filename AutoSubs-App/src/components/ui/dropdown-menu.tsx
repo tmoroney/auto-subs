@@ -5,6 +5,8 @@ import {
   MenuGroup,
   MenuGroupLabel,
   MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
 } from "@ui-sdk/react/menu"
@@ -84,6 +86,10 @@ function DropdownMenuItem({ className, asChild, inset, children, ...props }: Ite
   )
 }
 
+function DropdownMenuRadioItem({ className, ...props }: React.ComponentProps<typeof MenuRadioItem>) {
+  return <MenuRadioItem className={cn(ITEM, className)} {...props} />
+}
+
 function DropdownMenuSeparator({ className }: { className?: string }) {
   return <MenuSeparator className={cn("-mx-1.5 my-1.5 h-px bg-border", className)} />
 }
@@ -109,4 +115,6 @@ export {
   DropdownMenuSeparator,
   DropdownMenuGroup,
   DropdownMenuLabel,
+  MenuRadioGroup as DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 }

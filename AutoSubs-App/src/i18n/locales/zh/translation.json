@@ -232,7 +232,13 @@
       "accuracy": "准确性",
       "recommended": "推荐",
       "search": "搜索",
-      "speed": "速度"
+      "speed": "速度",
+      "filter": "筛选",
+      "onDevice": "此设备上",
+      "allModels": "全部模型",
+      "incompatible": "请在设置中更改语言",
+      "currentLanguage": "当前语言",
+      "orderLabel": "排序：{{order}}"
     },
     "englishOnly": {
       "title": "英语专用模型",
@@ -245,7 +251,9 @@
       "deleteModel": "删除模型",
       "confirmTitle": "您确定吗？",
       "confirmBody": "这将从您的设备中删除 {{model}} 模型。如果您将来使用此模型，需要重新下载。",
-      "unused": "未使用"
+      "unused": "未使用",
+      "downloadModel": "下载 {{model}}",
+      "downloadFailed": "无法下载模型"
     },
     "diarize": {
       "label": "轻量说话人模型",
@@ -435,7 +443,6 @@
       "badge": "Multilingual"
     },
     "bestPick": "最佳选择",
-    "availableCount": "{{count}} 个可用模型",
     "orukeet": {
       "label": "Orukeet",
       "description": "本地处理，支持25种欧洲语言",

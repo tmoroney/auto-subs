@@ -125,7 +125,7 @@ export function TranscriptionPanel() {
           title={t("models.manage.title")}
           actions={<SettingsDropdown />}
         />
-        <div className="flex min-h-0 flex-1 flex-col p-3.5">
+        <div className="flex min-h-0 flex-1 flex-col p-3.5 pt-0 pb-4">
           <ModelsPage />
         </div>
       </div>

@@ -44,9 +44,10 @@ export function LegacyPreview() {
   const [tab, setTab] = React.useState("a")
   const [value, setValue] = React.useState("middle")
   const [selectedModel, setSelectedModel] = React.useState(0)
+  const [downloads, setDownloads] = React.useState<string[]>([])
   const sampleModels = React.useMemo(
-    () => models.map((m, i) => ({ ...m, isDownloaded: i < 3 })),
-    [],
+    () => models.map((m, i) => ({ ...m, isDownloaded: i < 3 || downloads.includes(m.value) })),
+    [downloads],
   )
   return (
     <>
@@ -56,6 +57,7 @@ export function LegacyPreview() {
         selectedModelIndex={selectedModel}
         selectedLanguage="en"
         onSelectModel={setSelectedModel}
+        onDownloadModel={(model) => setDownloads((current) => [...current, model.value])}
         onDeleteModel={() => {}}
         onRemoveImported={() => {}}
         downloadingModel={null}

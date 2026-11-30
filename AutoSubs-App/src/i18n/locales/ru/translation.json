@@ -245,7 +245,13 @@
       "accuracy": "Точность",
       "recommended": "Рекомендуемые",
       "search": "Поиск",
-      "speed": "Скорость"
+      "speed": "Скорость",
+      "filter": "Фильтр",
+      "onDevice": "На этом устройстве",
+      "allModels": "Все модели",
+      "incompatible": "Измените язык в настройках",
+      "currentLanguage": "Текущий язык",
+      "orderLabel": "Порядок: {{order}}"
     },
     "englishOnly": {
       "title": "Модели только для английского",
@@ -258,7 +264,9 @@
       "deleteModel": "Удалить модель",
       "confirmTitle": "Вы уверены?",
       "confirmBody": "Модель {{model}} будет удалена с устройства. Если она понадобится снова, её придётся загрузить заново.",
-      "unused": "Не используется"
+      "unused": "Не используется",
+      "downloadModel": "Скачать {{model}}",
+      "downloadFailed": "Не удалось скачать модель"
     },
     "diarize": {
       "label": "Лёгкая модель спикеров",
@@ -436,7 +444,6 @@
       "badge": "Многоязычная"
     },
     "bestPick": "Лучший выбор",
-    "availableCount": "Доступно моделей: {{count}}",
     "orukeet": {
       "label": "Orukeet",
       "description": "Локально, 25 европейских языков",

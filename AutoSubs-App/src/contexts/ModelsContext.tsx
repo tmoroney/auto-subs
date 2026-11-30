@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
+import { Channel, invoke } from '@tauri-apps/api/core';
+import { toast } from 'sonner';
+import i18n from '@/i18n';
 import { Model } from '@/types';
 import { models, withImportedModels } from '@/lib/models';
 import { useSettingsStore } from '@/stores/settings-store';
@@ -11,6 +13,9 @@ interface ModelsContextType {
   setModelsState: (models: Model[]) => void;
   checkDownloadedModels: () => Promise<void>;
   handleDeleteModel: (modelValue: string) => Promise<void>;
+  handleDownloadModel: (modelValue: string) => Promise<void>;
+  downloadingModel: string | null;
+  downloadProgress: number;
 }
 
 const ModelsContext = createContext<ModelsContextType | null>(null);
@@ -23,6 +28,9 @@ export function ModelsProvider({ children }: { children: React.ReactNode }) {
     [importedModels, builtInModels],
   );
   const [downloadedModelValues, setDownloadedModelValues] = useState<string[]>([]);
+  const [downloadingModel, setDownloadingModel] = useState<string | null>(null);
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const downloading = useRef(false);
 
   async function checkDownloadedModels() {
     // The backend command can fail transiently when invoked during window
@@ -73,6 +81,25 @@ export function ModelsProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const handleDownloadModel = async (modelValue: string) => {
+    if (downloading.current) return;
+    downloading.current = true;
+    setDownloadingModel(modelValue);
+    setDownloadProgress(0);
+    try {
+      const progress = new Channel<number>();
+      progress.onmessage = (percent) => setDownloadProgress(Math.min(100, Math.max(0, percent)));
+      await invoke('download_model', { model: modelValue, progress });
+      await checkDownloadedModels();
+    } catch (error) {
+      console.error(`Failed to download model ${modelValue}:`, error);
+      toast.error(i18n.t('models.manage.downloadFailed'));
+    } finally {
+      downloading.current = false;
+      setDownloadingModel(null);
+    }
+  };
+
   return (
     <ModelsContext.Provider value={{
       modelsState,
@@ -80,6 +107,9 @@ export function ModelsProvider({ children }: { children: React.ReactNode }) {
       setModelsState,
       checkDownloadedModels,
       handleDeleteModel,
+      handleDownloadModel,
+      downloadingModel,
+      downloadProgress,
     }}>
       {children}
     </ModelsContext.Provider>

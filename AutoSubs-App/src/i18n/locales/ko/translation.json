@@ -189,7 +189,13 @@
       "accuracy": "정확도",
       "recommended": "추천",
       "search": "검색",
-      "speed": "속도"
+      "speed": "속도",
+      "filter": "필터",
+      "onDevice": "이 기기에 있음",
+      "allModels": "모든 모델",
+      "incompatible": "설정에서 언어 변경",
+      "currentLanguage": "현재 언어",
+      "orderLabel": "정렬: {{order}}"
     },
     "base": {
       "badge": "다국어",
@@ -251,7 +257,9 @@
       "description": "캐시된 모델을 삭제하여 디스크 공간을 확보하세요.",
       "empty": "다운로드된 모델이 없습니다",
       "title": "모델",
-      "unused": "사용 안 함"
+      "unused": "사용 안 함",
+      "downloadModel": "{{model}} 다운로드",
+      "downloadFailed": "모델을 다운로드하지 못했습니다"
     },
     "moonshine_base": {
       "badge": "영어",
@@ -392,7 +400,6 @@
       "badge": "Multilingual"
     },
     "bestPick": "최적 선택",
-    "availableCount": "{{count}}개 모델 사용 가능",
     "orukeet": {
       "label": "Orukeet",
       "description": "로컬 처리, 유럽 25개 언어",

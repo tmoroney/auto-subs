@@ -239,7 +239,13 @@
       "accuracy": "Accuracy",
       "recommended": "Recommended",
       "search": "Search",
-      "speed": "Speed"
+      "speed": "Speed",
+      "filter": "Filter",
+      "onDevice": "On this device",
+      "allModels": "All models",
+      "incompatible": "Change language in Setup",
+      "currentLanguage": "Current language",
+      "orderLabel": "Order: {{order}}"
     },
     "englishOnly": {
       "title": "English-Only Models",
@@ -252,7 +258,9 @@
       "deleteModel": "Delete Model",
       "confirmTitle": "Are you sure?",
       "confirmBody": "This will delete the {{model}} model from your device. If you use this model in future it will need to be downloaded again.",
-      "unused": "Unused"
+      "unused": "Unused",
+      "downloadModel": "Download {{model}}",
+      "downloadFailed": "Could not download the model"
     },
     "diarize": {
       "label": "Lighter Speaker Model",
@@ -442,7 +450,6 @@
       "badge": "Multilingual"
     },
     "bestPick": "Best pick",
-    "availableCount": "{{count}} models available",
     "orukeet": {
       "label": "Orukeet",
       "description": "Local, 25 European languages",

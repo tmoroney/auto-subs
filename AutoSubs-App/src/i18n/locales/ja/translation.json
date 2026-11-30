@@ -189,7 +189,13 @@
       "accuracy": "精度",
       "recommended": "おすすめ",
       "search": "検索",
-      "speed": "速度"
+      "speed": "速度",
+      "filter": "絞り込み",
+      "onDevice": "このデバイス内",
+      "allModels": "すべてのモデル",
+      "incompatible": "設定で言語を変更",
+      "currentLanguage": "現在の言語",
+      "orderLabel": "並び順：{{order}}"
     },
     "base": {
       "badge": "多言語",
@@ -226,7 +232,9 @@
       "description": "キャッシュされたモデルを削除してディスク容量を確保。",
       "empty": "ダウンロード済みのモデルが見つかりません",
       "title": "モデル",
-      "unused": "未使用"
+      "unused": "未使用",
+      "downloadModel": "{{model}} をダウンロード",
+      "downloadFailed": "モデルをダウンロードできませんでした"
     },
     "diarize": {
       "label": "軽量な話者モデル",
@@ -392,7 +400,6 @@
       "badge": "Multilingual"
     },
     "bestPick": "おすすめ",
-    "availableCount": "{{count}} 個のモデル",
     "orukeet": {
       "label": "Orukeet",
       "description": "ローカル処理、欧州25言語",

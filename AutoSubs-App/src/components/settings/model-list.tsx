@@ -1,9 +1,17 @@
-import { Download, FileDown, Search, Trash2 } from "lucide-react"
+import { ArrowUpDown, Check, Download, FileDown, ListFilter, Search, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { IconButton, Label, PillButton, Readout, Segmented, Slab, TickMeter } from "@/components/kit"
+import { IconButton, Label, PillButton, Readout, Slab, TickMeter } from "@/components/kit"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Progress } from "@/components/ui/progress"
 import { Model } from "@/types"
-import { modelLabel, modelSupportsLanguage, sortedModelsForLanguage, type ModelSort } from "@/lib/models"
+import { compareModels, modelLabel, modelSupportsLanguage, type ModelSort } from "@/lib/models"
 import { fileNameOf } from "@/lib/imported-models"
 import { ImportModelDialog, pickWhisperModelFile, type PendingImport } from "@/components/settings/import-model-dialog"
 import { cn } from "@/lib/utils"
@@ -15,12 +23,15 @@ function formatRam(ramMb: number): string {
 }
 
 const SORTS: ModelSort[] = ["recommended", "accuracy", "speed"]
+const FILTERS = ["language", "device", "all"] as const
+type ModelFilter = typeof FILTERS[number]
 
 interface ModelListProps {
   modelsState: Model[]
   selectedModelIndex: number
   selectedLanguage: string
   onSelectModel: (modelIndex: number) => void
+  onDownloadModel: (model: Model) => void
   /** Delete a downloaded model's files; it downloads again when next used. */
   onDeleteModel: (model: Model) => void
   /** Forget an imported model; its file stays where it is. */
@@ -29,16 +40,12 @@ interface ModelListProps {
   downloadProgress: number
 }
 
-/**
- * Every model, to choose, import or remove, filling the page it is on. The
- * list stays put while a model is removed; choosing one is the caller's cue
- * to move on.
- */
 export function ModelList({
   modelsState,
   selectedModelIndex,
   selectedLanguage,
   onSelectModel,
+  onDownloadModel,
   onDeleteModel,
   onRemoveImported,
   downloadingModel,
@@ -47,7 +54,14 @@ export function ModelList({
   const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = React.useState("")
   const [activeSort, setActiveSort] = React.useState<ModelSort>('recommended')
+  const [activeFilter, setActiveFilter] = React.useState<ModelFilter>("language")
   const [pendingImport, setPendingImport] = React.useState<PendingImport | null>(null)
+  const listRef = React.useRef<HTMLDivElement>(null)
+  const filterLabels = {
+    language: t("models.filters.currentLanguage"),
+    device: t("models.filters.onDevice"),
+    all: t("models.filters.allModels"),
+  }
 
   const handleImportClick = async () => {
     const picked = await pickWhisperModelFile(t)
@@ -60,9 +74,14 @@ export function ModelList({
   // Imported models have no ratings to sort by, so they get their own group
   // in the order they were added.
   const [filteredModels, filteredImported] = React.useMemo(() => {
-    const builtIn = modelsState.filter(m => !m.importedPath)
-    const imported = modelsState.filter(m => m.importedPath && modelSupportsLanguage(m, selectedLanguage))
-    const ordered = sortedModelsForLanguage(selectedLanguage, activeSort, builtIn)
+    const visible = modelsState.filter((model) => {
+      if (activeFilter === "language") return modelSupportsLanguage(model, selectedLanguage)
+      if (activeFilter === "device") return Boolean(model.importedPath || model.isDownloaded)
+      return true
+    })
+    const imported = visible.filter(m => m.importedPath)
+    const ordered = visible.filter(m => !m.importedPath)
+      .sort((a, b) => compareModels(a, b, selectedLanguage, activeSort))
 
     const query = searchQuery.trim().toLowerCase()
     if (!query) return [ordered, imported]
@@ -72,7 +91,7 @@ export function ModelList({
       (model.description && t(model.description).toLowerCase().includes(query)) ||
       t(model.badge).toLowerCase().includes(query)
     return [ordered.filter(matches), imported.filter(matches)]
-  }, [modelsState, selectedLanguage, searchQuery, activeSort, t])
+  }, [modelsState, selectedLanguage, searchQuery, activeSort, activeFilter, t])
 
   const selectedValue = modelsState[selectedModelIndex]?.value
 
@@ -82,25 +101,32 @@ export function ModelList({
     const actualModelIndex = modelsState.findIndex((m) => m.value === model.value)
     const isSelected = model.value === selectedValue
     const have = Boolean(model.importedPath || model.isDownloaded)
-    const isBest = index === 0 && !model.importedPath && activeSort === "recommended" && !searchQuery
-    const note = model.importedPath
+    const isDownloading = downloadingModel === model.value
+    const downloadLabel = t("models.manage.downloadModel", { model: modelLabel(model, t) })
+    const compatible = modelSupportsLanguage(model, selectedLanguage)
+    const isBest = index === 0 && !model.importedPath && activeFilter === "language" && activeSort === "recommended" && !searchQuery
+    const details = model.importedPath
       ? fileNameOf(model.importedPath)
       : [isBest ? t("models.bestPick") : null, model.description ? t(model.description) : null, t("modelStatus.ramShort", { size: formatRam(model.ramMb) })]
           .filter(Boolean)
           .join(" · ")
+    const note = compatible ? details : `${t("models.filters.incompatible")} · ${details}`
     return (
+      // Keep the hover target rectangular while rounding and insetting the highlight.
       <div
         key={model.value}
         className={cn(
-          "group flex items-center gap-3.5 rounded-[18px] py-3 pl-3.5 pr-2 transition-colors",
-          isSelected ? "bg-muted" : "hover:bg-muted/60",
+          "group relative flex items-center gap-3.5 py-[13px] pl-3.5 pr-2 before:pointer-events-none before:absolute before:inset-x-0 before:inset-y-px before:rounded-[18px] [&>span]:relative",
+          isSelected ? "before:bg-muted" : "hover:before:bg-muted/60",
         )}
       >
+        {/* Stretch the selection button over the row, below the separate remove action. */}
         <button
           type="button"
-          onClick={() => onSelectModel(actualModelIndex)}
+          onClick={() => { if (compatible) onSelectModel(actualModelIndex) }}
           aria-current={isSelected || undefined}
-          className="flex min-w-0 flex-1 flex-col gap-1 rounded-[10px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))]"
+          aria-disabled={!compatible || undefined}
+          className="flex min-w-0 flex-1 flex-col gap-1 rounded-[10px] text-left after:absolute after:inset-0 after:z-[1] after:cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))] aria-disabled:after:cursor-not-allowed [&>span]:relative"
         >
           <span className="flex min-w-0 items-center gap-2">
             <span
@@ -122,43 +148,41 @@ export function ModelList({
           <span className="truncate text-xs text-muted-foreground">{note}</span>
         </button>
 
-        {downloadingModel === model.value ? (
-          <span className="flex w-[92px] shrink-0 flex-col gap-1.5">
-            <Progress value={downloadProgress} />
-            <span className="font-mono text-[11px] text-muted-foreground">
-              {t("modelStatus.downloadProgress", { progress: downloadProgress })}
-            </span>
+        {(model.accuracy != null || model.speed != null) && (
+          <span className="hidden w-[84px] shrink-0 flex-col gap-1.5 min-[360px]:flex">
+            {model.accuracy != null && (
+              <span className="flex items-center gap-1.5">
+                <span className="k-label w-4 text-[9px]">AC</span>
+                <TickMeter value={model.accuracy} aria-label={`${t("modelStatus.accuracy")} ${model.accuracy}/5`} />
+              </span>
+            )}
+            {model.speed != null && (
+              <span className="flex items-center gap-1.5">
+                <span className="k-label w-4 text-[9px]">SP</span>
+                <TickMeter value={model.speed} aria-label={`${t("modelStatus.speed")} ${model.speed}/5`} />
+              </span>
+            )}
           </span>
-        ) : (
-          (model.accuracy != null || model.speed != null) && (
-            <span className="hidden w-[84px] shrink-0 flex-col gap-1.5 min-[360px]:flex">
-              {model.accuracy != null && (
-                <span className="flex items-center gap-1.5">
-                  <span className="k-label w-4 text-[9px]">AC</span>
-                  <TickMeter value={model.accuracy} aria-label={`${t("modelStatus.accuracy")} ${model.accuracy}/5`} />
-                </span>
-              )}
-              {model.speed != null && (
-                <span className="flex items-center gap-1.5">
-                  <span className="k-label w-4 text-[9px]">SP</span>
-                  <TickMeter value={model.speed} aria-label={`${t("modelStatus.speed")} ${model.speed}/5`} />
-                </span>
-              )}
-            </span>
-          )
         )}
 
-        <span className="flex w-[72px] shrink-0 items-center justify-end">
-          {have && !isSelected ? (
+        <span className="grid w-20 shrink-0 items-center justify-items-end">
+          {isDownloading ? (
+            <span className="flex w-full flex-col gap-1">
+              <Progress value={downloadProgress} aria-label={downloadLabel} />
+              <span className="text-right font-mono text-[11px] text-muted-foreground">
+                {t("modelStatus.downloadProgress", { progress: downloadProgress })}
+              </span>
+            </span>
+          ) : have && !isSelected ? (
             <>
-              <span className="font-mono text-[11px] text-muted-foreground group-hover:hidden group-focus-within:hidden">
+              <span className="col-start-1 row-start-1 font-mono text-[11px] text-muted-foreground group-hover:invisible group-focus-within:invisible">
                 {model.importedPath ? t("models.imported.groupTitle") : model.size}
               </span>
               <IconButton
                 label={`${model.importedPath ? t("models.imported.remove") : t("models.manage.deleteModel")}: ${modelLabel(model, t)}`}
                 variant="bare"
                 size="sm"
-                className="hidden group-hover:inline-flex group-focus-within:inline-flex"
+                className="pointer-events-none relative z-[2] col-start-1 row-start-1 opacity-0 transition-none group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100"
                 onClick={() => (model.importedPath ? onRemoveImported(model) : onDeleteModel(model))}
               >
                 <Trash2 size={13} aria-hidden="true" />
@@ -167,10 +191,18 @@ export function ModelList({
           ) : have ? (
             <span className="font-mono text-[11px] text-muted-foreground">{model.size}</span>
           ) : (
-            <span className="flex items-center gap-1 font-mono text-[11px] text-[hsl(var(--signal))]">
+            <PillButton
+              variant="outline"
+              size="sm"
+              mono
+              aria-label={downloadLabel}
+              disabled={downloadingModel !== null}
+              className="relative z-[2] w-full border-current bg-transparent px-1 text-[11px] text-[hsl(var(--action))] dark:text-[hsl(var(--signal))]"
+              onClick={() => onDownloadModel(model)}
+            >
               <Download size={12} aria-hidden="true" />
               {model.size}
-            </span>
+            </PillButton>
           )}
         </span>
       </div>
@@ -180,7 +212,7 @@ export function ModelList({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       {current && (
-        <Slab tone="ink" className="flex shrink-0 flex-col gap-4 rounded-[28px] px-[22px] py-5">
+        <Slab tone="ink" className="flex shrink-0 flex-col gap-4 rounded-[28px] px-[22px] pb-6 pt-4">
           <div className="flex items-center justify-between gap-3">
             <Label dot="signal" className="min-w-0 truncate">
               {t("models.inUse")}
@@ -210,17 +242,9 @@ export function ModelList({
         </Slab>
       )}
 
-      <Segmented<ModelSort>
-        aria-label={t("models.filters.recommended")}
-        value={activeSort}
-        onValueChange={setActiveSort}
-        options={SORTS.map((sort) => ({ value: sort, label: t(`models.filters.${sort}`) }))}
-        className="shrink-0"
-      />
-
       <Slab className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[24px]">
-        <label className="mx-1.5 mt-1.5 flex h-10 shrink-0 items-center gap-2 rounded-full bg-muted px-3.5">
-          <Search size={14} aria-hidden="true" className="text-muted-foreground" />
+        <div className="relative z-10 mx-1.5 mt-1.5 flex h-10 shrink-0 items-center gap-1 rounded-full bg-muted pl-3.5 pr-1.5">
+          <Search size={14} aria-hidden="true" className="shrink-0 text-muted-foreground" />
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -228,28 +252,80 @@ export function ModelList({
             aria-label={t("models.filters.search")}
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
-        </label>
-        <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-1.5">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <IconButton
+                label={`${t("models.filters.filter")}: ${filterLabels[activeFilter]}`}
+                variant="bare"
+                size="sm"
+              >
+                <ListFilter size={13} aria-hidden="true" />
+              </IconButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuRadioGroup
+                value={activeFilter}
+                onValueChange={(filter) => {
+                  setActiveFilter(filter)
+                  if (listRef.current) listRef.current.scrollTop = 0
+                }}
+              >
+                {FILTERS.map((filter) => (
+                  <DropdownMenuRadioItem key={filter} value={filter} closeOnSelect>
+                    <Check size={13} aria-hidden="true" className={filter === activeFilter ? "" : "opacity-0"} />
+                    {filterLabels[filter]}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <IconButton
+                label={t("models.filters.orderLabel", { order: t(`models.filters.${activeSort}`) })}
+                variant="bare"
+                size="sm"
+              >
+                <ArrowUpDown size={13} aria-hidden="true" />
+              </IconButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {SORTS.map((sort) => (
+                <DropdownMenuItem key={sort} onClick={() => setActiveSort(sort)}>
+                  <Check
+                    size={13}
+                    aria-hidden="true"
+                    className={sort === activeSort ? "opacity-100" : "opacity-0"}
+                  />
+                  {t(`models.filters.${sort}`)}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <IconButton
+            label={t("models.imported.importButton")}
+            variant="bare"
+            size="sm"
+            onClick={() => void handleImportClick()}
+          >
+            <FileDown size={13} aria-hidden="true" />
+          </IconButton>
+        </div>
+        {/* Start the scroll area behind the pill without hiding the first row at rest. */}
+        <div ref={listRef} className="-mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto scroll-pt-[26px] px-1.5 pb-1.5 pt-[26px]">
           {filteredImported.length > 0 && (
             <>
               <span className="k-label px-3.5 pb-1 pt-2">{t("models.imported.groupTitle")}</span>
               {filteredImported.map(renderRow)}
-              <span className="k-label px-3.5 pb-1 pt-3">{t("models.imported.builtInTitle")}</span>
+              {filteredModels.length > 0 && (
+                <span className="k-label px-3.5 pb-1 pt-3">{t("models.imported.builtInTitle")}</span>
+              )}
             </>
           )}
           {filteredModels.map(renderRow)}
           {filteredModels.length + filteredImported.length === 0 && (
             <p className="py-8 text-center text-sm text-muted-foreground">{t("models.noResults")}</p>
           )}
-        </div>
-        <div className="flex shrink-0 items-center justify-between gap-2 border-t px-4 py-2">
-          <span className="k-label">
-            {t("models.availableCount", { count: filteredModels.length + filteredImported.length })}
-          </span>
-          <PillButton variant="ghost" size="sm" mono onClick={() => void handleImportClick()}>
-            <FileDown size={13} aria-hidden="true" />
-            {t("models.imported.importButton")}
-          </PillButton>
         </div>
       </Slab>
 

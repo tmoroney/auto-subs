@@ -238,6 +238,29 @@ pub struct EnsureModelsResponse {
 }
 
 #[command]
+pub async fn download_model<R: Runtime>(
+    app: AppHandle<R>,
+    model: String,
+    progress: tauri::ipc::Channel<i32>,
+) -> Result<(), String> {
+    use transcription_engine::{manifest, ModelManager};
+
+    // The model cache downloader allows only one active download.
+    let _job = begin_transcription_job(&ACTIVE_TRANSCRIPTION, &SHOULD_CANCEL)?;
+    let entry = manifest::get(&model).ok_or_else(|| format!("Unknown model: {model}"))?;
+    let manager = ModelManager::new(get_cache_dir(app)?);
+    let report = move |percent, _: ProgressType, _: &str| {
+        let _ = progress.send(percent);
+    };
+    let is_cancelled = || SHOULD_CANCEL.lock().map(|cancelled| *cancelled).unwrap_or(false);
+    manager
+        .ensure_model(entry, Some(&report), Some(&is_cancelled))
+        .await
+        .map_err(|e| format!("Failed to download model: {e:#}"))?;
+    Ok(())
+}
+
+#[command]
 pub async fn ensure_models<R: Runtime>(
     app: AppHandle<R>,
     request: EnsureModelsRequest,
