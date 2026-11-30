@@ -53,6 +53,7 @@ interface SelectProps<T extends string> {
   onValueChange?: (value: T | null) => void
   placeholder?: string
   disabled?: boolean
+  size?: "md" | "lg"
   "aria-label"?: string
   className?: string
 }
@@ -64,6 +65,7 @@ function Select<T extends string>({
   onValueChange,
   placeholder,
   disabled,
+  size = "md",
   "aria-label": ariaLabel,
   className,
 }: SelectProps<T>) {
@@ -75,7 +77,11 @@ function Select<T extends string>({
       placeholder={placeholder}
       disabled={disabled}
     >
-      <SelectTrigger aria-label={ariaLabel} className={cn("k-select", className)}>
+      <SelectTrigger
+        aria-label={ariaLabel}
+        data-size={size === "md" ? undefined : size}
+        className={cn("k-select", className)}
+      >
         <SelectValue />
         <ChevronDown aria-hidden="true" size={14} className="k-select-chevron" />
       </SelectTrigger>

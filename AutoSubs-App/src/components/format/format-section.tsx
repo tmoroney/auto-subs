@@ -234,6 +234,7 @@ export function FormatSection() {
             <Label>{t("actionBar.format.lineCountTitle")}</Label>
             <Segmented
               aria-label={t("actionBar.format.lineCountTitle")}
+              size="lg"
               value={String(maxLinesPerSubtitle)}
               onValueChange={(value) => updateSetting("maxLinesPerSubtitle", Number(value))}
               options={lineCounts.map((count) => ({
@@ -246,6 +247,7 @@ export function FormatSection() {
             <Label>{t("actionBar.format.textCaseTitle")}</Label>
             <Select<TextCase>
               aria-label={t("actionBar.format.textCaseTitle")}
+              size="lg"
               value={textCase}
               onValueChange={(value) => value && updateSetting("textCase", value)}
               className="w-full"
@@ -272,12 +274,14 @@ export function FormatSection() {
 
         <div className="flex flex-wrap items-center gap-1.5">
           <Chip
+            size="lg"
             pressed={removePunctuation}
             onPressedChange={(pressed) => updateSetting("removePunctuation", pressed)}
           >
             {t("actionBar.format.removePunctuationTitle")}
           </Chip>
           <Chip
+            size="lg"
             pressed={enableCensor}
             onPressedChange={(pressed) => updateSetting("enableCensor", pressed)}
             onEdit={() => toggleRow(CENSOR_ROW)}

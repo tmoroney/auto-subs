@@ -339,6 +339,19 @@
     cursor: default;
 }
 
+.k-chip[data-size="lg"] {
+    height: 36px;
+    padding: 0 14px;
+}
+
+.k-chip-split[data-size="lg"] {
+    height: 36px;
+}
+
+.k-chip-split[data-size="lg"] .k-chip-edit {
+    width: 36px;
+}
+
 /* ---------- Segmented control ---------- */
 
 [data-slot="segmented-control"].k-seg {
@@ -404,6 +417,11 @@
     height: 24px;
     padding: 0 9px;
     font-size: 12px;
+}
+
+.k-seg[data-size="lg"] [data-slot="segmented-control-item"] {
+    height: 32px;
+    padding: 0 14px;
 }
 
 .k-seg [data-slot="segmented-control-item"][data-checked] {
@@ -882,6 +900,10 @@
     color: hsl(var(--foreground));
     font-size: 13px;
     cursor: pointer;
+}
+
+[data-slot="select-trigger"].k-select[data-size="lg"] {
+    height: 36px;
 }
 
 [data-slot="select-trigger"].k-select[data-placeholder] {

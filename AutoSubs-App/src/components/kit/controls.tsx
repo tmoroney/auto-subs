@@ -23,7 +23,7 @@ interface SegmentedProps<T extends string> {
   value?: T
   defaultValue?: T
   onValueChange?: (value: T) => void
-  size?: "sm" | "md"
+  size?: "sm" | "md" | "lg"
   disabled?: boolean
   "aria-label"?: string
   className?: string

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { MonitorIcon, RefreshCw, Scissors, Upload, X } from "lucide-react";
+import { RefreshCw, Scissors, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -32,6 +32,7 @@ export function SourceModeTabs({
   return (
     <Segmented<"file" | "timeline">
       aria-label={t("actionBar.mode.timeline")}
+      size="lg"
       value={audioInputMode}
       onValueChange={(mode) => {
         onAudioInputModeChange(mode);
@@ -40,21 +41,11 @@ export function SourceModeTabs({
       options={[
         {
           value: "timeline",
-          label: (
-            <>
-              <MonitorIcon size={14} aria-hidden="true" />
-              {t("actionBar.mode.timeline")}
-            </>
-          ),
+          label: t("actionBar.mode.timeline"),
         },
         {
           value: "file",
-          label: (
-            <>
-              <Upload size={14} aria-hidden="true" />
-              {t("actionBar.mode.fileInput")}
-            </>
-          ),
+          label: t("actionBar.mode.fileInput"),
         },
       ]}
     />
