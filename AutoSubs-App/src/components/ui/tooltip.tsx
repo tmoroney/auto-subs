@@ -21,7 +21,7 @@ interface TooltipProps {
   children?: React.ReactNode
 }
 
-function Tooltip({ open, defaultOpen, onOpenChange, delayDuration = 400, children }: TooltipProps) {
+function Tooltip({ open, defaultOpen, onOpenChange, delayDuration = 800, children }: TooltipProps) {
   return (
     <SdkTooltip
       open={open}

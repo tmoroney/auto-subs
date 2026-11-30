@@ -228,7 +228,7 @@ export function FormatSection() {
 
       <Divider />
 
-      <div className="flex flex-col gap-6 px-5 pb-5 pt-5">
+      <div className="flex flex-col gap-6 px-4 pb-4 pt-4">
         <div className="grid grid-cols-2 gap-4">
           <div className="flex min-w-0 flex-col gap-2.5">
             <Label>{t("actionBar.format.lineCountTitle")}</Label>
@@ -342,7 +342,7 @@ const SamplePreview = React.memo(function SamplePreview({
   };
 
   return (
-    <div className="flex min-h-[140px] flex-col items-center justify-center gap-2.5 px-5 pb-3 pt-1">
+    <div className="flex min-h-[140px] flex-col items-center justify-center gap-2.5 px-4 pb-3 pt-1">
       {editing ? (
         <textarea
           ref={textareaRef}

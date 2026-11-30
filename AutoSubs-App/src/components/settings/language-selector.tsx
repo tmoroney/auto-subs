@@ -44,7 +44,7 @@ export function LanguageSelector() {
             <Tabs value={languageTab} onValueChange={(value) => setLanguageTab(value as 'source' | 'translate')}>
             <TabsContent value="source" className="mt-0 border-b">
                 <Command
-                    className="max-h-[240px] rounded-b-none"
+                    className="max-h-[280px] rounded-b-none"
                     onAction={(value) => updateSetting("language", value)}
                 >
                     <CommandInput ref={sourceInputRef} placeholder={t("actionBar.language.searchSourcePlaceholder")} />
@@ -110,7 +110,7 @@ export function LanguageSelector() {
 
             <TabsContent value="translate" className="mt-0 border-b">
                 <Command
-                    className="max-h-[240px] rounded-b-none"
+                    className="max-h-[280px] rounded-b-none"
                     onAction={(value) => {
                         updateSetting("targetLanguage", value)
                         if (!translate) updateSetting("translate", true)
@@ -190,11 +190,11 @@ export function LanguageSelector() {
                 </Command>
             </TabsContent>
             <TabsList className="h-auto mx-2 mb-2 w-auto flex">
-                <TabsTrigger value="source" className="flex-1 gap-1.5 text-xs py-1.5">
+                <TabsTrigger value="source" className="flex-1 gap-1.5 text-xs py-2">
                     <Globe className="size-3.5" />
                     {t("actionBar.language.source")}
                 </TabsTrigger>
-                <TabsTrigger value="translate" className="flex-1 gap-1.5 text-xs py-1.5">
+                <TabsTrigger value="translate" className="flex-1 gap-1.5 text-xs py-2">
                     <Languages className="size-3.5" />
                     {t("actionBar.language.translate")}
                     {translate && (

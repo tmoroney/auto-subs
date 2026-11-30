@@ -164,7 +164,7 @@ interface TooltipProps {
 /** Wraps one focusable element and shows `label` on hover and focus. */
 function Tooltip({ label, children, side = "top" }: TooltipProps) {
   return (
-    <SdkTooltip delay={400}>
+    <SdkTooltip delay={800}>
       <TooltipTrigger render={children} />
       <TooltipContent side={side} sideOffset={6} className="k-tooltip">
         {label}
