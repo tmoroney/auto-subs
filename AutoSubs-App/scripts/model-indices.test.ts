@@ -30,6 +30,8 @@ const existingModelIds = [
   "gigaam-v3",
   "gigaam-multilingual",
   "omni-asr-1b-ctc",
+  "gigaam-v4-ctc",
+  "gigaam-multilingual-v2",
 ];
 
 test("preserves model selections saved by earlier versions", () => {
