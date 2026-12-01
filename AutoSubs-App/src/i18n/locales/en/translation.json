@@ -129,7 +129,9 @@
         "less": "Less",
         "standard": "Standard",
         "more": "More",
-        "custom": "Custom"
+        "custom": "Custom",
+        "fewerWords": "Fewer words",
+        "moreWords": "More words"
       },
       "customPromptTitle": "Vocabulary & Context",
       "customPromptDescription": "Add terms, names, or context to improve transcription.",
@@ -768,7 +770,16 @@
     },
     "new": "New",
     "editor": {
-      "choose": "Choose an editor"
+      "choose": "Choose an editor",
+      "connect": {
+        "davinciTitle": "Open AutoSubs in Resolve",
+        "davinciBody": "Workspace › Scripts › AutoSubs, then come back here. Your timeline will show up on its own.",
+        "premiereTitle": "Open Premiere Pro",
+        "aftereffectsTitle": "Open After Effects",
+        "adobeBody": "The AutoSubs extension connects on its own. Your timeline will show up here.",
+        "notConnected": "Not connected",
+        "refresh": "Check again"
+      }
     },
     "moreActions": "More actions",
     "rerun": "Re-run",

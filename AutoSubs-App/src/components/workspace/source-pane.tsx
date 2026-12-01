@@ -6,7 +6,7 @@ import { IconButton, PillButton } from "@/components/kit";
 import { Spinner } from "@/components/ui/spinner";
 import { PaneHeader } from "@/components/layout/pane-header";
 import { BatchFileList } from "./batch-file-list";
-import { EditorList, EditorPicker, useActiveEditor } from "@/components/layout/editor-picker";
+import { EditorConnectCard, EditorPicker, useActiveEditor } from "@/components/layout/editor-picker";
 import {
   FileDropArea,
   pickMediaFiles,
@@ -138,7 +138,7 @@ export function SourcePane({
       <PaneHeader
         side="right"
         scrolled={scrolled}
-        className="h-14 pl-5 pr-5"
+        className="h-16 px-4"
         title={
           <SourceModeTabs
             audioInputMode={audioInputMode}
@@ -154,8 +154,8 @@ export function SourcePane({
             onRefresh={onTranscriptDocumentsRefresh}
             tooltipLabel={t("subtitles.previousSubtitles")}
             trigger={
-              <IconButton label={t("subtitles.previousSubtitles")} tooltip={false}>
-                <History size={16} aria-hidden="true" />
+              <IconButton label={t("subtitles.previousSubtitles")} tooltip={false} className="!size-9">
+                <History size={17} aria-hidden="true" />
               </IconButton>
             }
           />
@@ -165,7 +165,7 @@ export function SourcePane({
       {/* minmax(0, 1fr): a grid column otherwise grows to its widest content,
           and a long file path would push the list off the pane. */}
       <div
-        className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-1 px-5 pb-2 pt-1"
+        className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-1 px-4 pb-2"
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
       >
         <div
@@ -186,7 +186,7 @@ export function SourcePane({
               footer={<EditorPicker showStatus className="max-w-full" />}
             />
           ) : (
-            <EditorList />
+            <EditorConnectCard />
           )}
         </div>
         <div
@@ -211,7 +211,7 @@ export function SourcePane({
         </div>
       </div>
 
-      <div className="flex shrink-0 gap-2 px-5 pb-5 pt-1">
+      <div className="flex shrink-0 gap-2 px-4 pb-4 pt-1">
         {audioInputMode === "file" && fileInputs.length > 0 && (
           <PillButton
             variant="outline"

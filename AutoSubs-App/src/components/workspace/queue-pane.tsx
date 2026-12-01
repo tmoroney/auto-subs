@@ -82,7 +82,7 @@ export function QueuePane({
     <div className="flex h-full min-h-0 flex-col">
       <PaneHeader
         side="right"
-        className="h-14 pl-5 pr-5"
+        className="h-16 pl-4 pr-4"
         title={
           <Label dot={isProcessing ? "signal" : "off"}>
             {t("workspace.batch.progress", { done: finishedCount, total: items.length })}
@@ -105,8 +105,8 @@ export function QueuePane({
               onRefresh={onTranscriptDocumentsRefresh}
               tooltipLabel={t("subtitles.previousSubtitles")}
               trigger={
-                <IconButton label={t("subtitles.previousSubtitles")} tooltip={false}>
-                  <History size={16} aria-hidden="true" />
+                <IconButton label={t("subtitles.previousSubtitles")} tooltip={false} className="!size-9">
+                  <History size={17} aria-hidden="true" />
                 </IconButton>
               }
             />
@@ -114,7 +114,7 @@ export function QueuePane({
         }
       />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 pb-2 pt-1">
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 pb-2 pt-1">
         <Readout size={40} className="px-1">
           {t("workspace.batch.title", { count: items.length })}
         </Readout>
@@ -131,7 +131,7 @@ export function QueuePane({
         </Slab>
       </div>
 
-      <div className="shrink-0 px-5 pb-5 pt-1">
+      <div className="shrink-0 px-4 pb-4 pt-1">
         {isProcessing ? (
           <PillButton onClick={() => void cancel()} size="lg" variant="outline" mono className="w-full">
             <X size={14} aria-hidden="true" />

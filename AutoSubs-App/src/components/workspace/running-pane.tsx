@@ -23,7 +23,7 @@ export function RunningPane({ progress }: { progress: number }) {
           progress={progress}
         />
       </div>
-      <div className="shrink-0 px-5 pb-5 pt-1">
+      <div className="shrink-0 px-4 pb-4 pt-1">
         <PillButton
           onClick={() => void cancel()}
           size="lg"

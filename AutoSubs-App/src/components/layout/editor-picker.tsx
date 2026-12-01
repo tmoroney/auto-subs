@@ -1,9 +1,8 @@
 import * as React from "react";
-import { ChevronDown, Check, MonitorIcon, RotateCcw } from "lucide-react";
+import { ChevronDown, ChevronUp, Check, MonitorIcon, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
-import { IconButton } from "@/components/kit";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dot, Label, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Slab } from "@/components/kit";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,9 +18,9 @@ import {
 } from "@/contexts/IntegrationContext";
 import { cn } from "@/lib/utils";
 
-type Editor = Exclude<Integration, "standalone">;
+export type Editor = Exclude<Integration, "standalone">;
 
-interface EditorInfo {
+export interface EditorInfo {
   productName: string;
   logo: string;
   connected: boolean;
@@ -112,12 +111,34 @@ function StatusDot({ connected }: { connected: boolean }) {
 }
 
 /**
- * The editors, laid out where the timeline's tracks will be once one is
- * connected. The chosen one says what to do to connect it.
+ * Stands where the timeline's tracks will be until an editor is connected: a
+ * card saying how to connect the chosen editor, with a dropdown at its foot
+ * for choosing a different one.
  */
-export function EditorList({ className }: { className?: string }) {
-  const { t } = useTranslation();
+export function EditorConnectCard({ className }: { className?: string }) {
   const { editors, active, selectedIntegration, setSelectedIntegration } = useActiveEditor();
+  return (
+    <EditorConnectCardView
+      editors={editors}
+      active={active}
+      selected={selectedIntegration}
+      onSelect={setSelectedIntegration}
+      className={className}
+    />
+  );
+}
+
+interface EditorConnectCardViewProps {
+  editors: Record<Editor, EditorInfo>;
+  active: EditorInfo | null;
+  selected: Integration;
+  onSelect: (editor: Editor) => void;
+  className?: string;
+}
+
+/** The card itself, fed plain data so the dev gallery can show it. */
+export function EditorConnectCardView({ editors, active, selected, onSelect, className }: EditorConnectCardViewProps) {
+  const { t } = useTranslation();
   const [isRefreshing, setIsRefreshing] = React.useState(false);
 
   const handleRefresh = async () => {
@@ -130,68 +151,76 @@ export function EditorList({ className }: { className?: string }) {
     }
   };
 
+  const editor = selected === "standalone" ? null : selected;
+  const status = active?.connected ? active.connectedText : t("workspace.editor.connect.notConnected");
+  const title = editor ? t(`workspace.editor.connect.${editor}Title`) : t("workspace.editor.choose");
+  const body = editor === "davinci"
+    ? t("workspace.editor.connect.davinciBody")
+    : editor
+      ? t("workspace.editor.connect.adobeBody")
+      : null;
+
   return (
-    <div className={cn("flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto", className)}>
-      <p className="px-1 text-xs font-medium text-muted-foreground">
-        {t("workspace.editor.choose")}
-      </p>
-      {(Object.keys(editors) as Editor[]).map((editor) => {
-        const item = editors[editor];
-        const isSelected = selectedIntegration === editor;
-        return (
-          <div
-            key={editor}
-            className={cn(
-              "rounded-2xl border transition-colors",
-              isSelected ? "bg-card shadow-sm" : "border-transparent hover:bg-muted/50",
-            )}
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedIntegration(editor)}
-              aria-pressed={isSelected}
-              className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <img src={item.logo} alt="" className="size-9 shrink-0" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm font-medium">{item.productName}</span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {item.description}
-                </span>
-              </span>
-              {isSelected && <Check className="size-4 shrink-0" />}
-            </button>
-            {isSelected && (
-              <div className="flex items-start gap-3 border-t px-3 py-2.5">
-                <p className="flex min-w-0 flex-1 items-start gap-1.5 text-xs text-muted-foreground">
-                  <span className="mt-[5px]">
-                    <StatusDot connected={item.connected} />
+    <Slab
+      tone="raised"
+      className={cn("flex min-h-0 flex-1 flex-col gap-5 rounded-[24px] p-5 !shadow-none", className)}
+    >
+      <Label dot={active?.connected ? "signal" : "off"} className="min-w-0 truncate">
+        {active ? `${active.productName} · ${status}` : status}
+      </Label>
+
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 px-4 text-center">
+        <h3 className="text-[22px] font-medium tracking-tight">{title}</h3>
+        {body && <p className="max-w-[320px] text-[15px] leading-relaxed text-muted-foreground">{body}</p>}
+      </div>
+
+      <Menu
+        onAction={(value) => {
+          if (value === "refresh") void handleRefresh();
+          else onSelect(value as Editor);
+        }}
+      >
+        <MenuTrigger
+          aria-label={active ? `${active.productName}: ${status}` : t("workspace.editor.choose")}
+          className="flex h-11 w-full items-center gap-2.5 rounded-full border border-border bg-[hsl(var(--slab-raised))] pl-4 pr-3.5 text-left transition-colors hover:bg-[hsl(var(--foreground)/0.04)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))] data-[open]:bg-[hsl(var(--foreground)/0.04)]"
+        >
+          <span className="min-w-0 flex-1 truncate text-sm">
+            {active ? active.productName : t("workspace.editor.choose")}
+          </span>
+          {isRefreshing ? (
+            <RotateCcw className="size-3.5 shrink-0 animate-spin text-muted-foreground" aria-hidden="true" />
+          ) : (
+            <ChevronUp className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          )}
+        </MenuTrigger>
+        <MenuContent side="top" align="start" className="w-[var(--anchor-width)]">
+          {(Object.keys(editors) as Editor[]).map((key) => {
+            const item = editors[key];
+            return (
+              <MenuItem key={key} value={key} className="py-2 pl-3">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex items-center gap-2 text-sm">
+                    {item.productName}
+                    {item.connected && <Dot tone="signal" />}
                   </span>
-                  <span>{item.helperText}</span>
-                </p>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <IconButton
-                      type="button"
-                      tooltip={false}
-                      className="size-7 shrink-0"
-                      label={t("common.refresh", "Refresh connection")}
-                      onClick={() => void handleRefresh()}
-                      disabled={isRefreshing}
-                    >
-                      <RotateCcw className={cn("size-3.5", isRefreshing && "animate-spin")} />
-                    </IconButton>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">
-                    {t("common.refresh", "Refresh connection")}
-                  </TooltipContent>
-                </Tooltip>
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
+                  <span className="truncate text-xs text-muted-foreground">{item.description}</span>
+                </span>
+                {selected === key && <Check className="size-4 shrink-0" aria-hidden="true" />}
+              </MenuItem>
+            );
+          })}
+          {active && (
+            <>
+              <MenuSeparator />
+              <MenuItem value="refresh" className="pl-3 text-sm">
+                <RotateCcw className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                {t("workspace.editor.connect.refresh")}
+              </MenuItem>
+            </>
+          )}
+        </MenuContent>
+      </Menu>
+    </Slab>
   );
 }
 

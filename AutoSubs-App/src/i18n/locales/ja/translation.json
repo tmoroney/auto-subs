@@ -38,7 +38,9 @@
         "less": "少なめ",
         "standard": "標準",
         "more": "多め",
-        "custom": "カスタム"
+        "custom": "カスタム",
+        "fewerWords": "少ない語数",
+        "moreWords": "多い語数"
       },
       "customPromptTitle": "語彙とコンテキスト",
       "customPromptDescription": "用語や名前を追加して転写の精度を向上させます。",
@@ -745,7 +747,16 @@
     },
     "new": "新規",
     "editor": {
-      "choose": "エディターを選択"
+      "choose": "エディターを選択",
+      "connect": {
+        "davinciTitle": "ResolveでAutoSubsを開く",
+        "davinciBody": "Workspace › Scripts › AutoSubs を実行してから戻ってください。タイムラインが自動で表示されます。",
+        "premiereTitle": "Premiere Proを開く",
+        "aftereffectsTitle": "After Effectsを開く",
+        "adobeBody": "AutoSubs拡張機能は自動で接続します。タイムラインがここに表示されます。",
+        "notConnected": "未接続",
+        "refresh": "再確認"
+      }
     },
     "moreActions": "その他の操作",
     "rerun": "再実行",

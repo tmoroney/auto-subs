@@ -129,7 +129,9 @@
         "less": "较少",
         "standard": "标准",
         "more": "较多",
-        "custom": "自定义"
+        "custom": "自定义",
+        "fewerWords": "更少字词",
+        "moreWords": "更多字词"
       },
       "customPromptTitle": "词汇和上下文",
       "customPromptDescription": "添加术语、名称或上下文以提高转录准确性。",
@@ -745,7 +747,16 @@
     },
     "new": "新建",
     "editor": {
-      "choose": "选择编辑器"
+      "choose": "选择编辑器",
+      "connect": {
+        "davinciTitle": "在 Resolve 中打开 AutoSubs",
+        "davinciBody": "运行 Workspace › Scripts › AutoSubs，然后回到这里。时间线会自动显示。",
+        "premiereTitle": "打开 Premiere Pro",
+        "aftereffectsTitle": "打开 After Effects",
+        "adobeBody": "AutoSubs 扩展会自动连接。时间线将显示在这里。",
+        "notConnected": "未连接",
+        "refresh": "重新检查"
+      }
     },
     "moreActions": "更多操作",
     "rerun": "重新运行",

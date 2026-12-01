@@ -144,7 +144,7 @@ export function TranscriptionPanel() {
       <div
         className={cn(
           "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3.5 pb-4",
-          !isSetup && "pt-3",
+          !isSetup && "pt-1",
         )}
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
       >

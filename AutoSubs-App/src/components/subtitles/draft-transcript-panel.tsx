@@ -233,7 +233,7 @@ export function DraftTranscriptPanel({
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <PaneHeader
         side="right"
-        className="h-14 pl-5 pr-5"
+        className="h-16 pl-4 pr-4"
         title={
           <Label strong className="select-none">
             <span className="relative flex size-2" aria-hidden="true">
@@ -253,7 +253,7 @@ export function DraftTranscriptPanel({
       />
 
       {/* The current step's progress, as a thin bar under the header. */}
-      <div className="mx-5 mb-2 h-1 shrink-0 overflow-hidden rounded-full bg-[hsl(var(--tick-off))]">
+      <div className="mx-4 mb-2 h-1 shrink-0 overflow-hidden rounded-full bg-[hsl(var(--tick-off))]">
         <div
           className="h-full rounded-full bg-[hsl(var(--signal))]"
           style={{

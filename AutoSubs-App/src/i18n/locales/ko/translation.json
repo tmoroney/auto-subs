@@ -41,7 +41,9 @@
         "less": "적게",
         "standard": "표준",
         "more": "많이",
-        "custom": "사용자 지정"
+        "custom": "사용자 지정",
+        "fewerWords": "단어 적게",
+        "moreWords": "단어 많이"
       },
       "customPromptTitle": "어휘 및 맥락",
       "customPromptDescription": "용어, 이름 또는 맥락을 추가해 전사 정확도를 높이세요.",
@@ -745,7 +747,16 @@
     },
     "new": "새로 만들기",
     "editor": {
-      "choose": "편집기 선택"
+      "choose": "편집기 선택",
+      "connect": {
+        "davinciTitle": "Resolve에서 AutoSubs 열기",
+        "davinciBody": "Workspace › Scripts › AutoSubs 실행 후 돌아오세요. 타임라인이 자동으로 표시됩니다.",
+        "premiereTitle": "Premiere Pro 열기",
+        "aftereffectsTitle": "After Effects 열기",
+        "adobeBody": "AutoSubs 확장 프로그램이 자동으로 연결됩니다. 타임라인이 여기에 표시됩니다.",
+        "notConnected": "연결 안 됨",
+        "refresh": "다시 확인"
+      }
     },
     "moreActions": "추가 작업",
     "rerun": "다시 실행",

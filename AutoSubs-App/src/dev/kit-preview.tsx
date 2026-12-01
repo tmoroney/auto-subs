@@ -20,6 +20,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  PillSlider,
   Readout,
   Row,
   Rows,
@@ -132,6 +133,16 @@ function KitPreview() {
                   format={(v) => DENSITY_NAMES[snap(v)]}
                 />
               </div>
+              <PillSlider
+                label="Pill slider (saved for later)"
+                aria-label="Pill slider"
+                value={30}
+                onValueCommit={() => {}}
+                min={8}
+                max={60}
+                marks={[27, 38, 49]}
+                valueText={(v) => `${v} chars`}
+              />
               <div className="flex flex-wrap gap-2">
                 <Chip>No punctuation</Chip>
                 <Chip defaultPressed>Censor words</Chip>

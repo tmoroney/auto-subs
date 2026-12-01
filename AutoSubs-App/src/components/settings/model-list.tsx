@@ -311,8 +311,7 @@ export function ModelList({
             <FileDown size={13} aria-hidden="true" />
           </IconButton>
         </div>
-        {/* Start the scroll area behind the pill without hiding the first row at rest. */}
-        <div ref={listRef} className="-mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto scroll-pt-[26px] px-1.5 pb-1.5 pt-[26px]">
+        <div ref={listRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-1.5 py-1.5">
           {filteredImported.length > 0 && (
             <>
               <span className="k-label px-3.5 pb-1 pt-2">{t("models.imported.groupTitle")}</span>

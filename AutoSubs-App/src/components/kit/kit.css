@@ -344,6 +344,22 @@
     padding: 0 14px;
 }
 
+/* Hover tint, the same one the split chip's halves use. A split chip's inner
+   chip is left to the split chip's own rules. */
+.k-chip:not(.k-chip-split .k-chip):hover:not([data-disabled]) {
+    background-image: linear-gradient(hsl(var(--foreground) / 0.06), hsl(var(--foreground) / 0.06));
+}
+
+.k-chip[data-pressed]:not(.k-chip-split .k-chip):hover:not([data-disabled]) {
+    background-image: none;
+    background-color: hsl(var(--ink) / 0.86);
+}
+
+.dark .k-chip[data-pressed]:not(.k-chip-split .k-chip):hover:not([data-disabled]) {
+    background-image: linear-gradient(hsl(var(--foreground) / 0.06), hsl(var(--foreground) / 0.06));
+    background-color: hsl(240 4% 22%);
+}
+
 .k-chip-split[data-size="lg"] {
     height: 36px;
 }
@@ -419,9 +435,15 @@
     font-size: 12px;
 }
 
+[data-slot="segmented-control"].k-seg[data-size="lg"] {
+    padding: 3px;
+    gap: 2px;
+}
+
 .k-seg[data-size="lg"] [data-slot="segmented-control-item"] {
-    height: 32px;
+    height: 34px;
     padding: 0 14px;
+    font-size: 14px;
 }
 
 .k-seg [data-slot="segmented-control-item"][data-checked] {
@@ -510,8 +532,11 @@
 }
 
 .k-tick-row {
+    --k-tick-w: 1.5px;
     position: absolute;
-    inset: 0;
+    /* Half a tick past each end, so every tick's centre sits exactly at its
+       value, where the thumb is centred. */
+    inset: 0 calc(var(--k-tick-w) / -2);
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -519,8 +544,9 @@
 }
 
 .k-tick {
+    --k-tick-w: 1.5px;
     display: block;
-    width: 1.5px;
+    width: var(--k-tick-w);
     height: 10px;
     border-radius: 2px;
     background: hsl(var(--tick-off));
@@ -545,22 +571,27 @@
     cursor: grab;
 }
 
-.k-ticks [data-slot="slider-thumb"]::after {
-    content: "";
+/* The thumb is invisible and jumps a step at a time; the blue line drawn
+   for it is a separate indicator that glides there (see useGlide). */
+.k-tick-indicator {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--tick-pos, 0) * 100%);
     width: 3px;
     height: 26px;
     border-radius: 2px;
+    translate: -50% 0;
     background: hsl(var(--signal));
+    pointer-events: none;
 }
 
 .k-ticks [data-slot="slider-thumb"][data-dragging] {
     cursor: grabbing;
 }
 
-.k-ticks [data-slot="slider-thumb"]:has(:focus-visible) {
+.k-ticks:has([data-slot="slider-thumb"] :focus-visible) .k-tick-indicator {
     outline: 2px solid hsl(var(--signal));
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline-offset: 3px;
 }
 
 .k-ticks[data-disabled] {
@@ -688,6 +719,9 @@
     background: transparent;
     color: inherit;
     padding-inline-end: 9px;
+    /* The split chip animates the colour; a second transition here would
+       restart on every frame of the inherited one and trail far behind it. */
+    transition: background-color 150ms var(--draft-ease);
 }
 
 .k-chip-edit {
@@ -902,8 +936,10 @@
     cursor: pointer;
 }
 
+/* Same height and text size as the large segmented control it sits beside. */
 [data-slot="select-trigger"].k-select[data-size="lg"] {
-    height: 36px;
+    height: 40px;
+    font-size: 14px;
 }
 
 [data-slot="select-trigger"].k-select[data-placeholder] {

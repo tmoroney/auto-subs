@@ -2,7 +2,7 @@ import * as React from "react";
 import { Pencil, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { Chip, Divider, IconButton, Label, PillSlider, Segmented, Select, Slab } from "@/components/kit";
+import { Chip, Divider, IconButton, Label, Segmented, Select, Slab, TickField } from "@/components/kit";
 import { getDensityCharLimits, reformatSubtitles } from "@/api/formatting-api";
 import { getActiveCensorWords } from "@/censor/merge";
 import { toFormattingOptions } from "@/lib/format-options";
@@ -261,7 +261,7 @@ export function FormatSection() {
           </div>
         </div>
 
-        <PillSlider
+        <TickField
           label={t("actionBar.format.textDensityTitle")}
           aria-label={t("actionBar.format.textDensityTitle")}
           value={storedChars}
@@ -270,6 +270,8 @@ export function FormatSection() {
           max={MAX_CHARS}
           marks={PRESETS.map((p) => limits[p])}
           valueText={densityLabel}
+          startLabel={t("actionBar.format.textDensity.fewerWords")}
+          endLabel={t("actionBar.format.textDensity.moreWords")}
         />
 
         <div className="flex flex-wrap items-center gap-1.5">

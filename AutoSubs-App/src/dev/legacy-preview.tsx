@@ -36,6 +36,33 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { ModelList } from "@/components/settings/model-list"
 import { models } from "@/lib/models"
+import { EditorConnectCardView, type Editor, type EditorInfo } from "@/components/layout/editor-picker"
+
+const sampleEditor = (productName: string, logo: string, description: string, helperText: string): EditorInfo => ({
+  productName,
+  logo,
+  description,
+  helperText,
+  connected: false,
+  connectedText: "Connected",
+  disconnectedText: "Disconnected",
+  refresh: () => new Promise((resolve) => setTimeout(resolve, 600)),
+})
+
+const SAMPLE_EDITORS: Record<Editor, EditorInfo> = {
+  davinci: sampleEditor("DaVinci Resolve", "/davinci-resolve-logo.png", "Workspace Scripts integration", "Open Resolve, then run Workspace \u2192 Scripts \u2192 AutoSubs."),
+  premiere: sampleEditor("Premiere Pro", "/premiere-logo.png", "Adobe extension integration", "Open Premiere Pro to connect automatically."),
+  aftereffects: sampleEditor("After Effects", "/aftereffects-logo.png", "Adobe extension integration", "Open After Effects to connect automatically."),
+}
+
+function EditorCardPreview() {
+  const [editor, setEditor] = React.useState<Editor>("premiere")
+  return (
+    <div id="editor-card" className="flex h-[640px] w-[400px] flex-col rounded-slab bg-background p-4">
+      <EditorConnectCardView editors={SAMPLE_EDITORS} active={SAMPLE_EDITORS[editor]} selected={editor} onSelect={setEditor} />
+    </div>
+  )
+}
 
 /** The rebuilt shadcn-API components, to check they open, close and look right. */
 export function LegacyPreview() {
@@ -51,6 +78,7 @@ export function LegacyPreview() {
   )
   return (
     <>
+    <EditorCardPreview />
     <div id="models" className="flex h-[720px] w-[400px] flex-col rounded-slab bg-background p-3.5">
       <ModelList
         modelsState={sampleModels}

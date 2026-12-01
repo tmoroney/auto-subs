@@ -84,6 +84,57 @@ function Switch({ size = "md", className, ...props }: SwitchProps) {
   )
 }
 
+/* ---------- Glide ---------- */
+
+const GLIDE_MS = 45
+
+/**
+ * Eases a 0..1 CSS custom property on an element towards a target, frame by
+ * frame (written straight to the DOM). Pointer updates move the target
+ * without restarting the motion, unlike a CSS transition, which restarts on
+ * every pointer event and stutters during a drag.
+ */
+function useGlide(ref: React.RefObject<HTMLElement | null>, property: string, target: number) {
+  const position = React.useRef<number | null>(null)
+  const frame = React.useRef<number | null>(null)
+  const glideTarget = React.useRef(target)
+
+  React.useLayoutEffect(() => () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    frame.current = null
+  }, [])
+
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    glideTarget.current = target
+    const apply = (p: number) => el.style.setProperty(property, String(p))
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (position.current === null || reduced) {
+      if (frame.current !== null) cancelAnimationFrame(frame.current)
+      frame.current = null
+      position.current = target
+      apply(target)
+      return
+    }
+
+    // Pointer updates move the target without restarting the frame clock.
+    if (frame.current !== null || position.current === target) return
+    let last = performance.now()
+    const tick = (now: number) => {
+      const goal = glideTarget.current
+      const from = position.current ?? goal
+      const elapsed = Math.max(0, now - last)
+      const next = from + (goal - from) * (1 - Math.exp(-elapsed / GLIDE_MS))
+      last = Math.max(last, now)
+      position.current = Math.abs(goal - next) < 0.0005 ? goal : next
+      apply(position.current)
+      frame.current = position.current === goal ? null : requestAnimationFrame(tick)
+    }
+    frame.current = requestAnimationFrame(tick)
+  }, [target])
+}
+
 /* ---------- Tick slider ---------- */
 
 interface TickSliderProps {
@@ -121,11 +172,14 @@ function TickSlider({
   const count = ticks ?? Math.round((max - min) / step) + 1
   const range = max - min || 1
   const valuePct = (value - min) / range
-  const markPcts = marks.map((mark) => (mark - min) / range)
+  // Each mark lights the tick nearest to it, so marks show even when there
+  // are fewer ticks than steps.
+  const indicatorRef = React.useRef<HTMLSpanElement>(null)
+  useGlide(indicatorRef, "--tick-pos", Math.max(0, Math.min(1, valuePct)))
+  const markIndexes = new Set(marks.map((mark) => Math.round(((mark - min) / range) * (count - 1))))
   const tickList = Array.from({ length: count }, (_, i) => {
     const pct = count === 1 ? 0 : i / (count - 1)
-    const isMark = markPcts.some((m) => Math.abs(m - pct) < 0.5 / count)
-    return { id: i, on: pct < valuePct - 1e-6, mark: isMark }
+    return { id: i, on: pct < valuePct - 1e-6, mark: markIndexes.has(i) }
   })
 
   return (
@@ -148,11 +202,63 @@ function TickSlider({
               <span key={tick.id} className="k-tick" data-on={tick.on || undefined} data-mark={tick.mark || undefined} />
             ))}
           </span>
+          <span ref={indicatorRef} className="k-tick-indicator" aria-hidden="true" />
           <SliderThumb aria-label={ariaLabel} />
         </SliderTrack>
       </SliderControl>
     </Slider>
   )
+}
+
+/* ---------- Commit on release ---------- */
+
+/**
+ * Keeps a slider's live value to itself while it moves and commits once per
+ * change: when a drag ends, or per key press. WebKit reports the hidden range
+ * input's change on every step of a drag, which would commit (and so
+ * reformat) at each step; commits that arrive mid-drag are dropped.
+ */
+function useReleaseCommit(value: number, onValueCommit: (value: number) => void) {
+  const [live, setLive] = React.useState<number | null>(null)
+  const shown = live ?? value
+  const dragging = React.useRef(false)
+  const latest = React.useRef(value)
+  const commitRef = React.useRef(onValueCommit)
+  commitRef.current = onValueCommit
+
+  const commit = (next: number) => {
+    setLive(null)
+    if (next !== value) commitRef.current(next)
+  }
+
+  const onPointerDownCapture = () => {
+    dragging.current = true
+    latest.current = shown
+    const end = () => {
+      window.removeEventListener("pointerup", end, true)
+      window.removeEventListener("pointercancel", end, true)
+      commit(latest.current)
+      // The slider's own commit for this release lands after this handler;
+      // stay "dragging" until it has been dropped.
+      window.setTimeout(() => {
+        dragging.current = false
+      }, 0)
+    }
+    window.addEventListener("pointerup", end, true)
+    window.addEventListener("pointercancel", end, true)
+  }
+
+  return {
+    shown,
+    onValueChange: (next: number) => {
+      latest.current = next
+      setLive(next)
+    },
+    onValueCommit: (next: number) => {
+      if (!dragging.current) commit(next)
+    },
+    onPointerDownCapture,
+  }
 }
 
 /* ---------- Pill slider ---------- */
@@ -176,7 +282,6 @@ interface PillSliderProps {
   className?: string
 }
 
-const GLIDE_MS = 45
 
 /**
  * A slider drawn as a bar with a raised fill up to a handle. The live value
@@ -198,78 +303,11 @@ function PillSlider({
   className,
 }: PillSliderProps) {
   const range = max - min || 1
-  const [live, setLive] = React.useState<number | null>(null)
-  const shown = live ?? value
+  const release = useReleaseCommit(value, onValueCommit)
+  const shown = release.shown
   const fillRef = React.useRef<HTMLSpanElement>(null)
-  const position = React.useRef<number | null>(null)
-  const frame = React.useRef<number | null>(null)
   const target = (shown - min) / range
-  const glideTarget = React.useRef(target)
-
-  React.useLayoutEffect(() => () => {
-    if (frame.current !== null) cancelAnimationFrame(frame.current)
-    frame.current = null
-  }, [])
-
-  React.useLayoutEffect(() => {
-    const el = fillRef.current
-    if (!el) return
-    glideTarget.current = target
-    const apply = (p: number) => el.style.setProperty("--pill-fill", String(p))
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (position.current === null || reduced) {
-      if (frame.current !== null) cancelAnimationFrame(frame.current)
-      frame.current = null
-      position.current = target
-      apply(target)
-      return
-    }
-
-    // Pointer updates move the target without restarting the frame clock.
-    if (frame.current !== null || position.current === target) return
-    let last = performance.now()
-    const tick = (now: number) => {
-      const goal = glideTarget.current
-      const from = position.current ?? goal
-      const elapsed = Math.max(0, now - last)
-      const next = from + (goal - from) * (1 - Math.exp(-elapsed / GLIDE_MS))
-      last = Math.max(last, now)
-      position.current = Math.abs(goal - next) < 0.0005 ? goal : next
-      apply(position.current)
-      frame.current = position.current === goal ? null : requestAnimationFrame(tick)
-    }
-    frame.current = requestAnimationFrame(tick)
-  }, [target])
-
-  // One commit per drag, on pointer release. WebKit reports the hidden range
-  // input's change on every step of a drag, which would commit (and so
-  // reformat) at each step; commits that arrive mid-drag are dropped.
-  const dragging = React.useRef(false)
-  const latest = React.useRef(value)
-  const commitRef = React.useRef(onValueCommit)
-  commitRef.current = onValueCommit
-
-  const commit = (next: number) => {
-    setLive(null)
-    if (next !== value) commitRef.current(next)
-  }
-
-  const startDrag = () => {
-    dragging.current = true
-    latest.current = shown
-    const end = () => {
-      window.removeEventListener("pointerup", end, true)
-      window.removeEventListener("pointercancel", end, true)
-      commit(latest.current)
-      // The slider's own commit for this release lands after this handler;
-      // stay "dragging" until it has been dropped.
-      window.setTimeout(() => {
-        dragging.current = false
-      }, 0)
-    }
-    window.addEventListener("pointerup", end, true)
-    window.addEventListener("pointercancel", end, true)
-  }
+  useGlide(fillRef, "--pill-fill", target)
 
   return (
     <div className={cn("flex flex-col gap-2.5", className)}>
@@ -285,14 +323,9 @@ function PillSlider({
       )}
       <Slider
         value={shown}
-        onValueChange={(next) => {
-          latest.current = next as number
-          setLive(next as number)
-        }}
-        onValueCommit={(next) => {
-          if (!dragging.current) commit(next as number)
-        }}
-        onPointerDownCapture={startDrag}
+        onValueChange={(next) => release.onValueChange(next as number)}
+        onValueCommit={(next) => release.onValueCommit(next as number)}
+        onPointerDownCapture={release.onPointerDownCapture}
         min={min}
         max={max}
         step={step}
@@ -316,6 +349,75 @@ function PillSlider({
           </SliderTrack>
         </SliderControl>
       </Slider>
+    </div>
+  )
+}
+
+/* ---------- Tick field ---------- */
+
+interface TickFieldProps {
+  /** The saved value. While dragging, the field shows its own live value. */
+  value: number
+  /** Runs once per change: when a drag ends, or per key press. */
+  onValueCommit: (value: number) => void
+  min?: number
+  max?: number
+  step?: number
+  /** Values that get a taller tick, like presets. */
+  marks?: number[]
+  /** How many ticks to draw. Defaults to one per step. */
+  ticks?: number
+  /** Shown above the ticks on the left. */
+  label?: React.ReactNode
+  /** The value as text, shown above the ticks on the right and read by screen readers. */
+  valueText?: (value: number) => string
+  /** Captions under the two ends of the ticks. */
+  startLabel?: React.ReactNode
+  endLabel?: React.ReactNode
+  disabled?: boolean
+  "aria-label"?: string
+  className?: string
+}
+
+/** A tick slider with a label and value above it and captions for its ends. */
+function TickField({
+  value,
+  onValueCommit,
+  label,
+  valueText,
+  startLabel,
+  endLabel,
+  className,
+  ...slider
+}: TickFieldProps) {
+  const release = useReleaseCommit(value, onValueCommit)
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      {(label || valueText) && (
+        <div className="flex items-center justify-between gap-3">
+          <span className="k-label">{label}</span>
+          {valueText && (
+            <span className="k-label truncate" data-strong="" aria-hidden="true">
+              {valueText(release.shown)}
+            </span>
+          )}
+        </div>
+      )}
+      <div onPointerDownCapture={release.onPointerDownCapture}>
+        <TickSlider
+          {...slider}
+          value={release.shown}
+          onValueChange={release.onValueChange}
+          onValueCommit={release.onValueCommit}
+          format={valueText}
+        />
+      </div>
+      {(startLabel || endLabel) && (
+        <div className="flex items-center justify-between gap-3" aria-hidden="true">
+          <span className="k-label">{startLabel}</span>
+          <span className="k-label">{endLabel}</span>
+        </div>
+      )}
     </div>
   )
 }
@@ -351,5 +453,5 @@ function TickMeter({ value, max = 5, resolution = 2, size = "sm", "aria-label": 
   )
 }
 
-export { Segmented, Switch, TickSlider, PillSlider, TickMeter }
+export { Segmented, Switch, TickSlider, TickField, PillSlider, TickMeter }
 export type { SegmentOption }
