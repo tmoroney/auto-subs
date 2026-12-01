@@ -8,7 +8,6 @@ import { RunningPane } from "@/components/panes/running/running-pane"
 import { QueuePane } from "@/components/panes/queue/queue-pane"
 import { useBatchStore } from "@/stores/batch-store"
 import { useTranslation } from "react-i18next"
-import { useBlurSwap } from "@/hooks/use-blur-swap"
 import { useProgress } from "@/contexts/ProgressContext"
 import { GettingStartedOverlay } from "@/components/dialogs/getting-started-overlay"
 import { WhatsNewDialog } from "@/components/dialogs/whats-new-dialog"
@@ -82,17 +81,12 @@ function RightPane(props: RightPaneProps) {
   if (!isRunning) heldProgressRef.current = 0
   else if (activeStepProgress !== undefined) heldProgressRef.current = activeStepProgress
 
-  // Formatting re-segments the whole transcript, so the draft is replaced
-  // wholesale rather than refined in place. Hold each view for one blur-out
-  // and swap under cover of it.
-  const { displayed, className } = useBlurSwap(rightView)
-
   return (
-    <div className={cn("h-full min-h-0", className)}>
-      {displayed === "source" && <SourcePane {...props} />}
-      {displayed === "running" && <RunningPane progress={heldProgressRef.current} />}
-      {displayed === "queue" && <QueuePane {...props} />}
-      {displayed === "document" && (
+    <div className="h-full min-h-0">
+      {rightView === "source" && <SourcePane {...props} />}
+      {rightView === "running" && <RunningPane progress={heldProgressRef.current} />}
+      {rightView === "queue" && <QueuePane {...props} />}
+      {rightView === "document" && (
         <SubtitlesPane
           {...props}
           back={

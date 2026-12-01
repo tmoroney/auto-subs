@@ -104,14 +104,6 @@ export const INSTANT_MODE_BACKLOG = 2;
 /** Per-word reveal interval while streaming transcribed text. */
 export const WORD_REVEAL_MS = 25;
 
-/**
- * Half of the blur-scroll: blur out, swap the list, blur back in.
- *
- * Slightly outside the 150–250ms band per half is fine because the two halves
- * are one gesture, and nothing else is moving while it runs.
- */
-export const BLUR_SWAP_MS = 180;
-
 /** Returns true when the user has asked for reduced motion. */
 export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
