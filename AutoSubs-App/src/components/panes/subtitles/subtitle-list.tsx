@@ -497,13 +497,12 @@ const SubtitleList = ({
                                                         }
                                                     }}
                                                 >
-                                                    <PopoverTrigger render={<IconButton
+                                                    <PopoverTrigger render={<IconButton size="xs"
                                                             type="button"
                                                             variant="bare"
                                                             tooltip={false}
                                                             title={rowSpeakerName}
                                                             label={`${t("subtitles.changeSpeaker")}: ${rowSpeakerName}`}
-                                                            className="size-5"
                                                             onClick={(e) => e.stopPropagation()}
                                                         >
                                                             <span
@@ -571,11 +570,11 @@ const SubtitleList = ({
                                                                     </span>
                                                                 </PillButton>
                                                             )}
-                                                            <IconButton
+                                                            <IconButton size="xs"
                                                                 variant="bare"
                                                                 label={t("common.close")}
                                                                 tooltip={false}
-                                                                className="absolute right-2 top-2 size-6"
+                                                                className="absolute right-2 top-2"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
                                                                     setEditingSubtitleId(null);
@@ -719,11 +718,11 @@ const SubtitleList = ({
                                             onOpenChange={(open) => setTimingSubtitleId(open ? subtitle.id : null)}
                                             className={actionClassName}
                                         />
-                                        <Tooltip label={t("subtitles.captionActions.addAfterTitle")} className="max-w-60"><IconButton
+                                        <Tooltip label={t("subtitles.captionActions.addAfterTitle")} className="max-w-60"><IconButton size="xs"
                                                     type="button"
                                                     variant="bare"
                                                     tooltip={false}
-                                                    className={cn("size-6 text-muted-foreground", actionClassName)}
+                                                    className={cn("text-muted-foreground", actionClassName)}
                                                     onMouseDown={(e) => e.preventDefault()}
                                                     onClick={(e) => {
                                                         e.stopPropagation();
@@ -734,11 +733,11 @@ const SubtitleList = ({
                                                     <Plus className="size-4" />
                                                 </IconButton></Tooltip>
                                         {subtitles.length > 1 && (
-                                            <Tooltip label={t("subtitles.captionActions.deleteCaptionTitle")} className="max-w-60"><IconButton
+                                            <Tooltip label={t("subtitles.captionActions.deleteCaptionTitle")} className="max-w-60"><IconButton size="xs"
                                                         type="button"
                                                         variant="bare"
                                                         tooltip={false}
-                                                        className={cn("size-6 text-muted-foreground", actionClassName)}
+                                                        className={cn("text-muted-foreground", actionClassName)}
                                                         onMouseDown={(e) => e.preventDefault()}
                                                         onClick={(e) => {
                                                             e.stopPropagation();

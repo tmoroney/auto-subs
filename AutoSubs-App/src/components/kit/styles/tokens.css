@@ -4,6 +4,7 @@
    xl is only for the main action at the foot of a pane. */
 
 :root {
+    --control-xs: 24px;   /* icon buttons inside dense rows only (subtitle, preset, model rows) */
     --control-sm: 28px;
     --control-md: 32px;
     --control-lg: 40px;

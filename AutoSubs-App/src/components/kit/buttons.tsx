@@ -30,7 +30,8 @@ function PillButton({ variant = "outline", size = "md", mono, className, type = 
 interface IconButtonProps extends Omit<SdkButtonProps, "className" | "aria-label"> {
   label: string
   variant?: "default" | "action" | "ink" | "bare" | "destructive"
-  size?: "sm" | "md" | "lg"
+  /** xs is for icon buttons inside dense rows; the rest match the other controls. */
+  size?: "xs" | "sm" | "md" | "lg"
   tooltip?: boolean
   className?: string
 }

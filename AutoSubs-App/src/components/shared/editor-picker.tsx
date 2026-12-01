@@ -154,8 +154,8 @@ export function EditorConnectCardView({ editors, active, selected, onSelect, cla
 
   return (
     <Slab
-      tone="raised"
-      className={cn("flex min-h-0 flex-1 flex-col gap-5 rounded-[24px] p-5 !shadow-none", className)}
+      tone="flat"
+      className={cn("flex min-h-0 flex-1 flex-col gap-5 rounded-[24px] p-5", className)}
     >
       <Label dot={active?.connected ? "signal" : "off"} className="min-w-0 truncate">
         {active ? `${active.productName} · ${status}` : status}

@@ -191,12 +191,12 @@ export function TranscriptHistoryPopover({
                     <span className="shrink-0 text-[11px] text-muted-foreground group-hover:hidden group-focus-within:hidden">
                       {dateTime}
                     </span>
-                    <IconButton
+                    <IconButton size="xs"
                       type="button"
                       variant="bare"
                       label={t("common.delete")}
                       tooltip={false}
-                      className="hidden size-6 shrink-0 text-muted-foreground hover:bg-background hover:text-destructive group-hover:inline-flex group-focus-within:inline-flex"
+                      className="hidden shrink-0 text-muted-foreground hover:bg-background hover:text-destructive group-hover:inline-flex group-focus-within:inline-flex"
                       onClick={(event) => {
                         event.preventDefault();
                         event.stopPropagation();

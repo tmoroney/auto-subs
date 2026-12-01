@@ -155,7 +155,7 @@ export function BatchFileList({ files, onRemove }: { files: string[]; onRemove: 
         </span>
       </div>
 
-      <Slab tone="raised" className="flex shrink-0 flex-col gap-3.5 rounded-[24px] px-[18px] py-4 !shadow-none">
+      <Slab tone="flat" className="flex shrink-0 flex-col gap-3.5 rounded-[24px] px-[18px] py-4">
         <div className="flex items-center gap-3" title={focused}>
           <TypeTag name={focusedName} strong />
           <span className="min-w-0 flex-1 truncate text-base font-medium tracking-tight">{focusedName}</span>

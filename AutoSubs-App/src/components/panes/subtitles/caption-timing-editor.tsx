@@ -72,10 +72,10 @@ export function CaptionTimingEditor({ start, end, onSave, onOpenChange, classNam
         <Popover open={open} onOpenChange={handleOpenChange}>
             <PopoverTrigger
                 render={
-                <IconButton
+                <IconButton size="xs"
                     variant="bare"
                     label={t("subtitles.timing.edit")}
-                    className={`size-6 text-muted-foreground hover:text-primary ${className}`}
+                    className={`text-muted-foreground hover:text-primary ${className}`}
                     onClick={(e) => e.stopPropagation()}
                 >
                     <Clock className="size-3.5" />

@@ -152,7 +152,7 @@ export function FileDropArea({
   const folder = displayFolder(selectedFile, home);
 
   return (
-    <Slab tone="raised" className={cn("flex flex-col gap-5 rounded-[24px] p-5 !shadow-none", className)}>
+    <Slab tone="flat" className={cn("flex flex-col gap-5 rounded-[24px] p-5", className)}>
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <Label dot="signal">{t("actionBar.fileDrop.ready", { count: 1 })}</Label>

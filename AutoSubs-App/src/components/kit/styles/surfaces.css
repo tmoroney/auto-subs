@@ -11,6 +11,11 @@
     box-shadow: 0 8px 20px -14px rgb(0 0 0 / 0.35);
 }
 
+/* The raised colour without the lift, for cards that sit inside another card. */
+.k-slab[data-tone="flat"] {
+    background: hsl(var(--slab-raised));
+}
+
 /* Ink slabs carry their own dark tokens so anything inside reads correctly.
    In dark mode they become a raised grey rather than an inverted white card. */
 .k-slab[data-tone="ink"] {

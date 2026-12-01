@@ -64,10 +64,10 @@ function ImportedModelName({ model }: { model: Model }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-1">
       <p className="font-medium text-sm break-all">{model.label}</p>
-      <IconButton
+      <IconButton size="xs"
         variant="bare"
         tooltip={false}
-        className="size-6 shrink-0"
+        className="shrink-0"
         title={t("models.imported.rename")}
         label={t("models.imported.rename")}
         onClick={() => {

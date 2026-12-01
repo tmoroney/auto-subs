@@ -8,7 +8,7 @@ import {
 } from "@ui-sdk/react/scroll-area"
 import { cn } from "@/lib/utils"
 
-type SlabTone = "default" | "raised" | "ink" | "sunken"
+type SlabTone = "default" | "raised" | "flat" | "ink" | "sunken"
 
 interface SlabProps extends React.HTMLAttributes<HTMLDivElement> {
   tone?: SlabTone

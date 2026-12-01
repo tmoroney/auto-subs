@@ -293,11 +293,11 @@ function PresetCard({
         {/* Built-ins are read-only, so there is nothing to edit in place;
             Duplicate in the menu gives the user their own copy to change. */}
         {!preset.builtIn && (
-          <IconButton
+          <IconButton size="xs"
             type="button"
             variant="bare"
             tooltip={false}
-            className="size-6 text-white/80 opacity-60 transition-opacity hover:bg-white/15 hover:text-white focus-visible:opacity-100 group-hover:opacity-100"
+            className="text-white/80 opacity-60 transition-opacity hover:bg-white/15 hover:text-white focus-visible:opacity-100 group-hover:opacity-100"
             onClick={(e) => {
               e.stopPropagation();
               onEdit();
@@ -310,11 +310,11 @@ function PresetCard({
           </IconButton>
         )}
         <Menu>
-          <MenuTrigger render={<IconButton
+          <MenuTrigger render={<IconButton size="xs"
               type="button"
               variant="bare"
               tooltip={false}
-              className="size-6 text-white/80 opacity-60 transition-opacity hover:bg-white/15 hover:text-white focus-visible:opacity-100 data-[open]:opacity-100 group-hover:opacity-100"
+              className="text-white/80 opacity-60 transition-opacity hover:bg-white/15 hover:text-white focus-visible:opacity-100 data-[open]:opacity-100 group-hover:opacity-100"
               onClick={(e) => e.stopPropagation()}
               label={t("captions.preset.moreActions", "More actions")}
             >
@@ -405,11 +405,10 @@ function NewPresetCard({
           {t("captions.preset.new", "New Preset")}
         </span>
         <div className="flex items-center gap-0.5">
-          <IconButton
+          <IconButton size="xs"
             type="button"
             variant="bare"
             tooltip={false}
-            className="size-6"
             onClick={(e) => {
               e.stopPropagation();
               onPasteImport();
@@ -419,11 +418,10 @@ function NewPresetCard({
           >
             <ClipboardPaste className="size-4" />
           </IconButton>
-          <IconButton
+          <IconButton size="xs"
             type="button"
             variant="bare"
             tooltip={false}
-            className="size-6"
             onClick={(e) => {
               e.stopPropagation();
               onImportFromFile();

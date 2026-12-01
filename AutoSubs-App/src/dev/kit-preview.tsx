@@ -352,6 +352,13 @@ function KitPreview() {
               </div>
             ))}
             <div className="flex flex-wrap items-center gap-2">
+              <Label className="w-8">xs</Label>
+              <IconButton size="xs" variant="bare" label="Delete caption">
+                <Settings className="size-3.5" />
+              </IconButton>
+              <span className="text-xs text-muted-foreground">Icon buttons inside dense rows only</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
               <Label className="w-8">xl</Label>
               <PillButton size="xl" variant="action">
                 Generate subtitles
