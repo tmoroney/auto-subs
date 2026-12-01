@@ -4,7 +4,7 @@ AutoSubs is a local-first Tauri v2 app (React + Rust) for generating subtitles. 
 
 ## Development
 
-- In `AutoSubs-App/`: `npm install`; `npm run dev` selects the platform's Cargo features. Use `npm run dev:frontend` for browser-only work, `npm run build:web` to type-check and build the frontend, and `npm test` for the Node tests.
+- In `AutoSubs-App/`: `npm install`; `npm run dev` selects the platform's Cargo features. Use `npm run dev:frontend` for browser-only work (only `/#kit` renders without Tauri), `npm run build:web` to type-check and build the frontend, and `npm test` for the Node tests.
 - In `Adobe-Extension/`: `npm install` and `npm run build` for the CEP extension.
 - For Resolve Lua, parse without executing: `luajit -bl <file> /dev/null`. Install the dev launcher with `npm run setup-resolve` from `AutoSubs-App/`.
 - For prerequisites and native builds, see [CONTRIBUTING.md](CONTRIBUTING.md#dev-setup).
