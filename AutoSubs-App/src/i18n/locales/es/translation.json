@@ -523,8 +523,8 @@
       "matches_other": "{{count}} coincidencias"
     },
     "wordMove": {
-      "toPrevious": "Subir primera palabra ({{shortcut}})",
-      "toNext": "Bajar última palabra ({{shortcut}})"
+      "toPrevious": "Subir primera palabra · {{shortcut}}",
+      "toNext": "Bajar última palabra · {{shortcut}}"
     },
     "captionActions": {
       "addAfter": "Añadir subtítulo",
@@ -760,7 +760,6 @@
     },
     "moreActions": "Más acciones",
     "rerun": "Repetir",
-    "reformatting": "Reformateando…",
     "reformatted": "Subtítulos reformateados",
     "undo": "Deshacer",
     "speakers": {

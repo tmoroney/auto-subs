@@ -533,8 +533,8 @@
       "matches_other": "{{count}}개 일치"
     },
     "wordMove": {
-      "toPrevious": "첫 단어 위로 이동 ({{shortcut}})",
-      "toNext": "마지막 단어 아래로 이동 ({{shortcut}})"
+      "toPrevious": "첫 단어 위로 이동 · {{shortcut}}",
+      "toNext": "마지막 단어 아래로 이동 · {{shortcut}}"
     },
     "captionActions": {
       "addAfter": "자막 추가",
@@ -756,7 +756,6 @@
     },
     "moreActions": "추가 작업",
     "rerun": "다시 실행",
-    "reformatting": "서식 다시 적용 중…",
     "reformatted": "자막 서식을 다시 적용함",
     "undo": "실행 취소",
     "speakers": {

@@ -539,8 +539,8 @@
       "matches_other": "{{count}} совпадений"
     },
     "wordMove": {
-      "toPrevious": "Первое слово вверх ({{shortcut}})",
-      "toNext": "Последнее слово вниз ({{shortcut}})"
+      "toPrevious": "Первое слово вверх · {{shortcut}}",
+      "toNext": "Последнее слово вниз · {{shortcut}}"
     },
     "captionActions": {
       "addAfter": "Добавить субтитр",
@@ -776,7 +776,6 @@
     },
     "moreActions": "Другие действия",
     "rerun": "Повторить",
-    "reformatting": "Форматирование…",
     "reformatted": "Субтитры переформатированы",
     "undo": "Отменить",
     "speakers": {

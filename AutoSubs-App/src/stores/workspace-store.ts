@@ -10,10 +10,6 @@ export type RightView = "source" | "running" | "queue" | "document";
 export type LeftTab = "format" | "speakers";
 export type LeftSubpage = "models";
 
-export function speakerRowId(speakerIndex: number) {
-  return `speaker:${speakerIndex}`;
-}
-
 /** Which pane is visible when the window is too narrow to show both. */
 export type NarrowPane = "left" | "right";
 
@@ -25,12 +21,13 @@ interface WorkspaceStore {
   isNarrow: boolean;
   narrowPane: NarrowPane;
   /**
-   * The left pane's one expanded row (e.g. "censor", "speakers"). Rows open
+   * The left pane's one expanded row (e.g. "censor"). Rows open
    * in place, one at a time, so the pane never turns into a wall of controls.
    */
   expandedRow: string | null;
   /** What the left pane shows while a transcript is open. */
   leftTab: LeftTab;
+  selectedSpeakerIndex: number;
   /** Show only this speaker's subtitles (an index into the speakers list). */
   speakerFilter: number | null;
   /** A page that takes over the left pane, reached by drilling in. */
@@ -54,6 +51,7 @@ interface WorkspaceStore {
   setLeftTab: (tab: LeftTab) => void;
   setLeftSubpage: (page: LeftSubpage | null) => void;
   setLeftPortal: (element: HTMLElement | null) => void;
+  selectSpeaker: (speakerIndex: number) => void;
   setSpeakerFilter: (speakerIndex: number | null) => void;
   /** Open a speaker's settings in the left pane, e.g. from its dot in the list. */
   revealSpeaker: (speakerIndex: number) => void;
@@ -68,6 +66,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set) => ({
   narrowPane: "left",
   expandedRow: null,
   leftTab: "format",
+  selectedSpeakerIndex: 0,
   speakerFilter: null,
   leftSubpage: null,
   leftPortal: null,
@@ -84,9 +83,10 @@ export const useWorkspaceStore = create<WorkspaceStore>((set) => ({
   setLeftTab: (leftTab) => set({ leftTab, expandedRow: null }),
   setLeftSubpage: (leftSubpage) => set({ leftSubpage, expandedRow: null }),
   setLeftPortal: (leftPortal) => set({ leftPortal }),
+  selectSpeaker: (selectedSpeakerIndex) => set({ selectedSpeakerIndex }),
   setSpeakerFilter: (speakerFilter) => set({ speakerFilter }),
-  revealSpeaker: (speakerIndex) =>
-    set({ leftTab: "speakers", expandedRow: speakerRowId(speakerIndex) }),
+  revealSpeaker: (selectedSpeakerIndex) =>
+    set({ leftTab: "speakers", selectedSpeakerIndex, expandedRow: null }),
   toggleRow: (row) =>
     set((state) => ({ expandedRow: state.expandedRow === row ? null : row })),
   collapseRow: () => set({ expandedRow: null }),

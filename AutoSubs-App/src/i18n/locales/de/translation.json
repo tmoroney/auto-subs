@@ -523,8 +523,8 @@
       "matches_other": "{{count}} Treffer"
     },
     "wordMove": {
-      "toPrevious": "Erstes Wort nach oben ({{shortcut}})",
-      "toNext": "Letztes Wort nach unten ({{shortcut}})"
+      "toPrevious": "Erstes Wort nach oben · {{shortcut}}",
+      "toNext": "Letztes Wort nach unten · {{shortcut}}"
     },
     "captionActions": {
       "addAfter": "Untertitel hinzufügen",
@@ -760,7 +760,6 @@
     },
     "moreActions": "Weitere Aktionen",
     "rerun": "Erneut",
-    "reformatting": "Wird neu formatiert…",
     "reformatted": "Untertitel neu formatiert",
     "undo": "Rückgängig",
     "speakers": {

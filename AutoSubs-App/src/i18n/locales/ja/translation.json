@@ -533,8 +533,8 @@
       "matches_other": "{{count}} 件一致"
     },
     "wordMove": {
-      "toPrevious": "最初の単語を上へ ({{shortcut}})",
-      "toNext": "最後の単語を下へ ({{shortcut}})"
+      "toPrevious": "最初の単語を上へ · {{shortcut}}",
+      "toNext": "最後の単語を下へ · {{shortcut}}"
     },
     "captionActions": {
       "addAfter": "字幕を追加",
@@ -756,7 +756,6 @@
     },
     "moreActions": "その他の操作",
     "rerun": "再実行",
-    "reformatting": "再フォーマット中…",
     "reformatted": "字幕を再フォーマットしました",
     "undo": "元に戻す",
     "speakers": {

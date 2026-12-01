@@ -188,7 +188,7 @@ const SubtitleRow = React.memo(function SubtitleRow({
             ref={measureRef}
             style={{ transform: `translateY(${start}px)` }}
             className={cn(
-                "absolute inset-x-2 top-0 flex items-start gap-2 rounded-[14px] px-3 py-3 text-sm leading-tight hover:bg-accent/60",
+                "absolute inset-x-2 top-0 flex items-baseline gap-2 rounded-[14px] px-3 py-3 text-sm leading-tight hover:bg-accent/60",
                 isSelected && "bg-accent hover:bg-accent",
                 className,
             )}
@@ -196,7 +196,7 @@ const SubtitleRow = React.memo(function SubtitleRow({
             onPointerEnter={() => setHovered(true)}
             onPointerLeave={() => setHovered(false)}
         >
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-baseline gap-2">
                 {subtitle.speaker_id && speakers.length > 0 ? (
                     // The menu mounts only once opened, so scrolling renders a plain button.
                     isSpeakerOpen ? (
@@ -265,7 +265,7 @@ const SubtitleRow = React.memo(function SubtitleRow({
                         <IconButton
                             size="xs"
                             variant="bare"
-                            label={t("subtitles.wordMove.toPrevious", { shortcut: `${shortcutModifier}+↑` })}
+                            label={t("subtitles.wordMove.toPrevious", { shortcut: `${shortcutModifier} + ↑` })}
                             disabled={!canMovePrevious}
                             onMouseDown={keepFocus}
                             onClick={(e) => {
@@ -278,7 +278,7 @@ const SubtitleRow = React.memo(function SubtitleRow({
                         <IconButton
                             size="xs"
                             variant="bare"
-                            label={t("subtitles.wordMove.toNext", { shortcut: `${shortcutModifier}+↓` })}
+                            label={t("subtitles.wordMove.toNext", { shortcut: `${shortcutModifier} + ↓` })}
                             disabled={!canMoveNext}
                             onMouseDown={keepFocus}
                             onClick={(e) => {
@@ -336,6 +336,7 @@ const SubtitleList = ({
     const shortcutModifier = navigator.platform.startsWith("Mac") ? "⌘" : "Ctrl";
     const { subtitles, updateSubtitles, currentSubtitleDocumentFilename, subtitleLanguage, speakers, reformatGeneration } = useSubtitleDocument();
     const speakerFilter = useWorkspaceStore((s) => s.speakerFilter);
+    const selectSpeaker = useWorkspaceStore((s) => s.selectSpeaker);
     const revealSpeaker = useWorkspaceStore((s) => s.revealSpeaker);
     const [uncontrolledSelectedIndex, setUncontrolledSelectedIndex] = useState<number | null>(null);
     const selectedIndex = controlledSelectedIndex ?? uncontrolledSelectedIndex;
@@ -622,6 +623,7 @@ const SubtitleList = ({
         moveHistoryRef.current = { past: [], future: [] };
         subtitlesRef.current = next;
         updateSubtitles(next);
+        selectSpeaker(speakerIndex);
     };
 
     const moveWord = (index: number, direction: WordMoveDirection) => {

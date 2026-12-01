@@ -543,8 +543,8 @@
       "matches_other": "{{count}} matches"
     },
     "wordMove": {
-      "toPrevious": "Move first word up ({{shortcut}})",
-      "toNext": "Move last word down ({{shortcut}})"
+      "toPrevious": "Move first word up · {{shortcut}}",
+      "toNext": "Move last word down · {{shortcut}}"
     },
     "captionActions": {
       "addAfter": "Add caption",
@@ -780,7 +780,6 @@
     },
     "moreActions": "More actions",
     "rerun": "Re-run",
-    "reformatting": "Reformatting…",
     "reformatted": "Subtitles reformatted",
     "undo": "Undo",
     "speakers": {

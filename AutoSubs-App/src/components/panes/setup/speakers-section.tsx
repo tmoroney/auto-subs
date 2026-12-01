@@ -6,7 +6,7 @@ import { useActiveEditor } from "@/components/shared/editor-picker";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
 import { speakerIdBase, speakerIndexOf } from "@/lib/speaker-label";
-import { speakerRowId, useWorkspaceStore } from "@/stores/workspace-store";
+import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { Speaker } from "@/types";
 import { SpeakerEditor } from "@/components/shared/speaker-editor";
 
@@ -15,26 +15,19 @@ function formatTime(seconds: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** Black or white, whichever reads better on a caption fill colour. */
-function textOn(hex: string) {
-  const n = Number.parseInt(hex.replace("#", "").padEnd(6, "0").slice(0, 6), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#161616" : "#ffffff";
-}
-
 /** A speaker's line as their captions will look: plain, filled or outlined. */
 function StyledLine({ speaker, text }: { speaker: Speaker; text: string }) {
   const color = speaker.color || "#ffffff";
   const style: React.CSSProperties =
     speaker.style === "Fill"
-      ? { background: color, color: textOn(color), padding: "4px 14px", borderRadius: 10 }
+      ? { color: speaker.color || undefined }
       : speaker.style === "Outline"
-        ? { color: "hsl(var(--slab))", WebkitTextStroke: `1.5px ${color}`, paintOrder: "stroke fill" }
+        ? { WebkitTextStroke: `3px ${color}`, paintOrder: "stroke fill" }
         : {};
   return (
     <span
       className="text-center text-[20px] font-medium leading-snug tracking-tight"
-      style={{ ...style, boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}
+      style={style}
     >
       {text}
     </span>
@@ -53,8 +46,8 @@ export function SpeakersSection() {
   const { active: activeEditor } = useActiveEditor();
   const speakerFilter = useWorkspaceStore((s) => s.speakerFilter);
   const setSpeakerFilter = useWorkspaceStore((s) => s.setSpeakerFilter);
-  const expandedRow = useWorkspaceStore((s) => s.expandedRow);
-  const revealSpeaker = useWorkspaceStore((s) => s.revealSpeaker);
+  const selectedSpeakerIndex = useWorkspaceStore((s) => s.selectedSpeakerIndex);
+  const selectSpeaker = useWorkspaceStore((s) => s.selectSpeaker);
 
   // A speaker's track only matters when there is a timeline to send to.
   const tracks = activeEditor?.connected ? timelineInfo?.outputTracks : undefined;
@@ -72,10 +65,7 @@ export function SpeakersSection() {
     return { counts, firstLines };
   }, [subtitles, speakers.length]);
 
-  // A speaker opened from elsewhere (its dot in the subtitle list) arrives as
-  // the pane's open row.
-  const openIndex = speakers.findIndex((_, index) => expandedRow === speakerRowId(index));
-  const selected = openIndex >= 0 ? openIndex : 0;
+  const selected = speakers[selectedSpeakerIndex] ? selectedSpeakerIndex : 0;
   const speaker = speakers[selected];
   if (!speaker) return null;
 
@@ -110,7 +100,7 @@ export function SpeakersSection() {
             {isFiltered ? <FilterX size={13} aria-hidden="true" /> : <Filter size={13} aria-hidden="true" />}
           </IconButton>
         </div>
-        <div className="flex min-h-[120px] items-center justify-center px-5 py-3">
+        <div className="m-3 flex min-h-24 items-center justify-center rounded-xl bg-black px-5 py-3 text-white">
           <StyledLine speaker={speaker} text={first?.text ?? nameOf(selected)} />
         </div>
         <Divider />
@@ -125,7 +115,7 @@ export function SpeakersSection() {
             key={index}
             type="button"
             aria-current={index === selected || undefined}
-            onClick={() => revealSpeaker(index)}
+            onClick={() => selectSpeaker(index)}
             className="k-slab flex flex-col gap-3 rounded-[18px] p-3.5 text-left transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))]"
           >
             <Label

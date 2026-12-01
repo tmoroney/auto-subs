@@ -15,11 +15,12 @@ import {
 import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
-/** Long enough to let a burst of clicks settle into one reformat. */
-const REFORMAT_DEBOUNCE_MS = 200;
+// Coalesce rapid changes without making individual adjustments feel delayed.
+const REFORMAT_DEBOUNCE_MS = 100;
 
 interface UndoPoint {
   snapshot: SubtitleDocumentSnapshot;
+  reformatGeneration: number;
   /** The format before the changes, for transcripts that don't store one. */
   format: FormatSettings;
 }
@@ -65,6 +66,7 @@ export function useLiveReformat() {
     currentSubtitleDocumentFilename: filename,
     documentFormatSettings,
     editGeneration,
+    reformatGeneration,
     reformatSubtitles,
     captureDocumentSnapshot,
     restoreDocumentSnapshot,
@@ -77,13 +79,12 @@ export function useLiveReformat() {
   const [undoPoint, setUndoPoint] = React.useState<UndoPoint | null>(null);
   const undoPointRef = React.useRef(undoPoint);
   undoPointRef.current = undoPoint;
-  const [isReformatting, setIsReformatting] = React.useState(false);
   const documentFormatRef = React.useRef(documentFormatSettings);
   documentFormatRef.current = documentFormatSettings;
   // The context recreates these every render; read the latest through refs so
   // a re-render doesn't restart the debounce.
-  const actionsRef = React.useRef({ captureDocumentSnapshot, reformatSubtitles, restoreDocumentSnapshot });
-  actionsRef.current = { captureDocumentSnapshot, reformatSubtitles, restoreDocumentSnapshot };
+  const actionsRef = React.useRef({ captureDocumentSnapshot, reformatSubtitles, restoreDocumentSnapshot, reformatGeneration });
+  actionsRef.current = { captureDocumentSnapshot, reformatSubtitles, restoreDocumentSnapshot, reformatGeneration };
 
   // Arriving at a transcript, a different one or the same one again after
   // going back to the source: show its format, with nothing to undo. Settings
@@ -117,11 +118,13 @@ export function useLiveReformat() {
     const timer = window.setTimeout(async () => {
       const previous = appliedRef.current;
       appliedRef.current = target;
-      setIsReformatting(true);
+      const generationBefore = actionsRef.current.reformatGeneration;
       try {
         if (!undoPointRef.current && previous) {
           const snapshot = await actionsRef.current.captureDocumentSnapshot();
-          if (snapshot) setUndoPoint({ snapshot, format: previous });
+          if (snapshot) {
+            setUndoPoint((point) => point ?? { snapshot, format: previous, reformatGeneration: generationBefore });
+          }
         }
         await actionsRef.current.reformatSubtitles(target);
       } catch (error) {
@@ -129,8 +132,6 @@ export function useLiveReformat() {
         appliedRef.current = previous;
         const { title, message, detail } = describeError(error, t("errorDialog.reformatFailed"));
         showError({ title, message, detail });
-      } finally {
-        setIsReformatting(false);
       }
     }, REFORMAT_DEBOUNCE_MS);
 
@@ -154,5 +155,8 @@ export function useLiveReformat() {
     }
   }, [showError, t]);
 
-  return { canUndo: undoPoint !== null, undo, isReformatting };
+  const canUndo = undoPoint !== null
+    && undoPoint.snapshot.filename === filename
+    && undoPoint.reformatGeneration !== reformatGeneration;
+  return { canUndo, undo };
 }

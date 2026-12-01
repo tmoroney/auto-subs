@@ -519,8 +519,8 @@
       "matches_other": "{{count}} 个匹配"
     },
     "wordMove": {
-      "toPrevious": "首词上移 ({{shortcut}})",
-      "toNext": "末词下移 ({{shortcut}})"
+      "toPrevious": "首词上移 · {{shortcut}}",
+      "toNext": "末词下移 · {{shortcut}}"
     },
     "captionActions": {
       "addAfter": "添加字幕",
@@ -756,7 +756,6 @@
     },
     "moreActions": "更多操作",
     "rerun": "重新运行",
-    "reformatting": "正在重新格式化…",
     "reformatted": "字幕已重新格式化",
     "undo": "撤销",
     "speakers": {

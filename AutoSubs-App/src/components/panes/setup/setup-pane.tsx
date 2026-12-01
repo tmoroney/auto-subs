@@ -39,7 +39,7 @@ import { TranscriptionSection } from "@/components/panes/setup/transcription-sec
 export function SetupPane() {
   const { t } = useTranslation();
   const { processingSteps, isProcessing } = useTranscriptionRun();
-  const { canUndo, undo, isReformatting } = useLiveReformat();
+  const { canUndo, undo } = useLiveReformat();
   const rightViewForBatch = useWorkspaceStore((s) => s.rightView);
   const hasBatchResults = useBatchStore((s) => s.items.some((item) => item.status === "done"));
   const isBatchScope = rightViewForBatch === "queue" && !isProcessing && hasBatchResults;
@@ -52,6 +52,7 @@ export function SetupPane() {
   const collapseRow = useWorkspaceStore((s) => s.collapseRow);
   const leftTab = useWorkspaceStore((s) => s.leftTab);
   const setLeftTab = useWorkspaceStore((s) => s.setLeftTab);
+  const selectSpeaker = useWorkspaceStore((s) => s.selectSpeaker);
   const setSpeakerFilter = useWorkspaceStore((s) => s.setSpeakerFilter);
   const {
     speakers,
@@ -95,8 +96,9 @@ export function SetupPane() {
   // Each transcript opens on Format, showing every speaker.
   React.useEffect(() => {
     setLeftTab("format");
+    selectSpeaker(0);
     setSpeakerFilter(null);
-  }, [currentSubtitleDocumentFilename, setLeftTab, setSpeakerFilter]);
+  }, [currentSubtitleDocumentFilename, setLeftTab, selectSpeaker, setSpeakerFilter]);
 
   // Output settings open beside the subtitles they apply to. On a narrow window
   // only one pane shows, so they stay over the subtitles there instead.
@@ -204,7 +206,6 @@ export function SetupPane() {
               <>
                 <FormatSection />
                 <ReformatStatus
-                  busyLabel={isReformatting ? t("workspace.reformatting") : null}
                   canUndo={canUndo}
                   onUndo={() => void undo()}
                 />
@@ -262,7 +263,7 @@ function ReformatStatus({
   canUndo,
   onUndo,
 }: {
-  busyLabel: string | null;
+  busyLabel?: string | null;
   canUndo: boolean;
   onUndo: () => void;
 }) {
