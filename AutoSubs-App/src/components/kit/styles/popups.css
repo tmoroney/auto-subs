@@ -18,7 +18,7 @@
     transform-origin: var(--transform-origin, center);
     transition-property: opacity, scale;
     transition-duration: var(--motion-base);
-    transition-timing-function: var(--motion-ease);
+    transition-timing-function: var(--motion-ease-pop);
 }
 
 .k-popup:where([data-starting-style], [data-ending-style]) {
@@ -149,7 +149,7 @@
 
 .k-dialog,
 .k-backdrop {
-    transition: opacity var(--motion-slow) var(--motion-ease);
+    transition: opacity var(--motion-slow) var(--motion-ease-pop);
 }
 
 .k-dialog {
