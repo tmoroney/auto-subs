@@ -28,8 +28,6 @@
         --popover-foreground: 0 0% 8.6%;
         --primary: 221.2 83.2% 53.3%;
         --primary-foreground: 0 0% 100%;
-        --secondary: 0 0% 8.6%;
-        --secondary-foreground: 0 0% 100%;
         --muted: 60 5.7% 89.6%;
         --muted-foreground: 0 0% 38%;
         --accent: 60 6.4% 90.8%;
@@ -37,21 +35,7 @@
         --destructive: 356.3033 90.5579% 54.3137%;
         --destructive-foreground: 0 0% 100%;
         --border: 60 3.8% 84.5%;
-        --input: 60 3.5% 83.3%;
         --ring: 217.2 91.2% 59.8%;
-        --chart-1: 217.3 91.2% 59.8%;
-        --chart-2: 159.7826 100% 36.0784%;
-        --chart-3: 42.029 92.8251% 56.2745%;
-        --chart-4: 147.1429 78.5047% 41.9608%;
-        --chart-5: 341.4894 75.2% 50.9804%;
-        --sidebar: 60 5.3% 92.5%;
-        --sidebar-foreground: 0 0% 8.6%;
-        --sidebar-primary: 221.2 83.2% 53.3%;
-        --sidebar-primary-foreground: 0 0% 100%;
-        --sidebar-accent: 60 6.4% 90.8%;
-        --sidebar-accent-foreground: 0 0% 8.6%;
-        --sidebar-border: 60 3.8% 84.5%;
-        --sidebar-ring: 217.2 91.2% 59.8%;
         --font-sans:
             "Geist Variable", "Noto Sans SC", "Noto Sans TC", "Noto Sans JP",
             "Noto Sans KR", "Noto Sans Arabic", "Noto Sans Hebrew",
@@ -61,7 +45,6 @@
             "Noto Sans Thai", "Noto Sans Lao", "Noto Sans Khmer",
             "Noto Sans Myanmar", "Noto Sans Georgian", "Noto Sans Armenian",
             "Noto Sans Ethiopic", "Noto Serif Tibetan", sans-serif;
-        --font-serif: Georgia, serif;
         --font-mono: "Geist Mono Variable", Menlo, monospace;
         --radius: 1.125rem;
         --shadow-x: 0px;
@@ -112,8 +95,6 @@
         --popover-foreground: 0 0% 94.9%;
         --primary: 221.2 83.2% 53.3%;
         --primary-foreground: 0 0% 100%;
-        --secondary: 0 0% 94.9%;
-        --secondary-foreground: 0 0% 8.6%;
         --muted: 240 4.1% 14.3%;
         --muted-foreground: 240 2.7% 64.1%;
         --accent: 240 4.1% 14.3%;
@@ -121,21 +102,7 @@
         --destructive: 356.3033 90.5579% 54.3137%;
         --destructive-foreground: 0 0% 100%;
         --border: 240 3.3% 17.8%;
-        --input: 240 3.3% 17.8%;
         --ring: 217.2 91.2% 59.8%;
-        --chart-1: 217.3 91.2% 59.8%;
-        --chart-2: 159.7826 100% 36.0784%;
-        --chart-3: 42.029 92.8251% 56.2745%;
-        --chart-4: 147.1429 78.5047% 41.9608%;
-        --chart-5: 341.4894 75.2% 50.9804%;
-        --sidebar: 240 2.7% 7.3%;
-        --sidebar-foreground: 0 0% 94.9%;
-        --sidebar-primary: 221.2 83.2% 53.3%;
-        --sidebar-primary-foreground: 0 0% 100%;
-        --sidebar-accent: 240 4.1% 14.3%;
-        --sidebar-accent-foreground: 0 0% 94.9%;
-        --sidebar-border: 240 3.3% 17.8%;
-        --sidebar-ring: 217.2 91.2% 59.8%;
         --font-sans:
             "Geist Variable", "Noto Sans SC", "Noto Sans TC", "Noto Sans JP",
             "Noto Sans KR", "Noto Sans Arabic", "Noto Sans Hebrew",
@@ -145,7 +112,6 @@
             "Noto Sans Thai", "Noto Sans Lao", "Noto Sans Khmer",
             "Noto Sans Myanmar", "Noto Sans Georgian", "Noto Sans Armenian",
             "Noto Sans Ethiopic", "Noto Serif Tibetan", sans-serif;
-        --font-serif: Georgia, serif;
         --font-mono: "Geist Mono Variable", Menlo, monospace;
         --radius: 1.125rem;
         --shadow-x: 0px;
@@ -214,11 +180,6 @@
 }
 
 /* Custom icon sizing override */
-.info-icon-custom {
-    width: 20px !important;
-    height: 20px !important;
-}
-
 /* Heart Burst Animation */
 .group:hover .heart-anim {
     animation: burst 1s ease-out forwards;
@@ -230,17 +191,6 @@ body.app-panel-resizing * {
     user-select: none !important;
     pointer-events: none !important;
     transition: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .animate-subtitle-sidebar-in,
-    .animate-subtitle-sidebar-out {
-        animation: none;
-    }
-
-    .subtitle-sidebar-shell {
-        transition: none;
-    }
 }
 
 

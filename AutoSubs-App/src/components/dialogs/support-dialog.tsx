@@ -37,7 +37,7 @@ export function SupportDialog({ open, onOpenChange }: SupportDialogProps) {
 
               <PillButton size="lg"
                 render={<a href="https://buymeacoffee.com/tmoroney" target="_blank" rel="noopener noreferrer" />}
-                className="w-full bg-[#FFDD00] hover:bg-[#FFDD00]/90 text-black rounded-full font-bold text-sm shadow-md shadow-yellow-500/20 dark:shadow-none transition-all active:scale-95 border-none"
+                className="w-full bg-[#FFDD00] hover:bg-[#FFDD00]/90 text-black font-bold text-sm shadow-md shadow-yellow-500/20 dark:shadow-none transition-all active:scale-95 border-none"
               >
                 <Coffee className="size-4" />
                 Donate

@@ -39,7 +39,6 @@ export function SpeakerEditor({
           onChange={(e) => onChange({ ...speaker, name: e.target.value })}
           placeholder={t("speakerEditor.namePlaceholder")}
           aria-label={t("speakerEditor.name")}
-          className="h-8 rounded-full bg-background px-3 text-[13px]"
         />
       </div>
 

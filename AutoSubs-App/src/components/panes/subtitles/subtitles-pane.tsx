@@ -123,7 +123,7 @@ function SearchSection({
             variant="bare"
             label={t("subtitles.search.clear")}
             tooltip={false}
-            className="rounded-full text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground"
             onClick={() => onSearchQueryChange("")}
           >
             <X className="size-4" />
@@ -142,7 +142,7 @@ function SearchSection({
           label={t("subtitles.search.caseMatch")}
           tooltip={false}
           aria-pressed={searchCaseSensitive}
-          className="text-xs rounded-full"
+          className="text-xs"
           onClick={onToggleCaseSensitive}
         >
           Aa
@@ -161,7 +161,7 @@ function SearchSection({
           label={t("subtitles.search.wholeWord")}
           tooltip={false}
           aria-pressed={searchWholeWord}
-          className="text-xs rounded-full"
+          className="text-xs"
           onClick={onToggleWholeWord}
         >
           W
@@ -179,7 +179,6 @@ function SearchSection({
           label={t("subtitles.search.replaceAll")}
           tooltip={false}
           aria-expanded={showReplace}
-          className="rounded-full"
           onClick={onToggleReplace}
         >
           <Repeat2 className="size-4" />

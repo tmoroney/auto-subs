@@ -503,7 +503,7 @@ const SubtitleList = ({
                                                             tooltip={false}
                                                             title={rowSpeakerName}
                                                             label={`${t("subtitles.changeSpeaker")}: ${rowSpeakerName}`}
-                                                            className="size-5 rounded-full"
+                                                            className="size-5"
                                                             onClick={(e) => e.stopPropagation()}
                                                         >
                                                             <span

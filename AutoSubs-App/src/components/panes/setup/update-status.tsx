@@ -49,7 +49,7 @@ export function UpdateStatusIndicator({
       <PillButton size="sm"
         type="button"
         variant="ghost"
-        className="min-w-0 gap-1.5 rounded-sm px-1.5 text-xs text-green-600 hover:bg-green-100 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-900 dark:hover:text-green-300"
+        className="min-w-0 gap-1.5 px-2 text-green-600 hover:bg-green-100 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-900 dark:hover:text-green-300"
         onClick={handleInstallUpdate}
       >
         <RotateCcw className="size-3 shrink-0" />

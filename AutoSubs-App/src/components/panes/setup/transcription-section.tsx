@@ -39,7 +39,7 @@ export function TranscriptionSection() {
   return (
     <SettingsSection region="setup-transcription">
       <SettingRow label={t("actionBar.language.title", "Language")} icon={<Globe size={16} />} fill>
-        <LanguageButton className="h-8 w-auto max-w-56 justify-end gap-1.5 rounded-full bg-transparent pl-3 pr-2 text-[13px] font-normal hover:bg-accent dark:bg-transparent" />
+        <LanguageButton className="w-auto" />
       </SettingRow>
 
       <SettingRow label={t("actionBar.model", "Model")} icon={<AudioLines size={16} />} fill>
@@ -48,7 +48,7 @@ export function TranscriptionSection() {
         <PillButton
           type="button"
           variant="ghost"
-          className="w-full max-w-56 justify-end gap-2 rounded-full pl-3 pr-2 text-[13px] font-normal"
+          className="w-full max-w-56 justify-end gap-2 pl-3 pr-2 font-normal"
           onClick={() => setLeftSubpage("models")}
         >
           <span className="min-w-0 truncate text-right">

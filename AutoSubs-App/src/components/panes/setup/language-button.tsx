@@ -28,17 +28,16 @@ export function LanguageButton({ className }: { className?: string } = {}) {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={<PillButton
           variant="ghost"
-          size="lg"
-          className={cn("w-full min-w-0 select-none justify-start rounded-lg bg-muted/30 pl-4 pr-3 dark:bg-muted", className)}
+          className={cn("w-full min-w-0 max-w-56 select-none justify-end gap-1.5 pl-3 pr-2 font-normal", className)}
         >
           <span className="flex min-w-0 items-center gap-2 overflow-hidden">
-            <span className="min-w-0 truncate text-[13px] leading-5">
+            <span className="min-w-0 truncate">
               {sourceLanguageLabel}
             </span>
             {translate ? (
               <>
                 <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 truncate text-[13px] leading-5">
+                <span className="min-w-0 truncate">
                   {targetLanguageLabel}
                 </span>
               </>
