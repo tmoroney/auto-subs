@@ -16,7 +16,7 @@
 
 .k-row[data-interactive] {
     cursor: pointer;
-    transition: background-color 150ms var(--draft-ease);
+    transition: background-color var(--motion-base) var(--motion-ease);
 }
 
 .k-row[data-interactive]:hover {

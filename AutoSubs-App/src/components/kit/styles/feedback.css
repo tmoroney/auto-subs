@@ -30,7 +30,7 @@
     height: 100%;
     border-radius: 9999px;
     background: hsl(var(--signal));
-    transition: width 300ms var(--draft-ease);
+    transition: width var(--motion-long) var(--motion-ease);
 }
 
 .k-badge {
@@ -141,8 +141,8 @@
     translate: var(--toast-swipe-x, 0px) calc(var(--y) + var(--toast-swipe-y, 0px));
     scale: calc(1 - var(--toast-index) * 0.05);
     transition-property: translate, scale, opacity, height;
-    transition-duration: 400ms;
-    transition-timing-function: var(--draft-ease);
+    transition-duration: var(--motion-long);
+    transition-timing-function: var(--motion-ease);
 }
 
 .k-toasts [data-slot="toast"]:not([data-front], [data-expanded]) {

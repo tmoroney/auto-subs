@@ -16,9 +16,9 @@
     text-transform: uppercase;
     cursor: pointer;
     transition:
-        background-color 150ms var(--draft-ease),
-        color 150ms var(--draft-ease),
-        border-color 150ms var(--draft-ease);
+        background-color var(--motion-base) var(--motion-ease),
+        color var(--motion-base) var(--motion-ease),
+        border-color var(--motion-base) var(--motion-ease);
 }
 
 :lang(ja) .k-chip,
@@ -37,7 +37,7 @@
     height: 6px;
     border-radius: 9999px;
     background: hsl(var(--tick-off));
-    transition: background-color 150ms var(--draft-ease);
+    transition: background-color var(--motion-base) var(--motion-ease);
 }
 
 .k-chip[data-pressed] {
@@ -111,9 +111,9 @@
     color: hsl(var(--foreground));
     overflow: hidden;
     transition:
-        background-color 150ms var(--draft-ease),
-        border-color 150ms var(--draft-ease),
-        color 150ms var(--draft-ease);
+        background-color var(--motion-base) var(--motion-ease),
+        border-color var(--motion-base) var(--motion-ease),
+        color var(--motion-base) var(--motion-ease);
 }
 
 .k-chip-split .k-chip,
@@ -126,7 +126,7 @@
     padding-inline-end: 9px;
     /* The split chip animates the colour; a second transition here would
        restart on every frame of the inherited one and trail far behind it. */
-    transition: background-color 150ms var(--draft-ease);
+    transition: background-color var(--motion-base) var(--motion-ease);
 }
 
 .k-chip-edit {

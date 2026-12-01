@@ -16,9 +16,9 @@
     white-space: nowrap;
     cursor: pointer;
     transition:
-        background-color 150ms var(--draft-ease),
-        box-shadow 150ms var(--draft-ease),
-        transform 150ms var(--draft-ease);
+        background-color var(--motion-base) var(--motion-ease),
+        box-shadow var(--motion-base) var(--motion-ease),
+        transform var(--motion-base) var(--motion-ease);
 }
 
 .k-btn:active:not([data-disabled]) {
@@ -99,7 +99,7 @@
     background: hsl(var(--slab));
     color: hsl(var(--foreground));
     cursor: pointer;
-    transition: background-color 150ms var(--draft-ease);
+    transition: background-color var(--motion-base) var(--motion-ease);
 }
 
 .k-icon-btn:hover:not(:where([data-disabled])) {

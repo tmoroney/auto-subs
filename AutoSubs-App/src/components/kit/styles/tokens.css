@@ -1,4 +1,4 @@
-/* ---------- Control sizes ----------
+/* ---------- Control sizes and motion ----------
    Every control (button, icon button, chip, select, segmented, input) takes
    its height from these, so controls of the same size line up in a row.
    xl is only for the main action at the foot of a pane. */
@@ -8,4 +8,12 @@
     --control-md: 32px;
     --control-lg: 40px;
     --control-xl: 48px;
+
+    /* Motion. Every kit transition uses one of these durations and this easing,
+       so a menu, a popover and a dialog open at the same pace. */
+    --motion-fast: 120ms;   /* closing, tooltips, small colour changes */
+    --motion-base: 150ms;   /* opening popups, hover and press feedback */
+    --motion-slow: 200ms;   /* things that travel: switch thumb, tab indicator, dialogs */
+    --motion-long: 300ms;   /* progress bars and the toast stack */
+    --motion-ease: cubic-bezier(0.32, 0.72, 0, 1);
 }

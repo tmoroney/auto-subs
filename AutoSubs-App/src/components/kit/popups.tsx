@@ -27,7 +27,7 @@ import {
   PopoverContent as SdkPopoverContent,
   PopoverDescription,
   PopoverTitle,
-  PopoverTrigger,
+  PopoverTrigger as SdkPopoverTrigger,
 } from "@ui-sdk/react/popover"
 import {
   Dialog,
@@ -150,6 +150,39 @@ function MenuGroupLabel({ className, ...props }: MenuGroupLabelProps) {
 }
 
 /* ---------- Popover ---------- */
+
+type PopoverTriggerProps = React.ComponentProps<typeof SdkPopoverTrigger>
+
+/**
+ * Opens on mouse press, like a menu trigger, instead of on release, so every
+ * popup in the app opens at the same moment. Keyboard and touch are unchanged.
+ */
+function PopoverTrigger({ onPointerDown, onClick, ...props }: PopoverTriggerProps) {
+  const openedOnPress = React.useRef(false)
+  return (
+    <SdkPopoverTrigger
+      {...props}
+      onPointerDown={(event: React.PointerEvent<HTMLElement>) => {
+        onPointerDown?.(event as never)
+        const trigger = event.currentTarget
+        openedOnPress.current = false
+        if (event.defaultPrevented || event.pointerType !== "mouse" || event.button !== 0) return
+        if (trigger.hasAttribute("data-open") || trigger.hasAttribute("disabled")) return
+        trigger.click()
+        openedOnPress.current = true
+      }}
+      onClick={(event: React.MouseEvent<HTMLElement>) => {
+        // The release after a press that already opened it would close it again.
+        if (openedOnPress.current && event.detail > 0) {
+          openedOnPress.current = false
+          event.preventDefault()
+          return
+        }
+        onClick?.(event as never)
+      }}
+    />
+  )
+}
 
 type PopoverContentProps = React.ComponentProps<typeof SdkPopoverContent>
 

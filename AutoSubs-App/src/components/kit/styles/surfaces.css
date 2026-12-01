@@ -122,7 +122,7 @@
     touch-action: none;
     user-select: none;
     opacity: 0;
-    transition: opacity 150ms var(--draft-ease);
+    transition: opacity var(--motion-base) var(--motion-ease);
 }
 
 .k-scroll:is([data-hovering], [data-scrolling]) .k-scrollbar {

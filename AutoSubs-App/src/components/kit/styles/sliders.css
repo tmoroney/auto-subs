@@ -34,7 +34,7 @@
     height: 10px;
     border-radius: 2px;
     background: hsl(var(--tick-off));
-    transition: background-color 120ms var(--draft-ease);
+    transition: background-color var(--motion-fast) var(--motion-ease);
 }
 
 .k-tick[data-mark] {

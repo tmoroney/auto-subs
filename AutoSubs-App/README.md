@@ -123,7 +123,7 @@ graph TB
 
 Spacing *between* things usually lives on the region itself (its `gap` or padding), and the look of a control lives in its file in `kit/styles/` (`buttons.css`, `segmented.css`, `popups.css` and so on). When you add a new area, give it a name in the same pattern. The names are for finding code only, so don't style or select on them.
 
-**Controls and sizes.** Build with the kit (`@/components/kit`) and size controls with their `size` prop (`sm` 28px, `md` 32px, `lg` 40px, and `xl` 48px for a pane's main action) rather than height classes, so a row of controls lines up. The heights are the `--control-*` variables in `kit/styles/tokens.css`. `#kit` in `npm run dev:frontend` shows every control at every size.
+**Controls and sizes.** Build with the kit (`@/components/kit`) and size controls with their `size` prop (`sm` 28px, `md` 32px, `lg` 40px, and `xl` 48px for a pane's main action) rather than height classes, so a row of controls lines up. The heights are the `--control-*` variables in `kit/styles/tokens.css`. Transitions use the `--motion-*` durations and easing in the same file, never a hard-coded `ms` value, so every popup opens at the same pace. Popover triggers open on press, like menus. `#kit` in `npm run dev:frontend` shows every control at every size.
 
 **Checking UI changes.** In a plain browser the app itself doesn't render, because it needs Tauri's APIs. `/#kit` (`src/dev/kit-preview.tsx`) does: it shows the kit controls, the control size chart and the format and source sections with sample data, in light and dark. Anything that needs the backend (dialogs, menus, panes) needs `npm run dev`. When you add or change a kit control, add it to `#kit`.
 

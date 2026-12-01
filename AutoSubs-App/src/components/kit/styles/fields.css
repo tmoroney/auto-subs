@@ -8,7 +8,7 @@
     color: hsl(var(--foreground));
     font-size: 13px;
     outline: none;
-    transition: border-color 150ms var(--draft-ease);
+    transition: border-color var(--motion-base) var(--motion-ease);
 }
 
 .k-input {

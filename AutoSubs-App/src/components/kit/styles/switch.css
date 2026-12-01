@@ -12,7 +12,7 @@
     border-radius: 9999px;
     background: hsl(var(--tick-off));
     cursor: pointer;
-    transition: background-color 150ms var(--draft-ease);
+    transition: background-color var(--motion-base) var(--motion-ease);
 }
 
 [data-slot="switch"].k-switch[data-checked] {
@@ -31,7 +31,7 @@
     border-radius: 9999px;
     background: #fff;
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
-    transition: translate 180ms var(--draft-ease);
+    transition: translate var(--motion-slow) var(--motion-ease);
 }
 
 .k-switch [data-slot="switch-thumb"][data-checked] {

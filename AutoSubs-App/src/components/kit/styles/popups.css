@@ -17,8 +17,8 @@
 .k-popup {
     transform-origin: var(--transform-origin, center);
     transition-property: opacity, scale;
-    transition-duration: 150ms;
-    transition-timing-function: ease-out;
+    transition-duration: var(--motion-base);
+    transition-timing-function: var(--motion-ease);
 }
 
 .k-popup:where([data-starting-style], [data-ending-style]) {
@@ -27,7 +27,7 @@
 }
 
 .k-popup:where([data-ending-style]) {
-    transition-duration: 110ms;
+    transition-duration: var(--motion-fast);
 }
 
 [data-slot="select-content"].k-popup {
@@ -98,7 +98,7 @@
 
 .k-select-chevron {
     color: hsl(var(--muted-foreground));
-    transition: rotate 150ms var(--draft-ease);
+    transition: rotate var(--motion-base) var(--motion-ease);
 }
 
 [data-slot="select-trigger"][data-open] .k-select-chevron {
@@ -149,7 +149,7 @@
 
 .k-dialog,
 .k-backdrop {
-    transition: opacity 180ms ease-out;
+    transition: opacity var(--motion-slow) var(--motion-ease);
 }
 
 .k-dialog {
@@ -165,7 +165,7 @@
 }
 
 :is(.k-dialog, .k-backdrop):where([data-ending-style]) {
-    transition-duration: 130ms;
+    transition-duration: var(--motion-fast);
 }
 
 .k-dialog-title {
@@ -217,7 +217,7 @@
     background: hsl(var(--ink));
     color: hsl(var(--background));
     font-size: 12px;
-    transition: opacity 120ms var(--draft-ease);
+    transition: opacity var(--motion-fast) var(--motion-ease);
 }
 
 .k-tooltip[data-starting-style],
