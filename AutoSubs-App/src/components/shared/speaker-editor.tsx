@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Label, Segmented, Select, Input } from "@/components/kit";
+import { Label, Segmented, Select, Input, Tooltip } from "@/components/kit";
 import { cn } from "@/lib/utils";
 import type { Speaker, Track } from "@/types";
 
@@ -68,16 +68,17 @@ export function SpeakerEditor({
             {/* Any other colour, e.g. a brand colour. */}
             <label
               className="relative flex size-6 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-muted-foreground/50 text-xs text-muted-foreground"
-              title={color}
             >
               <span aria-hidden>+</span>
-              <input
-                type="color"
-                value={color}
-                onChange={(e) => onChange({ ...speaker, color: e.target.value })}
-                className="absolute inset-0 cursor-pointer opacity-0"
-                aria-label={t("speakerEditor.customColor")}
-              />
+              <Tooltip label={color}>
+                <input
+                  type="color"
+                  value={color}
+                  onChange={(e) => onChange({ ...speaker, color: e.target.value })}
+                  className="absolute inset-0 cursor-pointer opacity-0"
+                  aria-label={t("speakerEditor.customColor")}
+                />
+              </Tooltip>
             </label>
           </div>
         )}

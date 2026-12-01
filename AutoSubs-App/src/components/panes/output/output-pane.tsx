@@ -365,7 +365,12 @@ export function OutputPane({
       {/* Summary + primary action. Hidden while the preset editor owns the
           screen so its own Cancel/Save buttons are the only way out. */}
       {!editing && (
-        <div data-region="output-actions" className="shrink-0">
+        <div
+          data-region="output-actions"
+          // A rule above the actions, matching the one under the search
+          // field, so the list ends at an edge rather than being cut off.
+          className="shrink-0 border-t pt-1.5"
+        >
           {/* Without an editor there is nothing to summarise; the row is only
               kept so an expanded sheet still has a way to collapse. */}
           {editorConnected && (!expanded || closing) && (
@@ -428,9 +433,7 @@ export function OutputPane({
             <div className="flex min-w-0 flex-[1_1_12rem] justify-end gap-2">
               {/* The editor these subtitles go to. Disconnected it says so, and
                   picking another editor here is how to send somewhere else. */}
-              <EditorPicker
-                className={editorConnected ? "h-auto" : "h-auto flex-1"}
-              />
+              <EditorPicker className={editorConnected ? undefined : "flex-1"} />
               {editorConnected && (
                 <PillButton
                   variant="action"
@@ -445,6 +448,7 @@ export function OutputPane({
               <ExportPopover
                 onExport={onExport}
                 hasSubtitles={hasSubtitles}
+                triggerTooltip={editorConnected ? t("importExport.exportTab") : undefined}
                 trigger={
                   editorConnected ? (
                     // Plain buttons with the kit's classes: the popover's
@@ -453,7 +457,6 @@ export function OutputPane({
                       type="button"
                       className="k-icon-btn size-12"
                       aria-label={t("importExport.exportTab")}
-                      title={t("importExport.exportTab")}
                     >
                       <Download size={16} aria-hidden="true" />
                     </button>

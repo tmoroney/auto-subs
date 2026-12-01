@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Trash2 } from "lucide-react";
+import { Check, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,6 +29,9 @@ import {
   type SubtitleDocumentListItem,
 } from "@/lib/file-utils";
 import { useTranslation } from "react-i18next";
+
+/** Rows rendered at first, and added each time the list scrolls to its end. */
+const PAGE_SIZE = 40;
 
 interface TranscriptHistoryPopoverProps {
   trigger: React.ReactElement;
@@ -84,6 +87,17 @@ export function TranscriptHistoryPopover({
     currentSubtitleDocumentFilename,
   } = useSubtitleDocument();
   const locale = i18n.resolvedLanguage || i18n.language || undefined;
+  // The list is filtered here rather than by Command, so only the first
+  // matches are rendered; with hundreds of transcripts, rendering them all
+  // made the list slow to open.
+  const [query, setQuery] = React.useState("");
+  const [limit, setLimit] = React.useState(PAGE_SIZE);
+  React.useEffect(() => {
+    if (open) {
+      setQuery("");
+      setLimit(PAGE_SIZE);
+    }
+  }, [open]);
 
   const formatDateTime = React.useCallback(
     (createdAt: Date) =>
@@ -95,6 +109,15 @@ export function TranscriptHistoryPopover({
       }),
     [locale],
   );
+
+  const matches = React.useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase(locale);
+    if (!needle) return subtitleDocuments;
+    return subtitleDocuments.filter((document) =>
+      [document.displayName, document.filename, document.timelineName, formatDateTime(document.createdAt)]
+        .some((text) => typeof text === "string" && text.toLocaleLowerCase(locale).includes(needle)),
+    );
+  }, [subtitleDocuments, query, locale, formatDateTime]);
 
   const openSubtitleDocument = async (filename: string) => {
     try {
@@ -142,9 +165,19 @@ export function TranscriptHistoryPopover({
           initialFocus="none"
           className="w-80 p-0"
         >
+          {/* Laid out like the language picker: search, then the list with a
+              tick beside the open transcript. */}
           <Command
+            className="max-h-[320px]"
             status={isLoading ? "loading" : "idle"}
             onAction={openSubtitleDocument}
+            query={query}
+            onQueryChange={(next) => {
+              setQuery(next);
+              setLimit(PAGE_SIZE);
+            }}
+            filter={false}
+            onLoadMore={matches.length > limit ? () => setLimit((n) => n + PAGE_SIZE) : undefined}
             pendingAnnouncement={t("titlebar.subtitleHistory.loading")}
           >
             <CommandInput
@@ -161,8 +194,8 @@ export function TranscriptHistoryPopover({
                   : t("titlebar.subtitleHistory.no_results")}
               </CommandEmpty>
             )}
-            <CommandList className="max-h-[260px]">
-              {!isLoading && subtitleDocuments.map((subtitleDocument) => {
+            <CommandList>
+              {!isLoading && matches.slice(0, limit).map((subtitleDocument) => {
                 const isActive =
                   currentSubtitleDocumentFilename ===
                   subtitleDocument.filename;
@@ -175,20 +208,17 @@ export function TranscriptHistoryPopover({
                     key={subtitleDocument.filename}
                     value={subtitleDocument.filename}
                     label={subtitleDocument.displayName}
-                    keywords={[
-                      subtitleDocument.filename,
-                      subtitleDocument.timelineName,
-                      dateTime,
-                    ].filter((keyword) => typeof keyword === "string")}
-                    className={cn(
-                      "group flex h-9 cursor-pointer items-center gap-2 rounded-md px-2",
-                      isActive && "bg-accent text-accent-foreground",
-                    )}
+                    className="group"
                   >
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                    <Check
+                      aria-hidden="true"
+                      className={cn("mr-2 size-4 shrink-0", isActive ? "opacity-100" : "opacity-0")}
+                    />
+                    <span className="min-w-0 flex-1 truncate">
                       {subtitleDocument.displayName}
                     </span>
-                    <span className="shrink-0 text-[11px] text-muted-foreground group-hover:hidden group-focus-within:hidden">
+                    {/* The date gives way to delete on hover. */}
+                    <span className="ml-auto shrink-0 text-xs text-muted-foreground group-hover:hidden group-focus-within:hidden">
                       {dateTime}
                     </span>
                     <IconButton size="xs"
@@ -196,7 +226,7 @@ export function TranscriptHistoryPopover({
                       variant="bare"
                       label={t("common.delete")}
                       tooltip={false}
-                      className="hidden shrink-0 text-muted-foreground hover:bg-background hover:text-destructive group-hover:inline-flex group-focus-within:inline-flex"
+                      className="-my-1 ml-auto hidden shrink-0 text-muted-foreground hover:text-destructive group-hover:inline-flex group-focus-within:inline-flex"
                       onClick={(event) => {
                         event.preventDefault();
                         event.stopPropagation();

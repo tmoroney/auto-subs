@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ChevronDown, ChevronUp, Check, MonitorIcon, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Dot, Label, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Slab, Badge } from "@/components/kit";
+import { Label, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Slab } from "@/components/kit";
 import { useResolve } from "@/contexts/ResolveContext";
 import { useAdobe } from "@/contexts/AdobeContext";
 import {
@@ -91,14 +91,94 @@ export function useActiveEditor() {
   return { editors, active, selectedIntegration, setSelectedIntegration };
 }
 
-function StatusDot({ connected }: { connected: boolean }) {
+function StatusDot({ connected, className }: { connected: boolean; className?: string }) {
   return (
     <span
       className={cn(
         "size-1.5 shrink-0 rounded-full",
         connected ? "bg-green-500" : "bg-muted-foreground/50",
+        className,
       )}
     />
+  );
+}
+
+/** Calls the active editor's refresh, and says while it is running. */
+function useRefresh(active: EditorInfo | null) {
+  const [isRefreshing, setIsRefreshing] = React.useState(false);
+  const refresh = async () => {
+    if (!active || isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      await active.refresh();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+  return { isRefreshing, refresh };
+}
+
+interface EditorMenuContentProps {
+  editors: Record<Editor, EditorInfo>;
+  active: EditorInfo | null;
+  selected: Integration;
+  onSelect: (editor: Editor) => void;
+  onRefresh: () => void;
+  side?: "top" | "bottom";
+  align?: "start" | "end";
+  className?: string;
+}
+
+/**
+ * The one list of editors, shared by every editor picker: what the chosen
+ * editor is doing and how to connect it, then the editors to switch to.
+ */
+function EditorMenuContent({ editors, active, selected, onSelect, onRefresh, side = "top", align = "start", className }: EditorMenuContentProps) {
+  const { t } = useTranslation();
+  return (
+    <MenuContent side={side} align={align} className={cn("w-80", className)}>
+      {active && (
+        <>
+          <div className="flex items-start gap-2.5 px-3 pb-2.5 pt-2">
+            <StatusDot connected={active.connected} className="mt-[7px]" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">
+                {active.connected
+                  ? active.timelineName || active.connectedText
+                  : t("workspace.editor.connect.notConnected")}
+              </p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{active.helperText}</p>
+            </div>
+          </div>
+          <MenuSeparator />
+        </>
+      )}
+      {(Object.keys(editors) as Editor[]).map((key) => {
+        const item = editors[key];
+        return (
+          <MenuItem key={key} onSelect={() => onSelect(key)} className="gap-3 py-1.5 pl-1.5 pr-3">
+            <img src={item.logo} alt="" className="size-9 shrink-0" />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="flex items-center gap-1.5 text-sm">
+                {item.productName}
+                {item.connected && <StatusDot connected />}
+              </span>
+              <span className="truncate text-xs text-muted-foreground">{item.description}</span>
+            </span>
+            {selected === key && <Check className="size-4 shrink-0" aria-hidden="true" />}
+          </MenuItem>
+        );
+      })}
+      {active && (
+        <>
+          <MenuSeparator />
+          <MenuItem onSelect={onRefresh}>
+            <RotateCcw className="size-4 text-muted-foreground" aria-hidden="true" />
+            {t("workspace.editor.connect.refresh")}
+          </MenuItem>
+        </>
+      )}
+    </MenuContent>
   );
 }
 
@@ -131,17 +211,7 @@ interface EditorConnectCardViewProps {
 /** The card itself, fed plain data so the dev gallery can show it. */
 export function EditorConnectCardView({ editors, active, selected, onSelect, className }: EditorConnectCardViewProps) {
   const { t } = useTranslation();
-  const [isRefreshing, setIsRefreshing] = React.useState(false);
-
-  const handleRefresh = async () => {
-    if (!active || isRefreshing) return;
-    setIsRefreshing(true);
-    try {
-      await active.refresh();
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
+  const { isRefreshing, refresh } = useRefresh(active);
 
   const editor = selected === "standalone" ? null : selected;
   const status = active?.connected ? active.connectedText : t("workspace.editor.connect.notConnected");
@@ -166,16 +236,16 @@ export function EditorConnectCardView({ editors, active, selected, onSelect, cla
         {body && <p className="max-w-[320px] text-[15px] leading-relaxed text-muted-foreground">{body}</p>}
       </div>
 
-      <Menu
-        onAction={(value) => {
-          if (value === "refresh") void handleRefresh();
-          else onSelect(value as Editor);
-        }}
-      >
+      <Menu>
         <MenuTrigger
           aria-label={active ? `${active.productName}: ${status}` : t("workspace.editor.choose")}
-          className="flex h-11 w-full items-center gap-2.5 rounded-full border border-border bg-[hsl(var(--slab-raised))] pl-4 pr-3.5 text-left transition-colors hover:bg-[hsl(var(--foreground)/0.04)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))] data-[open]:bg-[hsl(var(--foreground)/0.04)]"
+          className={cn(TRIGGER_CLASS, "w-full")}
         >
+          {active ? (
+            <img src={active.logo} alt="" className="size-6 shrink-0" />
+          ) : (
+            <MonitorIcon className="size-4 shrink-0 text-muted-foreground" />
+          )}
           <span className="min-w-0 flex-1 truncate text-sm">
             {active ? active.productName : t("workspace.editor.choose")}
           </span>
@@ -185,36 +255,22 @@ export function EditorConnectCardView({ editors, active, selected, onSelect, cla
             <ChevronUp className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           )}
         </MenuTrigger>
-        <MenuContent side="top" align="start" className="w-[var(--anchor-width)]">
-          {(Object.keys(editors) as Editor[]).map((key) => {
-            const item = editors[key];
-            return (
-              <MenuItem key={key} value={key} className="py-2 pl-3">
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="flex items-center gap-2 text-sm">
-                    {item.productName}
-                    {item.connected && <Dot tone="signal" />}
-                  </span>
-                  <span className="truncate text-xs text-muted-foreground">{item.description}</span>
-                </span>
-                {selected === key && <Check className="size-4 shrink-0" aria-hidden="true" />}
-              </MenuItem>
-            );
-          })}
-          {active && (
-            <>
-              <MenuSeparator />
-              <MenuItem value="refresh" className="pl-3 text-sm">
-                <RotateCcw className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                {t("workspace.editor.connect.refresh")}
-              </MenuItem>
-            </>
-          )}
-        </MenuContent>
+        <EditorMenuContent
+          editors={editors}
+          active={active}
+          selected={selected}
+          onSelect={onSelect}
+          onRefresh={() => void refresh()}
+          className="w-[var(--anchor-width)]"
+        />
       </Menu>
     </Slab>
   );
 }
+
+/** A pill the height of a large control, so it lines up with the buttons beside it. */
+const TRIGGER_CLASS =
+  "flex h-[var(--control-lg)] min-w-0 items-center gap-1.5 rounded-full border border-border bg-[hsl(var(--slab-raised))] pl-3 pr-3.5 text-left text-sm transition-colors hover:bg-[hsl(var(--foreground)/0.04)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))] data-[open]:bg-[hsl(var(--foreground)/0.04)]";
 
 interface EditorPickerProps {
   /**
@@ -240,6 +296,7 @@ export function EditorPicker({
 }: EditorPickerProps) {
   const { t } = useTranslation();
   const { editors, active, selectedIntegration, setSelectedIntegration } = useActiveEditor();
+  const { refresh } = useRefresh(active);
 
   const statusText = !active
     ? t("workspace.editor.choose")
@@ -250,87 +307,42 @@ export function EditorPicker({
 
   return (
     <Menu>
-      <MenuTrigger render={<button
-          type="button"
-          aria-label={active ? `${active.productName}: ${statusText}` : statusText}
-          className={cn(
-            "flex h-9 min-w-0 shrink items-center gap-1.5 rounded-md border bg-card px-2 text-xs transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            className,
-          )}
-        >
-          {active ? (
-            <img src={active.logo} alt="" className="size-5 shrink-0" />
-          ) : (
-            <MonitorIcon className="size-4 shrink-0 text-muted-foreground" />
-          )}
-          {showText && (
-            <span
-              className={cn(
-                "flex min-w-0 items-center gap-1.5",
-                active?.connected ? "text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {active && <StatusDot connected={active.connected} />}
-              <span className="truncate">{statusText}</span>
-            </span>
-          )}
-          <ChevronDown className="size-3 shrink-0 opacity-50" />
-        </button>} />
-      <MenuContent align={align} side={side} className="z-50 w-80">
-        {active && (
-          <>
-            <div className="px-2.5 py-2">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-base font-semibold">{active.productName}</h3>
-                <Badge
-                  className={
-                    active.connected
-                      ? "border-green-200 bg-green-50 font-normal text-green-700 dark:border-green-900 dark:bg-green-950 dark:text-green-300"
-                      : "border-gray-200 bg-gray-50 font-normal text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
-                  }
-                >
-                  {active.connected ? active.connectedText : active.disconnectedText}
-                </Badge>
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">{active.helperText}</p>
-            </div>
-            <MenuSeparator />
-          </>
+      <MenuTrigger
+        aria-label={active ? `${active.productName}: ${statusText}` : statusText}
+        className={cn(TRIGGER_CLASS, "shrink", !showText && "pr-2.5", className)}
+      >
+        {active ? (
+          <img src={active.logo} alt="" className="size-6 shrink-0" />
+        ) : (
+          <MonitorIcon className="size-4 shrink-0 text-muted-foreground" />
         )}
-        {(Object.keys(editors) as Editor[]).map((editor) => {
-          const item = editors[editor];
-          return (
-            <MenuItem
-              key={editor}
-              onSelect={() => setSelectedIntegration(editor)}
-              className="pl-1.5 pr-3"
-            >
-              <img src={item.logo} alt={item.productName} className="size-10" />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span>{item.productName}</span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {item.description}
-                </span>
-              </div>
-              {selectedIntegration === editor ? <Check className="size-4" /> : null}
-            </MenuItem>
-          );
-        })}
-        {active && (
-          <>
-            <MenuSeparator />
-            <MenuItem
-              onSelect={() => {
-                void active.refresh();
-              }}
-             
-            >
-              <RotateCcw className="size-4" />
-              <span>{t("common.refresh", "Refresh connection")}</span>
-            </MenuItem>
-          </>
+        {showText && (
+          <span
+            className={cn(
+              "flex min-w-0 items-center gap-1.5",
+              active?.connected ? "text-foreground" : "text-muted-foreground",
+            )}
+          >
+            {active && <StatusDot connected={active.connected} />}
+            <span className="truncate">{statusText}</span>
+          </span>
         )}
-      </MenuContent>
+        {/* At the far edge, pointing the way the menu opens. */}
+        {side === "top" ? (
+          <ChevronUp className="ml-auto size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        ) : (
+          <ChevronDown className="ml-auto size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        )}
+      </MenuTrigger>
+      <EditorMenuContent
+        editors={editors}
+        active={active}
+        selected={selectedIntegration}
+        onSelect={setSelectedIntegration}
+        onRefresh={() => void refresh()}
+        side={side}
+        align={align}
+      />
     </Menu>
   );
 }

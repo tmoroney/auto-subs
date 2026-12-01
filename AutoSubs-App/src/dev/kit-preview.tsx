@@ -56,6 +56,7 @@ import {
 import { FormatSection } from "@/components/panes/setup/format-section"
 import { FileDropArea, SourceModeTabs, TimelineTrackSelector } from "@/components/panes/source/source-section"
 import { initI18n } from "@/i18n"
+import { EditorCardPreview, SubtitleListPreview } from "@/dev/subtitle-list-preview"
 
 initI18n(new URLSearchParams(window.location.search).get("lang") ?? "en")
 
@@ -441,6 +442,11 @@ function KitPreview() {
             </div>
           </div>
         </Slab>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_360px]">
+          <SubtitleListPreview />
+          <EditorCardPreview />
+        </div>
       </div>
       <Toaster />
     </div>

@@ -514,7 +514,6 @@
     },
     "jumpToTimeline": "타임라인의 해당 지점으로 이동",
     "loading": "자막 불러오는 중...",
-    "reformat": "재포맷",
     "search": {
       "clear": "검색 지우기",
       "caseMatch": "대소문자 일치",
@@ -523,29 +522,23 @@
       "wholeWord": "전체 단어"
     },
     "searchAria": "자막 검색",
-    "searchPlaceholder": "자막 검색...",
+    "searchPlaceholderCount_other": "자막 {{count}}개 검색...",
     "speakers": "화자",
     "title": "자막",
     "unknownSpeaker": "알 수 없는 화자",
     "previousSubtitles": "자막 기록",
     "waitingForSubtitles": "자막을 기다리는 중...",
     "status": {
-      "count_one": "자막 {{count}}개",
-      "count_other": "자막 {{count}}개",
       "matches_one": "{{count}}개 일치",
       "matches_other": "{{count}}개 일치"
     },
     "wordMove": {
-      "firstWord": "첫 단어",
-      "lastWord": "마지막 단어",
       "toPrevious": "첫 단어 위로 이동 ({{shortcut}})",
       "toNext": "마지막 단어 아래로 이동 ({{shortcut}})"
     },
     "captionActions": {
       "addAfter": "자막 추가",
-      "addAfterTitle": "아래에 빈 자막 삽입",
-      "deleteCaption": "삭제",
-      "deleteCaptionTitle": "자막을 삭제하고 텍스트는 인접 자막에 합침"
+      "deleteCaption": "삭제"
     },
     "changeSpeaker": "화자 변경",
     "timing": {
@@ -556,7 +549,10 @@
         "invalid": "00:01:23.450 형식으로 입력하세요",
         "order": "끝은 시작보다 뒤여야 합니다",
         "overlap": "다른 자막과 겹칩니다"
-      }
+      },
+      "earlier": "0.1초 앞으로",
+      "later": "0.1초 뒤로",
+      "duration": "길이"
     }
   },
   "theme": {

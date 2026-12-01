@@ -1,5 +1,5 @@
 import * as React from "react";
-import { IconButton, PillButton, Spinner, Dialog, DialogContent, DialogDescription, DialogActions, DialogHeader, DialogTitle, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, Textarea, Slab, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/kit";
+import { IconButton, PillButton, Spinner, Dialog, DialogContent, DialogDescription, DialogActions, DialogHeader, DialogTitle, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, Textarea, Slab, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Tooltip } from "@/components/kit";
 import {
   ClipboardPaste,
   Download,
@@ -243,14 +243,17 @@ function PresetCard({
 }: PresetCardProps) {
   const { t } = useTranslation();
 
-  return (
+  const card = (
     <Slab
       role="button"
       tabIndex={0}
       aria-label={preset.name}
       aria-pressed={selected}
       aria-busy={isRendering}
-      onClick={onSelect}
+      onClick={(e) => {
+        if (e.target instanceof Element && e.target.closest("button")) return;
+        onSelect();
+      }}
       onKeyDown={(e) => {
         // Only the card itself. The card holds its own buttons (Edit, and the
         // menu), and a key press on one of those bubbles up here: without this
@@ -262,7 +265,6 @@ function PresetCard({
           onSelect();
         }
       }}
-      title={preset.description || preset.name}
       className={cn(
         "group relative cursor-pointer overflow-hidden p-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         selected && "border-primary ring-1 ring-primary",
@@ -296,14 +298,14 @@ function PresetCard({
           <IconButton size="xs"
             type="button"
             variant="bare"
-            tooltip={false}
+            tooltip={isConnected ? false : t("captions.preset.needsResolve")}
             className="text-white/80 opacity-60 transition-opacity hover:bg-white/15 hover:text-white focus-visible:opacity-100 group-hover:opacity-100"
             onClick={(e) => {
               e.stopPropagation();
               onEdit();
             }}
             disabled={!isConnected}
-            title={isConnected ? undefined : t("captions.preset.needsResolve")}
+            focusableWhenDisabled
             label={t("common.edit", "Edit")}
           >
             <Pencil className="size-4" />
@@ -321,14 +323,12 @@ function PresetCard({
               <Ellipsis className="size-4" />
             </IconButton>} />
           <MenuContent align="end" onClick={(e) => e.stopPropagation()}>
-            <MenuItem
-              onSelect={onRenderPreview}
-              disabled={isRendering || !isConnected}
-              title={isConnected ? undefined : t("captions.preset.needsResolve")}
-            >
-              <ImageIcon className="size-4" />
-              {t("captions.preset.preview")}
-            </MenuItem>
+            <Tooltip label={t("captions.preset.needsResolve")} disabled={isConnected}>
+              <MenuItem onSelect={onRenderPreview} disabled={isRendering || !isConnected}>
+                <ImageIcon className="size-4" />
+                {t("captions.preset.preview")}
+              </MenuItem>
+            </Tooltip>
             <MenuItem onSelect={onDuplicate}>
               <Plus className="size-4" />
               {t("captions.preset.duplicate")}
@@ -358,6 +358,7 @@ function PresetCard({
       </div>
     </Slab>
   );
+  return <Tooltip label={preset.description || preset.name}>{card}</Tooltip>;
 }
 
 function NewPresetCard({
@@ -373,13 +374,12 @@ function NewPresetCard({
 }) {
   const { t } = useTranslation();
 
-  return (
+  const card = (
     <Slab
       role="button"
       tabIndex={isConnected ? 0 : -1}
       aria-disabled={!isConnected}
       aria-label={t("captions.preset.new", "New Preset")}
-      title={isConnected ? undefined : t("captions.preset.needsResolve")}
       onClick={() => isConnected && onCreate()}
       onKeyDown={(e) => {
         if (!isConnected) return;
@@ -408,26 +408,22 @@ function NewPresetCard({
           <IconButton size="xs"
             type="button"
             variant="bare"
-            tooltip={false}
             onClick={(e) => {
               e.stopPropagation();
               onPasteImport();
             }}
             label={t("captions.preset.paste")}
-            title={t("captions.preset.paste")}
           >
             <ClipboardPaste className="size-4" />
           </IconButton>
           <IconButton size="xs"
             type="button"
             variant="bare"
-            tooltip={false}
             onClick={(e) => {
               e.stopPropagation();
               onImportFromFile();
             }}
             label={t("captions.preset.import")}
-            title={t("captions.preset.import")}
           >
             <FileUp className="size-4" />
           </IconButton>
@@ -435,6 +431,7 @@ function NewPresetCard({
       </div>
     </Slab>
   );
+  return <Tooltip label={t("captions.preset.needsResolve")} disabled={isConnected}>{card}</Tooltip>;
 }
 
 /**

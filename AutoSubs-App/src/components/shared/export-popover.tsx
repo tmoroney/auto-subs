@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Captions, FileJson, FileText, LucideIcon, Palette, Users } from "lucide-react"
-import { PillButton, Popover, PopoverContent, PopoverTrigger } from "@/components/kit"
+import { PillButton, Popover, PopoverContent, PopoverTrigger, Tooltip } from "@/components/kit"
 import { useTranslation } from "react-i18next"
 import type { SubtitleExportFormat } from "@/lib/export-file"
 
@@ -18,6 +18,7 @@ interface ExportPopoverProps {
     onExport?: (format: ExportFormat) => Promise<void>
     hasSubtitles: boolean
     trigger?: React.ReactElement
+    triggerTooltip?: string
 }
 
 const EXPORT_FORMATS: ExportFormatConfig[] = [
@@ -59,7 +60,7 @@ const EXPORT_FORMATS: ExportFormatConfig[] = [
 ]
 
 export const ExportPopover = React.forwardRef<HTMLButtonElement, ExportPopoverProps>(
-    ({ onExport, hasSubtitles, trigger }, ref) => {
+    ({ onExport, hasSubtitles, trigger, triggerTooltip }, ref) => {
         const { t } = useTranslation()
         const [isOpen, setIsOpen] = React.useState(false)
 
@@ -79,15 +80,17 @@ export const ExportPopover = React.forwardRef<HTMLButtonElement, ExportPopoverPr
 
         return (
             <Popover open={isOpen} onOpenChange={setIsOpen}>
-                <PopoverTrigger
-                    render={
-                        trigger ?? (
-                            <PillButton ref={ref} variant="outline" className="w-full flex items-center justify-center gap-2">
-                                {t("importExport.exportTab")}
-                            </PillButton>
-                        )
-                    }
-                />
+                <Tooltip label={triggerTooltip}>
+                    <PopoverTrigger
+                        render={
+                            trigger ?? (
+                                <PillButton ref={ref} variant="outline" className="w-full flex items-center justify-center gap-2">
+                                    {t("importExport.exportTab")}
+                                </PillButton>
+                            )
+                        }
+                    />
+                </Tooltip>
                 <PopoverContent className="w-80 p-2">
                     <div className="space-y-2">
                         {EXPORT_FORMATS.map(({ format, icon: Icon, titleKey, descriptionKey, ariaLabelKey }) => (

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { downloadDir, homeDir } from "@tauri-apps/api/path";
-import { IconButton, Label, Row, Segmented, Slab, Switch } from "@/components/kit";
+import { IconButton, Label, Row, Segmented, Slab, Switch, Tooltip } from "@/components/kit";
 import {
   UploadIcon,
   type UploadIconHandle,
@@ -162,15 +162,16 @@ export function FileDropArea({
             </IconButton>
           )}
         </div>
-        <button
-          type="button"
-          onClick={handleFileSelect}
-          title={selectedFile}
-          className="flex min-w-0 flex-col gap-1 rounded-[12px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))]"
-        >
-          <span className="truncate text-[22px] font-medium tracking-tight">{getFileName(selectedFile)}</span>
-          <span className="truncate font-mono text-[12px] text-muted-foreground">{folder}</span>
-        </button>
+        <Tooltip label={selectedFile}>
+          <button
+            type="button"
+            onClick={handleFileSelect}
+            className="flex min-w-0 flex-col gap-1 rounded-[12px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))]"
+          >
+            <span className="truncate text-[22px] font-medium tracking-tight">{getFileName(selectedFile)}</span>
+            <span className="truncate font-mono text-[12px] text-muted-foreground">{folder}</span>
+          </button>
+        </Tooltip>
       </div>
 
       {audioSrc ? (

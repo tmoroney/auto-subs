@@ -2,7 +2,7 @@ import * as React from "react";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import { IconButton, Readout, Slab } from "@/components/kit";
+import { IconButton, Readout, Slab, Tooltip } from "@/components/kit";
 import { MediaPlayer } from "@/components/panes/source/media-player";
 import { isVideoExtension } from "@/lib/transcription";
 import { cn } from "@/lib/utils";
@@ -156,9 +156,11 @@ export function BatchFileList({ files, onRemove }: { files: string[]; onRemove: 
       </div>
 
       <Slab tone="flat" className="flex shrink-0 flex-col gap-3.5 rounded-[24px] px-[18px] py-4">
-        <div className="flex items-center gap-3" title={focused}>
+        <div className="flex items-center gap-3">
           <TypeTag name={focusedName} strong />
-          <span className="min-w-0 flex-1 truncate text-base font-medium tracking-tight">{focusedName}</span>
+          <Tooltip label={focused}>
+            <span className="min-w-0 flex-1 truncate text-base font-medium tracking-tight">{focusedName}</span>
+          </Tooltip>
           <IconButton label={`${t("workspace.batch.remove")}: ${focusedName}`} size="sm" onClick={() => onRemove(focused)}>
             <X size={12} aria-hidden="true" />
           </IconButton>
@@ -180,17 +182,18 @@ export function BatchFileList({ files, onRemove }: { files: string[]; onRemove: 
             return (
               <div
                 key={path}
-                title={path}
                 className="flex items-center gap-3 rounded-[18px] py-2.5 pl-3 pr-1.5 transition-colors hover:bg-muted/70"
               >
                 <TypeTag name={name} />
-                <button
-                  type="button"
-                  onClick={() => setFocusedPath(path)}
-                  className="min-w-0 flex-1 truncate rounded-md text-left text-[15px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))]"
-                >
-                  {name}
-                </button>
+                <Tooltip label={path}>
+                  <button
+                    type="button"
+                    onClick={() => setFocusedPath(path)}
+                    className="min-w-0 flex-1 truncate rounded-md text-left text-[15px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))]"
+                  >
+                    {name}
+                  </button>
+                </Tooltip>
                 <MiniWave peaks={meta?.peaks} />
                 <span className="w-10 shrink-0 text-right font-mono text-[12px] tabular-nums text-muted-foreground">
                   {meta?.duration != null ? formatDuration(meta.duration) : "-:--"}

@@ -176,7 +176,7 @@ export function PaneHeader({
       </div>
 
       {actions && (
-        <div className="flex shrink-0 items-center" data-tauri-drag-region={noDrag}>
+        <div className="flex shrink-0 items-center gap-1.5" data-tauri-drag-region={noDrag}>
           {actions}
         </div>
       )}

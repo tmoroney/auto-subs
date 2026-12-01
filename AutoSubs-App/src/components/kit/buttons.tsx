@@ -32,7 +32,7 @@ interface IconButtonProps extends Omit<SdkButtonProps, "className" | "aria-label
   variant?: "default" | "action" | "ink" | "bare" | "destructive"
   /** xs is for icon buttons inside dense rows; the rest match the other controls. */
   size?: "xs" | "sm" | "md" | "lg"
-  tooltip?: boolean
+  tooltip?: boolean | string
   className?: string
 }
 
@@ -56,7 +56,7 @@ function IconButton({
       {...props}
     />
   )
-  return tooltip ? <Tooltip label={label}>{button}</Tooltip> : button
+  return tooltip ? <Tooltip label={tooltip === true ? label : tooltip}>{button}</Tooltip> : button
 }
 
 type ToggleProps = React.ComponentProps<typeof Toggle>

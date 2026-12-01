@@ -519,9 +519,9 @@
     "draftEmpty": "Listening for speech…",
     "speakerLabel": "Speaker {{number}}",
     "speakers": "Speakers",
-    "reformat": "Reformat",
     "waitingForSubtitles": "Waiting for subtitles...",
-    "searchPlaceholder": "Search subtitles...",
+    "searchPlaceholderCount_one": "Search {{count}} subtitle...",
+    "searchPlaceholderCount_other": "Search {{count}} subtitles...",
     "searchAria": "Search subtitles",
     "search": {
       "clear": "Clear search",
@@ -539,22 +539,16 @@
       "noSubtitlesAvailable": "Your subtitles will appear here when finished transcribing"
     },
     "status": {
-      "count_one": "{{count}} subtitle",
-      "count_other": "{{count}} subtitles",
       "matches_one": "{{count}} match",
       "matches_other": "{{count}} matches"
     },
     "wordMove": {
-      "firstWord": "First word",
-      "lastWord": "Last word",
       "toPrevious": "Move first word up ({{shortcut}})",
       "toNext": "Move last word down ({{shortcut}})"
     },
     "captionActions": {
       "addAfter": "Add caption",
-      "addAfterTitle": "Insert an empty caption below this one",
-      "deleteCaption": "Delete",
-      "deleteCaptionTitle": "Delete caption, its text joins the nearest one"
+      "deleteCaption": "Delete"
     },
     "changeSpeaker": "Change speaker",
     "timing": {
@@ -565,7 +559,10 @@
         "invalid": "Use a time like 00:01:23.450",
         "order": "End must be after start",
         "overlap": "Overlaps another caption"
-      }
+      },
+      "earlier": "0.1s earlier",
+      "later": "0.1s later",
+      "duration": "Duration"
     }
   },
   "gettingStarted": {

@@ -140,3 +140,10 @@ test("an older transcript keeps a speaker change on a caption moved clear of its
     [["1", "a b", 0, 2], ["2", "c d", 10, 12]],
   );
 });
+
+test("editable times drop the hours under an hour when asked", () => {
+  assert.equal(formatEditableTime(3.41, false), "00:03.410");
+  assert.equal(formatEditableTime(3723.5, false), "01:02:03.500");
+  assert.equal(formatEditableTime(3.41), "00:00:03.410");
+  assert.equal(parseEditableTime(formatEditableTime(83.45, false)), 83.45);
+});

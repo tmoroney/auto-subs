@@ -22,7 +22,7 @@ import {
 import { SubtitleList } from "@/components/panes/subtitles/subtitle-list";
 import { type ExportFormat } from "@/components/shared/export-popover";
 import { OutputPane } from "@/components/panes/output/output-pane";
-import { TranscriptStatusRow } from "@/components/panes/subtitles/transcript-status-row";
+import { SpeakerFilterBar } from "@/components/panes/subtitles/speaker-filter-bar";
 import { TranscriptHistoryPopover } from "@/components/shared/transcript-history-popover";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { useResolve } from "@/contexts/ResolveContext";
@@ -67,7 +67,7 @@ function SearchActionButton({ button, tooltip }: SearchActionButtonProps) {
 
 interface SearchSectionProps {
   headerClassName: string;
-  t: (key: string) => string;
+  t: (key: string, options?: Record<string, unknown>) => string;
   searchQuery: string;
   replaceValue: string;
   searchCaseSensitive: boolean;
@@ -83,6 +83,8 @@ interface SearchSectionProps {
   onReplaceAll: () => void;
   searchPlaceholder: string;
   searchAriaLabel: string;
+  /** Subtitles matching the query, shown in the field while searching. */
+  matchCount: number;
 }
 
 function SearchSection({
@@ -103,6 +105,7 @@ function SearchSection({
   onReplaceAll,
   searchPlaceholder,
   searchAriaLabel,
+  matchCount,
 }: SearchSectionProps) {
   const showClearButton = Boolean(searchQuery);
   const [isSearchFocused, setIsSearchFocused] = React.useState(false);
@@ -115,6 +118,11 @@ function SearchSection({
     isSearchFocused || Boolean(searchQuery) || searchCaseSensitive || searchWholeWord;
 
   const searchActions = [
+    searchQuery.trim() ? (
+      <span key="matches" className="shrink-0 whitespace-nowrap px-1 text-xs tabular-nums text-muted-foreground" aria-live="polite">
+        {t("subtitles.status.matches", { count: matchCount })}
+      </span>
+    ) : null,
     showClearButton ? (
       <SearchActionButton
         key="clear"
@@ -290,7 +298,6 @@ function SubtitleContent({
           onSelectedIndexChange={onSelectedIndexChange}
           onJumpToTime={onJumpToTime}
           onMatchCountChange={onMatchCountChange}
-          itemClassName="transition-colors"
         />
       ) : (
         <div className="flex h-full min-h-0 flex-col items-center justify-center px-8 text-center">
@@ -459,7 +466,7 @@ export function SubtitlesPane({
     ? Boolean(adobeTimeline?.timelineId)
     : Boolean(resolveTimeline?.timelineId);
   const shellClassName = "flex h-full min-h-0 flex-col overflow-hidden";
-  const headerClassName = "shrink-0 px-3.5 pb-1 pt-1";
+  const headerClassName = "shrink-0 border-b px-3.5 pb-3 pt-1";
 
   const handleReplaceAll = () => {
     const re = buildFindRegExp();
@@ -594,8 +601,8 @@ export function SubtitlesPane({
                 </>
               )}
               <Tooltip label={t("common.startNewTranscription")} side="bottom">
-                <PillButton variant="outline" size="sm" mono className="ml-1 shrink-0" onClick={() => void startNew()}>
-                  <Plus size={13} aria-hidden="true" />
+                <PillButton variant="ink" className="shrink-0" onClick={() => void startNew()}>
+                  <Plus size={14} aria-hidden="true" />
                   {t("workspace.new")}
                 </PillButton>
               </Tooltip>
@@ -634,17 +641,13 @@ export function SubtitlesPane({
             onToggleWholeWord={() => setSearchWholeWord((value) => !value)}
             onToggleReplace={() => setShowReplace((value) => !value)}
             onReplaceAll={handleReplaceAll}
-            searchPlaceholder={t("subtitles.searchPlaceholder")}
+            searchPlaceholder={t("subtitles.searchPlaceholderCount", { count: subtitles.length })}
             searchAriaLabel={t("subtitles.searchAria")}
+            matchCount={matchCount}
           />
         )}
 
-        {hasSubtitles && (
-          <TranscriptStatusRow
-            subtitleCount={subtitles.length}
-            matchCount={searchQuery.trim() ? matchCount : null}
-          />
-        )}
+        {hasSubtitles && <SpeakerFilterBar />}
 
         <SubtitleContent
           subtitlesLength={subtitles.length}

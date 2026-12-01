@@ -515,9 +515,9 @@
     "draftEmpty": "Прослушивание речи…",
     "speakerLabel": "Спикер {{number}}",
     "speakers": "Спикеры",
-    "reformat": "Переформатировать",
     "waitingForSubtitles": "Ожидание субтитров...",
-    "searchPlaceholder": "Поиск по субтитрам...",
+    "searchPlaceholderCount_one": "Поиск по {{count}} субтитру...",
+    "searchPlaceholderCount_other": "Поиск по {{count}} субтитрам...",
     "searchAria": "Поиск по субтитрам",
     "search": {
       "clear": "Очистить поиск",
@@ -535,22 +535,16 @@
       "noSubtitlesAvailable": "Здесь появятся субтитры после завершения транскрибации"
     },
     "status": {
-      "count_one": "{{count}} субтитр",
-      "count_other": "{{count}} субтитров",
       "matches_one": "{{count}} совпадение",
       "matches_other": "{{count}} совпадений"
     },
     "wordMove": {
-      "firstWord": "Первое слово",
-      "lastWord": "Последнее слово",
       "toPrevious": "Первое слово вверх ({{shortcut}})",
       "toNext": "Последнее слово вниз ({{shortcut}})"
     },
     "captionActions": {
       "addAfter": "Добавить субтитр",
-      "addAfterTitle": "Вставить пустой субтитр ниже",
-      "deleteCaption": "Удалить",
-      "deleteCaptionTitle": "Удалить субтитр, текст перейдёт в соседний"
+      "deleteCaption": "Удалить"
     },
     "changeSpeaker": "Сменить говорящего",
     "timing": {
@@ -561,7 +555,10 @@
         "invalid": "Формат: 00:01:23.450",
         "order": "Конец должен быть после начала",
         "overlap": "Пересекается с другим субтитром"
-      }
+      },
+      "earlier": "На 0,1 с раньше",
+      "later": "На 0,1 с позже",
+      "duration": "Длительность"
     }
   },
   "gettingStarted": {

@@ -509,7 +509,6 @@
   },
   "subtitles": {
     "addToTimeline": "タイムラインに送信",
-    "reformat": "再フォーマット",
     "empty": {
       "noSubtitlesAvailable": "文字起こしが完了すると、ここに字幕が表示されます"
     },
@@ -524,28 +523,22 @@
       "replaceWithPlaceholder": "次に置換..."
     },
     "searchAria": "字幕を検索",
-    "searchPlaceholder": "字幕を検索...",
+    "searchPlaceholderCount_other": "{{count}} 件の字幕を検索...",
     "speakers": "話者",
     "title": "字幕",
     "unknownSpeaker": "不明な話者",
     "previousSubtitles": "字幕履歴",
     "status": {
-      "count_one": "字幕 {{count}} 件",
-      "count_other": "字幕 {{count}} 件",
       "matches_one": "{{count}} 件一致",
       "matches_other": "{{count}} 件一致"
     },
     "wordMove": {
-      "firstWord": "最初の単語",
-      "lastWord": "最後の単語",
       "toPrevious": "最初の単語を上へ ({{shortcut}})",
       "toNext": "最後の単語を下へ ({{shortcut}})"
     },
     "captionActions": {
       "addAfter": "字幕を追加",
-      "addAfterTitle": "この下に空の字幕を挿入",
-      "deleteCaption": "削除",
-      "deleteCaptionTitle": "字幕を削除し、テキストは隣の字幕に結合"
+      "deleteCaption": "削除"
     },
     "changeSpeaker": "話者を変更",
     "timing": {
@@ -556,7 +549,10 @@
         "invalid": "00:01:23.450 の形式で入力",
         "order": "終了は開始より後にしてください",
         "overlap": "他の字幕と重なっています"
-      }
+      },
+      "earlier": "0.1秒早く",
+      "later": "0.1秒遅く",
+      "duration": "長さ"
     }
   },
   "theme": {

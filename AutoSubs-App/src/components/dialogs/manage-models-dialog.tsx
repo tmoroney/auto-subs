@@ -66,9 +66,7 @@ function ImportedModelName({ model }: { model: Model }) {
       <p className="font-medium text-sm break-all">{model.label}</p>
       <IconButton size="xs"
         variant="bare"
-        tooltip={false}
         className="shrink-0"
-        title={t("models.imported.rename")}
         label={t("models.imported.rename")}
         onClick={() => {
           setDraft(model.label);
@@ -227,8 +225,6 @@ export function ManageModelsDialog({
                 </div>
                 {model.importedPath ? (
                   <IconButton
-                    tooltip={false}
-                    title={t("models.imported.remove")}
                     label={t("models.imported.remove")}
                     onClick={() => void handleRemoveImported(model)}
                   >
@@ -238,8 +234,6 @@ export function ManageModelsDialog({
                   <IconButton
                     variant="destructive"
                     label={t("models.manage.deleteModel")}
-                    tooltip={false}
-                    title={t("models.manage.deleteModel")}
                     onClick={() => handleDeleteModel(model.value)}
                   >
                     <Trash2 className="size-4" />

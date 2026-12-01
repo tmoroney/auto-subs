@@ -496,8 +496,7 @@
   "subtitles": {
     "title": "字幕",
     "speakers": "说话人",
-    "reformat": "重新格式化",
-    "searchPlaceholder": "搜索字幕...",
+    "searchPlaceholderCount_other": "搜索 {{count}} 条字幕...",
     "searchAria": "搜索字幕",
     "search": {
       "clear": "清除搜索",
@@ -516,22 +515,16 @@
       "noSubtitlesAvailable": "转录完成后，字幕将显示在这里"
     },
     "status": {
-      "count_one": "{{count}} 条字幕",
-      "count_other": "{{count}} 条字幕",
       "matches_one": "{{count}} 个匹配",
       "matches_other": "{{count}} 个匹配"
     },
     "wordMove": {
-      "firstWord": "首词",
-      "lastWord": "末词",
       "toPrevious": "首词上移 ({{shortcut}})",
       "toNext": "末词下移 ({{shortcut}})"
     },
     "captionActions": {
       "addAfter": "添加字幕",
-      "addAfterTitle": "在下方插入空字幕",
-      "deleteCaption": "删除",
-      "deleteCaptionTitle": "删除字幕，文字并入相邻字幕"
+      "deleteCaption": "删除"
     },
     "changeSpeaker": "更改说话人",
     "timing": {
@@ -542,7 +535,10 @@
         "invalid": "请使用 00:01:23.450 格式",
         "order": "结束时间须晚于开始时间",
         "overlap": "与其他字幕重叠"
-      }
+      },
+      "earlier": "提前 0.1 秒",
+      "later": "延后 0.1 秒",
+      "duration": "时长"
     }
   },
   "gettingStarted": {

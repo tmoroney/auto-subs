@@ -2,21 +2,42 @@ import * as React from "react"
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
 import { defaultRangeExtractor, useVirtualizer, type Range } from "@tanstack/react-virtual";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext"
-import { IconButton, PillButton, Popover, PopoverContent, PopoverTrigger, Tooltip } from "@/components/kit"
-import { ArrowDown, ArrowUp, Check, Pencil, Plus, Trash2, X } from "lucide-react"
+import {
+    IconButton,
+    Menu,
+    MenuContent,
+    MenuGroup,
+    MenuGroupLabel,
+    MenuItem,
+    MenuRadioGroup,
+    MenuRadioItem,
+    MenuSeparator,
+    MenuTrigger,
+    Tooltip,
+} from "@/components/kit"
+import { ArrowDown, ArrowUp, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react"
+import { SpeakerSwatch } from "@/components/shared/speaker-editor"
 import { deleteCaptionAt, insertCaptionAfter } from "@/lib/subtitle-caption-ops"
 import { useTranslation } from "react-i18next"
 import { useWorkspaceStore } from "@/stores/workspace-store"
 import { CaptionTimingEditor } from "@/components/panes/subtitles/caption-timing-editor"
 import { cn } from "@/lib/utils"
-import { retimeSubtitle } from "@/lib/caption-timing"
-import { nextSpeakerOption, reassignCaptionSpeaker } from "@/lib/speaker-reassign"
+import { retimeSubtitle, type RetimeError } from "@/lib/caption-timing"
+import { reassignCaptionSpeaker } from "@/lib/speaker-reassign"
 import { speakerIdBase as speakerIdBaseOf, speakerIndexOf } from "@/lib/speaker-label"
 import { moveEdgeWord, type WordMoveDirection } from "@/lib/word-move"
+import type { Speaker, Subtitle } from "@/types"
 
 const ESTIMATED_SUBTITLE_ROW_HEIGHT = 48;
 const SUBTITLE_ROW_OVERSCAN = 8;
 const MAX_MOVE_HISTORY = 100;
+/**
+ * Space above the first row and below the last, so their highlight clears the
+ * edges. The top leaves room for the first row's toolbar, which sits on its
+ * top edge.
+ */
+const LIST_PADDING_TOP = 16;
+const LIST_PADDING_BOTTOM = 8;
 
 interface SubtitleListProps {
     searchQuery?: string;
@@ -32,6 +53,271 @@ interface SubtitleListProps {
     /** Reports how many subtitles survive the active search filter. */
     onMatchCountChange?: (count: number) => void;
 }
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const parseSeconds = (seconds: number | string): number => {
+    const parsed = typeof seconds === 'string' ? parseFloat(seconds) : seconds;
+    return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+};
+
+function formatTimecode(seconds: number | string, showHours: boolean): string {
+    const sec = parseSeconds(seconds);
+    const secs = Math.floor(sec % 60).toString().padStart(2, '0');
+    if (!showHours) return `${Math.floor(sec / 60)}:${secs}`;
+    const hours = Math.floor(sec / 3600);
+    const minutes = Math.floor((sec % 3600) / 60);
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs}`;
+}
+
+function highlightText(text: string, highlight: RegExp | null) {
+    if (!highlight || !text) return text;
+    return text.split(highlight).map((part, i) =>
+        i % 2 === 1 ? (
+            <mark key={i} className="bg-yellow-200 dark:bg-yellow-900 text-inherit">{part}</mark>
+        ) : part,
+    );
+}
+
+/**
+ * What a row can ask the list to do. The object never changes identity, so
+ * rows stay memoised; each call reads the list's latest state.
+ */
+interface RowActions {
+    select: (index: number) => void;
+    jump: (seconds: number) => void;
+    speakerOpenChange: (subtitleId: number, open: boolean) => void;
+    assignSpeaker: (index: number, speakerIndex: number) => void;
+    /** Open this speaker's settings in the left pane. */
+    editSpeaker: (speakerIndex: number) => void;
+    moveWord: (index: number, direction: WordMoveDirection) => void;
+    insertAfter: (index: number) => void;
+    remove: (index: number) => void;
+    retime: (index: number, start: number, end: number) => RetimeError | null;
+    timingOpenChange: (subtitleId: number, open: boolean) => void;
+}
+
+interface SubtitleRowProps {
+    subtitle: Subtitle;
+    index: number;
+    virtualIndex: number;
+    start: number;
+    isSelected: boolean;
+    showHours: boolean;
+    /** The transcript's speakers; when there are any, every row keeps a speaker column. */
+    speakers: Speaker[];
+    speaker: Speaker | undefined;
+    speakerIndex: number;
+    speakerName: string;
+    isSpeakerOpen: boolean;
+    isTimingOpen: boolean;
+    canMovePrevious: boolean;
+    canMoveNext: boolean;
+    canDelete: boolean;
+    highlight: RegExp | null;
+    /** The inline editor, only for the selected row. */
+    editor: React.ReactNode;
+    shortcutModifier: string;
+    className: string;
+    actions: RowActions;
+    measureRef: (element: HTMLDivElement | null) => void;
+}
+
+const stop = (e: React.SyntheticEvent) => e.stopPropagation();
+// Row popups render into the page body. Left inside the row, WebKit can lay
+// them out as part of it, which pushed the caption text aside.
+// Keeps the inline editor focused when a row button is pressed.
+const keepFocus = (e: React.MouseEvent) => e.preventDefault();
+
+const SubtitleRow = React.memo(function SubtitleRow({
+    subtitle,
+    index,
+    virtualIndex,
+    start,
+    isSelected,
+    showHours,
+    speakers,
+    speaker,
+    speakerIndex,
+    speakerName,
+    isSpeakerOpen,
+    isTimingOpen,
+    canMovePrevious,
+    canMoveNext,
+    canDelete,
+    highlight,
+    editor,
+    shortcutModifier,
+    className,
+    actions,
+    measureRef,
+}: SubtitleRowProps) {
+    const { t } = useTranslation();
+    const [hovered, setHovered] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
+    // The buttons and their popups mount only on the rows that show them, so
+    // scrolling renders plain text. They float on the row's top edge rather
+    // than taking a column, so the text keeps the full width and never
+    // reflows when they appear.
+    const showActions = hovered || isSelected || isTimingOpen || menuOpen;
+
+    const speakerButton = (
+        <IconButton
+            size="xs"
+            variant="bare"
+            tooltip={isSpeakerOpen ? false : speakerName}
+            label={`${t("subtitles.changeSpeaker")}: ${speakerName}`}
+            onClick={(e) => {
+                e.stopPropagation();
+                if (!isSpeakerOpen) actions.speakerOpenChange(subtitle.id, true);
+            }}
+        >
+            <span
+                className="size-2.5 rounded-full border"
+                style={{
+                    backgroundColor: speaker?.style === "None" ? "transparent" : speaker?.color,
+                    borderColor: speaker?.color || "currentColor",
+                }}
+            />
+        </IconButton>
+    );
+
+    return (
+        <div
+            data-index={virtualIndex}
+            ref={measureRef}
+            style={{ transform: `translateY(${start}px)` }}
+            className={cn(
+                "absolute inset-x-2 top-0 flex items-start gap-2 rounded-[14px] px-3 py-3 text-sm leading-tight hover:bg-accent/60",
+                isSelected && "bg-accent hover:bg-accent",
+                className,
+            )}
+            onClick={() => actions.select(index)}
+            onPointerEnter={() => setHovered(true)}
+            onPointerLeave={() => setHovered(false)}
+        >
+            <div className="flex shrink-0 items-center gap-2">
+                {subtitle.speaker_id && speakers.length > 0 ? (
+                    // The menu mounts only once opened, so scrolling renders a plain button.
+                    isSpeakerOpen ? (
+                        <Menu open onOpenChange={(open) => actions.speakerOpenChange(subtitle.id, open)}>
+                            <MenuTrigger render={speakerButton} />
+                            <MenuContent align="start" className="min-w-52" container={document.body} onClick={stop}>
+                                <MenuGroup>
+                                    <MenuGroupLabel>{t("subtitles.changeSpeaker")}</MenuGroupLabel>
+                                    <MenuRadioGroup
+                                        value={String(speakerIndex)}
+                                        onValueChange={(value) => {
+                                            actions.assignSpeaker(index, Number(value));
+                                            actions.speakerOpenChange(subtitle.id, false);
+                                        }}
+                                    >
+                                        {speakers.map((option, optionIndex) => (
+                                            <MenuRadioItem key={optionIndex} value={String(optionIndex)}>
+                                                <SpeakerSwatch speaker={option} />
+                                                <span className="truncate">
+                                                    {option.name || t("subtitles.speakerLabel", { number: optionIndex + 1 })}
+                                                </span>
+                                            </MenuRadioItem>
+                                        ))}
+                                    </MenuRadioGroup>
+                                </MenuGroup>
+                                {speaker && (
+                                    <>
+                                        <MenuSeparator />
+                                        <MenuItem onSelect={() => actions.editSpeaker(speakerIndex)}>
+                                            <Pencil className="size-4" />
+                                            <span className="truncate">{t("workspace.speakers.edit", { name: speakerName })}</span>
+                                        </MenuItem>
+                                    </>
+                                )}
+                            </MenuContent>
+                        </Menu>
+                    ) : speakerButton
+                ) : speakers.length > 0 ? <span className="size-6" /> : null}
+                <Tooltip label={t("subtitles.jumpToTimeline")}>
+                    <button
+                        type="button"
+                        className={cn(
+                            "h-5 text-left font-mono text-xs tabular-nums text-muted-foreground hover:text-foreground",
+                            showHours ? "w-[8ch]" : "w-[5ch]",
+                        )}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            actions.jump(subtitle.start);
+                        }}
+                    >
+                        {formatTimecode(subtitle.start, showHours)}
+                    </button>
+                </Tooltip>
+            </div>
+
+            <div className="relative min-w-0 flex-1 break-words">
+                {editor ?? (
+                    <div className="rounded-md pr-1 text-foreground leading-relaxed whitespace-pre-line">
+                        {highlightText(subtitle.text ?? "", highlight)}
+                    </div>
+                )}
+            </div>
+
+            {showActions && (
+                <div className="absolute right-3 top-0 z-10 flex -translate-y-1/2 items-center rounded-full border bg-[hsl(var(--slab-raised))] p-0.5 text-muted-foreground shadow-sm">
+                        <IconButton
+                            size="xs"
+                            variant="bare"
+                            label={t("subtitles.wordMove.toPrevious", { shortcut: `${shortcutModifier}+↑` })}
+                            disabled={!canMovePrevious}
+                            onMouseDown={keepFocus}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                actions.moveWord(index, "previous");
+                            }}
+                        >
+                            <ArrowUp className="size-4" />
+                        </IconButton>
+                        <IconButton
+                            size="xs"
+                            variant="bare"
+                            label={t("subtitles.wordMove.toNext", { shortcut: `${shortcutModifier}+↓` })}
+                            disabled={!canMoveNext}
+                            onMouseDown={keepFocus}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                actions.moveWord(index, "next");
+                            }}
+                        >
+                            <ArrowDown className="size-4" />
+                        </IconButton>
+                        <CaptionTimingEditor
+                            start={subtitle.start}
+                            end={subtitle.end}
+                            onSave={(from, to) => actions.retime(index, from, to)}
+                            onOpenChange={(open) => actions.timingOpenChange(subtitle.id, open)}
+                        />
+                        <Menu onOpenChange={setMenuOpen}>
+                            <MenuTrigger
+                                render={
+                                    <IconButton size="xs" variant="bare" label={t("workspace.moreActions")} onMouseDown={keepFocus} onClick={stop}>
+                                        <MoreHorizontal className="size-4" />
+                                    </IconButton>
+                                }
+                            />
+                            <MenuContent align="end" container={document.body} onClick={stop}>
+                                <MenuItem onSelect={() => actions.insertAfter(index)}>
+                                    <Plus className="size-4" />
+                                    {t("subtitles.captionActions.addAfter")}
+                                </MenuItem>
+                                <MenuItem disabled={!canDelete} onSelect={() => actions.remove(index)} className="text-destructive">
+                                    <Trash2 className="size-4" />
+                                    {t("subtitles.captionActions.deleteCaption")}
+                                </MenuItem>
+                            </MenuContent>
+                        </Menu>
+                </div>
+            )}
+        </div>
+    );
+});
 
 const SubtitleList = ({
     searchQuery = "",
@@ -51,7 +337,6 @@ const SubtitleList = ({
     const { subtitles, updateSubtitles, currentSubtitleDocumentFilename, subtitleLanguage, speakers, reformatGeneration } = useSubtitleDocument();
     const speakerFilter = useWorkspaceStore((s) => s.speakerFilter);
     const revealSpeaker = useWorkspaceStore((s) => s.revealSpeaker);
-    const isNarrow = useWorkspaceStore((s) => s.isNarrow);
     const [uncontrolledSelectedIndex, setUncontrolledSelectedIndex] = useState<number | null>(null);
     const selectedIndex = controlledSelectedIndex ?? uncontrolledSelectedIndex;
 
@@ -65,9 +350,6 @@ const SubtitleList = ({
     type MoveSnapshot = { subtitles: typeof subtitles; index: number };
     const moveHistoryRef = useRef<{ past: MoveSnapshot[]; future: MoveSnapshot[] }>({ past: [], future: [] });
     const [editingSubtitleId, setEditingSubtitleId] = React.useState<number | null>(null);
-    // Arrow keys move through the speaker list ahead of the assigned speaker.
-    // The tab stop has to follow that highlight, or Tab jumps back to the assignment.
-    const [speakerFocusIndex, setSpeakerFocusIndex] = useState<number | null>(null);
 
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -83,8 +365,6 @@ const SubtitleList = ({
     useEffect(() => {
         moveHistoryRef.current = { past: [], future: [] };
     }, [currentSubtitleDocumentFilename]);
-
-    const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
     const matchesQuery = useCallback((text: string, query: string) => {
         if (!query.trim()) return true;
@@ -102,6 +382,15 @@ const SubtitleList = ({
         }
         return text.toLowerCase().includes(query.toLowerCase());
     }, [searchCaseSensitive, searchWholeWord]);
+
+    // One pattern for every row's highlight, so rows only re-render when it changes.
+    const highlight = useMemo(() => {
+        const query = searchQuery.trim();
+        if (!query) return null;
+        const escaped = escapeRegExp(query);
+        const flags = searchCaseSensitive ? "g" : "gi";
+        return searchWholeWord ? new RegExp(`\\b(${escaped})\\b`, flags) : new RegExp(`(${escaped})`, flags);
+    }, [searchQuery, searchCaseSensitive, searchWholeWord]);
 
     // speaker_id can be either 0-based ("0", "1", ...) or 1-based ("1", "2", ...).
     // Detect base once per transcript so Speaker 1 doesn't get mislabeled as Speaker 2.
@@ -124,7 +413,7 @@ const SubtitleList = ({
                     return false;
                 }
                 if (!query.trim()) return true;
-                
+
                 // Check speaker name match
                 let speakerMatch = false;
                 if (subtitle.speaker_id) {
@@ -136,7 +425,7 @@ const SubtitleList = ({
                             : speakerName.toLowerCase().includes(query.toLowerCase());
                     }
                 }
-                
+
                 return matchesQuery(subtitle.text ?? "", query) || speakerMatch;
             });
     }, [subtitles, searchQuery, matchesQuery, searchCaseSensitive, speakers, getSpeakerIndex, speakerFilter]);
@@ -174,8 +463,12 @@ const SubtitleList = ({
         getScrollElement: () => containerRef.current?.parentElement ?? null,
         estimateSize: () => ESTIMATED_SUBTITLE_ROW_HEIGHT,
         getItemKey: (index: number) => filteredSubtitleItems[index]?.subtitle.id ?? index,
-
+        paddingStart: LIST_PADDING_TOP,
+        paddingEnd: LIST_PADDING_BOTTOM,
         overscan: SUBTITLE_ROW_OVERSCAN,
+        // Synchronous re-renders on every scroll event are what made scrolling
+        // stutter; React batches them fine on its own.
+        useFlushSync: false,
     });
 
     // Reformatting replaces every cue, so the list would otherwise jump. Track
@@ -209,22 +502,17 @@ const SubtitleList = ({
         if (index >= 0) rowVirtualizer.scrollToIndex(index, { align: "start" });
     }, [reformatGeneration, filteredSubtitleItems, rowVirtualizer]);
 
-    // Handle click outside to deselect subtitle
+    // A press outside the list deselects the row, unless it lands in one of
+    // the row's own popups.
     useEffect(() => {
+        if (selectedIndex === null) return;
         const handleClickOutside = (event: MouseEvent) => {
-            // Check if the click is outside the subtitle list container
-            if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-                setSelectedIndex(null);
-            }
+            const target = event.target as Element;
+            if (containerRef.current?.contains(target) || target.closest?.(".k-popup")) return;
+            setSelectedIndex(null);
         };
-
-        // Add global click listener when a subtitle is selected
-        if (selectedIndex !== null) {
-            document.addEventListener('mousedown', handleClickOutside);
-            return () => {
-                document.removeEventListener('mousedown', handleClickOutside);
-            };
-        }
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [selectedIndex]);
 
     const setSelectedIndex = (index: number | null) => {
@@ -236,13 +524,13 @@ const SubtitleList = ({
         onSelectedIndexChange?.(index);
     };
 
-    const selectSubtitle = useCallback((index: number) => {
+    const selectSubtitle = (index: number) => {
         if (selectedIndex === index) return;
         const initial = subtitles[index]?.text ?? "";
         setSelectedIndex(index);
         setDraftText(initial);
         setOriginalText(initial);
-    }, [selectedIndex, subtitles]);
+    };
 
     useEffect(() => {
         if (selectedIndex === null) return;
@@ -272,30 +560,11 @@ const SubtitleList = ({
         }
     }, [selectedIndex]);
 
-    const parseSeconds = (seconds: number | string): number => {
-        const parsed = typeof seconds === 'string' ? parseFloat(seconds) : seconds;
-        return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
-    };
     // Use the same time format for every row so the time column stays aligned.
     const showHours = useMemo(
         () => subtitles.some((s) => parseSeconds(s.start) >= 3600),
         [subtitles]
     );
-
-    const formatTimecode = (seconds: number | string): string => {
-        const sec = parseSeconds(seconds);
-        const secs = Math.floor(sec % 60).toString().padStart(2, '0');
-        if (!showHours) return `${Math.floor(sec / 60)}:${secs}`;
-        const hours = Math.floor(sec / 3600);
-        const minutes = Math.floor((sec % 3600) / 60);
-        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs}`;
-    };
-
-    const splitIntoWords = (text: string) => {
-        const trimmed = (text ?? "").trim();
-        if (!trimmed) return [] as string[];
-        return trimmed.split(/\s+/g);
-    };
 
     const showSubtitles = (next: typeof subtitles, index: number) => {
         subtitlesRef.current = next;
@@ -351,33 +620,16 @@ const SubtitleList = ({
         // Like a text edit, this starts a new move history so undoing a word
         // move cannot put the caption back on its old speaker.
         moveHistoryRef.current = { past: [], future: [] };
-        setSpeakerFocusIndex(speakerIndex);
         subtitlesRef.current = next;
         updateSubtitles(next);
     };
 
-    const moveSpeakerOption = (event: React.KeyboardEvent<HTMLDivElement>) => {
-        const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'));
-        const current = options.indexOf(document.activeElement as HTMLButtonElement);
-        if (current < 0) return;
-        const next = nextSpeakerOption(current, options.length, event.key);
-        if (next === null) return;
-        event.preventDefault();
-        event.stopPropagation();
-        options.forEach((option, optionIndex) => {
-            option.tabIndex = optionIndex === next ? 0 : -1;
-        });
-        setSpeakerFocusIndex(next);
-        if (next !== current) options[next]?.focus();
-    };
-
     const moveWord = (index: number, direction: WordMoveDirection) => {
-        const result = moveEdgeWord(
-            subtitlesRef.current,
-            index,
-            direction,
-            inlineEditorRef.current?.innerText ?? draftText,
-        );
+        // The selected row's text is whatever is in its editor right now.
+        const text = index === selectedIndex
+            ? inlineEditorRef.current?.innerText ?? draftText
+            : subtitlesRef.current[index]?.text ?? "";
+        const result = moveEdgeWord(subtitlesRef.current, index, direction, text);
         if (!result) return false;
         recordMove(result.subtitles, result.selectedIndex);
         return true;
@@ -395,10 +647,6 @@ const SubtitleList = ({
         recordMove(result.subtitles, result.selectedIndex, index);
     };
 
-    const handleMoveFirstWordToPrev = (index: number) => moveWord(index, "previous");
-
-    const handleMoveLastWordToNext = (index: number) => moveWord(index, "next");
-
     const retimeCaption = (index: number, start: number, end: number) => {
         const result = retimeSubtitle(subtitlesRef.current, index, start, end);
         if ("error" in result) return result.error;
@@ -410,28 +658,47 @@ const SubtitleList = ({
         return null;
     };
 
-    const renderHighlightedText = (text: string, query: string) => {
-        if (!query.trim() || !text) return text;
-
-        const escaped = escapeRegExp(query.trim());
-        const flags = searchCaseSensitive ? "g" : "gi";
-        const re = searchWholeWord 
-            ? new RegExp(`\\b(${escaped})\\b`, flags)
-            : new RegExp(`(${escaped})`, flags);
-
-        const parts = text.split(re);
-        
-        return parts.map((part, i) => {
-            if (i % 2 === 1) {
-                return (
-                    <mark key={i} className="bg-yellow-200 dark:bg-yellow-900 text-inherit">
-                        {part}
-                    </mark>
-                );
-            }
-            return part;
-        });
+    // Opens the speaker's settings in the left pane, switching to it on a
+    // narrow window where it is hidden.
+    const editSpeaker = (speakerIndex: number) => {
+        setEditingSubtitleId(null);
+        revealSpeaker(speakerIndex);
+        if (useWorkspaceStore.getState().isNarrow) useWorkspaceStore.getState().setNarrowPane("left");
     };
+
+    // Rows get one stable actions object; it forwards to this render's handlers.
+    const latest = useRef({
+        selectSubtitle,
+        moveWord,
+        handleInsertCaptionAfter,
+        handleDeleteCaption,
+        retimeCaption,
+        assignSpeaker,
+        editSpeaker,
+        onJumpToTime,
+    });
+    latest.current = {
+        selectSubtitle,
+        moveWord,
+        handleInsertCaptionAfter,
+        handleDeleteCaption,
+        retimeCaption,
+        assignSpeaker,
+        editSpeaker,
+        onJumpToTime,
+    };
+    const rowActions = useMemo<RowActions>(() => ({
+        select: (index) => latest.current.selectSubtitle(index),
+        jump: (seconds) => void latest.current.onJumpToTime?.(seconds),
+        speakerOpenChange: (id, open) => setEditingSubtitleId(open ? id : null),
+        assignSpeaker: (index, speakerIndex) => latest.current.assignSpeaker(index, speakerIndex),
+        editSpeaker: (speakerIndex) => latest.current.editSpeaker(speakerIndex),
+        moveWord: (index, direction) => void latest.current.moveWord(index, direction),
+        insertAfter: (index) => latest.current.handleInsertCaptionAfter(index),
+        remove: (index) => latest.current.handleDeleteCaption(index),
+        retime: (index, start, end) => latest.current.retimeCaption(index, start, end),
+        timingOpenChange: (id, open) => setTimingSubtitleId(open ? id : null),
+    }), []);
 
     if (isLoading) {
         return <div className="p-4 text-center text-muted-foreground">{t("subtitles.loading")}</div>;
@@ -445,14 +712,82 @@ const SubtitleList = ({
         return <div className="p-4 text-center text-muted-foreground">{t("subtitles.empty.noSubtitlesAvailable")}</div>;
     }
 
+    const renderEditor = (index: number) => (
+        <div
+            ref={inlineEditorRef}
+            contentEditable
+            suppressContentEditableWarning
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            onInput={(e) => {
+                const nextText = (e.currentTarget.innerText ?? "").replace(/\r\n/g, "\n");
+                setDraftText(nextText);
+                // Native undo owns ordinary typing. A text edit starts a
+                // new history so a later undo cannot discard that edit.
+                moveHistoryRef.current = { past: [], future: [] };
+                const existing = subtitlesRef.current[index];
+                if (!existing) return;
+                const next = [...subtitlesRef.current];
+                next[index] = { ...existing, text: nextText };
+                subtitlesRef.current = next;
+                updateSubtitles(next);
+            }}
+            onClick={stop}
+            onKeyDown={(e) => {
+                const modifier = e.metaKey || e.ctrlKey;
+                if (modifier && !e.altKey) {
+                    if (e.key === "ArrowUp" && !e.shiftKey) {
+                        if (moveWord(index, "previous")) e.preventDefault();
+                        return;
+                    }
+                    if (e.key === "ArrowDown" && !e.shiftKey) {
+                        if (moveWord(index, "next")) e.preventDefault();
+                        return;
+                    }
+                    if (e.key.toLowerCase() === "z" && !e.shiftKey && moveHistoryRef.current.past.length > 0) {
+                        e.preventDefault();
+                        undoMove(index);
+                        return;
+                    }
+                    if (((e.key.toLowerCase() === "z" && e.shiftKey) || (e.ctrlKey && e.key.toLowerCase() === "y")) && moveHistoryRef.current.future.length) {
+                        e.preventDefault();
+                        redoMove(index);
+                        return;
+                    }
+                }
+                if (e.key === "Escape") {
+                    e.preventDefault();
+                    if (inlineEditorRef.current) {
+                        inlineEditorRef.current.innerText = originalText;
+                    }
+                    setDraftText(originalText);
+                    moveHistoryRef.current = { past: [], future: [] };
+                    const existing = subtitlesRef.current[index];
+                    if (existing) {
+                        const next = [...subtitlesRef.current];
+                        next[index] = { ...existing, text: originalText };
+                        subtitlesRef.current = next;
+                        updateSubtitles(next);
+                    }
+                }
+
+                if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    inlineEditorRef.current?.blur();
+                }
+            }}
+            className="rounded-md text-foreground leading-relaxed whitespace-pre-line outline-none"
+        />
+    );
+
     return (
         <div
             ref={containerRef}
             className={`relative ${className}`}
             style={{ height: rowVirtualizer.getTotalSize() }}
         >
-            {rowVirtualizer.getVirtualItems().map((virtualRow: any) => {
-
+            {rowVirtualizer.getVirtualItems().map((virtualRow) => {
                 const item = filteredSubtitleItems[virtualRow.index];
                 if (!item) return null;
                 const { subtitle, index } = item;
@@ -463,295 +798,35 @@ const SubtitleList = ({
                 const rowSpeakerName = rowSpeaker
                     ? rowSpeaker.name || t("subtitles.speakerLabel", { number: speakerIndex + 1 })
                     : t("subtitles.unknownSpeaker");
-                const actionClassName = cn(
-                    "transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[open]:opacity-100",
-                    !isSelected && "opacity-0",
-                );
+                const isSpeakerOpen = editingSubtitleId === subtitle.id;
 
                 return (
-                    <div
+                    <SubtitleRow
                         key={subtitle.id}
-                        data-index={virtualRow.index}
-                        ref={rowVirtualizer.measureElement}
-                        style={{ transform: `translateY(${virtualRow.start}px)` }}
-                        className={cn(
-                            "group absolute inset-x-2 top-0 flex items-start gap-2 rounded-[14px] px-3 py-3 text-sm leading-tight transition-colors duration-150 hover:bg-accent/60",
-                            isSelected && "bg-accent",
-                            itemClassName,
-                        )}
-                        onClick={() => selectSubtitle(index)}
-                    >
-                                    <div className="flex shrink-0 items-center gap-2">
-                                        {subtitle.speaker_id && speakers.length > 0 ? (
-                                                <Popover
-                                                    open={editingSubtitleId === subtitle.id}
-                                                    onOpenChange={(open) => {
-                                                        setEditingSubtitleId(open ? subtitle.id : null);
-                                                        setSpeakerFocusIndex(null);
-                                                        // The speaker's settings live in the left pane;
-                                                        // open them there, beside this cue. On a narrow
-                                                        // window that would hide the list, so the
-                                                        // popover offers it instead.
-                                                        if (open && !useWorkspaceStore.getState().isNarrow) {
-                                                            revealSpeaker(speakerIndex);
-                                                        }
-                                                    }}
-                                                >
-                                                    <PopoverTrigger render={<IconButton size="xs"
-                                                            type="button"
-                                                            variant="bare"
-                                                            tooltip={false}
-                                                            title={rowSpeakerName}
-                                                            label={`${t("subtitles.changeSpeaker")}: ${rowSpeakerName}`}
-                                                            onClick={(e) => e.stopPropagation()}
-                                                        >
-                                                            <span
-                                                                className="size-2.5 rounded-full border"
-                                                                style={{
-                                                                    backgroundColor: rowSpeaker?.style === "None" ? "transparent" : rowSpeaker?.color,
-                                                                    borderColor: rowSpeaker?.color || "currentColor",
-                                                                }}
-                                                            />
-                                                        </IconButton>} />
-                                                    {/* Opens over the subtitles, away from the left pane, where
-                                                        this speaker's settings have just been opened. */}
-                                                    <PopoverContent align="start" className="relative w-60 p-4" onClick={(e) => e.stopPropagation()}>
-                                                        <div>
-                                                            <div className={cn("space-y-1 pr-8", isNarrow && rowSpeaker && "mb-3 border-b pb-3")}>
-                                                                <p id={`assign-speaker-${subtitle.id}`} className="text-xs text-muted-foreground">{t("subtitles.changeSpeaker")}</p>
-                                                                <div
-                                                                    role="listbox"
-                                                                    aria-labelledby={`assign-speaker-${subtitle.id}`}
-                                                                    className="max-h-40 space-y-0.5 overflow-y-auto"
-                                                                    onKeyDown={moveSpeakerOption}
-                                                                >
-                                                                    {speakers.map((speaker, speakerIndex) => {
-                                                                        const selected = speakerIndex === getSpeakerIndex(subtitle.speaker_id);
-                                                                        const tabStop = speakerIndex === (speakerFocusIndex ?? getSpeakerIndex(subtitle.speaker_id));
-                                                                        return (
-                                                                            <button
-                                                                                key={speakerIndex}
-                                                                                type="button"
-                                                                                role="option"
-                                                                                aria-selected={selected}
-                                                                                tabIndex={tabStop ? 0 : -1}
-                                                                                className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${selected ? "bg-muted" : ""}`}
-                                                                                onClick={(e) => {
-                                                                                    e.stopPropagation();
-                                                                                    assignSpeaker(index, speakerIndex);
-                                                                                }}
-                                                                            >
-                                                                                <Check className={`size-3.5 shrink-0 ${selected ? "opacity-100" : "opacity-0"}`} />
-                                                                                <span className="truncate">{speaker.name || t("subtitles.speakerLabel", { number: speakerIndex + 1 })}</span>
-                                                                            </button>
-                                                                        );
-                                                                    })}
-                                                                </div>
-                                                            </div>
-                                                            {/* On a wide window the speaker is already open
-                                                                in the left pane; on a narrow one it is hidden,
-                                                                so offer the way there. */}
-                                                            {rowSpeaker && isNarrow && (
-                                                                <PillButton
-                                                                    type="button"
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    className="w-full justify-start gap-2 px-2"
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        revealSpeaker(speakerIndex);
-                                                                        useWorkspaceStore.getState().setNarrowPane("left");
-                                                                        setEditingSubtitleId(null);
-                                                                    }}
-                                                                >
-                                                                    <Pencil className="size-3.5" />
-                                                                    <span className="truncate">
-                                                                        {t("workspace.speakers.edit", { name: rowSpeakerName })}
-                                                                    </span>
-                                                                </PillButton>
-                                                            )}
-                                                            <IconButton size="xs"
-                                                                variant="bare"
-                                                                label={t("common.close")}
-                                                                tooltip={false}
-                                                                className="absolute right-2 top-2"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    setEditingSubtitleId(null);
-                                                                }}
-                                                            >
-                                                                <X className="size-4" />
-                                                            </IconButton>
-                                                        </div>
-                                                    </PopoverContent>
-                                                </Popover>
-                                        ) : speakers.length > 0 ? <span className="size-5" /> : null}
-                                        <button
-                                            type="button"
-                                            title={t("subtitles.jumpToTimeline")}
-                                            className={cn(
-                                                "h-5 text-left font-mono text-xs tabular-nums text-muted-foreground hover:text-foreground",
-                                                showHours ? "w-[8ch]" : "w-[5ch]",
-                                            )}
-                                            onClick={async (e) => {
-                                                e.stopPropagation();
-                                                await onJumpToTime?.(subtitle.start);
-                                            }}
-                                        >
-                                            {formatTimecode(subtitle.start)}
-                                        </button>
-                                    </div>
-                                    <div className="relative min-w-0 flex-1 break-words">
-                                        {isSelected ? (
-                                            <div
-                                                ref={inlineEditorRef}
-                                                contentEditable
-                                                suppressContentEditableWarning
-                                                autoCapitalize="off"
-                                                autoCorrect="off"
-                                                spellCheck={false}
-                                                onInput={(e) => {
-                                                    const nextText = (e.currentTarget.innerText ?? "").replace(/\r\n/g, "\n");
-                                                    setDraftText(nextText);
-                                                    // Native undo owns ordinary typing. A text edit starts a
-                                                    // new history so a later undo cannot discard that edit.
-                                                    moveHistoryRef.current = { past: [], future: [] };
-                                                    const existing = subtitlesRef.current[index];
-                                                    if (!existing) return;
-                                                    const next = [...subtitlesRef.current];
-                                                    next[index] = { ...existing, text: nextText };
-                                                    subtitlesRef.current = next;
-                                                    updateSubtitles(next);
-                                                }}
-                                                onClick={(e) => e.stopPropagation()}
-                                                onKeyDown={(e) => {
-                                                    const modifier = e.metaKey || e.ctrlKey;
-                                                    if (modifier && !e.altKey) {
-                                                        if (e.key === "ArrowUp" && !e.shiftKey) {
-                                                            if (handleMoveFirstWordToPrev(index)) {
-                                                                e.preventDefault();
-                                                            }
-                                                            return;
-                                                        }
-                                                        if (e.key === "ArrowDown" && !e.shiftKey) {
-                                                            if (handleMoveLastWordToNext(index)) {
-                                                                e.preventDefault();
-                                                            }
-                                                            return;
-                                                        }
-                                                        if (e.key.toLowerCase() === "z" && !e.shiftKey && moveHistoryRef.current.past.length > 0) {
-                                                            e.preventDefault();
-                                                            undoMove(index);
-                                                            return;
-                                                        }
-                                                        if (((e.key.toLowerCase() === "z" && e.shiftKey) || (e.ctrlKey && e.key.toLowerCase() === "y")) && moveHistoryRef.current.future.length) {
-                                                            e.preventDefault();
-                                                            redoMove(index);
-                                                            return;
-                                                        }
-                                                    }
-                                                    if (e.key === "Escape") {
-                                                        e.preventDefault();
-                                                        if (inlineEditorRef.current) {
-                                                            inlineEditorRef.current.innerText = originalText;
-                                                        }
-                                                        setDraftText(originalText);
-                                                        moveHistoryRef.current = { past: [], future: [] };
-                                                        const existing = subtitlesRef.current[index];
-                                                        if (existing) {
-                                                            const next = [...subtitlesRef.current];
-                                                            next[index] = { ...existing, text: originalText };
-                                                            subtitlesRef.current = next;
-                                                            updateSubtitles(next);
-                                                        }
-                                                    }
-
-                                                    if (e.key === "Enter" && !e.shiftKey) {
-                                                        e.preventDefault();
-                                                        inlineEditorRef.current?.blur();
-                                                    }
-                                                }}
-                                                className="rounded-md text-foreground leading-relaxed whitespace-pre-line outline-none"
-                                            />
-                                        ) : (
-                                            <div className="rounded-md pr-1 text-foreground leading-relaxed whitespace-pre-line">
-                                                {renderHighlightedText(subtitle.text ?? "", searchQuery)}
-                                            </div>
-                                        )}
-
-                                        {isSelected ? (
-                                        <div className="mt-2 flex max-w-full flex-wrap gap-1.5">
-                                            <Tooltip label={t("subtitles.wordMove.toPrevious", { shortcut: `${shortcutModifier}+↑` })} className="max-w-60"><PillButton
-                                                        variant="outline"
-                                                        className="text-xs"
-                                                        disabled={index <= 0 || splitIntoWords(draftText).length === 0}
-                                                        onMouseDown={(e) => e.preventDefault()}
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleMoveFirstWordToPrev(index);
-                                                        }}
-                                                    >
-                                                        <ArrowUp className="size-4" />
-                                                        {t("subtitles.wordMove.firstWord")}
-                                                    </PillButton></Tooltip>
-                                            <Tooltip label={t("subtitles.wordMove.toNext", { shortcut: `${shortcutModifier}+↓` })} className="max-w-52"><PillButton
-                                                        variant="outline"
-                                                        className="text-xs"
-                                                        disabled={index >= subtitles.length - 1 || splitIntoWords(draftText).length === 0}
-                                                        onMouseDown={(e) => e.preventDefault()}
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleMoveLastWordToNext(index);
-                                                        }}
-                                                    >
-                                                        <ArrowDown className="size-4" />
-                                                        {t("subtitles.wordMove.lastWord")}
-                                                    </PillButton></Tooltip>
-                                        </div>
-                                        ) : null}
-                                    </div>
-                                    <div className="flex shrink-0 items-center -my-0.5">
-                                        <CaptionTimingEditor
-                                            start={subtitle.start}
-                                            end={subtitle.end}
-                                            onSave={(start, end) => retimeCaption(index, start, end)}
-                                            onOpenChange={(open) => setTimingSubtitleId(open ? subtitle.id : null)}
-                                            className={actionClassName}
-                                        />
-                                        <Tooltip label={t("subtitles.captionActions.addAfterTitle")} className="max-w-60"><IconButton size="xs"
-                                                    type="button"
-                                                    variant="bare"
-                                                    tooltip={false}
-                                                    className={cn("text-muted-foreground", actionClassName)}
-                                                    onMouseDown={(e) => e.preventDefault()}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleInsertCaptionAfter(index);
-                                                    }}
-                                                    label={t("subtitles.captionActions.addAfter")}
-                                                >
-                                                    <Plus className="size-4" />
-                                                </IconButton></Tooltip>
-                                        {subtitles.length > 1 && (
-                                            <Tooltip label={t("subtitles.captionActions.deleteCaptionTitle")} className="max-w-60"><IconButton size="xs"
-                                                        type="button"
-                                                        variant="bare"
-                                                        tooltip={false}
-                                                        className={cn("text-muted-foreground", actionClassName)}
-                                                        onMouseDown={(e) => e.preventDefault()}
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleDeleteCaption(index);
-                                                        }}
-                                                        label={t("subtitles.captionActions.deleteCaption")}
-                                                    >
-                                                        <Trash2 className="size-4" />
-                                                    </IconButton></Tooltip>
-                                        )}
-                                    </div>
-                                </div>
-                            );
-                        })}
+                        subtitle={subtitle}
+                        index={index}
+                        virtualIndex={virtualRow.index}
+                        start={virtualRow.start}
+                        isSelected={isSelected}
+                        showHours={showHours}
+                        speakers={speakers}
+                        speaker={rowSpeaker}
+                        speakerIndex={speakerIndex}
+                        speakerName={rowSpeakerName}
+                        isSpeakerOpen={isSpeakerOpen}
+                        isTimingOpen={timingSubtitleId === subtitle.id}
+                        canMovePrevious={index > 0}
+                        canMoveNext={index < subtitles.length - 1}
+                        canDelete={subtitles.length > 1}
+                        highlight={highlight}
+                        editor={isSelected ? renderEditor(index) : null}
+                        shortcutModifier={shortcutModifier}
+                        className={itemClassName}
+                        actions={rowActions}
+                        measureRef={rowVirtualizer.measureElement}
+                    />
+                );
+            })}
         </div>
     )
 }

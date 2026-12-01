@@ -499,9 +499,9 @@
   "subtitles": {
     "title": "Untertitel",
     "speakers": "Sprecher",
-    "reformat": "Neu formatieren",
     "waitingForSubtitles": "Warte auf Untertitel...",
-    "searchPlaceholder": "Untertitel durchsuchen...",
+    "searchPlaceholderCount_one": "{{count}} Untertitel durchsuchen...",
+    "searchPlaceholderCount_other": "{{count}} Untertitel durchsuchen...",
     "searchAria": "Untertitel durchsuchen",
     "search": {
       "clear": "Suche leeren",
@@ -519,22 +519,16 @@
       "noSubtitlesAvailable": "Deine Untertitel werden hier angezeigt, sobald die Transkription abgeschlossen ist"
     },
     "status": {
-      "count_one": "{{count}} Untertitel",
-      "count_other": "{{count}} Untertitel",
       "matches_one": "{{count}} Treffer",
       "matches_other": "{{count}} Treffer"
     },
     "wordMove": {
-      "firstWord": "Erstes Wort",
-      "lastWord": "Letztes Wort",
       "toPrevious": "Erstes Wort nach oben ({{shortcut}})",
       "toNext": "Letztes Wort nach unten ({{shortcut}})"
     },
     "captionActions": {
       "addAfter": "Untertitel hinzufügen",
-      "addAfterTitle": "Leeren Untertitel darunter einfügen",
-      "deleteCaption": "Löschen",
-      "deleteCaptionTitle": "Untertitel löschen, Text wandert zum Nachbarn"
+      "deleteCaption": "Löschen"
     },
     "changeSpeaker": "Sprecher ändern",
     "timing": {
@@ -545,7 +539,10 @@
         "invalid": "Zeit z. B. als 00:01:23.450",
         "order": "Ende muss nach dem Start liegen",
         "overlap": "Überschneidet andere Untertitel"
-      }
+      },
+      "earlier": "0,1 s früher",
+      "later": "0,1 s später",
+      "duration": "Dauer"
     }
   },
   "gettingStarted": {

@@ -33,6 +33,12 @@
     border-color: hsl(var(--signal));
 }
 
+/* A value the field can't use. */
+:is(.k-input, .k-textarea)[aria-invalid="true"],
+.k-input[data-shell]:has(> [aria-invalid="true"]) {
+    border-color: hsl(var(--destructive));
+}
+
 :is(.k-input, .k-textarea)::placeholder,
 .k-input-field::placeholder {
     color: hsl(var(--muted-foreground));

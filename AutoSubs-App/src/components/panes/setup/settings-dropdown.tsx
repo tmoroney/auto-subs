@@ -115,8 +115,8 @@ export function SettingsDropdown() {
           <MenuSeparator />
 
           <Segmented
-            size="sm"
-            className="m-1"
+            size="md"
+            className="m-1 mt-2"
             aria-label={t("theme.toggle")}
             value={theme}
             onValueChange={setTheme}

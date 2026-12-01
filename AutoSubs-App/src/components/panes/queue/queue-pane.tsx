@@ -91,8 +91,8 @@ export function QueuePane({
           <span className="flex items-center gap-2">
             {!isProcessing && (
               <Tooltip label={t("common.startNewTranscription")}>
-                <PillButton variant="outline" size="sm" mono onClick={() => void startNew()}>
-                  <Plus size={13} aria-hidden="true" />
+                <PillButton variant="ink" size="lg" onClick={() => void startNew()}>
+                  <Plus size={14} aria-hidden="true" />
                   {t("workspace.new")}
                 </PillButton>
               </Tooltip>
@@ -201,15 +201,16 @@ function QueueRow({
       <span className="flex size-5 shrink-0 items-center justify-center">{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="truncate text-[15px] tracking-tight">{item.name}</span>
-        <span
-          className={cn(
-            "truncate font-mono text-[11px]",
-            item.status === "failed" ? "text-destructive" : "text-muted-foreground",
-          )}
-          title={detail}
-        >
-          {detail}
-        </span>
+        <Tooltip label={detail}>
+          <span
+            className={cn(
+              "truncate font-mono text-[11px]",
+              item.status === "failed" ? "text-destructive" : "text-muted-foreground",
+            )}
+          >
+            {detail}
+          </span>
+        </Tooltip>
         {isRunning && activeStep?.progress !== undefined && (
           <Progress value={activeStep.progress} className="mt-0.5" />
         )}

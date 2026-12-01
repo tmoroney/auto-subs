@@ -4,15 +4,19 @@ export type RetimeError = 'invalid' | 'order' | 'overlap';
 
 const round3 = (value: number) => Math.round(value * 1000) / 1000;
 
-/** Format seconds as HH:MM:SS.mmm for editing. */
-export function formatEditableTime(seconds: number | string): string {
+/**
+ * Format seconds as HH:MM:SS.mmm for editing. With `withHours` false, times
+ * under an hour drop the hours and read MM:SS.mmm.
+ */
+export function formatEditableTime(seconds: number | string, withHours = true): string {
     const parsed = Number(seconds);
     const total = Math.round((Number.isFinite(parsed) ? Math.max(0, parsed) : 0) * 1000);
     const pad = (value: number, size = 2) => String(value).padStart(size, '0');
     const hours = Math.floor(total / 3_600_000);
     const minutes = Math.floor(total / 60_000) % 60;
     const secs = Math.floor(total / 1000) % 60;
-    return `${pad(hours)}:${pad(minutes)}:${pad(secs)}.${pad(total % 1000, 3)}`;
+    const clock = `${pad(minutes)}:${pad(secs)}.${pad(total % 1000, 3)}`;
+    return withHours || hours > 0 ? `${pad(hours)}:${clock}` : clock;
 }
 
 /**

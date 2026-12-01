@@ -499,9 +499,9 @@
   "subtitles": {
     "title": "Subtítulos",
     "speakers": "Hablantes",
-    "reformat": "Reformatear",
     "waitingForSubtitles": "Esperando subtítulos...",
-    "searchPlaceholder": "Buscar subtítulos...",
+    "searchPlaceholderCount_one": "Buscar en {{count}} subtítulo...",
+    "searchPlaceholderCount_other": "Buscar en {{count}} subtítulos...",
     "searchAria": "Buscar subtítulos",
     "search": {
       "clear": "Borrar búsqueda",
@@ -519,22 +519,16 @@
       "noSubtitlesAvailable": "Tus subtítulos aparecerán aquí cuando termine la transcripción"
     },
     "status": {
-      "count_one": "{{count}} subtítulo",
-      "count_other": "{{count}} subtítulos",
       "matches_one": "{{count}} coincidencia",
       "matches_other": "{{count}} coincidencias"
     },
     "wordMove": {
-      "firstWord": "Primera palabra",
-      "lastWord": "Última palabra",
       "toPrevious": "Subir primera palabra ({{shortcut}})",
       "toNext": "Bajar última palabra ({{shortcut}})"
     },
     "captionActions": {
       "addAfter": "Añadir subtítulo",
-      "addAfterTitle": "Inserta un subtítulo vacío debajo",
-      "deleteCaption": "Eliminar",
-      "deleteCaptionTitle": "Elimina el subtítulo y une su texto al vecino"
+      "deleteCaption": "Eliminar"
     },
     "changeSpeaker": "Cambiar locutor",
     "timing": {
@@ -545,7 +539,10 @@
         "invalid": "Usa un formato como 00:01:23.450",
         "order": "El fin debe ir después del inicio",
         "overlap": "Se solapa con otro subtítulo"
-      }
+      },
+      "earlier": "0,1 s antes",
+      "later": "0,1 s después",
+      "duration": "Duración"
     }
   },
   "gettingStarted": {

@@ -212,17 +212,27 @@
 .k-tooltip {
     margin: 0;
     padding: 6px 10px;
+    max-width: min(24rem, var(--available-width, 100vw));
+    overflow-wrap: anywhere;
     border: 0;
     border-radius: 10px;
     background: hsl(var(--ink));
     color: hsl(var(--background));
     font-size: 12px;
-    transition: opacity var(--motion-fast) var(--motion-ease);
+    transition: opacity var(--motion-base) var(--motion-ease-pop);
 }
 
 .k-tooltip[data-starting-style],
 .k-tooltip[data-ending-style] {
     opacity: 0;
+}
+
+.k-tooltip:where([data-starting-style]) {
+    transition-duration: 0s;
+}
+
+.k-tooltip:where([data-ending-style]) {
+    transition-duration: var(--motion-fast);
 }
 
 @media (prefers-reduced-motion: reduce) {

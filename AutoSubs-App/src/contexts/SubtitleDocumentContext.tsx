@@ -57,7 +57,7 @@ function getTranscriptSourceType(
   }
 }
 
-interface SubtitleDocumentContextType {
+export interface SubtitleDocumentContextType {
   subtitles: Subtitle[];
   speakers: Speaker[];
   markIn: number;
@@ -115,7 +115,8 @@ export interface SubtitleDocumentSnapshot {
   formatSettings: FormatSettings | null;
 }
 
-const SubtitleDocumentContext = createContext<SubtitleDocumentContextType | null>(null);
+/** Exported for the dev gallery, which feeds the subtitle list sample data. */
+export const SubtitleDocumentContext = createContext<SubtitleDocumentContextType | null>(null);
 
 export function SubtitleDocumentProvider({ children }: { children: React.ReactNode }) {
   const [subtitles, setSubtitles] = useState<Subtitle[]>([]);
