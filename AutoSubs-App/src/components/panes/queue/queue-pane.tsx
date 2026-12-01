@@ -24,8 +24,8 @@ import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
 import { cn } from "@/lib/utils";
 import { useBatchStore, type BatchItem } from "@/stores/batch-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
-import { exportTranscriptsToFolder } from "@/utils/batch-export";
-import { readSubtitleDocument } from "@/utils/file-utils";
+import { exportTranscriptsToFolder } from "@/lib/batch-export";
+import { readSubtitleDocument } from "@/lib/file-utils";
 import type { TranscriptDocumentsProps } from "@/components/panes/source/source-pane";
 
 /**

@@ -20,7 +20,7 @@ import { useOutputPanelStore } from "@/stores/output-panel-store";
 import { useBatchStore } from "@/stores/batch-store";
 import { useBatchReformat } from "@/hooks/use-batch-reformat";
 import { BatchSpeakersSection } from "@/components/panes/setup/batch-speakers-section";
-import { readSubtitleDocument } from "@/utils/file-utils";
+import { readSubtitleDocument } from "@/lib/file-utils";
 import { ProcessingStepsList } from "@/components/panes/setup/processing-steps-list";
 import { RunSummaryCard } from "@/components/panes/setup/run-summary";
 import { SettingsDropdown } from "@/components/panes/setup/settings-dropdown";

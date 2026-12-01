@@ -1,5 +1,4 @@
 import type { FormatSettings } from "@/lib/format-settings";
-// src/utils/fileUtils.ts
 import {
   join,
   documentDir,

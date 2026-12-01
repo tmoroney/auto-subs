@@ -7,7 +7,7 @@ import { useActiveEditor } from "@/components/shared/editor-picker";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
 import { useBatchStore } from "@/stores/batch-store";
-import { readSubtitleDocument, updateSubtitleDocument } from "@/utils/file-utils";
+import { readSubtitleDocument, updateSubtitleDocument } from "@/lib/file-utils";
 import type { Speaker } from "@/types";
 import { SpeakerEditor, SpeakerSwatch } from "@/components/shared/speaker-editor";
 

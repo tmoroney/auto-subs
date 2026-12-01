@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { preserveSubtitleEdits } from '../src/utils/subtitle-edits.ts';
-import { moveEdgeWord } from '../src/utils/word-move.ts';
+import { preserveSubtitleEdits } from '../src/lib/subtitle-edits.ts';
+import { moveEdgeWord } from '../src/lib/word-move.ts';
 import type { Subtitle } from '../src/types.ts';
 
 function cue(text: string, tokens = text.split(' '), start = 0): Subtitle {

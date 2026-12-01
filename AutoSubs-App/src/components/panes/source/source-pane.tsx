@@ -18,7 +18,7 @@ import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { cn } from "@/lib/utils";
-import type { SubtitleDocumentListItem } from "@/utils/file-utils";
+import type { SubtitleDocumentListItem } from "@/lib/file-utils";
 import type { Track } from "@/types";
 
 export interface TranscriptDocumentsProps {

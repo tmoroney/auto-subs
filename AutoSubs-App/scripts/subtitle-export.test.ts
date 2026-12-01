@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Speaker, Subtitle } from "../src/types.ts";
-import { subtitleExportDialogOptions } from "../src/utils/export-file.ts";
+import { subtitleExportDialogOptions } from "../src/lib/export-file.ts";
 import {
   buildRawTranscriptExport,
   canExportSubtitles,
@@ -12,7 +12,7 @@ import {
   subtitleExportWritePath,
   writeJsonTranscriptExport,
   type RawTranscriptSource,
-} from "../src/utils/subtitle-export.ts";
+} from "../src/lib/subtitle-export.ts";
 
 const current: Subtitle = {
   id: 0,

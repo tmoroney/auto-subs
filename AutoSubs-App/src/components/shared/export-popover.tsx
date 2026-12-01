@@ -2,7 +2,7 @@ import * as React from "react"
 import { Captions, FileJson, FileText, LucideIcon, Palette, Users } from "lucide-react"
 import { PillButton, Popover, PopoverContent, PopoverTrigger } from "@/components/kit"
 import { useTranslation } from "react-i18next"
-import type { SubtitleExportFormat } from "@/utils/export-file"
+import type { SubtitleExportFormat } from "@/lib/export-file"
 
 export type ExportFormat = SubtitleExportFormat;
 

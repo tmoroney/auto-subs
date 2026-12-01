@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Clock } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { FieldLabel, IconButton, Input, PillButton, Popover, PopoverContent, PopoverTrigger } from "@/components/kit"
-import { formatEditableTime, parseEditableTime, type RetimeError } from "@/utils/caption-timing"
+import { formatEditableTime, parseEditableTime, type RetimeError } from "@/lib/caption-timing"
 
 interface CaptionTimingEditorProps {
     start: number;

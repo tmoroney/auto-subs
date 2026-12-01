@@ -5,7 +5,7 @@ import { Divider, IconButton, Label, Readout, Slab } from "@/components/kit";
 import { useActiveEditor } from "@/components/shared/editor-picker";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
-import { speakerIdBase, speakerIndexOf } from "@/utils/speaker-label";
+import { speakerIdBase, speakerIndexOf } from "@/lib/speaker-label";
 import { speakerRowId, useWorkspaceStore } from "@/stores/workspace-store";
 import type { Speaker } from "@/types";
 import { SpeakerEditor } from "@/components/shared/speaker-editor";

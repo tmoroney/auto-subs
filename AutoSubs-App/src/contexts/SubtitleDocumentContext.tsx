@@ -15,23 +15,23 @@ import {
   saveSubtitleDocument,
   updateSubtitleDocument,
   type TranscriptSourceType,
-} from '../utils/file-utils';
+} from '@/lib/file-utils';
 import { reformatSubtitles as rustReformatSubtitles } from '@/api/formatting-api';
-import { parseSrt } from '@/utils/srt-utils';
+import { parseSrt } from '@/lib/srt-utils';
 import {
   buildSubtitleExportContent,
   subtitleExportDialogOptions,
   type SubtitleExportFormat,
-} from '@/utils/export-file';
+} from '@/lib/export-file';
 import {
   canExportSubtitles,
   subtitleDocumentSourceName,
   subtitleExportBaseName,
   subtitleExportWritePath,
   writeJsonTranscriptExport,
-} from '@/utils/subtitle-export';
+} from '@/lib/subtitle-export';
 import { loadFontForLanguage } from '@/lib/font-loader';
-import { preserveSubtitleEdits } from '@/utils/subtitle-edits';
+import { preserveSubtitleEdits } from '@/lib/subtitle-edits';
 import {
   pickFormatSettings,
   readStoredFormatSettings,

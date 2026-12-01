@@ -4,15 +4,15 @@ import { defaultRangeExtractor, useVirtualizer, type Range } from "@tanstack/rea
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext"
 import { IconButton, PillButton, Popover, PopoverContent, PopoverTrigger, Tooltip } from "@/components/kit"
 import { ArrowDown, ArrowUp, Check, Pencil, Plus, Trash2, X } from "lucide-react"
-import { deleteCaptionAt, insertCaptionAfter } from "@/utils/subtitle-caption-ops"
+import { deleteCaptionAt, insertCaptionAfter } from "@/lib/subtitle-caption-ops"
 import { useTranslation } from "react-i18next"
 import { useWorkspaceStore } from "@/stores/workspace-store"
 import { CaptionTimingEditor } from "@/components/panes/subtitles/caption-timing-editor"
 import { cn } from "@/lib/utils"
-import { retimeSubtitle } from "@/utils/caption-timing"
-import { nextSpeakerOption, reassignCaptionSpeaker } from "@/utils/speaker-reassign"
-import { speakerIdBase as speakerIdBaseOf, speakerIndexOf } from "@/utils/speaker-label"
-import { moveEdgeWord, type WordMoveDirection } from "@/utils/word-move"
+import { retimeSubtitle } from "@/lib/caption-timing"
+import { nextSpeakerOption, reassignCaptionSpeaker } from "@/lib/speaker-reassign"
+import { speakerIdBase as speakerIdBaseOf, speakerIndexOf } from "@/lib/speaker-label"
+import { moveEdgeWord, type WordMoveDirection } from "@/lib/word-move"
 
 const ESTIMATED_SUBTITLE_ROW_HEIGHT = 48;
 const SUBTITLE_ROW_OVERSCAN = 8;

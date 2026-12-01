@@ -38,7 +38,7 @@ import { ResolveApiError } from "@/api/resolve-api";
 import { useTranslation } from "react-i18next";
 import { PaneHeader } from "@/components/shared/pane-header";
 import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
-import { type SubtitleDocumentListItem } from "@/utils/file-utils";
+import { type SubtitleDocumentListItem } from "@/lib/file-utils";
 
 interface SubtitlesPaneProps {
   /**

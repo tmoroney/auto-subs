@@ -9,7 +9,6 @@ export interface GenerateSrtOptions {
     speakers?: Speaker[];
 }
 
-// src/utils/srtUtils.ts
 export function formatTimecode(seconds: number): string {
     const safeSeconds = typeof seconds === "number" && !isNaN(seconds) ? Math.max(0, seconds) : 0;
     const ms = Math.floor((safeSeconds % 1) * 1000);

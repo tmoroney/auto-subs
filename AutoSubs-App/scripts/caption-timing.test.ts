@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatEditableTime, parseEditableTime, retimeSubtitle } from "../src/utils/caption-timing.ts";
-import { preserveSubtitleEdits } from "../src/utils/subtitle-edits.ts";
+import { formatEditableTime, parseEditableTime, retimeSubtitle } from "../src/lib/caption-timing.ts";
+import { preserveSubtitleEdits } from "../src/lib/subtitle-edits.ts";
 import type { Subtitle } from "../src/types.ts";
 
 function cue(id: number, words: [string, number, number][]): Subtitle {

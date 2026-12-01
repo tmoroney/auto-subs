@@ -5,7 +5,7 @@ import { getTimelineInfo, getTemplates, cancelExport, addSubtitlesToTimeline, Re
 import i18n from '@/i18n';
 import { useIntegration } from '@/contexts/IntegrationContext';
 import { useSettingsStore } from '@/stores/settings-store';
-import { validateExportedAudioFile } from '@/utils/file-utils';
+import { validateExportedAudioFile } from '@/lib/file-utils';
 
 interface ResolveContextType {
   timelineInfo: TimelineInfo;

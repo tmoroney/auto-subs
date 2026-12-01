@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { uniqueExportName } from "../src/utils/export-names.ts";
+import { uniqueExportName } from "../src/lib/export-names.ts";
 
 test("distinct names are kept as they are", () => {
   const taken = new Set<string>();

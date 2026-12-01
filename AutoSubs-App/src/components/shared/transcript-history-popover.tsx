@@ -27,7 +27,7 @@ import {
   deleteSubtitleDocument,
   readSubtitleDocument,
   type SubtitleDocumentListItem,
-} from "@/utils/file-utils";
+} from "@/lib/file-utils";
 import { useTranslation } from "react-i18next";
 
 interface TranscriptHistoryPopoverProps {

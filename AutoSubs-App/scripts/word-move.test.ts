@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Subtitle } from "../src/types.ts";
-import { moveEdgeWord } from "../src/utils/word-move.ts";
+import { moveEdgeWord } from "../src/lib/word-move.ts";
 
 /** A caption whose words are `[text, start, end]`, rendered like the formatter. */
 function cue(id: number, words: Array<[string, number, number]>, speaker_id = "1"): Subtitle {

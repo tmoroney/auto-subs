@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { preserveSubtitleEdits } from "../src/utils/subtitle-edits.ts";
-import { nextSpeakerOption, reassignCaptionSpeaker } from "../src/utils/speaker-reassign.ts";
+import { preserveSubtitleEdits } from "../src/lib/subtitle-edits.ts";
+import { nextSpeakerOption, reassignCaptionSpeaker } from "../src/lib/speaker-reassign.ts";
 import type { Subtitle } from "../src/types.ts";
 
 function cue(text: string, speakerId = "1", start = 0): Subtitle {

@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils"
 import {
   listSubtitleDocumentIndex,
   type SubtitleDocumentListItem,
-} from "@/utils/file-utils"
+} from "@/lib/file-utils"
 
 const MIN_LEFT_PANE_WIDTH = 400
 // The right pane holds the source picker as well as the subtitles, so it needs
