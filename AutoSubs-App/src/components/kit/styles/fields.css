@@ -1,0 +1,78 @@
+/* ---------- Fields ---------- */
+
+.k-input,
+.k-textarea {
+    width: 100%;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--slab));
+    color: hsl(var(--foreground));
+    font-size: 13px;
+    outline: none;
+    transition: border-color 150ms var(--draft-ease);
+}
+
+.k-input {
+    display: flex;
+    align-items: center;
+    height: var(--control-md);
+    padding: 0 14px;
+    border-radius: 9999px;
+}
+
+.k-textarea {
+    display: block;
+    min-height: 64px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    resize: vertical;
+}
+
+.k-input:focus-visible,
+.k-input[data-shell]:focus-within,
+.k-textarea:focus-visible {
+    border-color: hsl(var(--signal));
+}
+
+:is(.k-input, .k-textarea)::placeholder,
+.k-input-field::placeholder {
+    color: hsl(var(--muted-foreground));
+}
+
+:is(.k-input, .k-textarea):where(:disabled, [data-disabled]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.k-input[data-size="sm"] {
+    height: var(--control-sm);
+    font-size: 12px;
+}
+
+.k-input[data-size="lg"] {
+    height: var(--control-lg);
+    font-size: 14px;
+}
+
+/* With a start icon or end buttons, the pill is a box and the field inside it is bare. */
+.k-input[data-shell] {
+    gap: 6px;
+    padding-inline: 12px 4px;
+}
+
+.k-input-start {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: hsl(var(--muted-foreground));
+}
+
+.k-input-field {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: none;
+}

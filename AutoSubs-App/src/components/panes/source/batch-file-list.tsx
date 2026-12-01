@@ -7,6 +7,7 @@ import { MediaPlayer } from "@/components/panes/source/media-player";
 import { isVideoExtension } from "@/lib/transcription";
 import { cn } from "@/lib/utils";
 import { fileNameOf } from "@/stores/batch-store";
+import "./batch-file-list.css";
 
 const MINI_BARS = 24;
 

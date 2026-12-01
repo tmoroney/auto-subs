@@ -1,0 +1,105 @@
+/* ---------- Segmented control ---------- */
+
+/* Outer height is the control size; pick it with the `size` prop. */
+.k-seg {
+    --seg-control: var(--control-md);
+    --seg-padding: 2px;
+    --seg-item-padding-x: 12px;
+    --seg-font-size: 13px;
+}
+
+.k-seg[data-size="sm"] {
+    --seg-control: var(--control-sm);
+    --seg-padding: 2px;
+    --seg-item-padding-x: 10px;
+    --seg-font-size: 12px;
+}
+
+.k-seg[data-size="lg"] {
+    --seg-control: var(--control-lg);
+    --seg-padding: 3px;
+    --seg-item-padding-x: 14px;
+    --seg-font-size: 14px;
+}
+
+/* Equal columns: every tab is as wide as the widest label, and a label never truncates. */
+[data-slot="segmented-control"].k-seg {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    isolation: isolate;
+    gap: var(--seg-padding);
+    padding: var(--seg-padding);
+    border-radius: 9999px;
+    background: hsl(var(--muted));
+}
+
+.k-seg [data-slot="segmented-control-indicator"] {
+    position: absolute;
+    z-index: -1;
+    top: var(--segmented-control-indicator-top);
+    left: var(--segmented-control-indicator-left);
+    width: var(--segmented-control-indicator-width);
+    height: var(--segmented-control-indicator-height);
+    border-radius: 9999px;
+    background: hsl(var(--slab-raised));
+    box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.12),
+        0 0 0 1px rgb(0 0 0 / 0.04);
+    transition-property: top, left, width, height;
+    transition-duration: 200ms;
+    transition-timing-function: var(--draft-ease);
+}
+
+.k-seg [data-slot="segmented-control-indicator"]:not([data-visible]) {
+    visibility: hidden;
+}
+
+.k-seg [data-slot="segmented-control-indicator"][data-activation-direction="none"] {
+    transition: none;
+}
+
+.dark .k-seg [data-slot="segmented-control-indicator"] {
+    background: hsl(240 4% 20%);
+    box-shadow: none;
+}
+
+.k-seg [data-slot="segmented-control-item"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: calc(var(--seg-control) - 2 * var(--seg-padding));
+    padding: 0 var(--seg-item-padding-x);
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+    font-size: var(--seg-font-size);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 150ms var(--draft-ease);
+}
+
+.k-seg [data-slot="segmented-control-item"] svg {
+    width: calc(var(--seg-font-size) + 2px);
+    height: calc(var(--seg-font-size) + 2px);
+    flex-shrink: 0;
+}
+
+.k-seg [data-slot="segmented-control-item"][data-checked] {
+    color: hsl(var(--foreground));
+    font-weight: 500;
+}
+
+.k-seg [data-slot="segmented-control-item"][data-disabled] {
+    opacity: 0.45;
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .k-seg [data-slot="segmented-control-indicator"] {
+        transition: none;
+    }
+}

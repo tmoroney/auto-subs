@@ -113,7 +113,7 @@ graph TB
 | `panes/output/` | The captions page: style, presets, send to timeline (`output-pane.tsx`) |
 | `shared/` | Pieces several panes use: pane header, editor picker, export and history popovers |
 | `dialogs/` | Modal windows |
-| `kit/` | The controls everything is built from, styled in `kit.css` |
+| `kit/` | The controls everything is built from, styled in `kit/styles/` (one CSS file per control) |
 
 **Region names.** Each pane's main areas carry a `data-region` attribute named `<pane>-<area>`, such as `source-actions` (the Generate button row), `subtitles-search` or `setup-format`. To find the code for something on screen:
 
@@ -121,13 +121,13 @@ graph TB
 2. Press **Alt+R** (Option+R on macOS). Every region gets a dashed outline, and the one under the pointer shows its path, e.g. `setup-pane › setup-body › setup-format`.
 3. Search the code for the last name in the path.
 
-Spacing *between* things usually lives on the region itself (its `gap` or padding), and the look of a control lives in `kit.css`. When you add a new area, give it a name in the same pattern. The names are for finding code only, so don't style or select on them.
+Spacing *between* things usually lives on the region itself (its `gap` or padding), and the look of a control lives in its file in `kit/styles/` (`buttons.css`, `segmented.css`, `popups.css` and so on). When you add a new area, give it a name in the same pattern. The names are for finding code only, so don't style or select on them.
 
-**Controls and sizes.** Build with the kit (`@/components/kit`) and size controls with their `size` prop (`sm` 28px, `md` 32px, `lg` 40px, and `xl` 48px for a pane's main action) rather than height classes, so a row of controls lines up. The heights are the `--control-*` variables at the top of `kit.css`. `#kit` in `npm run dev:frontend` shows every control at every size.
+**Controls and sizes.** Build with the kit (`@/components/kit`) and size controls with their `size` prop (`sm` 28px, `md` 32px, `lg` 40px, and `xl` 48px for a pane's main action) rather than height classes, so a row of controls lines up. The heights are the `--control-*` variables in `kit/styles/tokens.css`. `#kit` in `npm run dev:frontend` shows every control at every size.
 
 **Checking UI changes.** In a plain browser the app itself doesn't render, because it needs Tauri's APIs. `/#kit` (`src/dev/kit-preview.tsx`) does: it shows the kit controls, the control size chart and the format and source sections with sample data, in light and dark. Anything that needs the backend (dialogs, menus, panes) needs `npm run dev`. When you add or change a kit control, add it to `#kit`.
 
-**Building kit controls.** Kit controls wrap ui-sdk parts imported from their entries (`@ui-sdk/react/menu`, docs in `node_modules/@ui-sdk/react/docs/`) and are styled in `kit.css` by class and `data-slot` attributes. Turn a button into a trigger with `render={<PillButton />}` (there's no `asChild`), use `onSelect` on menu items, and `toast` from `@ui-sdk/react/toast`. Don't add a second component library or a `components/ui` folder.
+**Building kit controls.** Kit controls wrap ui-sdk parts imported from their entries (`@ui-sdk/react/menu`, docs in `node_modules/@ui-sdk/react/docs/`) and are styled in `kit/styles/` by class and `data-slot` attributes. A new control gets its own CSS file there, imported from `kit.css`. Turn a button into a trigger with `render={<PillButton />}` (there's no `asChild`), use `onSelect` on menu items, and `toast` from `@ui-sdk/react/toast`. Don't add a second component library or a `components/ui` folder.
 
 ## Model Cache Location
 

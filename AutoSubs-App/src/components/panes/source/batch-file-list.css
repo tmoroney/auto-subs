@@ -1,0 +1,11 @@
+/* Hides each row's waveform when the list is too narrow for it. */
+
+.k-batch-rows {
+    container-type: inline-size;
+}
+
+@container (max-width: 340px) {
+    .k-batch-wave {
+        display: none;
+    }
+}

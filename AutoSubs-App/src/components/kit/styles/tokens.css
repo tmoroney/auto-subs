@@ -1,0 +1,11 @@
+/* ---------- Control sizes ----------
+   Every control (button, icon button, chip, select, segmented, input) takes
+   its height from these, so controls of the same size line up in a row.
+   xl is only for the main action at the foot of a pane. */
+
+:root {
+    --control-sm: 28px;
+    --control-md: 32px;
+    --control-lg: 40px;
+    --control-xl: 48px;
+}

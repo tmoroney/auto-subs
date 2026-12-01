@@ -1,0 +1,179 @@
+/* ---------- Toggle chip ---------- */
+
+.k-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: var(--control-md);
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--slab-raised));
+    color: hsl(var(--foreground));
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+        background-color 150ms var(--draft-ease),
+        color 150ms var(--draft-ease),
+        border-color 150ms var(--draft-ease);
+}
+
+:lang(ja) .k-chip,
+:lang(ko) .k-chip,
+:lang(zh) .k-chip,
+:lang(ru) .k-chip {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.k-chip::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: hsl(var(--tick-off));
+    transition: background-color 150ms var(--draft-ease);
+}
+
+.k-chip[data-pressed] {
+    background: hsl(var(--ink));
+    border-color: hsl(var(--ink));
+    color: hsl(var(--background));
+}
+
+.dark .k-chip[data-pressed] {
+    background: hsl(240 4% 22%);
+    border-color: hsl(240 4% 22%);
+    color: hsl(var(--foreground));
+}
+
+.k-chip[data-pressed]::before {
+    background: hsl(var(--signal));
+}
+
+.k-chip[data-disabled] {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.k-chip[data-size="sm"] {
+    height: var(--control-sm);
+    padding: 0 10px;
+}
+
+.k-chip[data-size="lg"] {
+    height: var(--control-lg);
+    padding: 0 14px;
+}
+
+/* Hover tint, the same one the split chip's halves use. A split chip's inner
+   chip is left to the split chip's own rules. */
+.k-chip:not(.k-chip-split .k-chip):hover:not([data-disabled]) {
+    background-image: linear-gradient(hsl(var(--foreground) / 0.06), hsl(var(--foreground) / 0.06));
+}
+
+.k-chip[data-pressed]:not(.k-chip-split .k-chip):hover:not([data-disabled]) {
+    background-image: none;
+    background-color: hsl(var(--ink) / 0.86);
+}
+
+.dark .k-chip[data-pressed]:not(.k-chip-split .k-chip):hover:not([data-disabled]) {
+    background-image: linear-gradient(hsl(var(--foreground) / 0.06), hsl(var(--foreground) / 0.06));
+    background-color: hsl(240 4% 22%);
+}
+
+.k-chip-split[data-size="sm"] {
+    height: var(--control-sm);
+}
+
+.k-chip-split[data-size="lg"] {
+    height: var(--control-lg);
+}
+
+.k-chip-split[data-size="lg"] .k-chip-edit {
+    width: var(--control-lg);
+}
+
+/* ---------- Split chip ---------- */
+
+.k-chip-split {
+    display: inline-flex;
+    align-items: stretch;
+    height: var(--control-md);
+    border: 1px solid hsl(var(--border));
+    border-radius: 9999px;
+    background: hsl(var(--slab-raised));
+    color: hsl(var(--foreground));
+    overflow: hidden;
+    transition:
+        background-color 150ms var(--draft-ease),
+        border-color 150ms var(--draft-ease),
+        color 150ms var(--draft-ease);
+}
+
+.k-chip-split .k-chip,
+.k-chip-split .k-chip[data-pressed] {
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    padding-inline-end: 9px;
+    /* The split chip animates the colour; a second transition here would
+       restart on every frame of the inherited one and trail far behind it. */
+    transition: background-color 150ms var(--draft-ease);
+}
+
+.k-chip-edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-md);
+    border: 0;
+    border-inline-start: 1px solid hsl(var(--border));
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.k-chip-split .k-chip:hover,
+.k-chip-edit:hover {
+    background: hsl(var(--foreground) / 0.06);
+}
+
+.k-chip-edit:focus-visible {
+    outline: 2px solid hsl(var(--signal));
+    outline-offset: -3px;
+    border-radius: 9999px;
+}
+
+.k-chip-split:has(.k-chip[data-pressed]) {
+    background: hsl(var(--ink));
+    border-color: hsl(var(--ink));
+    color: hsl(var(--background));
+}
+
+.k-chip-split:has(.k-chip[data-pressed]) .k-chip-edit {
+    border-inline-start-color: hsl(var(--background) / 0.2);
+}
+
+.dark .k-chip-split:has(.k-chip[data-pressed]) {
+    background: hsl(240 4% 22%);
+    border-color: hsl(240 4% 22%);
+    color: hsl(var(--foreground));
+}
+
+.dark .k-chip-split:has(.k-chip[data-pressed]) .k-chip-edit {
+    border-inline-start-color: hsl(var(--foreground) / 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .k-chip {
+        transition: none;
+    }
+}

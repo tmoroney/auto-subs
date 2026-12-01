@@ -1,0 +1,188 @@
+/* ---------- Buttons ---------- */
+
+/* Put button defaults before utilities so callers can size controls for their rows. */
+@layer components {
+.k-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: var(--control-md);
+    padding: 0 14px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color 150ms var(--draft-ease),
+        box-shadow 150ms var(--draft-ease),
+        transform 150ms var(--draft-ease);
+}
+
+.k-btn:active:not([data-disabled]) {
+    transform: scale(0.98);
+}
+
+.k-btn[data-disabled] {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.k-btn:where([data-size="sm"]) {
+    height: var(--control-sm);
+    padding: 0 10px;
+    font-size: 12px;
+}
+
+.k-btn:where([data-size="lg"]) {
+    height: var(--control-lg);
+    padding: 0 18px;
+    font-size: 14px;
+}
+
+.k-btn:where([data-size="xl"]) {
+    height: var(--control-xl);
+    padding: 0 22px;
+    font-size: 15px;
+}
+
+.k-btn:where([data-variant="ink"]) {
+    background: hsl(var(--ink));
+    color: hsl(var(--background));
+}
+
+.k-btn:where([data-variant="outline"]) {
+    background: hsl(var(--slab));
+    border-color: hsl(var(--border));
+    color: hsl(var(--foreground));
+}
+
+.k-btn:where([data-variant="outline"], [data-variant="ghost"]):hover:not(:where([data-disabled])) {
+    background: hsl(var(--accent));
+}
+
+.k-btn:where([data-variant="ghost"]) {
+    background: transparent;
+    color: hsl(var(--foreground));
+}
+
+.k-btn:where([data-variant="link"]) {
+    height: auto;
+    padding: 0;
+    background: transparent;
+    color: hsl(var(--action));
+}
+
+:where(.dark) .k-btn:where([data-variant="link"]) {
+    color: hsl(217 91% 70%);
+}
+
+.k-btn:where([data-mono]) {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.k-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-md);
+    height: var(--control-md);
+    flex-shrink: 0;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--slab));
+    color: hsl(var(--foreground));
+    cursor: pointer;
+    transition: background-color 150ms var(--draft-ease);
+}
+
+.k-icon-btn:hover:not(:where([data-disabled])) {
+    background: hsl(var(--accent));
+}
+
+.k-icon-btn:where([data-size="sm"]) {
+    width: var(--control-sm);
+    height: var(--control-sm);
+}
+
+.k-icon-btn:where([data-size="lg"]) {
+    width: var(--control-lg);
+    height: var(--control-lg);
+}
+
+.k-icon-btn:where([data-variant="ink"]) {
+    background: hsl(var(--ink));
+    border-color: transparent;
+    color: hsl(var(--background));
+}
+
+.k-icon-btn:where([data-variant="ink"]):hover:not(:where([data-disabled])) {
+    background: hsl(var(--ink) / 0.86);
+}
+
+.k-icon-btn:where([data-variant="bare"]) {
+    border-color: transparent;
+    background: transparent;
+}
+
+.k-icon-btn[data-disabled] {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.k-btn:where([data-variant="action"]),
+.k-icon-btn:where([data-variant="action"]) {
+    background: hsl(var(--action));
+    border-color: transparent;
+    color: #fff;
+}
+
+.k-btn:where([data-variant="action"]):hover:not(:where([data-disabled])),
+.k-icon-btn:where([data-variant="action"]):hover:not(:where([data-disabled])) {
+    background: hsl(var(--action) / 0.92);
+}
+
+.k-btn:where([data-variant="destructive"]),
+.k-icon-btn:where([data-variant="destructive"]) {
+    background: hsl(var(--destructive));
+    border-color: transparent;
+    color: hsl(var(--destructive-foreground));
+}
+
+.k-btn:where([data-variant="destructive"]):hover:not(:where([data-disabled])),
+.k-icon-btn:where([data-variant="destructive"]):hover:not(:where([data-disabled])) {
+    background: hsl(var(--destructive) / 0.9);
+}
+
+.k-btn:where([data-pending]),
+.k-icon-btn:where([data-pending]) {
+    cursor: progress;
+}
+
+.k-btn:focus-visible,
+.k-icon-btn:focus-visible {
+    outline: 2px solid hsl(var(--signal));
+    outline-offset: 2px;
+}
+}
+
+.k-chip:focus-visible,
+.k-row[data-interactive]:focus-visible,
+[data-slot="segmented-control-item"]:focus-visible,
+[data-slot="switch"]:focus-visible,
+[data-slot="select-trigger"]:focus-visible {
+    outline: 2px solid hsl(var(--signal));
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .k-btn {
+        transition: none;
+    }
+}
