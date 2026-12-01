@@ -428,8 +428,8 @@ pub fn process_segments_until(
         let punc = punc.replace('\u{FFFD}', "");
         if core.is_empty() && punc.is_empty() { continue; }
         toks.push(Tok {
-            word: core.to_string(),
-            punc: punc.to_string(),
+            word: core,
+            punc,
             start: w.start,
             end: w.end,
             prob: w.probability,
@@ -455,7 +455,7 @@ pub fn process_segments_until(
     if cfg.single_word {
         let mut cues: Vec<Segment> = toks.into_iter().map(|mut t| {
             apply_content_formatting(&mut t, cfg, &censor_set);
-            segment_from_lines(&[vec![t]], cfg)
+            segment_from_lines(&[std::slice::from_ref(&t)], cfg)
         }).collect();
         schedule_min_duration(&mut cues, cfg.min_sub_dur, media_end);
         return cues;
@@ -472,7 +472,7 @@ pub fn process_segments_until(
         for t in &mut group {
                 apply_content_formatting(t, cfg, &censor_set);
         }
-        let lines = wrap_group(group, cfg);
+        let lines = wrap_group(&group, cfg);
         let max_lines = cfg.max_lines.max(1);
         for cue_lines in lines.chunks(max_lines) {
             cues.push(segment_from_lines(cue_lines, cfg));
@@ -827,81 +827,74 @@ fn render_token(t: &Tok) -> String {
     s
 }
 
-fn render_slice(slice: &[Tok], cfg: &PostProcessConfig) -> String {
-    let mut s = String::new();
-    for (i, t) in slice.iter().enumerate() {
-        if cfg.insert_interword_space && t.leading_space && i > 0 { s.push(' '); }
-        s.push_str(&t.word);
-        s.push_str(&t.punc);
-    }
-    s
-}
-
-fn slice_chars(slice: &[Tok], cfg: &PostProcessConfig) -> usize {
-    let core_len: usize = slice
-        .iter()
-        .map(|t| {
-            UnicodeSegmentation::graphemes(t.word.as_str(), true).count()
-                + UnicodeSegmentation::graphemes(t.punc.as_str(), true).count()
-        })
-        .sum();
-    let spaces = if cfg.insert_interword_space { slice.iter().skip(1).filter(|t| t.leading_space).count() } else { 0 };
-    core_len + spaces
-}
-
 /// Wrap one already-bounded cue group. Text remains on one line while it fits;
 /// when it overflows, a legal boundary is selected using punctuation, pauses,
 /// and line balance. No language dictionary is required.
-fn wrap_group(mut remaining: Vec<Tok>, cfg: &PostProcessConfig) -> Vec<Vec<Tok>> {
+fn wrap_group<'a>(tokens: &'a [Tok], cfg: &PostProcessConfig) -> Vec<&'a [Tok]> {
     let cap = cfg.max_chars_per_line.max(1);
     let wcap = cfg.max_words_per_line.unwrap_or(usize::MAX).max(1);
-    let mut lines = Vec::new();
 
-    let fits = |slice: &[Tok]| slice_chars(slice, cfg) <= cap && slice.len() <= wcap;
-
-    while !fits(&remaining) && remaining.len() > 1 {
-        let split = choose_line_break(&remaining, cfg, cap, wcap);
-        if split == 0 || split >= remaining.len() {
-            break;
-        }
-        let carry = remaining.split_off(split);
-        lines.push(remaining);
-        remaining = carry;
+    let leading_space = |t: &Tok| usize::from(cfg.insert_interword_space && t.leading_space);
+    let mut widths = Vec::with_capacity(tokens.len() + 1);
+    let mut width = 0;
+    widths.push(width);
+    for t in tokens {
+        width += leading_space(t)
+            + UnicodeSegmentation::graphemes(t.word.as_str(), true).count()
+            + UnicodeSegmentation::graphemes(t.punc.as_str(), true).count();
+        widths.push(width);
     }
 
-    if !remaining.is_empty() {
-        lines.push(remaining);
+    let mut lines = Vec::new();
+    let mut start = 0;
+    while start < tokens.len() {
+        let remaining = &tokens[start..];
+        // The prefix sum includes separators, but the start of a line doesn't.
+        let base = widths[start] + leading_space(&remaining[0]);
+        let line_width = |len| widths[start + len] - base;
+        let split = if remaining.len() == 1
+            || (remaining.len() <= wcap && line_width(remaining.len()) <= cap)
+        {
+            remaining.len()
+        } else {
+            choose_line_break(remaining, cfg, cap, wcap, line_width)
+        };
+        lines.push(&remaining[..split]);
+        start += split;
     }
     lines
 }
 
-fn choose_line_break(tokens: &[Tok], cfg: &PostProcessConfig, cap: usize, wcap: usize) -> usize {
+fn choose_line_break(
+    tokens: &[Tok],
+    cfg: &PostProcessConfig,
+    cap: usize,
+    wcap: usize,
+    line_width: impl Fn(usize) -> usize,
+) -> usize {
+    let fitting_breaks = || {
+        (1..tokens.len().min(wcap.saturating_add(1)))
+            .map(|index| (index, line_width(index)))
+            .take_while(|&(_, width)| width <= cap)
+    };
     let mut candidates = Vec::new();
-    for index in 1..tokens.len() {
+    for (index, width) in fitting_breaks() {
         if cfg.insert_interword_space && !tokens[index].leading_space {
-            continue;
-        }
-        let left_len = slice_chars(&tokens[..index], cfg);
-        if left_len > cap || index > wcap {
             continue;
         }
         if cfg.enforce_kinsoku && !is_kinsoku_break(tokens, index) {
             continue;
         }
-        candidates.push((index, left_len, break_priority(tokens, index, cfg)));
+        candidates.push((index, width, break_priority(tokens, index, cfg)));
     }
 
     // If kinsoku rules leave no fitting boundary, preserving the width limit is
     // preferable to emitting an arbitrarily long line.
     if candidates.is_empty() && cfg.enforce_kinsoku {
-        for index in 1..tokens.len() {
-            if slice_chars(&tokens[..index], cfg) <= cap && index <= wcap {
-                candidates.push((index, slice_chars(&tokens[..index], cfg), 0));
-            }
-        }
+        candidates.extend(fitting_breaks().map(|(index, width)| (index, width, 0)));
     }
 
-    let total_len = slice_chars(tokens, cfg);
+    let total_len = line_width(tokens.len());
     let line_count = total_len
         .div_ceil(cap)
         .max(tokens.len().div_ceil(wcap))
@@ -997,18 +990,25 @@ fn split_into_cue_groups(toks: Vec<Tok>, cfg: &PostProcessConfig) -> Vec<Vec<Tok
     groups
 }
 
-fn segment_from_lines(lines: &[Vec<Tok>], cfg: &PostProcessConfig) -> Segment {
-    let tokens: Vec<&Tok> = lines.iter().flat_map(|line| line.iter()).collect();
-    let start = tokens.first().map(|token| token.start).unwrap_or(0.0);
-    let end = tokens.last().map(|token| token.end).unwrap_or(start);
-    let speaker_id = tokens.first().and_then(|token| token.speaker.clone());
-    let text = lines
+fn segment_from_lines(lines: &[&[Tok]], cfg: &PostProcessConfig) -> Segment {
+    let first = lines.first().and_then(|line| line.first());
+    let start = first.map_or(0.0, |token| token.start);
+    let end = lines.last().and_then(|line| line.last()).map_or(start, |token| token.end);
+    let speaker_id = first.and_then(|token| token.speaker.clone());
+    let mut text = String::new();
+    for (line_idx, line) in lines.iter().enumerate() {
+        if line_idx > 0 { text.push('\n'); }
+        for (word_idx, token) in line.iter().enumerate() {
+            if cfg.insert_interword_space && token.leading_space && word_idx > 0 {
+                text.push(' ');
+            }
+            text.push_str(&token.word);
+            text.push_str(&token.punc);
+        }
+    }
+    let words = lines
         .iter()
-        .map(|line| render_slice(line, cfg))
-        .collect::<Vec<_>>()
-        .join("\n");
-    let words = tokens
-        .into_iter()
+        .flat_map(|line| line.iter())
         .map(|token| WordTimestamp {
             text: render_token(token),
             start: round3(token.start),
@@ -1349,6 +1349,18 @@ mod tests {
         cfg.apply_custom_limit(Some(20), None);
         assert_eq!(cfg.max_chars_per_line, 20);
         assert_eq!(cfg.max_words_per_line, None);
+    }
+
+    #[test]
+    fn wrapping_counts_graphemes_without_a_leading_separator() {
+        let segment = segment_from_text("e\u{301}x a e\u{301}xy a");
+        let mut cfg = PostProcessConfig::latin();
+        cfg.max_chars_per_line = 5;
+        cfg.max_lines = 2;
+        cfg.split_gap_sec = 2.0;
+        let cues = process_segments(&[segment], &cfg);
+        assert_eq!(cues.len(), 1);
+        assert_eq!(cues[0].text, "e\u{301}x a\ne\u{301}xy a");
     }
 
     #[test]
