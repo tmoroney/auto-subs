@@ -34,7 +34,7 @@ export function TranscriptStatusRow({
     // so the count sits in the same column as the transcript text. The file
     // name is the pane's title, so it isn't repeated here.
     // Right padding matches the search field above, which the button belongs to.
-    <div className="flex h-10 shrink-0 items-center gap-2 border-b pl-[18px] pr-2 text-xs">
+    <div data-region="subtitles-status" className="flex h-10 shrink-0 items-center gap-2 border-b pl-[18px] pr-2 text-xs">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <span className="shrink-0 text-muted-foreground">{countLabel}</span>
         {filteredSpeaker && (

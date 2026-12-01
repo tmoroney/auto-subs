@@ -11,14 +11,16 @@ export function SettingsSection({
   title,
   children,
   className,
+  region,
 }: {
   id?: string;
   title?: string;
   children: React.ReactNode;
   className?: string;
+  region?: string;
 }) {
   return (
-    <section id={id} className={cn("flex scroll-mt-3 flex-col gap-2", className)}>
+    <section id={id} data-region={region} className={cn("flex scroll-mt-3 flex-col gap-2", className)}>
       {title && <Label className="px-1">{title}</Label>}
       <Slab className="k-rows rounded-[20px]">{children}</Slab>
     </section>

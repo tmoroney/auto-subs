@@ -331,7 +331,7 @@ export function OutputPane({
   }
 
   const sheet = editing ? (
-    <div className="absolute inset-0 z-10 overflow-y-auto bg-background px-4 py-3">
+    <div data-region="output-preset-editor" className="absolute inset-0 z-10 overflow-y-auto bg-background px-4 py-3">
       <FusionPresetEditor preset={editing.preset} onDone={() => setEditing(null)} />
     </div>
   ) : (
@@ -356,7 +356,7 @@ export function OutputPane({
 
   return (
     <>
-      <div className="relative flex min-h-0 flex-1 flex-col">
+      <div data-region="output-content" className="relative flex min-h-0 flex-1 flex-col">
         {children}
         {expanded && !sheetTarget && sheet}
       </div>
@@ -365,11 +365,11 @@ export function OutputPane({
       {/* Summary + primary action. Hidden while the preset editor owns the
           screen so its own Cancel/Save buttons are the only way out. */}
       {!editing && (
-        <div className="shrink-0">
+        <div data-region="output-actions" className="shrink-0">
           {/* Without an editor there is nothing to summarise; the row is only
               kept so an expanded sheet still has a way to collapse. */}
           {editorConnected && (!expanded || closing) && (
-            <div className="px-3.5 pt-2">
+            <div data-region="output-summary" className="px-3.5 pt-2">
               <button
                 type="button"
                 onClick={handleToggle}

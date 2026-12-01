@@ -37,7 +37,7 @@ export function TranscriptionSection() {
   const promptSummary = migrateCustomPrompt(customPrompt).replace(/\s+/g, " ").trim();
 
   return (
-    <SettingsSection>
+    <SettingsSection region="setup-transcription">
       <SettingRow label={t("actionBar.language.title", "Language")} icon={<Globe size={16} />} fill>
         <LanguageButton className="h-8 w-auto max-w-56 justify-end gap-1.5 rounded-full bg-transparent pl-3 pr-2 text-[13px] font-normal hover:bg-accent dark:bg-transparent" />
       </SettingRow>

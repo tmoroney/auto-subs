@@ -17,7 +17,7 @@ export function RunSummaryCard({
   const summary = useRunSummary(modelsState, selectedModelIndex);
 
   return (
-    <Slab className="z-50 rounded-2xl p-3">
+    <Slab data-region="setup-run-summary" className="z-50 rounded-2xl p-3">
       <div className="min-w-0 rounded-2xl border bg-muted/35 px-3.5 py-3">
         <p className="text-sm font-medium leading-relaxed">{summary}</p>
       </div>

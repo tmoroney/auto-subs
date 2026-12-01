@@ -82,7 +82,7 @@ export function BatchSpeakersSection({ onOpenFile }: { onOpenFile: (filename: st
   }
 
   return (
-    <section className="flex flex-col gap-3">
+    <section data-region="setup-speakers" className="flex flex-col gap-3">
       {groups.map((group) => (
         <div key={group.filename} className="flex flex-col gap-1.5">
           {/* The divider names the file and opens it. */}

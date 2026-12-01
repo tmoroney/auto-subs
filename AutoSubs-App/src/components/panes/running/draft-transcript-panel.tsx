@@ -230,8 +230,9 @@ export function DraftTranscriptPanel({
   }, [present]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+    <div data-region="running-draft" className="flex h-full min-h-0 flex-col overflow-hidden">
       <PaneHeader
+        region="running-header"
         side="right"
         className="h-16 pl-4 pr-4"
         title={

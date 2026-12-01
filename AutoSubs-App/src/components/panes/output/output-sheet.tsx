@@ -77,6 +77,7 @@ export function OutputSheet({
 
   return (
     <div
+      data-region="output-sheet"
       className={cn(
         "absolute inset-0 z-10 flex flex-col bg-background duration-200",
         closing

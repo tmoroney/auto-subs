@@ -254,6 +254,7 @@ function AppContentBody() {
           <div ref={mainContentRef} className="relative min-h-0 flex-1">
             <div className="flex h-full min-w-0">
               <div
+                data-region="app-left"
                 className={cn(
                   "min-h-0 flex-1 overflow-hidden bg-background",
                   !isNarrow && "min-w-[400px]",
@@ -264,6 +265,7 @@ function AppContentBody() {
               </div>
               <div
                 ref={rightPaneRef}
+                data-region="app-right"
                 className={cn(
                   "relative min-h-0 overflow-hidden bg-pane [contain:layout_style]",
                   isNarrow ? "flex-1" : "shrink-0 border-l transition-colors",
@@ -278,6 +280,7 @@ function AppContentBody() {
                 {!isNarrow && (
                   <div
                     role="separator"
+                    data-region="app-resize-handle"
                     aria-orientation="vertical"
                     aria-label="Resize panes"
                     className="absolute inset-y-0 -left-2 z-30 w-5 cursor-col-resize touch-none"

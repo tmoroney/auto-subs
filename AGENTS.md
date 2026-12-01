@@ -85,6 +85,8 @@ See [Resolve-Integration/docs/caption-styles.md](Resolve-Integration/docs/captio
 * **`shared/`**: pieces more than one pane uses (pane header, editor picker, export and history popovers, speaker editor).
 * **`dialogs/`**: modal windows. **`kit/`**: the controls everything is built from (ui-sdk based, styled in `kit.css`, previewed at `#kit` in `npm run dev:frontend`).
 
+Main areas carry a `data-region="<pane>-<area>"` name (`source-actions`, `subtitles-search`, `setup-format`). In dev builds, Alt+R (Option+R) outlines them and labels the one under the pointer; search the code for that name to find the element. Give a new area a name in the same pattern, and don't style or select on it in code.
+
 Use kit controls and their `size` prop (`sm`/`md`/`lg`, plus `xl` for a pane's main action) rather than height classes, so controls stay the same height in a row.
 
 ### 6. UI Copy & Translations (i18n)

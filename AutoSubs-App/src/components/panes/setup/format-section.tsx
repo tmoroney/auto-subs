@@ -206,7 +206,7 @@ export function FormatSection() {
   };
 
   return (
-    <Slab id={FORMAT_SECTION_ID} className="flex shrink-0 scroll-mt-3 flex-col overflow-hidden">
+    <Slab id={FORMAT_SECTION_ID} data-region="setup-format" className="flex shrink-0 scroll-mt-3 flex-col overflow-hidden">
       <div className="flex items-center justify-between gap-3 pl-4 pr-3 pt-3">
         <Label dot="signal">{t("format.sample.label")}</Label>
         <IconButton

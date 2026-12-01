@@ -92,7 +92,7 @@ export function SpeakersSection() {
 
   return (
     <>
-      <Slab className="flex shrink-0 flex-col overflow-hidden">
+      <Slab data-region="setup-speakers" className="flex shrink-0 flex-col overflow-hidden">
         <div className="flex items-center justify-between gap-3 pl-4 pr-3 pt-3">
           <Label dotColor={speaker.color || undefined} dot={speaker.color ? undefined : "off"} className="min-w-0">
             <span className="truncate">

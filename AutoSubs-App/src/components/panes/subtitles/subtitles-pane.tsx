@@ -234,7 +234,7 @@ function SearchSection({
   );
 
   return (
-    <div className={headerClassName}>
+    <div data-region="subtitles-search" className={headerClassName}>
       <div className="flex flex-col gap-1.5">
         {searchInput}
         {showReplace && replaceSection}
@@ -281,7 +281,7 @@ function SubtitleContent({
       : "flex-1 overflow-hidden min-h-0 px-0 relative z-0";
 
   return (
-    <div className={contentClassName}>
+    <div data-region="subtitles-list" className={contentClassName}>
       {subtitlesLength > 0 ? (
         <SubtitleList
           searchQuery={searchQuery}
@@ -521,9 +521,10 @@ export function SubtitlesPane({
   );
 
   return (
-    <div className={shellClassName}>
+    <div data-region="subtitles-pane" className={shellClassName}>
       <PaneHeader
         side="right"
+        region="subtitles-header"
         back={outputActive ? undefined : back}
         // The transcript is named after what was transcribed, so the header
         // says which one is open; the generic title is only a fallback.

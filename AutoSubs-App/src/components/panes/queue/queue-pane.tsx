@@ -77,9 +77,10 @@ export function QueuePane({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div data-region="queue-pane" className="flex h-full min-h-0 flex-col">
       <PaneHeader
         side="right"
+        region="queue-header"
         className="h-16 pl-4 pr-4"
         title={
           <Label dot={isProcessing ? "signal" : "off"}>
@@ -112,7 +113,7 @@ export function QueuePane({
         }
       />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 pb-2 pt-1">
+      <div data-region="queue-list" className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 pb-2 pt-1">
         <Readout size={40} className="px-1">
           {t("workspace.batch.title", { count: items.length })}
         </Readout>
@@ -129,7 +130,7 @@ export function QueuePane({
         </Slab>
       </div>
 
-      <div className="shrink-0 px-4 pb-4 pt-1">
+      <div data-region="queue-actions" className="shrink-0 px-4 pb-4 pt-1">
         {isProcessing ? (
           <PillButton onClick={() => void cancel()} size="xl" variant="outline" mono className="w-full">
             <X size={14} aria-hidden="true" />

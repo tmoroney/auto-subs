@@ -133,9 +133,10 @@ export function SourcePane({
   const [scrolled, setScrolled] = React.useState(false);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div data-region="source-pane" className="flex h-full min-h-0 flex-col">
       <PaneHeader
         side="right"
+        region="source-header"
         scrolled={scrolled}
         className="h-16 px-4"
         title={
@@ -164,10 +165,12 @@ export function SourcePane({
       {/* minmax(0, 1fr): a grid column otherwise grows to its widest content,
           and a long file path would push the list off the pane. */}
       <div
+        data-region="source-body"
         className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-1 px-4 pb-2"
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
       >
         <div
+          data-region="source-timeline"
           className={cn(
             "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col gap-3 transition-opacity",
             audioInputMode !== "timeline" && "pointer-events-none opacity-0",
@@ -189,6 +192,7 @@ export function SourcePane({
           )}
         </div>
         <div
+          data-region="source-files"
           className={cn(
             "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col gap-3 transition-opacity",
             audioInputMode !== "file" && "pointer-events-none opacity-0",
@@ -210,7 +214,7 @@ export function SourcePane({
         </div>
       </div>
 
-      <div className="flex shrink-0 gap-2 px-4 pb-4 pt-1">
+      <div data-region="source-actions" className="flex shrink-0 gap-2 px-4 pb-4 pt-1">
         {audioInputMode === "file" && fileInputs.length > 0 && (
           <PillButton
             variant="outline"

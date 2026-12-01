@@ -15,7 +15,7 @@ export function RunningPane({ progress }: { progress: number }) {
   const { cancel, isProcessing } = useTranscriptionRun();
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div data-region="running-pane" className="flex h-full min-h-0 flex-col">
       <div className="min-h-0 flex-1">
         <DraftTranscriptPanel
           segments={livePreviewSegments}
@@ -23,7 +23,7 @@ export function RunningPane({ progress }: { progress: number }) {
           progress={progress}
         />
       </div>
-      <div className="shrink-0 px-4 pb-4 pt-1">
+      <div data-region="running-actions" className="shrink-0 px-4 pb-4 pt-1">
         <PillButton
           onClick={() => void cancel()}
           size="xl"

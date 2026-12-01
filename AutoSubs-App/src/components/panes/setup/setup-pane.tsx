@@ -102,29 +102,31 @@ export function SetupPane() {
   // only one pane shows, so they stay over the subtitles there instead.
   if (isOutputOpen) {
     return (
-      <div className="flex h-full flex-col">
+      <div data-region="setup-pane" className="flex h-full flex-col">
         <PaneHeader
           side="left"
+          region="setup-header"
           back={{ label: t("actionBar.rows.format", "Format"), onClick: requestCloseOutput }}
           title={t("captions.title")}
           actions={<SettingsDropdown />}
         />
         {/* The output panel renders its settings into this element. */}
-        <div ref={setLeftPortal} className="relative min-h-0 flex-1" />
+        <div ref={setLeftPortal} data-region="setup-output-settings" className="relative min-h-0 flex-1" />
       </div>
     );
   }
 
   if (leftSubpage === "models" && !isProcessing) {
     return (
-      <div className="flex h-full flex-col">
+      <div data-region="setup-pane" className="flex h-full flex-col">
         <PaneHeader
           side="left"
+          region="setup-header"
           back={{ label: t("workspace.paneSwitch.setup"), onClick: () => setLeftSubpage(null) }}
           title={t("models.manage.title")}
           actions={<SettingsDropdown />}
         />
-        <div className="flex min-h-0 flex-1 flex-col p-3.5 pt-0 pb-4">
+        <div data-region="setup-models" className="flex min-h-0 flex-1 flex-col p-3.5 pt-0 pb-4">
           <ModelsPage />
         </div>
       </div>
@@ -132,15 +134,17 @@ export function SetupPane() {
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div data-region="setup-pane" className="flex h-full flex-col">
       <PaneHeader
         side="left"
+        region="setup-header"
         title={<TitlebarUpdateStatus />}
         actions={<SettingsDropdown />}
         scrolled={scrolled}
       />
 
       <div
+        data-region="setup-body"
         className={cn(
           "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3.5 pb-4",
           !isSetup && "pt-1",
@@ -222,7 +226,7 @@ export function SetupPane() {
 /** Says what the left pane's edits apply to: one file, or a whole batch. */
 function ScopeLine({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-8 shrink-0 items-center gap-2 rounded-full bg-muted px-3.5 text-xs">
+    <div data-region="setup-scope" className="flex min-h-8 shrink-0 items-center gap-2 rounded-full bg-muted px-3.5 text-xs">
       <span className="shrink-0 text-muted-foreground">{icon}</span>
       <span className="min-w-0 truncate">{children}</span>
     </div>
@@ -267,6 +271,7 @@ function ReformatStatus({
   return (
     <div
       role="status"
+      data-region="setup-reformat-status"
       className="-mt-1 flex min-h-8 shrink-0 items-center gap-2 rounded-full bg-muted pl-3.5 pr-1.5 text-xs"
     >
       {busyLabel && <Spinner className="size-3.5" />}

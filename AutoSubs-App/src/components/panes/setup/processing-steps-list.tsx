@@ -58,6 +58,7 @@ export function ProcessingStepsList({
 
   return (
     <div
+      data-region="setup-progress"
       className="flex-1 min-h-0 overflow-y-auto"
       style={{
         maskImage: "linear-gradient(to bottom, black 90%, transparent 100%)",

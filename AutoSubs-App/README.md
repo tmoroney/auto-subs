@@ -99,6 +99,32 @@ graph TB
 | `src-tauri/crates/transcription-engine/src/engines/` | Model-specific implementations (Whisper, Parakeet, Moonshine) |
 | `src-tauri/resources/` | DaVinci Resolve Lua script, Adobe CEP extension resources, and subtitle templates |
 
+## Finding UI Code
+
+`src/components/` follows the screen:
+
+| Folder | What's in it |
+|---|---|
+| `panes/setup/` | The left pane: transcription settings, Format, Speakers, models (`setup-pane.tsx`) |
+| `panes/source/` | The right pane before a run: Timeline/File, file list, Generate (`source-pane.tsx`) |
+| `panes/running/` | The right pane during a run (`running-pane.tsx`) |
+| `panes/queue/` | The right pane for a batch of files (`queue-pane.tsx`) |
+| `panes/subtitles/` | The right pane after a run: search, subtitle list (`subtitles-pane.tsx`) |
+| `panes/output/` | The captions page: style, presets, send to timeline (`output-pane.tsx`) |
+| `shared/` | Pieces several panes use: pane header, editor picker, export and history popovers |
+| `dialogs/` | Modal windows |
+| `kit/` | The controls everything is built from, styled in `kit.css` |
+
+**Region names.** Each pane's main areas carry a `data-region` attribute named `<pane>-<area>`, such as `source-actions` (the Generate button row), `subtitles-search` or `setup-format`. To find the code for something on screen:
+
+1. Run `npm run dev` (or `npm run dev:frontend` for the browser).
+2. Press **Alt+R** (Option+R on macOS). Every region gets a dashed outline, and the one under the pointer shows its path, e.g. `setup-pane › setup-body › setup-format`.
+3. Search the code for the last name in the path.
+
+Spacing *between* things usually lives on the region itself (its `gap` or padding), and the look of a control lives in `kit.css`. When you add a new area, give it a name in the same pattern. The names are for finding code only, so don't style or select on them.
+
+**Controls and sizes.** Build with the kit (`@/components/kit`) and size controls with their `size` prop (`sm` 28px, `md` 32px, `lg` 40px, and `xl` 48px for a pane's main action) rather than height classes, so a row of controls lines up. The heights are the `--control-*` variables at the top of `kit.css`. `#kit` in `npm run dev:frontend` shows every control at every size.
+
 ## Model Cache Location
 
 AI transcription models are downloaded to the app's cache directory. The location varies by platform:

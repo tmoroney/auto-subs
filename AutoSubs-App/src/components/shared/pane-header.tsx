@@ -19,6 +19,8 @@ function useIsMacOs() {
 }
 
 interface PaneHeaderProps {
+  /** Names this header for DevTools, as `<pane>-header`. */
+  region?: string;
   /** Which pane this heads. The left one sits under the macOS traffic lights. */
   side: "left" | "right";
   /**
@@ -80,6 +82,7 @@ export function PaneHeader({
   actions,
   scrolled = false,
   className,
+  region,
 }: PaneHeaderProps) {
   const { t } = useTranslation();
   const isMacOs = useIsMacOs();
@@ -100,6 +103,7 @@ export function PaneHeader({
   return (
     <div
       ref={headerRef}
+      data-region={region}
       className={cn(
         "flex h-14 shrink-0 items-center gap-2 border-b pr-3.5 transition-colors duration-150",
         scrolled ? "border-border" : "border-transparent",
