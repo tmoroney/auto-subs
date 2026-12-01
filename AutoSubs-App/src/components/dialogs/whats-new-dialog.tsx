@@ -4,16 +4,7 @@ import remarkGfm from "remark-gfm";
 import { getVersion } from "@tauri-apps/api/app";
 import { open as openExternal } from "@tauri-apps/plugin-shell";
 import { useSettingsStore } from "@/stores/settings-store";
-import { PillButton } from "@/components/kit";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { PillButton, Dialog, DialogContent, DialogDescription, DialogActions, DialogHeader, DialogTitle, ScrollArea } from "@/components/kit";
 import { ExternalLink, Loader2, AlertCircle } from "lucide-react";
 
 const RELEASE_API_URL =
@@ -253,7 +244,7 @@ export function WhatsNewDialog() {
           )}
         </ScrollArea>
 
-        <DialogFooter className="sm:justify-between">
+        <DialogActions className="sm:justify-between">
           <PillButton
             variant="outline"
             size="sm"
@@ -264,7 +255,7 @@ export function WhatsNewDialog() {
             View on GitHub
           </PillButton>
           <PillButton variant="action" onClick={handleDismiss}>Got it</PillButton>
-        </DialogFooter>
+        </DialogActions>
       </DialogContent>
     </Dialog>
   );

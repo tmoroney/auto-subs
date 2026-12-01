@@ -2,12 +2,7 @@ import * as React from "react";
 import { AlertCircle, MonitorPlay } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { PillButton } from "@/components/kit";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import { Textarea } from "@/components/ui/textarea";
+import { FieldLabel, Input, Notice, PillButton, Spinner, Textarea } from "@/components/kit";
 import {
     cancelPresetEdit,
     ensureCaptionPreviewDir,
@@ -164,10 +159,9 @@ export function FusionPresetEditor({ preset, onDone }: FusionPresetEditorProps) 
             </h3>
 
             {error && (
-                <Alert variant="destructive">
-                    <AlertCircle className="size-4" />
-                    <AlertDescription>{error}</AlertDescription>
-                </Alert>
+                <Notice tone="destructive" icon={<AlertCircle />}>
+                    {error}
+                </Notice>
             )}
 
             <div className="rounded-lg border bg-muted/40 p-5">
@@ -197,9 +191,9 @@ export function FusionPresetEditor({ preset, onDone }: FusionPresetEditorProps) 
             </div>
 
             <div className="space-y-2">
-                <Label className="text-xs" htmlFor="preset-name-input">
+                <FieldLabel htmlFor="preset-name-input">
                     {t("captions.preset.nameLabel")}
-                </Label>
+                </FieldLabel>
                 <Input
                     id="preset-name-input"
                     autoFocus
@@ -213,9 +207,9 @@ export function FusionPresetEditor({ preset, onDone }: FusionPresetEditorProps) 
             </div>
 
             <div className="space-y-2">
-                <Label className="text-xs" htmlFor="preset-desc-input">
+                <FieldLabel htmlFor="preset-desc-input">
                     {t("captions.preset.descriptionLabel")}
-                </Label>
+                </FieldLabel>
                 <Textarea
                     id="preset-desc-input"
                     value={description}

@@ -1,33 +1,5 @@
 import * as React from "react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { IconButton, PillButton } from "@/components/kit";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Card } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
-import { Textarea } from "@/components/ui/textarea";
+import { IconButton, PillButton, Spinner, Dialog, DialogContent, DialogDescription, DialogActions, DialogHeader, DialogTitle, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, Textarea, Slab, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/kit";
 import {
   ClipboardPaste,
   Download,
@@ -43,7 +15,7 @@ import { CaptionPreset } from "@/types";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
 import { downloadDir } from "@tauri-apps/api/path";
-import { toast } from "sonner";
+import { toast } from "@ui-sdk/react/toast";
 import { cn } from "@/lib/utils";
 import { PresetThumbnail } from "@/components/captions/preset-thumbnail";
 import type { CaptionPresetActions } from "@/components/captions/use-caption-presets";
@@ -171,15 +143,15 @@ export function PresetGallery({
         onOpenChange={(o) => !o && setPendingDelete(null)}
       >
         <AlertDialogContent>
-          <AlertDialogHeader>
+          <DialogHeader>
             <AlertDialogTitle>
               {t("captions.preset.confirmDeleteTitle")}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {t("captions.preset.confirmDelete")}
             </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
+          </DialogHeader>
+          <DialogActions>
             <AlertDialogCancel>
               {t("captions.preset.action.cancel")}
             </AlertDialogCancel>
@@ -191,7 +163,7 @@ export function PresetGallery({
             >
               {t("captions.preset.confirmDeleteConfirm")}
             </AlertDialogAction>
-          </AlertDialogFooter>
+          </DialogActions>
         </AlertDialogContent>
       </AlertDialog>
 
@@ -219,7 +191,7 @@ export function PresetGallery({
             className="font-mono text-xs"
           />
           {pasteError && <p className="text-xs text-destructive">{pasteError}</p>}
-          <DialogFooter>
+          <DialogActions>
             <PillButton
               type="button"
               variant="outline"
@@ -235,7 +207,7 @@ export function PresetGallery({
             >
               {t("captions.preset.importSubmit")}
             </PillButton>
-          </DialogFooter>
+          </DialogActions>
         </DialogContent>
       </Dialog>
     </>
@@ -272,7 +244,7 @@ function PresetCard({
   const { t } = useTranslation();
 
   return (
-    <Card
+    <Slab
       role="button"
       tabIndex={0}
       aria-label={preset.name}
@@ -337,9 +309,8 @@ function PresetCard({
             <Pencil className="size-4" />
           </IconButton>
         )}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <IconButton
+        <Menu>
+          <MenuTrigger render={<IconButton
               type="button"
               variant="bare"
               tooltip={false}
@@ -348,45 +319,44 @@ function PresetCard({
               label={t("captions.preset.moreActions", "More actions")}
             >
               <Ellipsis className="size-4" />
-            </IconButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-            <DropdownMenuItem
-              onClick={onRenderPreview}
+            </IconButton>} />
+          <MenuContent align="end" onClick={(e) => e.stopPropagation()}>
+            <MenuItem
+              onSelect={onRenderPreview}
               disabled={isRendering || !isConnected}
               title={isConnected ? undefined : t("captions.preset.needsResolve")}
             >
-              <ImageIcon />
+              <ImageIcon className="size-4" />
               {t("captions.preset.preview")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onDuplicate}>
-              <Plus />
+            </MenuItem>
+            <MenuItem onSelect={onDuplicate}>
+              <Plus className="size-4" />
               {t("captions.preset.duplicate")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onExport}>
-              <Download />
+            </MenuItem>
+            <MenuItem onSelect={onExport}>
+              <Download className="size-4" />
               {t("captions.preset.export")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onCopyJson}>
-              <ClipboardPaste />
+            </MenuItem>
+            <MenuItem onSelect={onCopyJson}>
+              <ClipboardPaste className="size-4" />
               {t("captions.preset.copyJson")}
-            </DropdownMenuItem>
+            </MenuItem>
             {!preset.builtIn && (
               <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={onRequestDelete}
-                  className="text-destructive focus:text-destructive"
+                <MenuSeparator />
+                <MenuItem
+                  onSelect={onRequestDelete}
+                  className="text-destructive"
                 >
-                  <Trash2 />
+                  <Trash2 className="size-4" />
                   {t("captions.preset.delete")}
-                </DropdownMenuItem>
+                </MenuItem>
               </>
             )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </MenuContent>
+        </Menu>
       </div>
-    </Card>
+    </Slab>
   );
 }
 
@@ -404,7 +374,7 @@ function NewPresetCard({
   const { t } = useTranslation();
 
   return (
-    <Card
+    <Slab
       role="button"
       tabIndex={isConnected ? 0 : -1}
       aria-disabled={!isConnected}
@@ -465,7 +435,7 @@ function NewPresetCard({
           </IconButton>
         </div>
       </div>
-    </Card>
+    </Slab>
   );
 }
 

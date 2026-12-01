@@ -1,6 +1,4 @@
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { TickSlider as Slider } from "@/components/kit";
+import { Label, TickSlider as Slider, Switch } from "@/components/kit";
 import { useSettingsStore } from "@/stores/settings-store";
 import { SORTFORMER_MAX_SPEAKERS } from "@/lib/models";
 import { useTranslation } from "react-i18next";
@@ -45,7 +43,7 @@ export function SpeakerSelector() {
     <div className="flex flex-col gap-3">
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-sm">{t("actionBar.speakers.countTitle")}</Label>
+          <Label strong>{t("actionBar.speakers.countTitle")}</Label>
           <span className="text-sm font-medium text-primary">
             {maxSpeakers === null ? t("actionBar.common.auto") : maxSpeakers}
           </span>
@@ -70,7 +68,7 @@ export function SpeakerSelector() {
 
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 space-y-0.5">
-          <Label className="text-sm">{t("actionBar.speakers.liteTitle")}</Label>
+          <Label strong className="flex">{t("actionBar.speakers.liteTitle")}</Label>
           <p className="text-xs text-muted-foreground">
             {liteForced
               ? t("actionBar.speakers.liteForced")

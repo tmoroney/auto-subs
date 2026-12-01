@@ -1,7 +1,6 @@
 import * as React from "react";
 import { FileAudio, Files, RotateCcw, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Spinner } from "@/components/ui/spinner";
 import { useLiveReformat } from "@/hooks/use-live-reformat";
 import { PaneHeader } from "@/components/layout/pane-header";
 import { TitlebarUpdateStatus } from "@/components/layout/update-status";
@@ -13,7 +12,7 @@ import { modelLabel } from "@/lib/models";
 import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore, type LeftTab } from "@/stores/workspace-store";
-import { PillButton, Segmented, Slab } from "@/components/kit";
+import { PillButton, Segmented, Slab, Spinner } from "@/components/kit";
 import { SpeakersSection } from "@/components/speakers/speakers-section";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { ModelsPage } from "@/components/models/models-page";
@@ -240,6 +239,7 @@ function FormatSpeakersTabs({
   const { t } = useTranslation();
   return (
     <Segmented<LeftTab>
+      size="lg"
       aria-label={t("actionBar.rows.format", "Format")}
       className="shrink-0"
       value={showSpeakers ? "speakers" : "format"}

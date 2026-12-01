@@ -1,9 +1,5 @@
 import { useTranslation } from "react-i18next";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/kit";
 import { SpeakerEditor, SpeakerSwatch } from "@/components/speakers/speaker-editor";
 import type { Speaker, Track } from "@/types";
 
@@ -27,8 +23,7 @@ export function SpeakerChips({
     <div className="flex flex-wrap gap-1.5">
       {speakers.map((speaker, index) => (
         <Popover key={index}>
-          <PopoverTrigger asChild>
-            <button
+          <PopoverTrigger render={<button
               type="button"
               className="flex max-w-full items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-xs transition-colors hover:bg-muted/60"
             >
@@ -36,12 +31,11 @@ export function SpeakerChips({
               <span className="min-w-0 truncate">
                 {speaker.name || t("subtitles.unknownSpeaker")}
               </span>
-            </button>
-          </PopoverTrigger>
+            </button>} />
           <PopoverContent
             align="start"
             className="w-[300px] p-3"
-            onOpenAutoFocus={(e) => e.preventDefault()}
+            initialFocus="none"
           >
             <SpeakerEditor
               speaker={speaker}

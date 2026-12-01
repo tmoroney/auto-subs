@@ -10,7 +10,6 @@ import { useBatchStore } from "@/stores/batch-store"
 import { useTranslation } from "react-i18next"
 import { useBlurSwap } from "@/hooks/use-blur-swap"
 import { useProgress } from "@/contexts/ProgressContext"
-import { TooltipProvider } from "@/components/ui/tooltip"
 import { GettingStartedOverlay } from "@/components/dialogs/getting-started-overlay"
 import { WhatsNewDialog } from "@/components/dialogs/whats-new-dialog"
 import { DEFAULT_SETTINGS, useSettingsStore } from "@/stores/settings-store"
@@ -251,7 +250,6 @@ function AppContentBody() {
 
   return (
     <TranscriptionRunProvider onTranscriptCreated={loadTranscriptDocuments}>
-      <TooltipProvider>
         <div className="relative flex h-screen flex-col overflow-hidden bg-background">
           <div ref={mainContentRef} className="relative min-h-0 flex-1">
             <div className="flex h-full min-w-0">
@@ -300,7 +298,6 @@ function AppContentBody() {
           {showGettingStarted && <GettingStartedOverlay />}
           {showWhatsNew && <WhatsNewDialog />}
         </div>
-      </TooltipProvider>
     </TranscriptionRunProvider>
   )
 }

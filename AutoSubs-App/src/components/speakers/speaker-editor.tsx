@@ -1,7 +1,6 @@
 import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Input } from "@/components/ui/input";
-import { Label, Segmented, Select } from "@/components/kit";
+import { Label, Segmented, Select, Input } from "@/components/kit";
 import { cn } from "@/lib/utils";
 import type { Speaker, Track } from "@/types";
 

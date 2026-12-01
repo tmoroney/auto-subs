@@ -1,6 +1,6 @@
-import { Spinner } from "@/components/ui/spinner"
 import { CircleX, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Spinner } from "@/components/kit"
 
 export interface ProcessingStepProps {
     title: string;

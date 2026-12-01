@@ -1,14 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, Coffee, Loader2 } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { PillButton } from "@/components/kit";
-import { Card, CardContent } from "@/components/ui/card";
+import { PillButton, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Slab } from "@/components/kit";
 
 interface SupportDialogProps {
   open: boolean;
@@ -31,8 +23,8 @@ export function SupportDialog({ open, onOpenChange }: SupportDialogProps) {
           <SubSlatePromoCard />
 
           {/* Buy Me a Coffee Card */}
-          <Card className="relative overflow-hidden group border-2 border-yellow-200/60 dark:border-yellow-900/60 bg-gradient-to-b from-yellow-50/50 to-white dark:from-yellow-950/10 dark:to-zinc-900 shadow-sm flex flex-col h-full">
-            <CardContent className="p-6 flex flex-col h-full justify-between items-center text-center space-y-4">
+          <Slab className="relative overflow-hidden group border-2 border-yellow-200/60 dark:border-yellow-900/60 bg-gradient-to-b from-yellow-50/50 to-white dark:from-yellow-950/10 dark:to-zinc-900 shadow-sm flex flex-col h-full">
+            <div className="p-6 flex flex-col h-full justify-between items-center text-center space-y-4">
               <div className="space-y-3 flex-1 flex flex-col items-center justify-center">
                 <div className="size-12 rounded-full bg-yellow-100 dark:bg-yellow-900/20 flex items-center justify-center mb-1 shadow-sm group-hover:scale-110 transition-transform duration-300 border border-yellow-50 dark:border-yellow-900/30">
                   <Coffee className="size-6 text-yellow-600 fill-yellow-600" />
@@ -43,15 +35,15 @@ export function SupportDialog({ open, onOpenChange }: SupportDialogProps) {
                 </p>
               </div>
 
-              <PillButton
+              <PillButton size="lg"
                 render={<a href="https://buymeacoffee.com/tmoroney" target="_blank" rel="noopener noreferrer" />}
-                className="w-full bg-[#FFDD00] hover:bg-[#FFDD00]/90 text-black rounded-full font-bold h-10 text-sm shadow-md shadow-yellow-500/20 dark:shadow-none transition-all active:scale-95 border-none"
+                className="w-full bg-[#FFDD00] hover:bg-[#FFDD00]/90 text-black rounded-full font-bold text-sm shadow-md shadow-yellow-500/20 dark:shadow-none transition-all active:scale-95 border-none"
               >
                 <Coffee className="size-4" />
                 Donate
               </PillButton>
-            </CardContent>
-          </Card>
+            </div>
+          </Slab>
         </div>
       </DialogContent>
     </Dialog>

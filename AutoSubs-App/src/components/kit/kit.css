@@ -1,6 +1,18 @@
 /* Soft hardware kit. Styles key off UI SDK's data-slot and state attributes,
    so behaviour stays in the library and the look stays here. */
 
+/* ---------- Control sizes ----------
+   Every control (button, icon button, chip, select, segmented, input) takes
+   its height from these, so controls of the same size line up in a row.
+   xl is only for the main action at the foot of a pane. */
+
+:root {
+    --control-sm: 28px;
+    --control-md: 32px;
+    --control-lg: 40px;
+    --control-xl: 48px;
+}
+
 /* ---------- Surfaces ---------- */
 
 .k-slab {
@@ -113,11 +125,11 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    height: 34px;
+    height: var(--control-md);
     padding: 0 14px;
     border-radius: 9999px;
     border: 1px solid transparent;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
@@ -136,16 +148,22 @@
     cursor: default;
 }
 
-.k-btn:where([data-size="lg"]) {
-    height: 48px;
-    padding: 0 22px;
-    font-size: 15px;
-}
-
 .k-btn:where([data-size="sm"]) {
-    height: 28px;
+    height: var(--control-sm);
     padding: 0 10px;
     font-size: 12px;
+}
+
+.k-btn:where([data-size="lg"]) {
+    height: var(--control-lg);
+    padding: 0 18px;
+    font-size: 14px;
+}
+
+.k-btn:where([data-size="xl"]) {
+    height: var(--control-xl);
+    padding: 0 22px;
+    font-size: 15px;
 }
 
 .k-btn:where([data-variant="ink"]) {
@@ -191,8 +209,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: var(--control-md);
+    height: var(--control-md);
     flex-shrink: 0;
     border-radius: 9999px;
     border: 1px solid hsl(var(--border));
@@ -207,8 +225,13 @@
 }
 
 .k-icon-btn:where([data-size="sm"]) {
-    width: 26px;
-    height: 26px;
+    width: var(--control-sm);
+    height: var(--control-sm);
+}
+
+.k-icon-btn:where([data-size="lg"]) {
+    width: var(--control-lg);
+    height: var(--control-lg);
 }
 
 .k-icon-btn:where([data-variant="ink"]) {
@@ -282,8 +305,8 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    height: 28px;
-    padding: 0 11px;
+    height: var(--control-md);
+    padding: 0 12px;
     border-radius: 9999px;
     border: 1px solid hsl(var(--border));
     background: hsl(var(--slab-raised));
@@ -339,8 +362,13 @@
     cursor: default;
 }
 
+.k-chip[data-size="sm"] {
+    height: var(--control-sm);
+    padding: 0 10px;
+}
+
 .k-chip[data-size="lg"] {
-    height: 36px;
+    height: var(--control-lg);
     padding: 0 14px;
 }
 
@@ -360,22 +388,51 @@
     background-color: hsl(240 4% 22%);
 }
 
+.k-chip-split[data-size="sm"] {
+    height: var(--control-sm);
+}
+
 .k-chip-split[data-size="lg"] {
-    height: 36px;
+    height: var(--control-lg);
 }
 
 .k-chip-split[data-size="lg"] .k-chip-edit {
-    width: 36px;
+    width: var(--control-lg);
 }
 
 /* ---------- Segmented control ---------- */
 
+/* Outer height is the control size; pick it with the `size` prop. */
+.k-seg {
+    --seg-control: var(--control-md);
+    --seg-padding: 2px;
+    --seg-item-padding-x: 12px;
+    --seg-font-size: 13px;
+}
+
+.k-seg[data-size="sm"] {
+    --seg-control: var(--control-sm);
+    --seg-padding: 2px;
+    --seg-item-padding-x: 10px;
+    --seg-font-size: 12px;
+}
+
+.k-seg[data-size="lg"] {
+    --seg-control: var(--control-lg);
+    --seg-padding: 3px;
+    --seg-item-padding-x: 14px;
+    --seg-font-size: 14px;
+}
+
+/* Equal columns: every tab is as wide as the widest label, and a label never truncates. */
 [data-slot="segmented-control"].k-seg {
     position: relative;
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     isolation: isolate;
-    gap: 1px;
-    padding: 2px;
+    gap: var(--seg-padding);
+    padding: var(--seg-padding);
     border-radius: 9999px;
     background: hsl(var(--muted));
 }
@@ -411,39 +468,26 @@
 }
 
 .k-seg [data-slot="segmented-control-item"] {
-    /* Auto basis: wide labels get more room, so mixed labels fit a narrow pane. */
-    flex: 1 1 auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    height: 28px;
-    padding: 0 10px;
+    height: calc(var(--seg-control) - 2 * var(--seg-padding));
+    padding: 0 var(--seg-item-padding-x);
     border: 0;
     border-radius: 9999px;
     background: transparent;
     color: hsl(var(--muted-foreground));
-    font-size: 13px;
+    font-size: var(--seg-font-size);
     white-space: nowrap;
     cursor: pointer;
     transition: color 150ms var(--draft-ease);
 }
 
-.k-seg[data-size="sm"] [data-slot="segmented-control-item"] {
-    height: 24px;
-    padding: 0 9px;
-    font-size: 12px;
-}
-
-[data-slot="segmented-control"].k-seg[data-size="lg"] {
-    padding: 3px;
-    gap: 2px;
-}
-
-.k-seg[data-size="lg"] [data-slot="segmented-control-item"] {
-    height: 34px;
-    padding: 0 14px;
-    font-size: 14px;
+.k-seg [data-slot="segmented-control-item"] svg {
+    width: calc(var(--seg-font-size) + 2px);
+    height: calc(var(--seg-font-size) + 2px);
+    flex-shrink: 0;
 }
 
 .k-seg [data-slot="segmented-control-item"][data-checked] {
@@ -699,7 +743,7 @@
 .k-chip-split {
     display: inline-flex;
     align-items: stretch;
-    height: 28px;
+    height: var(--control-md);
     border: 1px solid hsl(var(--border));
     border-radius: 9999px;
     background: hsl(var(--slab-raised));
@@ -728,7 +772,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
+    width: var(--control-md);
     border: 0;
     border-inline-start: 1px solid hsl(var(--border));
     background: transparent;
@@ -873,20 +917,19 @@
 }
 
 /* Animate the individual scale property without changing popup positioning. */
-.k-popup,
-.k-popup-motion {
+.k-popup {
     transform-origin: var(--transform-origin, center);
     transition-property: opacity, scale;
     transition-duration: 150ms;
     transition-timing-function: ease-out;
 }
 
-:is(.k-popup, .k-popup-motion):where([data-starting-style], [data-ending-style]) {
+.k-popup:where([data-starting-style], [data-ending-style]) {
     opacity: 0;
     scale: 0.95;
 }
 
-:is(.k-popup, .k-popup-motion):where([data-ending-style]) {
+.k-popup:where([data-ending-style]) {
     transition-duration: 110ms;
 }
 
@@ -925,7 +968,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    height: 32px;
+    height: var(--control-md);
     min-width: 120px;
     padding: 0 10px 0 14px;
     border: 1px solid hsl(var(--border));
@@ -937,8 +980,13 @@
 }
 
 /* Same height and text size as the large segmented control it sits beside. */
+[data-slot="select-trigger"].k-select[data-size="sm"] {
+    height: var(--control-sm);
+    font-size: 12px;
+}
+
 [data-slot="select-trigger"].k-select[data-size="lg"] {
-    height: 40px;
+    height: var(--control-lg);
     font-size: 14px;
 }
 
@@ -984,9 +1032,12 @@
     inset: 0;
     margin: auto;
     height: fit-content;
-    width: min(440px, calc(100vw - 48px));
+    width: calc(100vw - 48px);
+    max-width: 440px;
     max-height: calc(100vh - 48px);
     overflow: auto;
+    display: grid;
+    gap: 16px;
     padding: 24px;
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius-slab);
@@ -1000,26 +1051,23 @@
 }
 
 .k-dialog,
-.k-dialog-motion,
-.k-backdrop,
-.k-backdrop-motion {
+.k-backdrop {
     transition: opacity 180ms ease-out;
 }
 
-.k-dialog,
-.k-dialog-motion {
+.k-dialog {
     transition-property: opacity, scale;
 }
 
-:is(.k-dialog, .k-dialog-motion, .k-backdrop, .k-backdrop-motion):where([data-starting-style], [data-ending-style]) {
+:is(.k-dialog, .k-backdrop):where([data-starting-style], [data-ending-style]) {
     opacity: 0;
 }
 
-:is(.k-dialog, .k-dialog-motion):where([data-starting-style], [data-ending-style]) {
+.k-dialog:where([data-starting-style], [data-ending-style]) {
     scale: 0.97;
 }
 
-:is(.k-dialog, .k-dialog-motion, .k-backdrop, .k-backdrop-motion):where([data-ending-style]) {
+:is(.k-dialog, .k-backdrop):where([data-ending-style]) {
     transition-duration: 130ms;
 }
 
@@ -1030,11 +1078,36 @@
     letter-spacing: -0.01em;
 }
 
+.k-dialog-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
 .k-dialog-description {
-    margin: 8px 0 0;
+    margin: 0;
     font-size: 14px;
     line-height: 1.5;
     color: hsl(var(--muted-foreground));
+}
+
+/* Leave room for the close button beside the title. */
+.k-dialog:has(> .k-dialog-close) :is(.k-dialog-title, .k-dialog-header) {
+    padding-inline-end: 32px;
+}
+
+.k-dialog-close {
+    position: absolute;
+    top: 16px;
+    inset-inline-end: 16px;
+}
+
+.k-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
 }
 
 /* Tooltip */
@@ -1059,15 +1132,319 @@
     .k-btn,
     .k-chip,
     .k-popup,
-    .k-popup-motion,
     .k-dialog,
-    .k-dialog-motion,
     .k-backdrop,
-    .k-backdrop-motion,
     .k-tooltip,
+    .k-progress-fill,
     .k-switch [data-slot="switch-thumb"],
     .k-seg [data-slot="segmented-control-indicator"] {
         transition: none;
+    }
+}
+
+/* ---------- Fields ---------- */
+
+.k-input,
+.k-textarea {
+    width: 100%;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--slab));
+    color: hsl(var(--foreground));
+    font-size: 13px;
+    outline: none;
+    transition: border-color 150ms var(--draft-ease);
+}
+
+.k-input {
+    display: flex;
+    align-items: center;
+    height: var(--control-md);
+    padding: 0 14px;
+    border-radius: 9999px;
+}
+
+.k-textarea {
+    display: block;
+    min-height: 64px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    resize: vertical;
+}
+
+.k-input:focus-visible,
+.k-input[data-shell]:focus-within,
+.k-textarea:focus-visible {
+    border-color: hsl(var(--signal));
+}
+
+:is(.k-input, .k-textarea)::placeholder,
+.k-input-field::placeholder {
+    color: hsl(var(--muted-foreground));
+}
+
+:is(.k-input, .k-textarea):where(:disabled, [data-disabled]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.k-input[data-size="sm"] {
+    height: var(--control-sm);
+    font-size: 12px;
+}
+
+.k-input[data-size="lg"] {
+    height: var(--control-lg);
+    font-size: 14px;
+}
+
+/* With a start icon or end buttons, the pill is a box and the field inside it is bare. */
+.k-input[data-shell] {
+    gap: 6px;
+    padding-inline: 12px 4px;
+}
+
+.k-input-start {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: hsl(var(--muted-foreground));
+}
+
+.k-input-field {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: none;
+}
+
+/* ---------- Feedback ---------- */
+
+.k-spinner {
+    flex-shrink: 0;
+    animation: k-spin 1s linear infinite;
+}
+
+@keyframes k-spin {
+    to {
+        rotate: 360deg;
+    }
+}
+
+.k-progress,
+.k-progress-track {
+    display: block;
+    width: 100%;
+}
+
+.k-progress-track {
+    position: relative;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: hsl(var(--tick-off));
+}
+
+.k-progress-fill {
+    display: block;
+    height: 100%;
+    border-radius: 9999px;
+    background: hsl(var(--signal));
+    transition: width 300ms var(--draft-ease);
+}
+
+.k-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border: 1px solid hsl(var(--border));
+    border-radius: 9999px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: hsl(var(--foreground));
+    white-space: nowrap;
+}
+
+.k-badge[data-tone="ink"] {
+    border-color: transparent;
+    background: hsl(var(--ink));
+    color: hsl(var(--background));
+}
+
+.k-badge[data-tone="signal"] {
+    border-color: transparent;
+    background: hsl(var(--action));
+    color: white;
+}
+
+.k-badge[data-tone="destructive"] {
+    border-color: transparent;
+    background: hsl(var(--destructive));
+    color: hsl(var(--destructive-foreground));
+}
+
+.k-notice {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid hsl(var(--border));
+    border-radius: 16px;
+    background: hsl(var(--slab));
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.k-notice[data-tone="destructive"] {
+    border-color: hsl(var(--destructive) / 0.5);
+    color: hsl(var(--destructive));
+}
+
+.k-notice-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    padding-top: 1px;
+}
+
+.k-notice-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* ---------- Scroll area ---------- */
+
+.k-scroll {
+    position: relative;
+    overflow: hidden;
+}
+
+.k-scroll-viewport {
+    height: 100%;
+    width: 100%;
+    border-radius: inherit;
+    outline: none;
+}
+
+.k-scrollbar {
+    display: flex;
+    width: 8px;
+    padding: 1px;
+    touch-action: none;
+    user-select: none;
+    opacity: 0;
+    transition: opacity 150ms var(--draft-ease);
+}
+
+.k-scroll:is([data-hovering], [data-scrolling]) .k-scrollbar {
+    opacity: 1;
+}
+
+.k-scroll-thumb {
+    flex: 1;
+    border-radius: 9999px;
+    background: hsl(var(--tick-off));
+}
+
+/* ---------- Toasts ---------- */
+
+/* A stack in the bottom corner. The region sets the --toast-* variables
+   (see the ui-sdk toast docs, "Styling"). */
+.k-toasts {
+    position: fixed;
+    inset: auto 16px 16px auto;
+    z-index: 40;
+    width: min(360px, calc(100vw - 32px));
+    height: var(--toast-front-height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+}
+
+.k-toasts[data-expanded] {
+    height: calc(var(--toast-stack-height) + (var(--toast-count) - 1) * 8px);
+}
+
+.k-toasts [data-slot="toast"] {
+    --y: calc(var(--toast-index) * -10px);
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: calc(100 - var(--toast-index));
+    overflow: hidden;
+    height: var(--toast-height);
+    padding: 12px 16px;
+    border: 1px solid hsl(var(--border));
+    border-radius: 18px;
+    background: hsl(var(--popover));
+    color: hsl(var(--popover-foreground));
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.4);
+    font-size: 13px;
+    list-style: none;
+    user-select: none;
+    translate: var(--toast-swipe-x, 0px) calc(var(--y) + var(--toast-swipe-y, 0px));
+    scale: calc(1 - var(--toast-index) * 0.05);
+    transition-property: translate, scale, opacity, height;
+    transition-duration: 400ms;
+    transition-timing-function: var(--draft-ease);
+}
+
+.k-toasts [data-slot="toast"]:not([data-front], [data-expanded]) {
+    height: var(--toast-front-height);
+}
+
+.k-toasts [data-slot="toast"][data-expanded] {
+    --y: calc(-1 * (var(--toast-offset) + var(--toast-index) * 8px));
+    scale: 1;
+}
+
+.k-toasts [data-slot="toast"]:is([data-starting-style], [data-swiping]) {
+    transition: none;
+}
+
+.k-toasts [data-slot="toast"][data-starting-style][data-front] {
+    --y: 100%;
+}
+
+.k-toasts [data-slot="toast"]:is([data-starting-style]:not([data-front]), [data-ending-style]) {
+    opacity: 0;
+}
+
+.k-toasts [data-slot="toast"]:is([data-type="error"], [data-type="warning"])::before {
+    content: "";
+    position: absolute;
+    inset-block: 14px;
+    inset-inline-start: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: hsl(var(--destructive));
+}
+
+.k-toasts [data-slot="toast"][data-type="warning"]::before {
+    background: rgb(245 158 11);
+}
+
+.k-toasts [data-slot="toast-title"] {
+    font-weight: 500;
+}
+
+.k-toasts [data-slot="toast-description"] {
+    margin-top: 2px;
+    color: hsl(var(--muted-foreground));
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .k-toasts [data-slot="toast"] {
+        transition-property: opacity;
     }
 }
 

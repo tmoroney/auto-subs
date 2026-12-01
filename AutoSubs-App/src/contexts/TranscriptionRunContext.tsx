@@ -1,7 +1,7 @@
 import * as React from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
+import { toast } from "@ui-sdk/react/toast";
 import { useModels } from "@/contexts/ModelsContext";
 import { useProgress } from "@/contexts/ProgressContext";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
@@ -12,7 +12,7 @@ import { useAdobe } from "@/contexts/AdobeContext";
 import { useIntegration } from "@/contexts/IntegrationContext";
 import { useErrorDialog } from "@/contexts/ErrorDialogContext";
 import { ResolveApiError } from "@/api/resolve-api";
-import SubSlateCard from "@/components/ui/SubSlateCard";
+import SubSlateCard from "@/components/dialogs/subslate-card";
 import type { TranscriptionOptions, EnsureModelsRequest, EnsureModelsResponse, TimelineInfo } from "@/types";
 import type { Integration } from "@/contexts/IntegrationContext";
 import type { ProcessingStep } from "@/components/transcription/utils";

@@ -1,18 +1,11 @@
 import * as React from "react";
 import { FolderOpen, Gauge, Languages, MousePointerClick, Terminal } from "lucide-react";
-import { DeleteIcon, type DeleteIconHandle } from "@/components/ui/icons/delete";
+import { DeleteIcon, type DeleteIconHandle } from "@/components/icons/delete";
 import { useSettingsStore } from "@/stores/settings-store";
 import { ask, message } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { PillButton, Row, Select as KitSelect, Slab, Switch } from "@/components/kit";
+import { PillButton, Row, Select as KitSelect, Slab, Switch, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/kit";
 import { initI18n, normalizeUiLanguage } from "@/i18n";
 import { uiLanguages } from "@/lib/languages";
 import { useRef } from "react";
@@ -162,7 +155,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
         <DialogContent
           className="gap-0 sm:max-w-[560px]"
           key={i18n.language}
-          onOpenAutoFocus={(e) => e.preventDefault()}
+          initialFocus="none"
         >
           <DialogHeader className="pb-5">
             <DialogTitle>{t("settings.title")}</DialogTitle>

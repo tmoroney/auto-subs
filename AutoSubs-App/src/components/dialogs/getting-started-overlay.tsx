@@ -15,12 +15,10 @@ import {
   CommandItem,
   CommandList,
   PillButton,
-} from "@/components/kit";
-import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/components/kit";
 import { Globe, Check, MoveRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -124,7 +122,7 @@ export function GettingStartedOverlay() {
 
         {!isIntegrationConnected && (
           <div className="flex items-start rounded-lg border text-amber-800 dark:text-amber-200 border-amber-200 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-950/30">
-            <p className="space-y-0.5">
+            <div className="space-y-0.5">
               <div>{t("gettingStarted.resolveNote.openResolve")}</div>
               <div className="flex items-center justify-center gap-2">
                 <b>{t("gettingStarted.resolveNote.workspace")}</b>
@@ -133,14 +131,13 @@ export function GettingStartedOverlay() {
                 <MoveRight className="size-3" />
                 <b>{t("gettingStarted.resolveNote.autosubs")}</b>
               </div>
-            </p>
+            </div>
           </div>
         )}
 
         <div className="space-y-4">
           <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-              <PillButton
+            <PopoverTrigger render={<PillButton
                 variant="outline"
                 size="lg"
                 className="w-full justify-between px-4"
@@ -149,8 +146,7 @@ export function GettingStartedOverlay() {
                   ? languages.find((opt) => opt.value === selection)?.label
                   : t("gettingStarted.selectLanguage")}
                 <Globe className="ml-2 size-4 shrink-0 opacity-50" />
-              </PillButton>
-            </PopoverTrigger>
+              </PillButton>} />
             <PopoverContent
               className="w-[var(--anchor-width)] p-0"
               align="start"

@@ -1,19 +1,41 @@
 import * as React from "react"
-import { Globe, AudioLines, Users, BookText, SlidersHorizontal, Settings, History, RotateCcw, Pencil, Plus, ArrowRight, MoreHorizontal } from "lucide-react"
+import { Search, X, AlertCircle, Globe, AudioLines, Users, BookText, SlidersHorizontal, Settings, History, RotateCcw, Pencil, Plus, ArrowRight, MoreHorizontal } from "lucide-react"
+import { toast } from "@ui-sdk/react/toast"
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  Badge,
   Chip,
   Dialog,
+  DialogActions,
+  DialogHeader,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogTitle,
   DialogTrigger,
   Divider,
+  FieldLabel,
   IconButton,
+  Input,
   Label,
   Menu,
   MenuContent,
   MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  Notice,
+  Progress,
+  ScrollArea,
+  Spinner,
+  Textarea,
+  Toaster,
+  Tooltip,
   MenuSeparator,
   MenuTrigger,
   PillButton,
@@ -34,7 +56,6 @@ import {
 import { FormatSection } from "@/components/format/format-section"
 import { FileDropArea, SourceModeTabs, TimelineTrackSelector } from "@/components/transcription/source-section"
 import { initI18n } from "@/i18n"
-import { LegacyPreview } from "./legacy-preview"
 
 initI18n(new URLSearchParams(window.location.search).get("lang") ?? "en")
 
@@ -52,6 +73,8 @@ function KitPreview() {
   const [textCase, setTextCase] = React.useState<"normal" | "upper" | "lower">("normal")
   const [density, setDensity] = React.useState(12)
   const [speakers, setSpeakers] = React.useState(true)
+  const [query, setQuery] = React.useState("")
+  const [sort, setSort] = React.useState("name")
 
   React.useEffect(() => {
     document.documentElement.classList.toggle("dark", dark)
@@ -281,18 +304,138 @@ function KitPreview() {
             <Dialog>
               <DialogTrigger render={<PillButton variant="outline" />}>Dialog</DialogTrigger>
               <DialogContent>
-                <DialogTitle>Remove this transcript?</DialogTitle>
-                <DialogDescription>It stays in History for 30 days.</DialogDescription>
-                <div className="mt-6 flex justify-end gap-2">
+                <DialogHeader>
+                  <DialogTitle>Remove this transcript?</DialogTitle>
+                  <DialogDescription>It stays in History for 30 days.</DialogDescription>
+                </DialogHeader>
+                <DialogActions>
                   <DialogClose render={<PillButton variant="ghost" />}>Cancel</DialogClose>
                   <DialogClose render={<PillButton variant="ink" />}>Remove</DialogClose>
-                </div>
+                </DialogActions>
               </DialogContent>
             </Dialog>
           </div>
         </Slab>
+
+        <Slab className="flex flex-col gap-5 p-5">
+          <Label dot="signal">Control sizes</Label>
+          <div className="flex flex-col gap-3">
+            {(["sm", "md", "lg"] as const).map((size) => (
+              <div key={size} className="flex flex-wrap items-center gap-2">
+                <Label className="w-8">{size}</Label>
+                <PillButton size={size} variant="action">Button</PillButton>
+                <IconButton size={size} label="Settings">
+                  <Settings className="size-4" />
+                </IconButton>
+                <Select
+                  size={size}
+                  aria-label={`Select ${size}`}
+                  defaultValue="normal"
+                  options={[
+                    { value: "normal", label: "Normal" },
+                    { value: "upper", label: "UPPER" },
+                  ]}
+                />
+                <Segmented
+                  size={size}
+                  aria-label={`Segmented ${size}`}
+                  defaultValue="format"
+                  options={[
+                    { value: "format", label: "Format" },
+                    { value: "speakers", label: "Speakers" },
+                  ]}
+                />
+                <Chip size={size} defaultPressed>
+                  Censor
+                </Chip>
+                <Input size={size} aria-label={`Input ${size}`} placeholder="Input" className="w-32" />
+              </div>
+            ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <Label className="w-8">xl</Label>
+              <PillButton size="xl" variant="action">
+                Generate subtitles
+              </PillButton>
+            </div>
+          </div>
+          <Divider />
+          <Label dot="signal">Fields, feedback and alerts</Label>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="flex flex-col gap-3">
+              <FieldLabel htmlFor="kit-name">Speaker name</FieldLabel>
+              <Input id="kit-name" placeholder="Speaker 1" />
+              <Input
+                aria-label="Search subtitles"
+                placeholder="Search subtitles"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                start={<Search className="size-4" />}
+                end={
+                  query ? (
+                    <IconButton variant="bare" size="sm" label="Clear" onClick={() => setQuery("")}>
+                      <X className="size-4" />
+                    </IconButton>
+                  ) : null
+                }
+              />
+              <Textarea aria-label="Vocabulary" placeholder="Names and terms the model should know" />
+            </div>
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge>Installed</Badge>
+                <Badge tone="ink">3</Badge>
+                <Badge tone="signal">New</Badge>
+                <Badge tone="destructive">Failed</Badge>
+                <Spinner />
+              </div>
+              <Progress value={62} aria-label="Downloading" />
+              <Notice tone="destructive" icon={<AlertCircle />}>
+                Couldn't save the preset. Check Resolve is open.
+              </Notice>
+              <ScrollArea className="h-24 rounded-[16px] border">
+                <div className="flex flex-col gap-2 p-3 text-sm">
+                  {Array.from({ length: 8 }, (_, i) => (
+                    <span key={i}>Scrollable line {i + 1}</span>
+                  ))}
+                </div>
+              </ScrollArea>
+              <div className="flex flex-wrap items-center gap-2">
+                <AlertDialog>
+                  <AlertDialogTrigger render={<PillButton variant="outline" />}>Delete transcript</AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <DialogHeader>
+                      <AlertDialogTitle>Delete this transcript?</AlertDialogTitle>
+                      <AlertDialogDescription>This can't be undone.</AlertDialogDescription>
+                    </DialogHeader>
+                    <DialogActions>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction variant="destructive">Delete</AlertDialogAction>
+                    </DialogActions>
+                  </AlertDialogContent>
+                </AlertDialog>
+                <Menu>
+                  <MenuTrigger render={<PillButton variant="outline" />}>Sort</MenuTrigger>
+                  <MenuContent>
+                    <MenuRadioGroup value={sort} onValueChange={(value) => setSort(String(value))}>
+                      <MenuRadioItem value="name">Name</MenuRadioItem>
+                      <MenuRadioItem value="size">Size</MenuRadioItem>
+                    </MenuRadioGroup>
+                  </MenuContent>
+                </Menu>
+                <Tooltip label="Shows a toast">
+                  <PillButton
+                    variant="outline"
+                    onClick={() => toast.success("Preset exported", { description: "Saved to Downloads" })}
+                  >
+                    Toast
+                  </PillButton>
+                </Tooltip>
+              </div>
+            </div>
+          </div>
+        </Slab>
       </div>
-      <LegacyPreview />
+      <Toaster />
     </div>
   )
 }

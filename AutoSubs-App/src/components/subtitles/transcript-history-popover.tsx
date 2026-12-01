@@ -6,30 +6,21 @@ import {
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import {
   Command,
   CommandEmpty,
   CommandInput,
   CommandItem,
   CommandList,
   CommandStatus,
+  DialogActions,
+  DialogHeader,
   IconButton,
-} from "@/components/kit";
-import {
   Popover,
-  PopoverAnchor,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import {
   Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@/components/kit";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { cn } from "@/lib/utils";
 import {
@@ -40,7 +31,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 interface TranscriptHistoryPopoverProps {
-  trigger: React.ReactNode;
+  trigger: React.ReactElement;
   subtitleDocuments: SubtitleDocumentListItem[];
   isLoading: boolean;
   onTranscriptOpen: () => void;
@@ -81,8 +72,8 @@ export function TranscriptHistoryPopover({
     },
     [onOpenChange],
   );
-  const [tooltipOpen, setTooltipOpen] = React.useState(false);
-  const suppressTooltipUntilRef = React.useRef(0);
+  // With `anchorOnly`, the list is placed against this element.
+  const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
   const [deletingFilename, setDeletingFilename] = React.useState<string | null>(
     null,
   );
@@ -105,18 +96,6 @@ export function TranscriptHistoryPopover({
     [locale],
   );
 
-  const suppressTooltip = React.useCallback(() => {
-    suppressTooltipUntilRef.current = Date.now() + 700;
-    setTooltipOpen(false);
-  }, []);
-
-  const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
-    if (nextOpen) {
-      suppressTooltip();
-    }
-  };
-
   const openSubtitleDocument = async (filename: string) => {
     try {
       await flushPendingSubtitleSave();
@@ -124,7 +103,6 @@ export function TranscriptHistoryPopover({
       if (!subtitleDocumentData) return;
 
       openStoredSubtitleDocument(filename, subtitleDocumentData);
-      suppressTooltip();
       setOpen(false);
       onTranscriptOpen();
     } catch (error) {
@@ -146,34 +124,23 @@ export function TranscriptHistoryPopover({
 
   return (
     <>
-      <Popover open={open} onOpenChange={handleOpenChange}>
+      <Popover open={open} onOpenChange={setOpen}>
         {anchorOnly ? (
-          <PopoverAnchor asChild>{trigger}</PopoverAnchor>
-        ) : tooltipLabel ? (
-          <Tooltip
-            open={tooltipOpen}
-            onOpenChange={(nextOpen) => {
-              setTooltipOpen(
-                nextOpen && !open && Date.now() > suppressTooltipUntilRef.current,
-              );
-            }}
-          >
-            <TooltipTrigger asChild>
-              <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">{tooltipLabel}</TooltipContent>
-          </Tooltip>
+          <span ref={setAnchor} className="inline-flex">
+            {trigger}
+          </span>
         ) : (
-          <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+          <Tooltip label={tooltipLabel} side="bottom">
+            <PopoverTrigger render={trigger} />
+          </Tooltip>
         )}
         <PopoverContent
           align={align}
           side={side}
           sideOffset={6}
-          className="w-80 rounded-xl p-0 shadow-xl"
-          onOpenAutoFocus={(event) => event.preventDefault()}
-          onPointerDown={suppressTooltip}
-          onClick={suppressTooltip}
+          anchor={anchorOnly ? anchor ?? undefined : undefined}
+          initialFocus="none"
+          className="w-80 p-0"
         >
           <Command
             status={isLoading ? "loading" : "idle"}
@@ -253,18 +220,18 @@ export function TranscriptHistoryPopover({
         onOpenChange={(nextOpen) => !nextOpen && setDeletingFilename(null)}
       >
         <AlertDialogContent>
-          <AlertDialogHeader>
+          <DialogHeader>
             <AlertDialogTitle>
               {t("titlebar.subtitleHistory.delete_title")}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {t("titlebar.subtitleHistory.delete_description")}
             </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
+          </DialogHeader>
+          <DialogActions>
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              variant="destructive"
               data-agent-confirm={t("titlebar.subtitleHistory.delete_description")}
               onClick={() =>
                 deletingFilename &&
@@ -273,7 +240,7 @@ export function TranscriptHistoryPopover({
             >
               {t("common.delete")}
             </AlertDialogAction>
-          </AlertDialogFooter>
+          </DialogActions>
         </AlertDialogContent>
       </AlertDialog>
     </>

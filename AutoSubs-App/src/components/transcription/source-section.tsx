@@ -8,7 +8,7 @@ import { IconButton, Label, Row, Segmented, Slab, Switch } from "@/components/ki
 import {
   UploadIcon,
   type UploadIconHandle,
-} from "@/components/ui/icons/upload";
+} from "@/components/icons/upload";
 import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/stores/settings-store";
 import type { Integration } from "@/contexts/IntegrationContext";

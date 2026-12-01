@@ -1,15 +1,7 @@
 import * as React from "react";
 import { ChevronDown, ChevronUp, Check, MonitorIcon, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Badge } from "@/components/ui/badge";
-import { Dot, Label, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Slab } from "@/components/kit";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Dot, Label, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Slab, Badge } from "@/components/kit";
 import { useResolve } from "@/contexts/ResolveContext";
 import { useAdobe } from "@/contexts/AdobeContext";
 import {
@@ -257,9 +249,8 @@ export function EditorPicker({
   const showText = showStatus || !active || !active.connected;
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
+    <Menu>
+      <MenuTrigger render={<button
           type="button"
           aria-label={active ? `${active.productName}: ${statusText}` : statusText}
           className={cn(
@@ -284,16 +275,14 @@ export function EditorPicker({
             </span>
           )}
           <ChevronDown className="size-3 shrink-0 opacity-50" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align={align} side={side} className="z-50 w-80">
+        </button>} />
+      <MenuContent align={align} side={side} className="z-50 w-80">
         {active && (
           <>
             <div className="px-2.5 py-2">
               <div className="flex items-start justify-between gap-3">
                 <h3 className="text-base font-semibold">{active.productName}</h3>
                 <Badge
-                  variant="outline"
                   className={
                     active.connected
                       ? "border-green-200 bg-green-50 font-normal text-green-700 dark:border-green-900 dark:bg-green-950 dark:text-green-300"
@@ -305,16 +294,16 @@ export function EditorPicker({
               </div>
               <p className="mt-2 text-xs text-muted-foreground">{active.helperText}</p>
             </div>
-            <DropdownMenuSeparator />
+            <MenuSeparator />
           </>
         )}
         {(Object.keys(editors) as Editor[]).map((editor) => {
           const item = editors[editor];
           return (
-            <DropdownMenuItem
+            <MenuItem
               key={editor}
-              onClick={() => setSelectedIntegration(editor)}
-              className="cursor-pointer pl-1.5 pr-3 transition-none"
+              onSelect={() => setSelectedIntegration(editor)}
+              className="pl-1.5 pr-3"
             >
               <img src={item.logo} alt={item.productName} className="size-10" />
               <div className="flex min-w-0 flex-1 flex-col">
@@ -324,24 +313,24 @@ export function EditorPicker({
                 </span>
               </div>
               {selectedIntegration === editor ? <Check className="size-4" /> : null}
-            </DropdownMenuItem>
+            </MenuItem>
           );
         })}
         {active && (
           <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => {
+            <MenuSeparator />
+            <MenuItem
+              onSelect={() => {
                 void active.refresh();
               }}
-              className="cursor-pointer transition-none"
+             
             >
               <RotateCcw className="size-4" />
               <span>{t("common.refresh", "Refresh connection")}</span>
-            </DropdownMenuItem>
+            </MenuItem>
           </>
         )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </MenuContent>
+    </Menu>
   );
 }

@@ -2,8 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useUpdateStatus } from "@/hooks/use-update-status";
-import { PillButton } from "@/components/kit";
-import { Spinner } from "@/components/ui/spinner";
+import { PillButton, Spinner } from "@/components/kit";
 
 export function UpdateStatusIndicator({
   phase,
@@ -47,10 +46,10 @@ export function UpdateStatusIndicator({
 
   if (phase === "ready") {
     return (
-      <PillButton
+      <PillButton size="sm"
         type="button"
         variant="ghost"
-        className="h-7 min-w-0 gap-1.5 rounded-sm px-1.5 text-xs text-green-600 hover:bg-green-100 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-900 dark:hover:text-green-300"
+        className="min-w-0 gap-1.5 rounded-sm px-1.5 text-xs text-green-600 hover:bg-green-100 hover:text-green-700 dark:text-green-400 dark:hover:bg-green-900 dark:hover:text-green-300"
         onClick={handleInstallUpdate}
       >
         <RotateCcw className="size-3 shrink-0" />

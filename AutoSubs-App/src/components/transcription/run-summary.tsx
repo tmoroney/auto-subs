@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Card } from "@/components/ui/card";
+import { Slab } from "@/components/kit";
 import { useSettingsStore } from "@/stores/settings-store";
 import { languages, translateLanguages } from "@/lib/languages";
 import { modelLabel } from "@/lib/models";
@@ -17,11 +17,11 @@ export function RunSummaryCard({
   const summary = useRunSummary(modelsState, selectedModelIndex);
 
   return (
-    <Card className="z-50 rounded-2xl bg-card p-3 shadow-none">
+    <Slab className="z-50 rounded-2xl p-3">
       <div className="min-w-0 rounded-2xl border bg-muted/35 px-3.5 py-3">
         <p className="text-sm font-medium leading-relaxed">{summary}</p>
       </div>
-    </Card>
+    </Slab>
   );
 }
 

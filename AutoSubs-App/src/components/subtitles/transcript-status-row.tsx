@@ -57,14 +57,14 @@ export function TranscriptStatusRow({
 
       {/* Formatting lives in the left pane, beside the subtitles it changes;
           this takes the user there rather than opening a second copy. */}
-      <PillButton
+      <PillButton size="sm"
         type="button"
         variant="ghost"
         // Ghost, not outline: a bordered-and-filled control is a heavy
         // object to drop into a light metadata strip, and at this row
         // height it reads as crammed in. With a label to carry the
         // meaning, hover is enough of an affordance.
-        className="h-7 shrink-0 gap-1.5 px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+        className="shrink-0 gap-1.5 px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
         onClick={revealFormatSection}
       >
         <WrapText className="size-3.5" />

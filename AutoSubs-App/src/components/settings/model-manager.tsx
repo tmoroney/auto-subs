@@ -1,17 +1,17 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { ExternalLink, Pencil, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { ask } from "@tauri-apps/plugin-dialog";
-import { IconButton } from "@/components/kit";
-import { Input } from "@/components/ui/input";
 import {
+  Badge,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+  IconButton,
+  Input,
+} from "@/components/kit";
 import { Model } from "@/types";
 import { modelLabel } from "@/lib/models";
 import { resolveImportedModelName } from "@/lib/imported-models";
@@ -153,7 +153,7 @@ export function ManageModelsDialog({
           <DialogTitle>
             <span className="inline-flex items-center gap-2 align-middle">
               <span>{t("models.manage.title")}</span>
-              <Badge variant="default" className="h-5 shadow-none">{downloadedModels.length}</Badge>
+              <Badge tone="ink">{downloadedModels.length}</Badge>
             </span>
           </DialogTitle>
           <DialogDescription>
@@ -182,9 +182,9 @@ export function ManageModelsDialog({
                       ) : (
                         <p className="font-medium text-sm">{t(model.label)}</p>
                       )}
-                      <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{t(model.badge)}</Badge>
+                      <Badge>{t(model.badge)}</Badge>
                       {model.unused ? (
-                        <Badge variant="outline" className="text-[10px] px-1.5 py-0">{t("models.manage.unused")}</Badge>
+                        <Badge>{t("models.manage.unused")}</Badge>
                       ) : null}
                     </div>
                     {model.importedPath ? (

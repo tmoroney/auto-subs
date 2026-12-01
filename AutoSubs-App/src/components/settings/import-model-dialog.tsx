@@ -3,16 +3,7 @@ import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { message, open } from "@tauri-apps/plugin-dialog";
 import type { TFunction } from "i18next";
-import { PillButton } from "@/components/kit";
-import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { PillButton, Dialog, DialogContent, DialogDescription, DialogActions, DialogHeader, DialogTitle, Input } from "@/components/kit";
 import { useSettingsStore } from "@/stores/settings-store";
 import { models } from "@/lib/models";
 import { IMPORTED_MODEL_PREFIX, fileNameOf, resolveImportedModelName } from "@/lib/imported-models";
@@ -138,12 +129,12 @@ export function ImportModelDialog({ pending, onClose, onImported }: ImportModelD
               </p>
             ) : null}
           </div>
-          <DialogFooter>
+          <DialogActions>
             <PillButton type="button" variant="outline" onClick={onClose}>
               {t("common.cancel")}
             </PillButton>
             <PillButton variant="action" type="submit">{t("models.imported.confirm")}</PillButton>
-          </DialogFooter>
+          </DialogActions>
         </form>
       </DialogContent>
     </Dialog>

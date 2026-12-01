@@ -30,6 +30,10 @@ interface SegmentedProps<T extends string> {
 }
 
 /** One of a few options, all visible. Replaces small selects. */
+/**
+ * A row of mutually exclusive choices. Sizes: `lg` for the main choices in a
+ * pane, `md` (default) inside cards and popovers, `sm` in headers and menus.
+ */
 function Segmented<T extends string>({
   options,
   value,

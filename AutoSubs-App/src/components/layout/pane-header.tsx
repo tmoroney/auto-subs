@@ -2,8 +2,7 @@ import * as React from "react";
 import { ChevronLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { platform } from "@tauri-apps/plugin-os";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/animated-tabs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Segmented, Tooltip } from "@/components/kit";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore, type NarrowPane } from "@/stores/workspace-store";
 
@@ -111,25 +110,22 @@ export function PaneHeader({
     >
       {isNarrow && (
         <div className="shrink-0" data-tauri-drag-region={noDrag}>
-          <Tabs
+          <Segmented
+            size="sm"
+            aria-label={t("workspace.paneSwitch.setup")}
             value={narrowPane}
             onValueChange={(value) => setNarrowPane(value as NarrowPane)}
-          >
-            <TabsList className="h-8 p-0.5">
-              <TabsTrigger value="left" className="h-7 px-2.5 text-xs">
-                {t("workspace.paneSwitch.setup")}
-              </TabsTrigger>
-              <TabsTrigger value="right" className="h-7 px-2.5 text-xs">
-                {t("subtitles.title")}
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
+            options={[
+              { value: "left", label: t("workspace.paneSwitch.setup") },
+              { value: "right", label: t("subtitles.title") },
+            ]}
+          />
         </div>
       )}
 
       {back && (
-        <Tooltip>
-          <TooltipTrigger asChild>
+        // Only needed once the label is gone.
+        <Tooltip label={back.label} side="bottom" disabled={!isCompact}>
             <button
               type="button"
               onClick={back.onClick}
@@ -145,25 +141,19 @@ export function PaneHeader({
                 </span>
               )}
             </button>
-          </TooltipTrigger>
-          {/* Only needed once the label is gone. */}
-          {isCompact && <TooltipContent side="bottom">{back.label}</TooltipContent>}
         </Tooltip>
       )}
 
       <div className="flex min-w-0 flex-1 items-center" data-tauri-drag-region={dragRegion}>
         {typeof title === "string" ? (
           titleTooltip ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
+            <Tooltip label={title} side="bottom">
                 <h2
                   className="min-w-0 select-none truncate font-semibold"
                   data-tauri-drag-region={dragRegion}
                 >
                   {title}
                 </h2>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">{title}</TooltipContent>
             </Tooltip>
           ) : (
             // The drag attribute must be on the element the pointer lands on.

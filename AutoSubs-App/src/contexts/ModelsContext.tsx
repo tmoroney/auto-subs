@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
 import { Channel, invoke } from '@tauri-apps/api/core';
-import { toast } from 'sonner';
+import { toast } from "@ui-sdk/react/toast";
 import i18n from '@/i18n';
 import { Model } from '@/types';
 import { models, withImportedModels } from '@/lib/models';

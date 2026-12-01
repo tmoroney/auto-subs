@@ -1,10 +1,7 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import { AudioLines, BookText, ChevronRight, Globe, SlidersHorizontal, Users } from "lucide-react";
-import { PillButton } from "@/components/kit";
+import { Label, PillButton, Switch, Textarea } from "@/components/kit";
 import { modelLabel } from "@/lib/models";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { SpeakerSelector } from "@/components/settings/diarize-selector";
@@ -51,7 +48,7 @@ export function TranscriptionSection() {
         <PillButton
           type="button"
           variant="ghost"
-          className="h-8 w-full max-w-56 justify-end gap-2 rounded-full pl-3 pr-2 text-[13px] font-normal"
+          className="w-full max-w-56 justify-end gap-2 rounded-full pl-3 pr-2 text-[13px] font-normal"
           onClick={() => setLeftSubpage("models")}
         >
           <span className="min-w-0 truncate text-right">
@@ -141,7 +138,7 @@ function VocabularyEditor({
           if (local !== value) onChange(local);
         }}
         placeholder={t("actionBar.format.customPromptPlaceholder")}
-        className="min-h-[88px] resize-none bg-background text-sm"
+        className="min-h-[88px] resize-none"
       />
       <p className="text-xs text-muted-foreground">{t("actionBar.format.customPromptHint")}</p>
       <p className="text-xs text-amber-600 dark:text-amber-500">
@@ -172,7 +169,7 @@ function AdvancedOptions() {
   ) => (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0 space-y-0.5">
-        <Label className="text-sm">{title}</Label>
+        <Label strong className="flex">{title}</Label>
         <p className="text-xs text-muted-foreground">{description}</p>
       </div>
       <Switch

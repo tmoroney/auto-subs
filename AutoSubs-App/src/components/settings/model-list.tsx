@@ -1,15 +1,6 @@
 import { ArrowUpDown, Check, Download, FileDown, ListFilter, Search, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { IconButton, Label, PillButton, Readout, Slab, TickMeter } from "@/components/kit"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Progress } from "@/components/ui/progress"
+import { IconButton, Label, PillButton, Readout, Slab, TickMeter, Progress, Menu, MenuContent, MenuItem, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@/components/kit"
 import { Model } from "@/types"
 import { compareModels, modelLabel, modelSupportsLanguage, type ModelSort } from "@/lib/models"
 import { fileNameOf } from "@/lib/imported-models"
@@ -252,18 +243,16 @@ export function ModelList({
             aria-label={t("models.filters.search")}
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <IconButton
+          <Menu>
+            <MenuTrigger render={<IconButton
                 label={`${t("models.filters.filter")}: ${filterLabels[activeFilter]}`}
                 variant="bare"
                 size="sm"
               >
                 <ListFilter size={13} aria-hidden="true" />
-              </IconButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuRadioGroup
+              </IconButton>} />
+            <MenuContent align="end">
+              <MenuRadioGroup
                 value={activeFilter}
                 onValueChange={(filter) => {
                   setActiveFilter(filter)
@@ -271,37 +260,35 @@ export function ModelList({
                 }}
               >
                 {FILTERS.map((filter) => (
-                  <DropdownMenuRadioItem key={filter} value={filter} closeOnSelect>
+                  <MenuRadioItem key={filter} value={filter} closeOnSelect>
                     <Check size={13} aria-hidden="true" className={filter === activeFilter ? "" : "opacity-0"} />
                     {filterLabels[filter]}
-                  </DropdownMenuRadioItem>
+                  </MenuRadioItem>
                 ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <IconButton
+              </MenuRadioGroup>
+            </MenuContent>
+          </Menu>
+          <Menu>
+            <MenuTrigger render={<IconButton
                 label={t("models.filters.orderLabel", { order: t(`models.filters.${activeSort}`) })}
                 variant="bare"
                 size="sm"
               >
                 <ArrowUpDown size={13} aria-hidden="true" />
-              </IconButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+              </IconButton>} />
+            <MenuContent align="end">
               {SORTS.map((sort) => (
-                <DropdownMenuItem key={sort} onClick={() => setActiveSort(sort)}>
+                <MenuItem key={sort} onSelect={() => setActiveSort(sort)}>
                   <Check
                     size={13}
                     aria-hidden="true"
                     className={sort === activeSort ? "opacity-100" : "opacity-0"}
                   />
                   {t(`models.filters.${sort}`)}
-                </DropdownMenuItem>
+                </MenuItem>
               ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </MenuContent>
+          </Menu>
           <IconButton
             label={t("models.imported.importButton")}
             variant="bare"

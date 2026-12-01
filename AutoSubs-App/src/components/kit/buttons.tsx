@@ -8,7 +8,8 @@ type SdkButtonProps = React.ComponentProps<typeof SdkButton>
 
 interface PillButtonProps extends Omit<SdkButtonProps, "className"> {
   variant?: "action" | "ink" | "outline" | "ghost" | "link" | "destructive"
-  size?: "sm" | "md" | "lg"
+  /** sm, md and lg match the other controls; xl is for the main action at the foot of a pane. */
+  size?: "sm" | "md" | "lg" | "xl"
   mono?: boolean
   className?: string
 }
@@ -29,7 +30,7 @@ function PillButton({ variant = "outline", size = "md", mono, className, type = 
 interface IconButtonProps extends Omit<SdkButtonProps, "className" | "aria-label"> {
   label: string
   variant?: "default" | "action" | "ink" | "bare" | "destructive"
-  size?: "sm" | "md"
+  size?: "sm" | "md" | "lg"
   tooltip?: boolean
   className?: string
 }
@@ -61,7 +62,7 @@ type ToggleProps = React.ComponentProps<typeof Toggle>
 
 interface ChipProps extends Omit<ToggleProps, "className"> {
   className?: string
-  size?: "md" | "lg"
+  size?: "sm" | "md" | "lg"
   /** Adds an edit button inside the same pill, for options with settings of their own. */
   onEdit?: () => void
   editLabel?: string

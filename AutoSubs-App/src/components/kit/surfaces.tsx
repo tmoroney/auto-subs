@@ -1,4 +1,11 @@
 import * as React from "react"
+import {
+  ScrollArea as SdkScrollArea,
+  ScrollAreaContent,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+} from "@ui-sdk/react/scroll-area"
 import { cn } from "@/lib/utils"
 
 type SlabTone = "default" | "raised" | "ink" | "sunken"
@@ -61,5 +68,19 @@ function Divider({ className }: { className?: string }) {
   return <hr className={cn("k-divider", className)} />
 }
 
-export { Slab, Dot, Label, Readout, Divider }
+/** A scroller with a thin scrollbar that shows while hovering or scrolling. Give it a height. */
+function ScrollArea({ className, children }: { className?: string; children?: React.ReactNode }) {
+  return (
+    <SdkScrollArea className={cn("k-scroll", className)}>
+      <ScrollAreaViewport className="k-scroll-viewport">
+        <ScrollAreaContent>{children}</ScrollAreaContent>
+      </ScrollAreaViewport>
+      <ScrollAreaScrollbar orientation="vertical" className="k-scrollbar">
+        <ScrollAreaThumb className="k-scroll-thumb" />
+      </ScrollAreaScrollbar>
+    </SdkScrollArea>
+  )
+}
+
+export { Slab, Dot, Label, Readout, Divider, ScrollArea }
 export type { SlabTone, DotTone }

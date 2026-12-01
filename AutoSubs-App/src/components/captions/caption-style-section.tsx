@@ -2,9 +2,7 @@ import * as React from "react";
 import { Check, RefreshCw, Sparkles, Type } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { PillButton } from "@/components/kit";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
+import { Label, PillButton, Spinner } from "@/components/kit";
 import { PresetGallery } from "@/components/captions/preset-gallery";
 import type { CaptionPresetActions } from "@/components/captions/use-caption-presets";
 import type { ResolveTemplatesState } from "@/components/captions/use-resolve-templates";
@@ -60,9 +58,7 @@ export function CaptionStyleSection({
 
     return (
         <section className="space-y-3">
-            <Label className="pl-1 text-xs text-muted-foreground">
-                {t("captions.style.label")}
-            </Label>
+            <Label className="flex pl-1">{t("captions.style.label")}</Label>
 
             {/* One column: the panel lives in a ~330px pane, where two cards
                 side by side truncate their own titles. */}
@@ -222,7 +218,7 @@ function ResolveTemplateList({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 gap-1.5 px-1.5 text-xs font-normal text-muted-foreground hover:text-foreground"
+                className="gap-1.5 px-1.5 font-normal text-muted-foreground hover:text-foreground"
                 onClick={refresh}
             >
                 <RefreshCw className="size-3.5" />

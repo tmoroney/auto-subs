@@ -1,10 +1,7 @@
 import { useState } from "react"
 import { Clock } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { IconButton, PillButton } from "@/components/kit"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { FieldLabel, IconButton, Input, PillButton, Popover, PopoverContent, PopoverTrigger } from "@/components/kit"
 import { formatEditableTime, parseEditableTime, type RetimeError } from "@/utils/caption-timing"
 
 interface CaptionTimingEditorProps {
@@ -48,14 +45,14 @@ export function CaptionTimingEditor({ start, end, onSave, onOpenChange, classNam
 
     const field = (id: string, label: string, value: string, onChange: (value: string) => void) => (
         <div className="grid gap-1.5">
-            <Label htmlFor={id} className="text-xs">{label}</Label>
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
             <Input
                 id={id}
                 value={value}
                 inputMode="decimal"
                 autoComplete="off"
                 spellCheck={false}
-                className="h-8 font-mono text-xs"
+                className="font-mono text-xs"
                 aria-invalid={error !== null}
                 onChange={(e) => {
                     onChange(e.target.value);
@@ -73,21 +70,21 @@ export function CaptionTimingEditor({ start, end, onSave, onOpenChange, classNam
 
     return (
         <Popover open={open} onOpenChange={handleOpenChange}>
-            <PopoverTrigger asChild>
+            <PopoverTrigger
+                render={
                 <IconButton
                     variant="bare"
-                    tooltip={false}
-                    title={t("subtitles.timing.edit")}
                     label={t("subtitles.timing.edit")}
                     className={`size-6 text-muted-foreground hover:text-primary ${className}`}
                     onClick={(e) => e.stopPropagation()}
                 >
                     <Clock className="size-3.5" />
                 </IconButton>
-            </PopoverTrigger>
+                }
+            />
             <PopoverContent
                 align="start"
-                className="w-64 bg-card"
+                className="w-64 p-4"
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => {
                     // The popover closes itself; keep Escape from also closing the panel.
@@ -103,10 +100,10 @@ export function CaptionTimingEditor({ start, end, onSave, onOpenChange, classNam
                         <p role="alert" className="text-xs text-destructive">{t(`subtitles.timing.errors.${error}`)}</p>
                     ) : null}
                     <div className="flex justify-end gap-2">
-                        <PillButton variant="outline" size="sm" className="h-7 text-xs" onClick={() => handleOpenChange(false)}>
+                        <PillButton variant="outline" size="sm" onClick={() => handleOpenChange(false)}>
                             {t("common.cancel")}
                         </PillButton>
-                        <PillButton variant="action" size="sm" className="h-7 text-xs" onClick={save}>
+                        <PillButton variant="action" size="sm" onClick={save}>
                             {t("common.apply")}
                         </PillButton>
                     </div>

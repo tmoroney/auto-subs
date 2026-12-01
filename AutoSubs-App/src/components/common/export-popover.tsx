@@ -1,7 +1,6 @@
 import * as React from "react"
 import { Captions, FileJson, FileText, LucideIcon, Palette, Users } from "lucide-react"
-import { PillButton } from "@/components/kit"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { PillButton, Popover, PopoverContent, PopoverTrigger } from "@/components/kit"
 import { useTranslation } from "react-i18next"
 import type { SubtitleExportFormat } from "@/utils/export-file"
 
@@ -18,7 +17,7 @@ interface ExportFormatConfig {
 interface ExportPopoverProps {
     onExport?: (format: ExportFormat) => Promise<void>
     hasSubtitles: boolean
-    trigger?: React.ReactNode
+    trigger?: React.ReactElement
 }
 
 const EXPORT_FORMATS: ExportFormatConfig[] = [
@@ -80,13 +79,15 @@ export const ExportPopover = React.forwardRef<HTMLButtonElement, ExportPopoverPr
 
         return (
             <Popover open={isOpen} onOpenChange={setIsOpen}>
-                <PopoverTrigger asChild>
-                    {trigger ?? (
-                        <PillButton ref={ref} variant="outline" className="w-full flex items-center justify-center gap-2">
-                            {t("importExport.exportTab")}
-                        </PillButton>
-                    )}
-                </PopoverTrigger>
+                <PopoverTrigger
+                    render={
+                        trigger ?? (
+                            <PillButton ref={ref} variant="outline" className="w-full flex items-center justify-center gap-2">
+                                {t("importExport.exportTab")}
+                            </PillButton>
+                        )
+                    }
+                />
                 <PopoverContent className="w-80 p-2">
                     <div className="space-y-2">
                         {EXPORT_FORMATS.map(({ format, icon: Icon, titleKey, descriptionKey, ariaLabelKey }) => (

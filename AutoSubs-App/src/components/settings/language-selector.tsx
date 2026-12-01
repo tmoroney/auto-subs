@@ -1,12 +1,21 @@
 import * as React from "react"
 import { Globe, Languages, Check, Cpu, Cloud } from "lucide-react"
-import { Command, CommandEmpty, CommandInput, CommandItem, CommandList, PillButton, Switch } from "@/components/kit"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import {
+    Command,
+    CommandEmpty,
+    CommandInput,
+    CommandItem,
+    CommandList,
+    Dot,
+    PillButton,
+    Segmented,
+    Switch,
+    Tooltip,
+} from "@/components/kit"
 import { useSettingsStore } from "@/stores/settings-store"
 import { languages, translateLanguages, getTranslationMethod } from "@/lib/languages"
 import { models, modelSupportsLanguage, withImportedModels } from "@/lib/models"
 import { cn } from "@/lib/utils"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/animated-tabs"
 import { useTranslation } from "react-i18next"
 
 export function LanguageSelector() {
@@ -40,9 +49,9 @@ export function LanguageSelector() {
     }, [languageTab])
 
     return (
-        <TooltipProvider>
-            <Tabs value={languageTab} onValueChange={(value) => setLanguageTab(value as 'source' | 'translate')}>
-            <TabsContent value="source" className="mt-0 border-b">
+        <div>
+            {languageTab === "source" ? (
+            <div className="border-b">
                 <Command
                     className="max-h-[280px] rounded-b-none"
                     onAction={(value) => updateSetting("language", value)}
@@ -106,9 +115,9 @@ export function LanguageSelector() {
                         })}
                     </CommandList>
                 </Command>
-            </TabsContent>
-
-            <TabsContent value="translate" className="mt-0 border-b">
+            </div>
+            ) : (
+            <div className="border-b">
                 <Command
                     className="max-h-[280px] rounded-b-none"
                     onAction={(value) => {
@@ -154,55 +163,56 @@ export function LanguageSelector() {
                                     )}
                                 />
                                 {lang.label}
-                                {method === "native" ? (
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <div className="ml-auto mr-2" onPointerDown={(e) => e.stopPropagation()}>
-                                                <Cpu
-                                                    className="size-3.5 text-muted-foreground"
-                                                    aria-label={t("actionBar.language.nativeTranslation")}
-                                                />
-                                            </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p>Model translation</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                ) : (
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <div className="ml-auto mr-2" onPointerDown={(e) => e.stopPropagation()}>
-                                                <Cloud
-                                                    className="size-3.5 text-muted-foreground"
-                                                    aria-label={t("actionBar.language.googleTranslation")}
-                                                />
-                                            </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p>Google Translate</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                )}
+                                <Tooltip label={method === "native" ? "Model translation" : "Google Translate"}>
+                                    <div className="ml-auto mr-2" onPointerDown={(e) => e.stopPropagation()}>
+                                        {method === "native" ? (
+                                            <Cpu
+                                                className="size-3.5 text-muted-foreground"
+                                                aria-label={t("actionBar.language.nativeTranslation")}
+                                            />
+                                        ) : (
+                                            <Cloud
+                                                className="size-3.5 text-muted-foreground"
+                                                aria-label={t("actionBar.language.googleTranslation")}
+                                            />
+                                        )}
+                                    </div>
+                                </Tooltip>
                             </CommandItem>
                             )
                         })}
                     </CommandList>
                 </Command>
-            </TabsContent>
-            <TabsList className="h-auto mx-2 mb-2 w-auto flex">
-                <TabsTrigger value="source" className="flex-1 gap-1.5 text-xs py-2">
-                    <Globe className="size-3.5" />
-                    {t("actionBar.language.source")}
-                </TabsTrigger>
-                <TabsTrigger value="translate" className="flex-1 gap-1.5 text-xs py-2">
-                    <Languages className="size-3.5" />
-                    {t("actionBar.language.translate")}
-                    {translate && (
-                        <span className="ml-0.5 size-1.5 rounded-full bg-primary" />
-                    )}
-                </TabsTrigger>
-            </TabsList>
-        </Tabs>
-        </TooltipProvider>
+            </div>
+            )}
+            <Segmented
+                size="sm"
+                className="m-2"
+                aria-label={t("actionBar.language.source")}
+                value={languageTab}
+                onValueChange={setLanguageTab}
+                options={[
+                    {
+                        value: "source",
+                        label: (
+                            <span className="inline-flex items-center gap-1.5">
+                                <Globe aria-hidden="true" />
+                                {t("actionBar.language.source")}
+                            </span>
+                        ),
+                    },
+                    {
+                        value: "translate",
+                        label: (
+                            <span className="inline-flex items-center gap-1.5">
+                                <Languages aria-hidden="true" />
+                                {t("actionBar.language.translate")}
+                                {translate && <Dot />}
+                            </span>
+                        ),
+                    },
+                ]}
+            />
+        </div>
     )
 }

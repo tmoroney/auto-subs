@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { toast } from "sonner";
+import { toast } from "@ui-sdk/react/toast";
 
 import { PillButton } from "@/components/kit";
 import { OutputSheet } from "@/components/captions/output-sheet";

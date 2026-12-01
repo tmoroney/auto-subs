@@ -9,24 +9,16 @@ import {
   Search,
   CornerDownRight,
 } from "lucide-react";
-import { IconButton, PillButton, Tooltip as KitTooltip } from "@/components/kit";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import {
+  IconButton,
+  Input,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  PillButton,
   Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@/components/kit";
 import { SubtitleList } from "@/components/subtitles/subtitle-list";
 import { type ExportFormat } from "@/components/common/export-popover";
 import { OutputPanel } from "@/components/captions/output-panel";
@@ -61,26 +53,14 @@ interface SubtitleViewerPanelProps {
 }
 
 interface SearchActionButtonProps {
-  button: React.ReactNode;
+  button: React.ReactElement;
   tooltip: string;
-  useAddon?: boolean;
 }
 
-function SearchActionButton({
-  button,
-  tooltip,
-  useAddon = false,
-}: SearchActionButtonProps) {
-  const trigger = useAddon ? (
-    <InputGroupAddon align="inline-end">{button}</InputGroupAddon>
-  ) : (
-    button
-  );
-
+function SearchActionButton({ button, tooltip }: SearchActionButtonProps) {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>{trigger}</TooltipTrigger>
-      <TooltipContent side="bottom">{tooltip}</TooltipContent>
+    <Tooltip label={tooltip} side="bottom">
+      {button}
     </Tooltip>
   );
 }
@@ -139,11 +119,11 @@ function SearchSection({
       <SearchActionButton
         key="clear"
         button={
-          <IconButton
+          <IconButton size="sm"
             variant="bare"
             label={t("subtitles.search.clear")}
             tooltip={false}
-            className="size-7 rounded-full text-muted-foreground hover:text-foreground"
+            className="rounded-full text-muted-foreground hover:text-foreground"
             onClick={() => onSearchQueryChange("")}
           >
             <X className="size-4" />
@@ -156,109 +136,101 @@ function SearchSection({
     <SearchActionButton
       key="case-sensitive"
       button={
-        <IconButton
+        <IconButton size="sm"
           type="button"
           variant={searchCaseSensitive ? "action" : "bare"}
           label={t("subtitles.search.caseMatch")}
           tooltip={false}
           aria-pressed={searchCaseSensitive}
-          className="size-7 text-xs rounded-full"
+          className="text-xs rounded-full"
           onClick={onToggleCaseSensitive}
         >
           Aa
         </IconButton>
       }
       tooltip={t("subtitles.search.caseMatch")}
-      useAddon
     />
     ) : null,
     showQueryModifiers ? (
     <SearchActionButton
       key="whole-word"
       button={
-        <IconButton
+        <IconButton size="sm"
           type="button"
           variant={searchWholeWord ? "action" : "bare"}
           label={t("subtitles.search.wholeWord")}
           tooltip={false}
           aria-pressed={searchWholeWord}
-          className="size-7 text-xs rounded-full"
+          className="text-xs rounded-full"
           onClick={onToggleWholeWord}
         >
           W
         </IconButton>
       }
       tooltip={t("subtitles.search.wholeWord")}
-      useAddon
     />
     ) : null,
     <SearchActionButton
       key="replace-toggle"
       button={
-        <IconButton
+        <IconButton size="sm"
           type="button"
           variant={showReplace ? "action" : "bare"}
           label={t("subtitles.search.replaceAll")}
           tooltip={false}
           aria-expanded={showReplace}
-          className="size-7 rounded-full"
+          className="rounded-full"
           onClick={onToggleReplace}
         >
           <Repeat2 className="size-4" />
         </IconButton>
       }
       tooltip={t("subtitles.search.replaceAll")}
-      useAddon
     />,
   ].filter(Boolean);
 
   const searchInput = (
-    <InputGroup
-      className="h-10 overflow-hidden rounded-full border-border bg-slab"
+    <div
       onFocus={() => setIsSearchFocused(true)}
       onBlur={(e) => {
-        // Focus moving to one of the group's own buttons must not collapse it.
+        // Focus moving to one of the field's own buttons must not collapse it.
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
           setIsSearchFocused(false);
         }
       }}
     >
-      <InputGroupAddon align="inline-start" className="text-muted-foreground pr-1">
-        <Search className="size-4" />
-      </InputGroupAddon>
-      <InputGroupInput
+      <Input
         ref={searchInputRef}
+        size="lg"
+        start={<Search className="size-4" />}
+        end={searchActions}
         placeholder={searchPlaceholder}
         value={searchQuery}
         onChange={(e) => onSearchQueryChange(e.target.value)}
         aria-label={searchAriaLabel}
-        className="text-sm px-2"
       />
-      {searchActions}
-    </InputGroup>
+    </div>
   );
 
   const replaceSection = (
-    <div className="flex h-10 w-full items-center overflow-hidden rounded-full border border-border bg-slab focus-within:ring-1 focus-within:ring-ring">
-      <div className="pl-3 text-muted-foreground flex items-center justify-center">
-        <CornerDownRight className="size-4" />
-      </div>
-      <Input
-        placeholder={t("subtitles.search.replaceWithPlaceholder")}
-        value={replaceValue}
-        onChange={(e) => onReplaceValueChange(e.target.value)}
-        className="flex-1 text-sm pl-2 pr-3 border-0 bg-transparent shadow-none focus-visible:ring-0 rounded-none"
-      />
-      <PillButton
-        type="button"
-        variant="ink"
-        disabled={!canReplace}
-        onClick={onReplaceAll}
-        className="m-1 h-8 px-4 hover:bg-ink/90"
-      >
-        {t("subtitles.search.replaceAll")}
-      </PillButton>
-    </div>
+    <Input
+      size="lg"
+      start={<CornerDownRight className="size-4" />}
+      end={
+        <PillButton
+          variant="ink"
+          disabled={!canReplace}
+          onClick={onReplaceAll}
+          className="px-4"
+        >
+          {t("subtitles.search.replaceAll")}
+        </PillButton>
+      }
+      placeholder={t("subtitles.search.replaceWithPlaceholder")}
+      aria-label={t("subtitles.search.replaceWithPlaceholder")}
+      value={replaceValue}
+      onChange={(e) => onReplaceValueChange(e.target.value)}
+    />
   );
 
   return (
@@ -573,42 +545,32 @@ export function SubtitleViewerPanel({
                   anchorOnly
                   trigger={
                     <span className="inline-flex">
-                      <DropdownMenu>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <DropdownMenuTrigger asChild>
-                              <IconButton
-                                type="button"
-                                variant="bare"
-                                tooltip={false}
-                                label={t("workspace.moreActions")}
-                              >
-                                <MoreHorizontal className="size-4" />
-                              </IconButton>
-                            </DropdownMenuTrigger>
-                          </TooltipTrigger>
-                          <TooltipContent side="bottom">
-                            {t("workspace.moreActions")}
-                          </TooltipContent>
-                        </Tooltip>
-                        <DropdownMenuContent
+                      <Menu>
+                        <MenuTrigger
+                          render={
+                            <IconButton variant="bare" label={t("workspace.moreActions")}>
+                              <MoreHorizontal className="size-4" />
+                            </IconButton>
+                          }
+                        />
+                        <MenuContent
                           align="end"
                           // Focus going back to the button would count as a
                           // click outside the history list and shut it.
-                          onCloseAutoFocus={(event) => event.preventDefault()}
+                          finalFocus="none"
                         >
-                          <DropdownMenuItem
+                          <MenuItem
                             onSelect={() => window.setTimeout(() => setHistoryOpen(true), 0)}
                           >
                             <History className="size-4" />
                             {t("subtitles.previousSubtitles")}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={handleImport}>
+                          </MenuItem>
+                          <MenuItem onSelect={handleImport}>
                             <FileUp className="size-4" />
                             {t("importExport.importTab")}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                          </MenuItem>
+                        </MenuContent>
+                      </Menu>
                     </span>
                   }
                 />
@@ -631,12 +593,12 @@ export function SubtitleViewerPanel({
                   />
                 </>
               )}
-              <KitTooltip label={t("common.startNewTranscription")} side="bottom">
+              <Tooltip label={t("common.startNewTranscription")} side="bottom">
                 <PillButton variant="outline" size="sm" mono className="ml-1 shrink-0" onClick={() => void startNew()}>
                   <Plus size={13} aria-hidden="true" />
                   {t("workspace.new")}
                 </PillButton>
-              </KitTooltip>
+              </Tooltip>
             </>
           )
         }

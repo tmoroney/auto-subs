@@ -5,7 +5,7 @@ import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "./App.css";
 import { GlobalProvider } from "@/contexts/GlobalProvider";
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/kit";
 
 const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
 

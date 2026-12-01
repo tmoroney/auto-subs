@@ -9,21 +9,16 @@ import {
   Sun,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { IconButton } from "@/components/kit";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/animated-tabs";
+  IconButton,
+  Menu,
+  MenuContent,
+  MenuGroup,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  Segmented,
+} from "@/components/kit";
 import { useTheme } from "@/components/providers/theme-provider";
 import { SettingsDialog } from "@/components/dialogs/settings-dialog";
 import { SupportDialog } from "@/components/dialogs/support-dialog";
@@ -42,102 +37,49 @@ export function SettingsDropdown() {
   const [manageModelsOpen, setManageModelsOpen] = React.useState(false);
   const [settingsDialogOpen, setSettingsDialogOpen] = React.useState(false);
   const [supportDialogOpen, setSupportDialogOpen] = React.useState(false);
-  const [dropdownOpen, setDropdownOpen] = React.useState(false);
-  const [tooltipOpen, setTooltipOpen] = React.useState(false);
-  const suppressTooltipUntilRef = React.useRef(0);
 
   const managerModels: Model[] = [
     ...modelsState,
     ...downloadedAuxiliaryModels(downloadedModelValues, maxSpeakers, diarizeBackend),
   ];
 
-  const handleThemeChange = (themeValue: string) => {
-    setTheme(themeValue as "dark" | "light" | "system");
-  };
-
-  const suppressTooltip = React.useCallback(() => {
-    suppressTooltipUntilRef.current = Date.now() + 700;
-    setTooltipOpen(false);
-  }, []);
-
-  const handleDropdownOpenChange = (nextOpen: boolean) => {
-    setDropdownOpen(nextOpen);
-    suppressTooltip();
-  };
-
   return (
     <>
-      <DropdownMenu open={dropdownOpen} onOpenChange={handleDropdownOpenChange}>
-        <Tooltip
-          open={tooltipOpen}
-          onOpenChange={(nextOpen) => {
-            setTooltipOpen(
-              nextOpen &&
-                !dropdownOpen &&
-                Date.now() > suppressTooltipUntilRef.current,
-            );
-          }}
-        >
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <IconButton
-                type="button"
-                tooltip={false}
-                label={t("settings.title", "Settings")}
-              >
-                <SettingsIcon className="size-4" />
-              </IconButton>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            {t("settings.title", "Settings")}
-          </TooltipContent>
-        </Tooltip>
-        <DropdownMenuContent
-          className="w-48 rounded-lg"
-          side="bottom"
-          align="end"
-          sideOffset={4}
-          onPointerDown={suppressTooltip}
-          onClick={suppressTooltip}
-        >
-          <DropdownMenuGroup>
-            <DropdownMenuItem
-              onClick={() => setSettingsDialogOpen(true)}
-              className="cursor-pointer transition-none"
-            >
-              <SettingsIcon />
+      <Menu>
+        <MenuTrigger
+          render={
+            <IconButton label={t("settings.title", "Settings")}>
+              <SettingsIcon className="size-4" />
+            </IconButton>
+          }
+        />
+        <MenuContent className="w-48" side="bottom" align="end" sideOffset={4}>
+          <MenuGroup>
+            <MenuItem onSelect={() => setSettingsDialogOpen(true)}>
+              <SettingsIcon className="size-4" />
               <span>{t("settings.title", "Settings")}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => setManageModelsOpen(true)}
-              className="cursor-pointer transition-none"
-            >
-              <Shapes />
+            </MenuItem>
+            <MenuItem onSelect={() => setManageModelsOpen(true)}>
+              <Shapes className="size-4" />
               <span>{t("models.manage.title", "Manage Models")}</span>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
+            </MenuItem>
+          </MenuGroup>
 
-          <DropdownMenuSeparator />
+          <MenuSeparator />
 
-          <DropdownMenuGroup>
-            <DropdownMenuItem asChild className="cursor-pointer transition-none">
-              <a
-                href="https://github.com/tmoroney/auto-subs"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group"
-              >
-                <GitMerge />
-                <span>{t("settings.support.viewSource", "View Source")}</span>
-              </a>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => setSupportDialogOpen(true)}
-              className="cursor-pointer transition-none focus:bg-pink-100 focus:text-pink-700 data-[highlighted]:bg-pink-100 data-[highlighted]:text-pink-700 dark:focus:bg-pink-900/50 dark:focus:text-pink-500 dark:data-[highlighted]:bg-pink-900/50 dark:data-[highlighted]:text-pink-500"
+          <MenuGroup>
+            <MenuItem
+              render={<a href="https://github.com/tmoroney/auto-subs" target="_blank" rel="noopener noreferrer" />}
+            >
+              <GitMerge className="size-4" />
+              <span>{t("settings.support.viewSource", "View Source")}</span>
+            </MenuItem>
+            <MenuItem
+              onSelect={() => setSupportDialogOpen(true)}
+              className="data-[highlighted]:bg-pink-100 data-[highlighted]:text-pink-700 dark:data-[highlighted]:bg-pink-900/50 dark:data-[highlighted]:text-pink-500"
             >
               <div className="group relative flex w-full items-center">
-                <Heart className="mr-2 size-4 text-pink-500 transition-all group-data-[highlighted]:fill-pink-500 group-focus:fill-pink-500" />
+                <Heart className="me-2.5 size-4 text-pink-500 transition-all group-data-[highlighted]:fill-pink-500 group-focus:fill-pink-500" />
                 <span>
                   {t("settings.support.supportAutoSubs", "Support AutoSubs")}
                 </span>
@@ -167,28 +109,25 @@ export function SettingsDropdown() {
                   ))}
                 </div>
               </div>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
+            </MenuItem>
+          </MenuGroup>
 
-          <DropdownMenuSeparator />
+          <MenuSeparator />
 
-          <div className="p-1">
-            <Tabs value={theme} onValueChange={handleThemeChange}>
-              <TabsList className="w-full">
-                <TabsTrigger value="light">
-                  <Sun />
-                </TabsTrigger>
-                <TabsTrigger value="dark">
-                  <Moon />
-                </TabsTrigger>
-                <TabsTrigger value="system">
-                  <Monitor />
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-        </DropdownMenuContent>
-      </DropdownMenu>
+          <Segmented
+            size="sm"
+            className="m-1"
+            aria-label={t("theme.toggle")}
+            value={theme}
+            onValueChange={setTheme}
+            options={[
+              { value: "light", label: <Sun /> },
+              { value: "dark", label: <Moon /> },
+              { value: "system", label: <Monitor /> },
+            ]}
+          />
+        </MenuContent>
+      </Menu>
 
       <ManageModelsDialog
         open={manageModelsOpen}

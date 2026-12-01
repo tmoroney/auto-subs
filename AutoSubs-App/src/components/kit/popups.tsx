@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Check, ChevronDown } from "lucide-react"
+import { Check, ChevronDown, X } from "lucide-react"
 import {
   Select as SdkSelect,
   SelectContent,
@@ -15,6 +15,9 @@ import {
   MenuGroup,
   MenuGroupLabel as SdkMenuGroupLabel,
   MenuItem as SdkMenuItem,
+  MenuItemIndicator,
+  MenuRadioGroup,
+  MenuRadioItem as SdkMenuRadioItem,
   MenuSeparator as SdkMenuSeparator,
   MenuTrigger,
 } from "@ui-sdk/react/menu"
@@ -35,6 +38,15 @@ import {
   DialogTitle as SdkDialogTitle,
   DialogTrigger,
 } from "@ui-sdk/react/dialog"
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent as SdkAlertDialogContent,
+  AlertDialogDescription as SdkAlertDialogDescription,
+  AlertDialogTitle as SdkAlertDialogTitle,
+  AlertDialogTrigger,
+} from "@ui-sdk/react/alert-dialog"
 import { Tooltip as SdkTooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip"
 import { cn } from "@/lib/utils"
 
@@ -53,7 +65,7 @@ interface SelectProps<T extends string> {
   onValueChange?: (value: T | null) => void
   placeholder?: string
   disabled?: boolean
-  size?: "md" | "lg"
+  size?: "sm" | "md" | "lg"
   "aria-label"?: string
   className?: string
 }
@@ -113,6 +125,20 @@ function MenuItem({ className, ...props }: MenuItemProps) {
   return <SdkMenuItem className={cn("k-item", className as string)} {...props} />
 }
 
+type MenuRadioItemProps = Omit<React.ComponentProps<typeof SdkMenuRadioItem>, "children"> & { children?: React.ReactNode }
+
+/** One choice in a `MenuRadioGroup`, with a check when it's the current one. */
+function MenuRadioItem({ className, children, ...props }: MenuRadioItemProps) {
+  return (
+    <SdkMenuRadioItem className={cn("k-item", className as string)} {...props}>
+      {children}
+      <MenuItemIndicator className="k-item-indicator">
+        <Check aria-hidden="true" size={14} />
+      </MenuItemIndicator>
+    </SdkMenuRadioItem>
+  )
+}
+
 function MenuSeparator() {
   return <SdkMenuSeparator className="k-separator" />
 }
@@ -133,14 +159,24 @@ function PopoverContent({ className, sideOffset = 8, ...props }: PopoverContentP
 
 /* ---------- Dialog ---------- */
 
-type DialogContentProps = React.ComponentProps<typeof SdkDialogContent>
+type DialogContentProps = React.ComponentProps<typeof SdkDialogContent> & {
+  /** Shows the round close button in the corner. */
+  closeButton?: boolean
+}
 
 /** Dialog content with its backdrop. Put it inside `Dialog`, next to a `DialogTrigger`. */
-function DialogContent({ className, ...props }: DialogContentProps) {
+function DialogContent({ className, children, closeButton = true, ...props }: DialogContentProps) {
   return (
     <>
       <DialogBackdrop className="k-backdrop" />
-      <SdkDialogContent className={cn("k-dialog", className as string)} {...props} />
+      <SdkDialogContent className={cn("k-dialog", className as string)} {...props}>
+        {children as React.ReactNode}
+        {closeButton && (
+          <DialogClose aria-label="Close" data-size="sm" className="k-icon-btn k-dialog-close">
+            <X aria-hidden="true" size={14} />
+          </DialogClose>
+        )}
+      </SdkDialogContent>
     </>
   )
 }
@@ -153,20 +189,69 @@ function DialogDescription({ className, ...props }: React.ComponentProps<typeof 
   return <SdkDialogDescription className={cn("k-dialog-description", className as string)} {...props} />
 }
 
+/** Groups the title and description at the top of a dialog. */
+function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn("k-dialog-header", className)} {...props} />
+}
+
+/** The row of buttons at the bottom of a dialog, main action last. */
+function DialogActions({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn("k-dialog-actions", className)} {...props} />
+}
+
+/* ---------- Alert dialog ---------- */
+
+/** A dialog that asks one question. It has no close button: people answer it. */
+function AlertDialogContent({ className, ...props }: React.ComponentProps<typeof SdkAlertDialogContent>) {
+  return (
+    <>
+      <AlertDialogBackdrop className="k-backdrop" />
+      <SdkAlertDialogContent className={cn("k-dialog", className as string)} {...props} />
+    </>
+  )
+}
+
+function AlertDialogTitle({ className, ...props }: React.ComponentProps<typeof SdkAlertDialogTitle>) {
+  return <SdkAlertDialogTitle className={cn("k-dialog-title", className as string)} {...props} />
+}
+
+function AlertDialogDescription({ className, ...props }: React.ComponentProps<typeof SdkAlertDialogDescription>) {
+  return <SdkAlertDialogDescription className={cn("k-dialog-description", className as string)} {...props} />
+}
+
+type AlertDialogAnswerProps = Omit<React.ComponentProps<typeof AlertDialogClose>, "className"> & {
+  className?: string
+  variant?: "action" | "destructive"
+}
+
+/** The agreeing answer. Closes the dialog after its onClick runs. */
+function AlertDialogAction({ className, variant = "action", ...props }: AlertDialogAnswerProps) {
+  return <AlertDialogClose value="confirm" data-variant={variant} className={cn("k-btn", className)} {...props} />
+}
+
+function AlertDialogCancel({ className, ...props }: Omit<AlertDialogAnswerProps, "variant">) {
+  return <AlertDialogClose value="cancel" data-variant="outline" className={cn("k-btn", className)} {...props} />
+}
+
 /* ---------- Tooltip ---------- */
 
 interface TooltipProps {
   label: React.ReactNode
   children: React.ReactElement
   side?: "top" | "bottom" | "left" | "right"
+  align?: "start" | "center" | "end"
+  /** Shows nothing while true, for labels that only matter in some states. */
+  disabled?: boolean
+  className?: string
 }
 
 /** Wraps one focusable element and shows `label` on hover and focus. */
-function Tooltip({ label, children, side = "top" }: TooltipProps) {
+function Tooltip({ label, children, side = "top", align, disabled, className }: TooltipProps) {
+  if (disabled || label == null || label === "") return children
   return (
     <SdkTooltip delay={800}>
       <TooltipTrigger render={children} />
-      <TooltipContent side={side} sideOffset={6} className="k-tooltip">
+      <TooltipContent side={side} align={align} sideOffset={6} className={cn("k-tooltip", className)}>
         {label}
       </TooltipContent>
     </SdkTooltip>
@@ -182,6 +267,8 @@ export {
   MenuGroup,
   MenuGroupLabel,
   MenuSeparator,
+  MenuRadioGroup,
+  MenuRadioItem,
   Popover,
   PopoverTrigger,
   PopoverContent,
@@ -193,7 +280,16 @@ export {
   DialogContent,
   DialogTitle,
   DialogDescription,
+  DialogHeader,
+  DialogActions,
   DialogClose,
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogAction,
+  AlertDialogCancel,
   Tooltip,
 }
 export type { SelectOption }

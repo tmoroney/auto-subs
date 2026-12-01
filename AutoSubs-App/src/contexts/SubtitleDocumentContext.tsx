@@ -6,7 +6,7 @@ import { useIntegration, type Integration } from '@/contexts/IntegrationContext'
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { readTextFile, writeTextFile } from '@tauri-apps/plugin-fs';
 import { downloadDir, basename } from '@tauri-apps/api/path';
-import { toast } from 'sonner';
+import { toast } from "@ui-sdk/react/toast";
 import i18n from '@/i18n';
 import {
   generateSubtitleDocumentFilename,

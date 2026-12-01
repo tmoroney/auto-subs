@@ -2,16 +2,7 @@ import * as React from "react";
 import { AlertTriangle, ChevronLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { PillButton } from "@/components/kit";
-import { Label } from "@/components/ui/label";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Label, PillButton, ScrollArea, Select } from "@/components/kit";
 import { SpeakerChips } from "@/components/subtitles/speaker-chips";
 import { CaptionStyleSection } from "@/components/captions/caption-style-section";
 import type { CaptionPresetActions } from "@/components/captions/use-caption-presets";
@@ -96,10 +87,10 @@ export function OutputSheet({
       <ScrollArea className="min-h-0 flex-1">
         <div className="px-4 pb-4 pt-2">
           {onBack && (
-            <PillButton
+            <PillButton size="sm"
               type="button"
               variant="ghost"
-              className="-ml-1.5 mb-2 h-7 gap-1 px-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+              className="-ml-1.5 mb-2 gap-1 px-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
               onClick={onBack}
             >
               <ChevronLeft className="size-4" />
@@ -116,26 +107,17 @@ export function OutputSheet({
 
             {outputTracks.length > 0 && (
               <section ref={trackRef} className="space-y-1.5">
-                <Label className="pl-1 text-xs text-muted-foreground">
-                  {t("captions.track.label")}
-                </Label>
+                <Label className="flex pl-1">{t("captions.track.label")}</Label>
                 <Select
-                  value={selectedOutputTrack}
-                  onValueChange={(value) =>
-                    updateSetting("selectedOutputTrack", value)
-                  }
-                >
-                  <SelectTrigger className="bg-background">
-                    <SelectValue placeholder={t("captions.track.placeholder")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {outputTracks.map((track) => (
-                      <SelectItem key={track.value} value={track.value}>
-                        {track.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  className="w-full"
+                  aria-label={t("captions.track.label")}
+                  placeholder={t("captions.track.placeholder")}
+                  value={selectedOutputTrack || null}
+                  onValueChange={(value) => {
+                    if (value !== null) updateSetting("selectedOutputTrack", value);
+                  }}
+                  options={outputTracks}
+                />
                 {conflictInfo?.hasConflicts && (
                   <div className="flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-500">
                     <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
@@ -149,7 +131,7 @@ export function OutputSheet({
 
             {speakers.length > 1 && (
               <section ref={speakersRef} className="space-y-1.5">
-                <Label className="pl-1 text-xs text-muted-foreground">
+                <Label className="flex pl-1">
                   {t("captions.speakers.label", { count: speakers.length })}
                 </Label>
                 <SpeakerChips

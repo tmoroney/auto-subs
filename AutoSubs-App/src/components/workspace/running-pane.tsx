@@ -26,7 +26,7 @@ export function RunningPane({ progress }: { progress: number }) {
       <div className="shrink-0 px-4 pb-4 pt-1">
         <PillButton
           onClick={() => void cancel()}
-          size="lg"
+          size="xl"
           variant="outline"
           mono
           disabled={!isProcessing}

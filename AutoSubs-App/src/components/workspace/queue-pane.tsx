@@ -13,10 +13,8 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
-import { IconButton, Label, PillButton, Readout, Slab, Tooltip } from "@/components/kit";
-import { Progress } from "@/components/ui/progress";
-import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@ui-sdk/react/toast";
+import { IconButton, Label, PillButton, Readout, Slab, Tooltip, Spinner, Progress } from "@/components/kit";
 import { ExportPopover, type ExportFormat } from "@/components/common/export-popover";
 import { PaneHeader } from "@/components/layout/pane-header";
 import { TranscriptHistoryPopover } from "@/components/subtitles/transcript-history-popover";
@@ -105,7 +103,7 @@ export function QueuePane({
               onRefresh={onTranscriptDocumentsRefresh}
               tooltipLabel={t("subtitles.previousSubtitles")}
               trigger={
-                <IconButton label={t("subtitles.previousSubtitles")} tooltip={false} className="!size-9">
+                <IconButton size="lg" label={t("subtitles.previousSubtitles")} tooltip={false}>
                   <History size={17} aria-hidden="true" />
                 </IconButton>
               }
@@ -133,7 +131,7 @@ export function QueuePane({
 
       <div className="shrink-0 px-4 pb-4 pt-1">
         {isProcessing ? (
-          <PillButton onClick={() => void cancel()} size="lg" variant="outline" mono className="w-full">
+          <PillButton onClick={() => void cancel()} size="xl" variant="outline" mono className="w-full">
             <X size={14} aria-hidden="true" />
             {t("common.cancel")}
           </PillButton>
@@ -146,7 +144,7 @@ export function QueuePane({
                 type="button"
                 className="k-btn w-full"
                 data-variant="action"
-                data-size="lg"
+                data-size="xl"
                 disabled={doneItems.length === 0 || isExporting}
                 data-disabled={doneItems.length === 0 || isExporting || undefined}
               >

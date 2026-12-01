@@ -2,8 +2,7 @@ import * as React from "react";
 import { ArrowRight, History, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { IconButton, PillButton } from "@/components/kit";
-import { Spinner } from "@/components/ui/spinner";
+import { IconButton, PillButton, Spinner } from "@/components/kit";
 import { PaneHeader } from "@/components/layout/pane-header";
 import { BatchFileList } from "./batch-file-list";
 import { EditorConnectCard, EditorPicker, useActiveEditor } from "@/components/layout/editor-picker";
@@ -154,7 +153,7 @@ export function SourcePane({
             onRefresh={onTranscriptDocumentsRefresh}
             tooltipLabel={t("subtitles.previousSubtitles")}
             trigger={
-              <IconButton label={t("subtitles.previousSubtitles")} tooltip={false} className="!size-9">
+              <IconButton size="lg" label={t("subtitles.previousSubtitles")} tooltip={false}>
                 <History size={17} aria-hidden="true" />
               </IconButton>
             }
@@ -215,7 +214,7 @@ export function SourcePane({
         {audioInputMode === "file" && fileInputs.length > 0 && (
           <PillButton
             variant="outline"
-            size="lg"
+            size="xl"
             mono
             className="px-5"
             onClick={async () => addFiles(await pickMediaFiles(t))}
@@ -226,7 +225,7 @@ export function SourcePane({
         )}
         <PillButton
           variant="action"
-          size="lg"
+          size="xl"
           className="flex-1"
           onClick={() => void start()}
           disabled={startDisabled}
