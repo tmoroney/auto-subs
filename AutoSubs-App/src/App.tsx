@@ -1,11 +1,11 @@
 // App.tsx
-import { ThemeProvider } from "@/components/providers/theme-provider"
+import { ThemeProvider } from "@/components/shared/theme-provider"
 import React from "react"
-import { TranscriptionPanel } from "@/components/transcription/transcription-panel"
-import { SubtitleViewerPanel } from "@/components/subtitles/subtitle-viewer-panel"
-import { SourcePane } from "@/components/workspace/source-pane"
-import { RunningPane } from "@/components/workspace/running-pane"
-import { QueuePane } from "@/components/workspace/queue-pane"
+import { SetupPane } from "@/components/panes/setup/setup-pane"
+import { SubtitlesPane } from "@/components/panes/subtitles/subtitles-pane"
+import { SourcePane } from "@/components/panes/source/source-pane"
+import { RunningPane } from "@/components/panes/running/running-pane"
+import { QueuePane } from "@/components/panes/queue/queue-pane"
 import { useBatchStore } from "@/stores/batch-store"
 import { useTranslation } from "react-i18next"
 import { useBlurSwap } from "@/hooks/use-blur-swap"
@@ -93,7 +93,7 @@ function RightPane(props: RightPaneProps) {
       {displayed === "running" && <RunningPane progress={heldProgressRef.current} />}
       {displayed === "queue" && <QueuePane {...props} />}
       {displayed === "document" && (
-        <SubtitleViewerPanel
+        <SubtitlesPane
           {...props}
           back={
             documentFromBatch
@@ -260,7 +260,7 @@ function AppContentBody() {
                   hideLeft && "hidden",
                 )}
               >
-                <TranscriptionPanel />
+                <SetupPane />
               </div>
               <div
                 ref={rightPaneRef}

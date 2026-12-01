@@ -53,8 +53,8 @@ import {
   TickMeter,
   TickSlider,
 } from "@/components/kit"
-import { FormatSection } from "@/components/format/format-section"
-import { FileDropArea, SourceModeTabs, TimelineTrackSelector } from "@/components/transcription/source-section"
+import { FormatSection } from "@/components/panes/setup/format-section"
+import { FileDropArea, SourceModeTabs, TimelineTrackSelector } from "@/components/panes/source/source-section"
 import { initI18n } from "@/i18n"
 
 initI18n(new URLSearchParams(window.location.search).get("lang") ?? "en")

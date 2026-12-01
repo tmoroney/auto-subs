@@ -6,7 +6,7 @@ import {
   useSubtitleDocument,
   type SubtitleDocumentSnapshot,
 } from "@/contexts/SubtitleDocumentContext";
-import { describeError } from "@/components/transcription/utils";
+import { describeError } from "@/lib/transcription";
 import {
   formatSettingsEqual,
   pickFormatSettings,

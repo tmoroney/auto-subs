@@ -77,6 +77,16 @@ See [Resolve-Integration/docs/caption-styles.md](Resolve-Integration/docs/captio
 * **The Gotcha**: Because transcription and diarization run fully locally across multiple sub-crates, native C/C++ exceptions and ONNX load errors can easily crash the backend.
 * **The Rule**: All internal crate errors must bubble up explicitly as standard Rust `Result<T, String>` or `eyre::Result` types, which Tauri command handlers serialize into rejected JS promises so the React UI can gracefully display error dialogs.
 
+### 5b. Where frontend code lives
+
+`AutoSubs-App/src/components/` is organised by what's on screen, so the file for a visible part of the app is found by where it sits:
+
+* **`panes/<name>/`**: one folder per pane. `setup` is the left pane; the right pane shows `source`, `running`, `queue` or `subtitles` (the `displayed` state in `App.tsx`), and `output` is the captions page. The pane's root file is `<name>-pane.tsx`.
+* **`shared/`**: pieces more than one pane uses (pane header, editor picker, export and history popovers, speaker editor).
+* **`dialogs/`**: modal windows. **`kit/`**: the controls everything is built from (ui-sdk based, styled in `kit.css`, previewed at `#kit` in `npm run dev:frontend`).
+
+Use kit controls and their `size` prop (`sm`/`md`/`lg`, plus `xl` for a pane's main action) rather than height classes, so controls stay the same height in a row.
+
 ### 6. UI Copy & Translations (i18n)
 
 All user-facing strings live in `AutoSubs-App/src/i18n/locales/<lang>/translation.json` across **8 locales**: `de`, `en`, `es`, `fr`, `ja`, `ko`, `ru`, `zh`.

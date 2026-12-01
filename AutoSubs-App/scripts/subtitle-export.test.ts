@@ -352,7 +352,7 @@ test("stored transcripts are named from their source, not a storage id or displa
 
 test("every accepted media extension is removed from the suggested export name", () => {
   const utils = readFileSync(
-    new URL("../src/components/transcription/utils.ts", import.meta.url),
+    new URL("../src/lib/transcription.ts", import.meta.url),
     "utf8",
   );
   const listed = utils.match(/SUPPORTED_MEDIA_EXTENSIONS = \[([\s\S]*?)\]/);

@@ -15,12 +15,12 @@ import { ResolveApiError } from "@/api/resolve-api";
 import SubSlateCard from "@/components/dialogs/subslate-card";
 import type { TranscriptionOptions, EnsureModelsRequest, EnsureModelsResponse, TimelineInfo } from "@/types";
 import type { Integration } from "@/contexts/IntegrationContext";
-import type { ProcessingStep } from "@/components/transcription/utils";
+import type { ProcessingStep } from "@/lib/transcription";
 import { getActiveCensorWords } from "@/censor/merge";
-import { describeError } from "@/components/transcription/utils";
+import { describeError } from "@/lib/transcription";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useBatchStore, type BatchItem } from "@/stores/batch-store";
-import { inspectWhisperModel } from "@/components/settings/import-model-dialog";
+import { inspectWhisperModel } from "@/components/dialogs/import-model-dialog";
 import { tryClaimRun } from "@/lib/run-lock";
 
 /**

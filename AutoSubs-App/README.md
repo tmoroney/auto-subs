@@ -92,7 +92,7 @@ graph TB
 | Directory | Purpose |
 |---|---|
 | `src/` | React frontend — components, contexts, hooks, utilities |
-| `src/components/` | UI organized by feature (transcription, subtitles, settings, processing) |
+| `src/components/` | UI organized by what's on screen: `panes/` (setup, source, running, queue, subtitles, output), `shared/`, `dialogs/`, and `kit/` (the shared controls) |
 | `src/contexts/` | Global state management (transcript, progress, models, settings, editor integrations) |
 | `src-tauri/src/` | Rust backend — Tauri commands, audio preprocessing, logging |
 | `src-tauri/crates/transcription-engine/` | Core engine — transcription, diarization, formatting, translation |
