@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
-import { defaultRangeExtractor, useVirtualizer, type Range } from "@tanstack/react-virtual";
+import { defaultRangeExtractor, observeElementOffset, useVirtualizer, type Range } from "@tanstack/react-virtual";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext"
 import {
     IconButton,
@@ -19,10 +19,12 @@ import { ArrowDown, ArrowUp, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide
 import { SpeakerSwatch } from "@/components/shared/speaker-editor"
 import { deleteCaptionAt, insertCaptionAfter } from "@/lib/subtitle-caption-ops"
 import { useTranslation } from "react-i18next"
+import { useSettingsStore } from "@/stores/settings-store"
 import { useWorkspaceStore } from "@/stores/workspace-store"
 import { CaptionTimingEditor } from "@/components/panes/subtitles/caption-timing-editor"
 import { cn } from "@/lib/utils"
 import { retimeSubtitle, type RetimeError } from "@/lib/caption-timing"
+import { prefersReducedMotion } from "@/lib/draft-motion"
 import { reassignCaptionSpeaker } from "@/lib/speaker-reassign"
 import { speakerIdBase as speakerIdBaseOf, speakerIndexOf } from "@/lib/speaker-label"
 import { moveEdgeWord, type WordMoveDirection } from "@/lib/word-move"
@@ -179,15 +181,15 @@ const SubtitleRow = React.memo(function SubtitleRow({
         </IconButton>
     );
 
+    // Position without a transform so the action pill can stack above neighboring rows.
     return (
         <div
             data-index={virtualIndex}
             ref={measureRef}
-            style={{ transform: `translateY(${start}px)` }}
+            style={{ top: start }}
             className={cn(
-                "absolute inset-x-2 top-0 flex items-baseline gap-2 rounded-[14px] px-3 py-3 text-sm leading-tight hover:bg-accent/60",
+                "absolute inset-x-2 flex items-baseline gap-2 rounded-[14px] px-3 py-3 text-sm leading-tight hover:bg-accent/60",
                 isSelected && "bg-accent hover:bg-accent",
-                showActions && "z-20",
                 className,
             )}
             onClick={() => actions.select(index)}
@@ -338,7 +340,7 @@ const SubtitleList = ({
 }: SubtitleListProps) => {
     const { t } = useTranslation();
     const shortcutModifier = navigator.platform.startsWith("Mac") ? "⌘" : "Ctrl";
-    const { subtitles, updateSubtitles, currentSubtitleDocumentFilename, subtitleLanguage, speakers, reformatGeneration } = useSubtitleDocument();
+    const { subtitles, updateSubtitles, currentSubtitleDocumentFilename, subtitleLanguage, speakers, documentFormatSettings, reformatGeneration } = useSubtitleDocument();
     const speakerFilter = useWorkspaceStore((s) => s.speakerFilter);
     const selectSpeaker = useWorkspaceStore((s) => s.selectSpeaker);
     const revealSpeaker = useWorkspaceStore((s) => s.revealSpeaker);
@@ -451,16 +453,22 @@ const SubtitleList = ({
         onMatchCountChange?.(searchMatches.length);
     }, [searchMatches.length, onMatchCountChange]);
 
-    // Keep the row whose timing is being edited mounted while it scrolls out
-    // of view, so its unsaved times survive.
+    // Keep active editors mounted offscreen so their text, caret and unsaved times survive.
     const [timingSubtitleId, setTimingSubtitleId] = useState<number | null>(null);
-    const pinnedRow = timingSubtitleId === null
+    const timingRow = timingSubtitleId === null
         ? -1
         : filteredSubtitleItems.findIndex(item => item.subtitle.id === timingSubtitleId);
+    const selectedRow = selectedIndex === null
+        ? -1
+        : filteredSubtitleItems.findIndex(item => item.index === selectedIndex);
     const rangeExtractor = useCallback((range: Range) => {
         const rows = defaultRangeExtractor(range);
-        return pinnedRow < 0 || rows.includes(pinnedRow) ? rows : [...rows, pinnedRow].sort((a, b) => a - b);
-    }, [pinnedRow]);
+        const visibleCount = rows.length;
+        for (const index of [timingRow, selectedRow]) {
+            if (index >= 0 && !rows.includes(index)) rows.push(index);
+        }
+        return rows.length === visibleCount ? rows : rows.sort((a, b) => a - b);
+    }, [timingRow, selectedRow]);
 
     const rowVirtualizer = useVirtualizer({
         count: filteredSubtitleItems.length,
@@ -471,6 +479,10 @@ const SubtitleList = ({
         paddingStart: LIST_PADDING_TOP,
         paddingEnd: LIST_PADDING_BOTTOM,
         overscan: SUBTITLE_ROW_OVERSCAN,
+        observeElementOffset: (instance, onChange) => observeElementOffset(instance, (offset, isScrolling) => {
+            if (!isScrolling) instance.shouldAdjustScrollPositionOnItemSizeChange = undefined;
+            onChange(offset, isScrolling);
+        }),
         // Synchronous re-renders on every scroll event are what made scrolling
         // stutter; React batches them fine on its own.
         useFlushSync: false,
@@ -497,18 +509,41 @@ const SubtitleList = ({
         return () => scrollElement.removeEventListener("scroll", recordTop);
     }, [rowVirtualizer, hasRows]);
 
-    const handledReformatRef = useRef(reformatGeneration);
+    const appliedLineCount = documentFormatSettings?.maxLinesPerSubtitle;
+    const scrollFormatRef = useRef<{ filename: string | null; generation: number; lineCount: number } | null>(null);
     useLayoutEffect(() => {
-        if (handledReformatRef.current === reformatGeneration) return;
-        handledReformatRef.current = reformatGeneration;
+        const previous = scrollFormatRef.current;
+        const sameDocument = previous && previous.filename === currentSubtitleDocumentFilename;
+        // Older transcripts have no stored format; use the line count shown when they opened.
+        const lineCount = appliedLineCount ?? (sameDocument ? previous.lineCount : useSettingsStore.getState().maxLinesPerSubtitle);
+        scrollFormatRef.current = { filename: currentSubtitleDocumentFilename, generation: reformatGeneration, lineCount };
+        if (!sameDocument || previous.generation === reformatGeneration) return;
+
         const scrollElement = containerRef.current?.parentElement;
+        if (previous.lineCount !== lineCount) {
+            // Let the browser glide so the virtualizer keeps measuring rows along the way.
+            const glide = !!scrollElement && scrollElement.scrollTop > 0 && !prefersReducedMotion();
+            rowVirtualizer.shouldAdjustScrollPositionOnItemSizeChange = glide ? () => false : undefined;
+            // Reflow reuses cue IDs, so discard old sizes and remeasure rows already mounted.
+            rowVirtualizer.measure();
+            rowVirtualizer.getVirtualItems();
+            containerRef.current?.querySelectorAll<HTMLDivElement>(":scope > [data-index]").forEach((row) => {
+                rowVirtualizer.resizeItem(rowVirtualizer.indexFromElement(row), row.offsetHeight);
+            });
+            if (scrollElement && scrollElement.scrollTop > 0) {
+                scrollElement.scrollTo({ top: 0, behavior: glide ? "smooth" : "instant" });
+            } else {
+                rowVirtualizer.shouldAdjustScrollPositionOnItemSizeChange = undefined;
+            }
+            return;
+        }
         // At the top, aligning the first cue would scroll away the list padding.
         if (!scrollElement || scrollElement.scrollTop <= 0) return;
         const time = topCueTimeRef.current;
         if (time === null) return;
         const index = filteredSubtitleItems.findIndex((item) => item.subtitle.end > time);
         if (index >= 0) rowVirtualizer.scrollToIndex(index, { align: "start" });
-    }, [reformatGeneration, filteredSubtitleItems, rowVirtualizer]);
+    }, [appliedLineCount, currentSubtitleDocumentFilename, reformatGeneration, filteredSubtitleItems, rowVirtualizer]);
 
     // A press outside the list deselects the row, unless it lands in one of
     // the row's own popups.
