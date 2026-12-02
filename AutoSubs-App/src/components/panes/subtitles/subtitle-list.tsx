@@ -31,13 +31,10 @@ import type { Speaker, Subtitle } from "@/types"
 const ESTIMATED_SUBTITLE_ROW_HEIGHT = 48;
 const SUBTITLE_ROW_OVERSCAN = 8;
 const MAX_MOVE_HISTORY = 100;
-/**
- * Space above the first row and below the last, so their highlight clears the
- * edges. The top leaves room for the first row's toolbar, which sits on its
- * top edge.
- */
-const LIST_PADDING_TOP = 16;
-const LIST_PADDING_BOTTOM = 8;
+// Half of the action pill's 30px height.
+const ACTION_BAR_OVERHANG_PX = 15;
+const LIST_PADDING_TOP = 8;
+const LIST_PADDING_BOTTOM = ACTION_BAR_OVERHANG_PX + 8;
 
 interface SubtitleListProps {
     searchQuery?: string;
@@ -190,11 +187,16 @@ const SubtitleRow = React.memo(function SubtitleRow({
             className={cn(
                 "absolute inset-x-2 top-0 flex items-baseline gap-2 rounded-[14px] px-3 py-3 text-sm leading-tight hover:bg-accent/60",
                 isSelected && "bg-accent hover:bg-accent",
+                showActions && "z-20",
                 className,
             )}
             onClick={() => actions.select(index)}
             onPointerEnter={() => setHovered(true)}
-            onPointerLeave={() => setHovered(false)}
+            onPointerLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setHovered(false);
+                }
+            }}
         >
             <div className="flex shrink-0 items-baseline gap-2">
                 {subtitle.speaker_id && speakers.length > 0 ? (
@@ -261,7 +263,7 @@ const SubtitleRow = React.memo(function SubtitleRow({
             </div>
 
             {showActions && (
-                <div className="absolute right-3 top-0 z-10 flex -translate-y-1/2 items-center rounded-full border bg-[hsl(var(--slab-raised))] p-0.5 text-muted-foreground shadow-sm">
+                <div className="absolute right-3 bottom-0 z-10 flex translate-y-1/2 items-center rounded-full border bg-[hsl(var(--slab-raised))] p-0.5 text-muted-foreground shadow-sm">
                         <IconButton
                             size="xs"
                             variant="bare"
