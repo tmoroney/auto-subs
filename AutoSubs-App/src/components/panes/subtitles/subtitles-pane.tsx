@@ -108,80 +108,33 @@ function SearchSection({
   matchCount,
 }: SearchSectionProps) {
   const showClearButton = Boolean(searchQuery);
-  const [isSearchFocused, setIsSearchFocused] = React.useState(false);
-
-  // Case-sensitivity and whole-word only mean something once there is a query,
-  // so they stay out of the resting state. Replace is deliberately excluded —
-  // it opens find-and-replace rather than modifying the query, and this is its
-  // only entry point, so hiding it would bury the feature.
   const showQueryModifiers =
-    isSearchFocused || Boolean(searchQuery) || searchCaseSensitive || searchWholeWord;
+    Boolean(searchQuery.trim()) || searchCaseSensitive || searchWholeWord;
 
-  const searchActions = [
-    searchQuery.trim() ? (
-      <span key="matches" className="shrink-0 whitespace-nowrap px-1 text-xs tabular-nums text-muted-foreground" aria-live="polite">
-        {t("subtitles.status.matches", { count: matchCount })}
-      </span>
-    ) : null,
-    showClearButton ? (
-      <SearchActionButton
-        key="clear"
-        button={
-          <IconButton size="sm"
-            variant="bare"
-            label={t("subtitles.search.clear")}
-            tooltip={false}
-            className="text-muted-foreground hover:text-foreground"
-            onClick={() => onSearchQueryChange("")}
-          >
-            <X className="size-4" />
-          </IconButton>
-        }
-        tooltip={t("subtitles.search.clear")}
-      />
-    ) : null,
-    showQueryModifiers ? (
+  const clearButton = showClearButton ? (
     <SearchActionButton
-      key="case-sensitive"
       button={
-        <IconButton size="sm"
+        <IconButton
+          size="sm"
           type="button"
-          variant={searchCaseSensitive ? "action" : "bare"}
-          label={t("subtitles.search.caseMatch")}
+          variant="bare"
+          label={t("subtitles.search.clear")}
           tooltip={false}
-          aria-pressed={searchCaseSensitive}
-          className="text-xs"
-          onClick={onToggleCaseSensitive}
+          className="text-muted-foreground hover:text-foreground"
+          onClick={() => onSearchQueryChange("")}
         >
-          Aa
+          <X className="size-4" />
         </IconButton>
       }
-      tooltip={t("subtitles.search.caseMatch")}
+      tooltip={t("subtitles.search.clear")}
     />
-    ) : null,
-    showQueryModifiers ? (
+  ) : null;
+
+  const replaceToggleButton = (
     <SearchActionButton
-      key="whole-word"
       button={
-        <IconButton size="sm"
-          type="button"
-          variant={searchWholeWord ? "action" : "bare"}
-          label={t("subtitles.search.wholeWord")}
-          tooltip={false}
-          aria-pressed={searchWholeWord}
-          className="text-xs"
-          onClick={onToggleWholeWord}
-        >
-          W
-        </IconButton>
-      }
-      tooltip={t("subtitles.search.wholeWord")}
-    />
-    ) : null,
-    <SearchActionButton
-      key="replace-toggle"
-      button={
-        <IconButton size="sm"
+        <IconButton
+          size="sm"
           type="button"
           variant={showReplace ? "action" : "bare"}
           label={t("subtitles.search.replaceAll")}
@@ -193,29 +146,55 @@ function SearchSection({
         </IconButton>
       }
       tooltip={t("subtitles.search.replaceAll")}
-    />,
-  ].filter(Boolean);
+    />
+  );
 
-  const searchInput = (
-    <div
-      onFocus={() => setIsSearchFocused(true)}
-      onBlur={(e) => {
-        // Focus moving to one of the field's own buttons must not collapse it.
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          setIsSearchFocused(false);
-        }
-      }}
-    >
-      <Input
-        ref={searchInputRef}
-        size="lg"
-        start={<Search className="size-4" />}
-        end={searchActions}
-        placeholder={searchPlaceholder}
-        value={searchQuery}
-        onChange={(e) => onSearchQueryChange(e.target.value)}
-        aria-label={searchAriaLabel}
-      />
+  const searchOptions = (
+    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1">
+      {searchQuery.trim() ? (
+        <span
+          className="shrink-0 whitespace-nowrap text-xs tabular-nums text-muted-foreground"
+          aria-live="polite"
+        >
+          {t("subtitles.status.matches", { count: matchCount })}
+        </span>
+      ) : null}
+      <div className="ml-auto flex items-center gap-1">
+        <SearchActionButton
+          button={
+            <IconButton
+              size="sm"
+              type="button"
+              variant={searchCaseSensitive ? "action" : "bare"}
+              label={t("subtitles.search.caseMatch")}
+              tooltip={false}
+              aria-pressed={searchCaseSensitive}
+              className="text-xs"
+              onClick={onToggleCaseSensitive}
+            >
+              Aa
+            </IconButton>
+          }
+          tooltip={t("subtitles.search.caseMatch")}
+        />
+        <SearchActionButton
+          button={
+            <IconButton
+              size="sm"
+              type="button"
+              variant={searchWholeWord ? "action" : "bare"}
+              label={t("subtitles.search.wholeWord")}
+              tooltip={false}
+              aria-pressed={searchWholeWord}
+              className="text-xs"
+              onClick={onToggleWholeWord}
+            >
+              W
+            </IconButton>
+          }
+          tooltip={t("subtitles.search.wholeWord")}
+        />
+      </div>
     </div>
   );
 
@@ -243,7 +222,22 @@ function SearchSection({
   return (
     <div data-region="subtitles-search" className={headerClassName}>
       <div className="flex flex-col gap-1.5">
-        {searchInput}
+        <Input
+          ref={searchInputRef}
+          size="lg"
+          start={<Search className="size-4" />}
+          end={
+            <>
+              {clearButton}
+              {replaceToggleButton}
+            </>
+          }
+          placeholder={searchPlaceholder}
+          value={searchQuery}
+          onChange={(e) => onSearchQueryChange(e.target.value)}
+          aria-label={searchAriaLabel}
+        />
+        {showQueryModifiers && searchOptions}
         {showReplace && replaceSection}
       </div>
     </div>
