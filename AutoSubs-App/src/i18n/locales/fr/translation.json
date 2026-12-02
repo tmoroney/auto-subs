@@ -1,10 +1,8 @@
 {
   "settings": {
     "title": "Paramètres",
-    "description": "Configurez vos préférences et options AutoSubs.",
     "gpu": {
-      "title": "Accélération GPU",
-      "description": "Utiliser le GPU pour une transcription plus rapide"
+      "title": "Accélération GPU"
     },
     "dtw": {
       "title": "Affinage des mots Whisper",
@@ -18,12 +16,10 @@
       "summary": "Alignement forcé"
     },
     "uiLanguage": {
-      "title": "Langue de l’application",
-      "description": "Met à jour menus et boutons"
+      "title": "Langue de l’application"
     },
     "cli": {
       "title": "Outil en ligne de commande",
-      "description": "Installe la commande {{cmd}} pour pouvoir transcrire des fichiers depuis n'importe quel terminal.",
       "install": "Installer",
       "remove": "Supprimer",
       "available": "Disponible",
@@ -31,8 +27,7 @@
       "errorTitle": "Outil en ligne de commande"
     },
     "openFromResolve": {
-      "title": "Ouvrir depuis Resolve",
-      "description": "Ouvre l'app depuis le menu Scripts de Resolve"
+      "title": "Ouvrir depuis Resolve"
     },
     "openLogsFolder": "Ouvrir le dossier des logs",
     "reset": {
@@ -40,9 +35,16 @@
       "confirm": "Voulez-vous vraiment réinitialiser tous les paramètres ? Cette action est irréversible.",
       "confirmTitle": "Réinitialiser les paramètres"
     },
+    "help": "Aide",
     "support": {
+      "contributeTitle": "Contribuer à AutoSubs",
+      "contributeDescription": "Aidez à corriger des bugs ou à ajouter des fonctions.",
+      "contributeGuide": "Guide de contribution",
+      "quickStart": "Guide de démarrage",
       "supportAutoSubs": "Soutenir AutoSubs",
-      "viewSource": "Voir le code source"
+      "helpDescription": "Consultez les guides ou donnez votre avis.",
+      "reportBug": "Signaler un bug",
+      "requestFeature": "Proposer une fonction"
     },
     "speechDetection": {
       "title": "Détection vocale",
@@ -113,6 +115,13 @@
       "fileInput": "Fichier",
       "timeline": "Timeline"
     },
+    "keyTerms": {
+      "title": "Termes clés",
+      "description": "Ajoutez les noms et termes difficiles à transcrire.",
+      "placeholder": "Ex. : DaVinci Resolve",
+      "remove": "Retirer {{term}}",
+      "savedContext": "Contexte enregistré"
+    },
     "format": {
       "removePunctuationTitle": "Supprimer la ponctuation",
       "textCaseTitle": "Casse du texte",
@@ -133,11 +142,6 @@
         "fewerWords": "Moins de mots",
         "moreWords": "Plus de mots"
       },
-      "customPromptTitle": "Vocabulaire et contexte",
-      "customPromptDescription": "Ajoutez des termes ou des noms pour mieux transcrire.",
-      "customPromptPlaceholder": "Ex. : OpenAI, DaVinci Resolve — tutoriel sur le sous-titrage dans Resolve.",
-      "customPromptLanguageWarning": "Rédigez dans la même langue que votre audio — un prompt dans une autre langue peut entraîner une transcription incorrecte.",
-      "customPromptHint": "Séparez les noms ou termes par des virgules.",
       "linesShort_one": "{{count}} ligne",
       "linesShort_other": "{{count}} lignes"
     },
@@ -251,7 +255,7 @@
     },
     "manage": {
       "title": "Modèles",
-      "description": "Supprimez les modèles en cache pour libérer de l’espace disque.",
+      "supportingModels": "Modèles auxiliaires",
       "empty": "Aucun modèle téléchargé",
       "deleteModel": "Supprimer le modèle",
       "confirmTitle": "Êtes-vous sûr ?",
@@ -611,7 +615,10 @@
     }
   },
   "theme": {
-    "toggle": "Basculer le thème"
+    "appearance": "Apparence",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
   },
   "replaceStrings": {
     "title": "Rechercher/Remplacer des mots",
@@ -806,7 +813,6 @@
       "default": "Chaque mot arrive pile au bon moment, sans rien manquer.",
       "placeholder": "Écrivez une ligne dans votre langue",
       "edit": "Modifier le texte d'exemple",
-      "hint": "Cliquez sur le texte pour tester vos mots",
       "editingHint": "Cliquez ailleurs pour enregistrer",
       "more_one": "+{{count}} sous-titre de plus",
       "more_other": "+{{count}} sous-titres de plus"

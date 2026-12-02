@@ -1,9 +1,9 @@
 import * as React from "react";
 import { ask } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
-import { ModelList } from "@/components/panes/setup/model-list";
+import { ModelList, type ModelFilter } from "@/components/panes/setup/model-list";
 import { useModels } from "@/contexts/ModelsContext";
-import { modelLabel } from "@/lib/models";
+import { downloadedAuxiliaryModels, modelLabel } from "@/lib/models";
 import { useSettingsStore } from "@/stores/settings-store";
 import type { Model } from "@/types";
 
@@ -11,11 +11,17 @@ import type { Model } from "@/types";
  * Choosing, importing and removing models, as a page of the left pane rather
  * than a popover, so the list has room.
  */
-export function ModelsPage() {
+export function ModelsPage({ filter, onFilterChange, onBack }: {
+  filter: ModelFilter;
+  onFilterChange: (filter: ModelFilter) => void;
+  onBack: () => void;
+}) {
   const { t } = useTranslation();
-  const { modelsState, checkDownloadedModels, handleDeleteModel, handleDownloadModel, downloadingModel, downloadProgress } = useModels();
+  const { modelsState, downloadedModelValues, checkDownloadedModels, handleDeleteModel, handleDownloadModel, downloadingModel, downloadProgress } = useModels();
   const model = useSettingsStore((s) => s.model);
   const language = useSettingsStore((s) => s.language);
+  const maxSpeakers = useSettingsStore((s) => s.maxSpeakers);
+  const diarizeBackend = useSettingsStore((s) => s.diarizeBackend);
   const updateSetting = useSettingsStore((s) => s.updateSetting);
   const removeImportedModel = useSettingsStore((s) => s.removeImportedModel);
 
@@ -51,6 +57,10 @@ export function ModelsPage() {
   return (
     <ModelList
       modelsState={modelsState}
+      auxiliaryModels={downloadedAuxiliaryModels(downloadedModelValues, maxSpeakers, diarizeBackend)}
+      activeFilter={filter}
+      onFilterChange={onFilterChange}
+      onBack={onBack}
       selectedModelIndex={model}
       selectedLanguage={language}
       onSelectModel={(index) => updateSetting("model", index)}

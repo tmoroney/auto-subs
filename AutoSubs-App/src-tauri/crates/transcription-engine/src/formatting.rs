@@ -827,6 +827,16 @@ fn render_token(t: &Tok) -> String {
     s
 }
 
+/// Display width of a string in grapheme clusters. ASCII text is one grapheme
+/// per byte, except CR LF, which is a single cluster.
+fn grapheme_count(s: &str) -> usize {
+    if s.is_ascii() && !s.contains('\r') {
+        s.len()
+    } else {
+        UnicodeSegmentation::graphemes(s, true).count()
+    }
+}
+
 /// Wrap one already-bounded cue group. Text remains on one line while it fits;
 /// when it overflows, a legal boundary is selected using punctuation, pauses,
 /// and line balance. No language dictionary is required.
@@ -839,9 +849,7 @@ fn wrap_group<'a>(tokens: &'a [Tok], cfg: &PostProcessConfig) -> Vec<&'a [Tok]> 
     let mut width = 0;
     widths.push(width);
     for t in tokens {
-        width += leading_space(t)
-            + UnicodeSegmentation::graphemes(t.word.as_str(), true).count()
-            + UnicodeSegmentation::graphemes(t.punc.as_str(), true).count();
+        width += leading_space(t) + grapheme_count(&t.word) + grapheme_count(&t.punc);
         widths.push(width);
     }
 
@@ -859,6 +867,8 @@ fn wrap_group<'a>(tokens: &'a [Tok], cfg: &PostProcessConfig) -> Vec<&'a [Tok]> 
         } else {
             choose_line_break(remaining, cfg, cap, wcap, line_width)
         };
+        // Each pass must consume at least one token, or the loop never ends.
+        debug_assert!(split >= 1 && split <= remaining.len());
         lines.push(&remaining[..split]);
         start += split;
     }
@@ -888,9 +898,9 @@ fn choose_line_break(
         candidates.push((index, width, break_priority(tokens, index, cfg)));
     }
 
-    // If kinsoku rules leave no fitting boundary, preserving the width limit is
-    // preferable to emitting an arbitrarily long line.
-    if candidates.is_empty() && cfg.enforce_kinsoku {
+    // If no preferred boundary fits, use a fitting token boundary instead of
+    // spilling one token per line (e.g. markerless text under a spaced profile).
+    if candidates.is_empty() {
         candidates.extend(fitting_breaks().map(|(index, width)| (index, width, 0)));
     }
 
@@ -1281,6 +1291,38 @@ mod tests {
         }
     }
 
+    #[test]
+    fn markerless_sample_wraps_when_one_line_no_longer_fits() {
+        let text = "すべての言葉が、ぴったりのタイミングで画面に表示されます。";
+        let segment = Segment {
+            start: 0.0,
+            end: 5.22,
+            text: text.into(),
+            speaker_id: None,
+            words: Some(text.chars().enumerate().map(|(i, ch)| {
+                let start = i as f64 * 0.18;
+                WordTimestamp {
+                    text: ch.to_string(),
+                    start,
+                    end: start + 0.14,
+                    probability: None,
+                }
+            }).collect()),
+        };
+
+        let mut cfg = PostProcessConfig::latin();
+        cfg.max_lines = 2;
+        for limit in [27, 28, 29] {
+            cfg.max_chars_per_line = limit;
+            let cues = process_segments(std::slice::from_ref(&segment), &cfg);
+            let lines: Vec<_> = cues.iter().flat_map(|cue| cue.text.lines()).collect();
+            assert_eq!(cues.len(), 1, "{limit} CPL: {lines:?}");
+            assert_eq!(lines.len(), 29_usize.div_ceil(limit), "{lines:?}");
+            assert!(lines.iter().all(|line| (2..=limit).contains(&grapheme_count(line))));
+            assert_eq!(lines.concat(), text);
+        }
+    }
+
     const LONG_SENTENCES: &str = "For us, transhumanism is of the utmost importance \
         to the evolution of humanity and the continual growth of the human race. \
         Transhumanism will be the key to our survival in the near future.";
@@ -1349,6 +1391,14 @@ mod tests {
         cfg.apply_custom_limit(Some(20), None);
         assert_eq!(cfg.max_chars_per_line, 20);
         assert_eq!(cfg.max_words_per_line, None);
+    }
+
+    #[test]
+    fn grapheme_count_fast_path_matches_segmentation() {
+        for s in ["", "a", "abc", "a\r\nb", "\r", "\n", "e\u{301}", "日本", "👍🏽", "x\u{200D}y"] {
+            let slow = UnicodeSegmentation::graphemes(s, true).count();
+            assert_eq!(grapheme_count(s), slow, "{s:?}");
+        }
     }
 
     #[test]

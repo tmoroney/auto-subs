@@ -1,37 +1,26 @@
 import * as React from "react";
-import { FolderOpen, Gauge, Languages, MousePointerClick, Terminal } from "lucide-react";
+import { FolderOpen, Gauge, Languages, Monitor, Moon, MousePointerClick, Sun, SunMoon, Terminal } from "lucide-react";
 import { DeleteIcon, type DeleteIconHandle } from "@/components/icons/delete";
 import { useSettingsStore } from "@/stores/settings-store";
 import { ask, message } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
-import { PillButton, Row, Select as KitSelect, Slab, Switch, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/kit";
+import { Badge, PillButton, Row, Segmented, Select as KitSelect, Slab, Switch, Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/kit";
+import { useTheme } from "@/components/shared/theme-provider";
 import { initI18n, normalizeUiLanguage } from "@/i18n";
 import { uiLanguages } from "@/lib/languages";
 import { useRef } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 
-function highlightCommand(text: string, command = "autosubs") {
-  const parts = text.split(command);
-  return parts.reduce<React.ReactNode[]>((result, part, index) => {
-    if (index > 0) {
-      result.push(
-        <code key={index} className="rounded bg-muted px-1 py-0.5 text-xs font-mono">
-          {command}
-        </code>
-      );
-    }
-    result.push(part);
-    return result;
-  }, []);
-}
+const actionRowClass = "h-auto min-h-[var(--control-lg)] justify-start gap-3 rounded-xl whitespace-normal px-3 py-2 text-start [&_svg]:shrink-0";
 
 interface SettingsDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  trigger: React.ReactElement;
 }
 
-export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
+export function SettingsDialog({ trigger }: SettingsDialogProps) {
+  const [open, setOpen] = React.useState(false);
+  const { theme, setTheme } = useTheme();
   const uiLanguage = useSettingsStore((s) => s.uiLanguage);
   const enableGpu = useSettingsStore((s) => s.enableGpu);
   const updateSetting = useSettingsStore((s) => s.updateSetting);
@@ -150,133 +139,127 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
   }, [t]);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <form>
-        <DialogContent
-          className="gap-0 sm:max-w-[560px]"
-          key={i18n.language}
-          initialFocus="none"
-        >
-          <DialogHeader className="pb-5">
-            <DialogTitle>{t("settings.title")}</DialogTitle>
-            <DialogDescription className="text-xs">
-              {t("settings.description")}
-              {appVersion && (
-                <span className="ml-1 text-muted-foreground/70">
-                  · v{appVersion}
-                </span>
-              )}
-            </DialogDescription>
-          </DialogHeader>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={trigger} />
+      <DialogContent
+        key={i18n.language}
+        initialFocus="content"
+        data-region="settings-dialog"
+      >
+        <DialogHeader>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <DialogTitle className="!pe-0">{t("settings.title")}</DialogTitle>
+            {appVersion && <Badge className="border-0 bg-muted px-3 py-1 text-xs normal-case">v{appVersion}</Badge>}
+          </div>
+        </DialogHeader>
 
-          <div className="flex flex-col gap-3">
-            <Slab className="k-rows rounded-[20px]">
+        <div className="flex flex-col gap-3">
+          <Slab className="grid gap-0.5 rounded-2xl p-1 [&_.k-row-text_.k-label]:font-sans [&_.k-row-text_.k-label]:text-sm [&_.k-row-text_.k-label]:font-medium [&_.k-row-text_.k-label]:normal-case [&_.k-row-text_.k-label]:tracking-normal">
+            <Row
+              icon={<SunMoon size={16} />}
+              label={t("theme.appearance")}
+              trailing={
+                <Segmented
+                  aria-label={t("theme.appearance")}
+                  value={theme}
+                  onValueChange={setTheme}
+                  options={[
+                    { value: "light", label: <Sun aria-hidden="true" />, "aria-label": t("theme.light") },
+                    { value: "dark", label: <Moon aria-hidden="true" />, "aria-label": t("theme.dark") },
+                    { value: "system", label: <Monitor aria-hidden="true" />, "aria-label": t("theme.system") },
+                  ]}
+                />
+              }
+            />
+            <Row
+              icon={<Languages size={16} />}
+              label={t("settings.uiLanguage.title")}
+              trailing={
+                <KitSelect
+                  aria-label={t("settings.uiLanguage.title")}
+                  value={normalizeUiLanguage(uiLanguage)}
+                  onValueChange={(value) => {
+                    if (!value) return;
+                    const normalized = normalizeUiLanguage(value);
+                    updateSetting("uiLanguage", normalized);
+                    initI18n(normalized);
+                  }}
+                  options={uiLanguages.map((lang) => ({ value: lang.value, label: lang.label }))}
+                />
+              }
+            />
+            <Row
+              icon={<Gauge size={16} />}
+              label={t("settings.gpu.title")}
+              trailing={
+                <Switch
+                  aria-label={t("settings.gpu.title")}
+                  checked={enableGpu}
+                  onCheckedChange={(checked) => updateSetting("enableGpu", checked)}
+                />
+              }
+            />
+            {openFromResolve?.supported && (
               <Row
-                icon={<Languages size={16} />}
-                label={t("settings.uiLanguage.title")}
-                description={t("settings.uiLanguage.description")}
-                trailing={
-                  <KitSelect
-                    aria-label={t("settings.uiLanguage.title")}
-                    value={normalizeUiLanguage(uiLanguage)}
-                    onValueChange={(value) => {
-                      if (!value) return;
-                      const normalized = normalizeUiLanguage(value);
-                      updateSetting("uiLanguage", normalized);
-                      initI18n(normalized);
-                    }}
-                    options={uiLanguages.map((lang) => ({ value: lang.value, label: lang.label }))}
-                  />
-                }
-              />
-              <Row
-                icon={<Gauge size={16} />}
-                label={t("settings.gpu.title")}
-                description={t("settings.gpu.description")}
+                icon={<MousePointerClick size={16} />}
+                label={t("settings.openFromResolve.title")}
                 trailing={
                   <Switch
-                    aria-label={t("settings.gpu.title")}
-                    checked={enableGpu}
-                    onCheckedChange={(checked) => updateSetting("enableGpu", checked)}
+                    aria-label={t("settings.openFromResolve.title")}
+                    checked={openFromResolve.enabled}
+                    disabled={openFromResolveBusy}
+                    onCheckedChange={handleOpenFromResolveToggle}
                   />
                 }
               />
-              {openFromResolve?.supported && (
-                <Row
-                  icon={<MousePointerClick size={16} />}
-                  label={t("settings.openFromResolve.title")}
-                  description={t("settings.openFromResolve.description")}
-                  trailing={
-                    <Switch
-                      aria-label={t("settings.openFromResolve.title")}
-                      checked={openFromResolve.enabled}
-                      disabled={openFromResolveBusy}
-                      onCheckedChange={handleOpenFromResolveToggle}
-                    />
-                  }
-                />
-              )}
-              {cliStatus && (
-                <Row
-                  icon={<Terminal size={16} />}
-                  label={t("settings.cli.title", "Command-line tool")}
-                  description={
-                    cliStatus.manageable
-                      ? highlightCommand(
-                          t(
-                            "settings.cli.description",
-                            "Install the {{cmd}} command so you can transcribe files from any terminal.",
-                            { cmd: "autosubs" }
-                          )
-                        )
-                      : cliStatus.note ?? ""
-                  }
-                  trailing={
-                    cliStatus.manageable ? (
-                      <PillButton
-                        variant={cliStatus.installed ? "outline" : "ink"}
-                        size="sm"
-                        mono
-                        disabled={cliBusy}
-                        onClick={handleCliToggle}
-                      >
-                        {cliStatus.installed
-                          ? t("settings.cli.remove", "Remove")
-                          : t("settings.cli.install", "Install")}
-                      </PillButton>
-                    ) : (
-                      <span className="k-row-value" data-muted="">
-                        {cliStatus.installed
-                          ? t("settings.cli.available", "Available")
-                          : t("settings.cli.notFound", "Not found")}
-                      </span>
-                    )
-                  }
-                />
-              )}
-            </Slab>
+            )}
+            {cliStatus && (
+              <Row
+                icon={<Terminal size={16} />}
+                label={t("settings.cli.title", "Command-line tool")}
+                trailing={
+                  cliStatus.manageable ? (
+                    <PillButton
+                      variant={cliStatus.installed ? "outline" : "ink"}
+                      size="sm"
+                      disabled={cliBusy}
+                      onClick={handleCliToggle}
+                    >
+                      {cliStatus.installed
+                        ? t("settings.cli.remove", "Remove")
+                        : t("settings.cli.install", "Install")}
+                    </PillButton>
+                  ) : (
+                    <span className="k-row-value" data-muted="" title={cliStatus.note ?? undefined}>
+                      {cliStatus.installed
+                        ? t("settings.cli.available", "Available")
+                        : t("settings.cli.notFound", "Not found")}
+                    </span>
+                  )
+                }
+              />
+            )}
+          </Slab>
 
-            <div className="grid grid-cols-2 gap-2">
-              <PillButton variant="outline" size="lg" mono onClick={handleOpenLogsFolder}>
-                <FolderOpen size={14} aria-hidden="true" />
-                {t("settings.openLogsFolder")}
-              </PillButton>
-              <PillButton
-                variant="outline"
-                size="lg"
-                mono
-                className="text-destructive"
-                onClick={handleResetSettings}
-                onMouseEnter={() => deleteIconRef.current?.startAnimation()}
-                onMouseLeave={() => deleteIconRef.current?.stopAnimation()}
-              >
-                <DeleteIcon ref={deleteIconRef} size={14} />
-                {t("settings.reset.button")}
-              </PillButton>
-            </div>
-          </div>
-        </DialogContent>
-      </form>
+          <Slab className="grid gap-0.5 rounded-2xl p-1">
+            <PillButton variant="ghost" size="lg" className={actionRowClass} onClick={handleOpenLogsFolder}>
+              <FolderOpen size={16} aria-hidden="true" />
+              {t("settings.openLogsFolder")}
+            </PillButton>
+            <PillButton
+              variant="ghost"
+              size="lg"
+              className={`${actionRowClass} text-destructive`}
+              onClick={handleResetSettings}
+              onMouseEnter={() => deleteIconRef.current?.startAnimation()}
+              onMouseLeave={() => deleteIconRef.current?.stopAnimation()}
+            >
+              <DeleteIcon ref={deleteIconRef} size={16} />
+              {t("settings.reset.button")}
+            </PillButton>
+          </Slab>
+        </div>
+      </DialogContent>
     </Dialog>
   );
 }

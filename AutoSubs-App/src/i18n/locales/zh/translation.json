@@ -1,10 +1,8 @@
 {
   "settings": {
     "title": "设置",
-    "description": "配置您的 AutoSubs 偏好和选项。",
     "gpu": {
-      "title": "GPU 加速",
-      "description": "利用 GPU 进行更快的转录"
+      "title": "GPU 加速"
     },
     "dtw": {
       "title": "Whisper 单词时间优化",
@@ -18,12 +16,10 @@
       "summary": "强制对齐"
     },
     "uiLanguage": {
-      "title": "应用语言",
-      "description": "更新菜单和按钮"
+      "title": "应用语言"
     },
     "cli": {
       "title": "命令行工具",
-      "description": "安装 {{cmd}} 命令，以便从任何终端转录文件。",
       "install": "安装",
       "remove": "移除",
       "available": "可用",
@@ -31,8 +27,7 @@
       "errorTitle": "命令行工具"
     },
     "openFromResolve": {
-      "title": "从 Resolve 打开",
-      "description": "在 Resolve 的脚本菜单中点击 AutoSubs 即可打开应用"
+      "title": "从 Resolve 打开"
     },
     "openLogsFolder": "打开日志文件夹",
     "reset": {
@@ -40,9 +35,16 @@
       "confirm": "您确定要将所有设置重置为默认值吗？此操作无法撤销。",
       "confirmTitle": "重置设置"
     },
+    "help": "帮助",
     "support": {
+      "contributeTitle": "为 AutoSubs 做贡献",
+      "contributeDescription": "帮助修复问题或添加新功能。",
+      "contributeGuide": "贡献指南",
+      "quickStart": "快速入门",
       "supportAutoSubs": "支持 AutoSubs",
-      "viewSource": "查看源代码"
+      "helpDescription": "查阅指南或提供反馈。",
+      "reportBug": "报告问题",
+      "requestFeature": "建议新功能"
     },
     "speechDetection": {
       "title": "语音检测",
@@ -113,6 +115,13 @@
       "fileInput": "文件输入",
       "timeline": "时间线"
     },
+    "keyTerms": {
+      "title": "关键词",
+      "description": "添加容易被误识别的名称和术语。",
+      "placeholder": "例如：DaVinci Resolve",
+      "remove": "移除「{{term}}」",
+      "savedContext": "已保存的上下文"
+    },
     "format": {
       "removePunctuationTitle": "移除标点符号",
       "textCaseTitle": "文本大小写",
@@ -133,11 +142,6 @@
         "fewerWords": "更少字词",
         "moreWords": "更多字词"
       },
-      "customPromptTitle": "词汇和上下文",
-      "customPromptDescription": "添加术语、名称或上下文以提高转录准确性。",
-      "customPromptPlaceholder": "例如：OpenAI, DaVinci Resolve — Resolve 字幕编辑教程。",
-      "customPromptLanguageWarning": "请使用与音频相同的语言书写 — 使用不同语言的提示可能导致转录错误。",
-      "customPromptHint": "用逗号分隔不同的名称或术语。",
       "linesShort_other": "{{count}}行"
     },
     "censor": {
@@ -248,7 +252,7 @@
     },
     "manage": {
       "title": "管理已下载的模型",
-      "description": "删除缓存的模型以释放磁盘空间。",
+      "supportingModels": "辅助模型",
       "empty": "未找到已下载的模型",
       "deleteModel": "删除模型",
       "confirmTitle": "您确定吗？",
@@ -607,7 +611,10 @@
     }
   },
   "theme": {
-    "toggle": "切换主题"
+    "appearance": "外观",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统"
   },
   "replaceStrings": {
     "title": "搜索/替换词语",
@@ -802,7 +809,6 @@
       "default": "每一个字都准时出现在画面上，观众不会错过任何内容。",
       "placeholder": "用你的语言输入一句话",
       "edit": "编辑示例文本",
-      "hint": "点击文字，试试你自己的内容",
       "editingHint": "点击外部即可保存",
       "more_other": "还有 {{count}} 条字幕"
     }

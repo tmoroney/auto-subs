@@ -2,7 +2,7 @@ import * as React from "react";
 import { ChevronLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { platform } from "@tauri-apps/plugin-os";
-import { Segmented, Tooltip } from "@/components/kit";
+import { IconButton, Segmented, Tooltip } from "@/components/kit";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore, type NarrowPane } from "@/stores/workspace-store";
 
@@ -30,7 +30,7 @@ interface PaneHeaderProps {
    */
   back?: {
     label: string;
-    /** Shown as a badge, and the only text left once the header is narrow. */
+    /** Optional count badge shown with the icon. */
     count?: number;
     onClick: () => void;
   };
@@ -53,27 +53,6 @@ interface PaneHeaderProps {
  * is a drag region everywhere except on its controls, and in the single-pane
  * layout it carries the switch between the two panes.
  */
-/**
- * Below this header width the back control drops its label and keeps only the
- * chevron and count, leaving the title room for a file name. Measured on the
- * header itself, not the window, because the pane can be resized.
- */
-const COMPACT_HEADER_WIDTH = 380;
-
-function useIsCompact(ref: React.RefObject<HTMLElement | null>) {
-  const [isCompact, setIsCompact] = React.useState(false);
-  React.useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => {
-      setIsCompact(entry.contentRect.width < COMPACT_HEADER_WIDTH);
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref]);
-  return isCompact;
-}
-
 export function PaneHeader({
   side,
   back,
@@ -86,10 +65,6 @@ export function PaneHeader({
 }: PaneHeaderProps) {
   const { t } = useTranslation();
   const isMacOs = useIsMacOs();
-  const headerRef = React.useRef<HTMLDivElement>(null);
-  // A bare chevron says nothing, so the label only goes when a count badge
-  // is left to say where back leads.
-  const isCompact = useIsCompact(headerRef) && back?.count !== undefined;
   const isNarrow = useWorkspaceStore((s) => s.isNarrow);
   const narrowPane = useWorkspaceStore((s) => s.narrowPane);
   const setNarrowPane = useWorkspaceStore((s) => s.setNarrowPane);
@@ -102,12 +77,11 @@ export function PaneHeader({
 
   return (
     <div
-      ref={headerRef}
       data-region={region}
       className={cn(
         "flex h-14 shrink-0 items-center gap-2 border-b pr-3.5 transition-colors duration-150",
         scrolled ? "border-border" : "border-transparent",
-        clearsTrafficLights ? "pl-20" : "pl-3.5",
+        clearsTrafficLights ? "pl-24" : "pl-3.5",
         className,
       )}
       data-tauri-drag-region={dragRegion}
@@ -128,23 +102,17 @@ export function PaneHeader({
       )}
 
       {back && (
-        // Only needed once the label is gone.
-        <Tooltip label={back.label} side="bottom" disabled={!isCompact}>
-            <button
-              type="button"
-              onClick={back.onClick}
-              aria-label={back.label}
-              className="-ml-1 flex h-8 shrink-0 items-center gap-1 rounded-md pl-0.5 pr-1.5 text-sm text-primary transition-colors hover:bg-accent"
-              data-tauri-drag-region={noDrag}
-            >
-              <ChevronLeft className="size-4" />
-              {!isCompact && <span className="whitespace-nowrap">{back.label}</span>}
-              {back.count !== undefined && (
-                <span className="rounded-full bg-primary/10 px-1.5 text-xs font-medium tabular-nums leading-5">
-                  {back.count}
-                </span>
-              )}
-            </button>
+        <Tooltip label={back.label} side="bottom">
+          <IconButton
+            label={back.label}
+            size="md"
+            tooltip={false}
+            onClick={back.onClick}
+            className="-ml-1"
+            data-tauri-drag-region={noDrag}
+          >
+            <ChevronLeft className="size-4" />
+          </IconButton>
         </Tooltip>
       )}
 

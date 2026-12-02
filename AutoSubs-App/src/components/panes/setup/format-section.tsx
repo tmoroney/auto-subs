@@ -2,7 +2,7 @@ import * as React from "react";
 import { Pencil, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { Chip, Divider, IconButton, Label, Segmented, Slab, TickField } from "@/components/kit";
+import { Chip, Divider, IconButton, Label, Segmented, Slab, Textarea, TickField } from "@/components/kit";
 import { getDensityCharLimits, reformatSubtitles } from "@/api/formatting-api";
 import { getActiveCensorWords } from "@/censor/merge";
 import { toFormattingOptions } from "@/lib/format-options";
@@ -11,6 +11,7 @@ import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import type { Settings, Subtitle } from "@/types";
 import { CensorEditor } from "@/components/panes/setup/censor-editor";
+import { ExpandedSettingPanel } from "@/components/panes/setup/setting-rows";
 
 type DensityLimits = { less: number; standard: number; more: number };
 type SelectableTextCase = Exclude<Settings["textCase"], "titlecase">;
@@ -66,15 +67,14 @@ function useDensityLimits(outputLanguage: string): DensityLimits {
 }
 
 /**
- * The sample text for the output language: what the user typed for it, or the
- * UI's own sample line. People transcribe far more languages than the UI is
- * translated into, so they can type a line in theirs.
+ * Use the output language's sample when available, regardless of the UI locale.
+ * A user can enter a sample for any language, including ones without a translation.
  */
 function useSampleText(outputLanguage: string) {
   const { t } = useTranslation();
   const saved = useSettingsStore((s) => s.sampleTexts[outputLanguage]);
   const updateSetting = useSettingsStore((s) => s.updateSetting);
-  const fallback = t("format.sample.default");
+  const fallback = t("format.sample.default", { lng: outputLanguage });
 
   const save = React.useCallback(
     (text: string) => {
@@ -139,11 +139,20 @@ function useFormattedSample(text: string, outputLanguage: string): Subtitle[] | 
   return cues;
 }
 
+// The setup pane owns the async preview data so changing pages doesn't reload it.
+export function useFormatPreview() {
+  const outputLanguage = useOutputLanguage();
+  const limits = useDensityLimits(outputLanguage);
+  const sample = useSampleText(outputLanguage);
+  const cues = useFormattedSample(sample.text, outputLanguage);
+  return { outputLanguage, limits, sample, cues };
+}
+
 /**
  * How the subtitles read, edited on a preview of them: a sample caption on
  * top, run through the real formatter, and every format control underneath.
  */
-export function FormatSection() {
+export function FormatSection({ outputLanguage, limits, sample, cues }: ReturnType<typeof useFormatPreview>) {
   const { t } = useTranslation();
   const {
     textDensity,
@@ -171,10 +180,6 @@ export function FormatSection() {
     })),
   );
   const updateSetting = useSettingsStore((s) => s.updateSetting);
-  const outputLanguage = useOutputLanguage();
-  const limits = useDensityLimits(outputLanguage);
-  const sample = useSampleText(outputLanguage);
-  const cues = useFormattedSample(sample.text, outputLanguage);
   const censorOpen = useWorkspaceStore((s) => s.expandedRow === CENSOR_ROW);
   const toggleRow = useWorkspaceStore((s) => s.toggleRow);
 
@@ -221,23 +226,14 @@ export function FormatSection() {
 
   return (
     <Slab id={FORMAT_SECTION_ID} data-region="setup-format" className="flex shrink-0 scroll-mt-3 flex-col overflow-hidden">
-      <div className="flex items-center justify-between gap-3 pl-4 pr-3 pt-3">
-        <Label dot="signal">{t("format.sample.label")}</Label>
-        <IconButton
-          label={t("format.sample.restore")}
-          size="sm"
-          disabled={!sample.isCustom}
-          onClick={sample.reset}
-        >
-          <RotateCcw size={13} aria-hidden="true" />
-        </IconButton>
-      </div>
-
       <SamplePreview
+        key={outputLanguage}
         text={sample.text}
         cues={cues}
         lineCount={maxLinesPerSubtitle}
+        isCustom={sample.isCustom}
         onSave={sample.save}
+        onReset={sample.reset}
       />
 
       <Divider />
@@ -311,39 +307,49 @@ export function FormatSection() {
           </Chip>
         </div>
 
-        {censorOpen && <CensorEditor />}
+        {censorOpen && (
+          <ExpandedSettingPanel>
+            <CensorEditor />
+          </ExpandedSettingPanel>
+        )}
       </div>
     </Slab>
   );
 }
 
-/**
- * The first formatted cue, large and centred. Clicking it swaps in the raw
- * sample text to edit; leaving the field saves it for this language. Memoised
- * so dragging the density slider doesn't re-render it at every step.
- */
-const SamplePreview = React.memo(function SamplePreview({
+function SamplePreview({
   text,
   cues,
   lineCount,
+  isCustom,
   onSave,
+  onReset,
 }: {
   text: string;
   cues: Subtitle[] | null;
   lineCount: number;
+  isCustom: boolean;
   onSave: (text: string) => void;
+  onReset: () => void;
 }) {
   const { t } = useTranslation();
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(text);
+  const editButtonRef = React.useRef<HTMLButtonElement>(null);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const returnFocus = React.useRef(false);
+  const hintId = React.useId();
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (editing) {
       const el = textareaRef.current;
-      el?.focus();
-      // Typing replaces the sample, which is what someone trying their own words wants.
-      el?.select();
+      if (el) {
+        el.focus({ preventScroll: true });
+        el.setSelectionRange(el.value.length, el.value.length);
+      }
+    } else if (returnFocus.current) {
+      returnFocus.current = false;
+      editButtonRef.current?.focus({ preventScroll: true });
     }
   }, [editing]);
 
@@ -352,55 +358,77 @@ const SamplePreview = React.memo(function SamplePreview({
   const more = cues ? cues.length - 1 : 0;
   const fontSize = lineCount > 2 || lines.length > 2 ? 17 : 21;
 
-  const finish = () => {
+  const finish = (save: boolean) => {
     setEditing(false);
-    if (draft !== text) onSave(draft);
+    if (save && draft !== text) onSave(draft);
   };
 
   return (
-    <div className="flex min-h-[140px] flex-col items-center justify-center gap-2.5 px-4 pb-3 pt-1">
-      {editing ? (
-        <textarea
-          ref={textareaRef}
-          value={draft}
-          rows={3}
-          aria-label={t("format.sample.edit")}
-          placeholder={t("format.sample.placeholder")}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={finish}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
+    <>
+      <div className="flex items-center justify-between gap-3 pl-4 pr-3 pt-3">
+        <Label dot="signal" className="ml-1">{t("format.sample.label")}</Label>
+        <div className="flex items-center gap-1.5">
+          <IconButton
+            ref={editButtonRef}
+            label={t("format.sample.edit")}
+            size="sm"
+            disabled={editing}
+            onClick={() => {
               setDraft(text);
-              setEditing(false);
-            }
-          }}
-          className="w-full resize-none bg-transparent text-center text-[17px] font-medium leading-snug outline-none placeholder:text-muted-foreground"
-        />
-      ) : (
-        <button
-          type="button"
-          aria-label={t("format.sample.edit")}
-          onClick={() => {
-            setDraft(text);
-            setEditing(true);
-          }}
-          className="max-w-full rounded-[14px] px-3 py-1 text-center font-medium leading-tight tracking-tight transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--signal))]"
-          style={{ fontSize }}
+              setEditing(true);
+            }}
+          >
+            <Pencil size={13} aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            label={t("format.sample.restore")}
+            size="sm"
+            disabled={!isCustom}
+            onClick={onReset}
+          >
+            <RotateCcw size={13} aria-hidden="true" />
+          </IconButton>
+        </div>
+      </div>
+      <div className="flex min-h-[140px] flex-col items-center justify-center gap-1 px-4 pb-3 pt-1">
+        <div
+          className="flex min-h-[72px] w-full items-center justify-center"
+          onBlurCapture={editing ? () => finish(true) : undefined}
         >
-          {lines.map((line, i) => (
-            <span key={i} className="block">
-              {line}
-            </span>
-          ))}
-        </button>
-      )}
-      <span className="k-label">
-        {editing
-          ? t("format.sample.editingHint")
-          : more > 0
-            ? t("format.sample.more", { count: more })
-            : t("format.sample.hint")}
-      </span>
-    </div>
+          {editing ? (
+            <Textarea
+              ref={textareaRef}
+              value={draft}
+              rows={2}
+              dir="auto"
+              aria-label={t("format.sample.edit")}
+              aria-describedby={hintId}
+              placeholder={t("format.sample.placeholder")}
+              onValueChange={setDraft}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
+                if (e.key !== "Escape" && (e.key !== "Enter" || e.shiftKey)) return;
+                e.preventDefault();
+                e.stopPropagation();
+                returnFocus.current = true;
+                finish(e.key === "Enter");
+              }}
+              className="h-[72px] max-w-xl !resize-none !text-[16px] leading-snug"
+            />
+          ) : (
+            <p
+              dir="auto"
+              className="max-w-full whitespace-pre-line break-words text-center font-medium leading-tight tracking-tight"
+              style={{ fontSize }}
+            >
+              {lines.join("\n")}
+            </p>
+          )}
+        </div>
+        <span id={hintId} className="k-label min-h-4 text-center">
+          {editing ? t("format.sample.editingHint") : more > 0 ? t("format.sample.more", { count: more }) : null}
+        </span>
+      </div>
+    </>
   );
-});
+}

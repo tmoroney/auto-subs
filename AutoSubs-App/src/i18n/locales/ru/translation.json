@@ -1,10 +1,8 @@
 {
   "settings": {
     "title": "Настройки",
-    "description": "Настройте параметры и предпочтения AutoSubs.",
     "gpu": {
-      "title": "Ускорение на GPU",
-      "description": "Использовать видеокарту для ускорения транскрибации"
+      "title": "Ускорение на GPU"
     },
     "dtw": {
       "title": "Уточнение слов Whisper",
@@ -18,12 +16,10 @@
       "summary": "Принудительное выравнивание"
     },
     "uiLanguage": {
-      "title": "Язык приложения",
-      "description": "Меняет язык меню и кнопок"
+      "title": "Язык приложения"
     },
     "cli": {
       "title": "Инструмент командной строки",
-      "description": "Установите команду {{cmd}}, чтобы расшифровывать файлы из любого терминала.",
       "install": "Установить",
       "remove": "Удалить",
       "available": "Доступно",
@@ -31,8 +27,7 @@
       "errorTitle": "Инструмент командной строки"
     },
     "openFromResolve": {
-      "title": "Открывать из Resolve",
-      "description": "Открывает приложение из меню Scripts в Resolve"
+      "title": "Открывать из Resolve"
     },
     "openLogsFolder": "Открыть папку с логами",
     "reset": {
@@ -40,9 +35,16 @@
       "confirm": "Сбросить все настройки, включая параметры транскрибации? Это действие нельзя отменить.",
       "confirmTitle": "Сброс настроек"
     },
+    "help": "Помощь",
     "support": {
+      "contributeTitle": "Помогите AutoSubs",
+      "contributeDescription": "Помогите исправить ошибки или добавить функции.",
+      "contributeGuide": "Как внести вклад",
+      "quickStart": "Быстрый старт",
       "supportAutoSubs": "Поддержать AutoSubs",
-      "viewSource": "Внести вклад"
+      "helpDescription": "Читайте руководства или оставляйте отзывы.",
+      "reportBug": "Сообщить об ошибке",
+      "requestFeature": "Предложить функцию"
     },
     "speechDetection": {
       "title": "Распознавание речи",
@@ -113,6 +115,13 @@
       "fileInput": "Файл",
       "timeline": "Таймлайн"
     },
+    "keyTerms": {
+      "title": "Ключевые термины",
+      "description": "Добавьте имена и термины, которые трудно распознать.",
+      "placeholder": "Например: DaVinci Resolve",
+      "remove": "Убрать «{{term}}»",
+      "savedContext": "Сохранённый контекст"
+    },
     "format": {
       "removePunctuationTitle": "Убрать пунктуацию",
       "textCaseTitle": "Регистр текста",
@@ -133,11 +142,6 @@
         "fewerWords": "Меньше слов",
         "moreWords": "Больше слов"
       },
-      "customPromptTitle": "Термины и контекст",
-      "customPromptDescription": "Добавьте термины или имена для точной транскрипции.",
-      "customPromptPlaceholder": "Например: OpenAI, DaVinci Resolve — урок по монтажу субтитров.",
-      "customPromptLanguageWarning": "Пишите на языке аудио: подсказка на другом языке может привести к ошибкам распознавания.",
-      "customPromptHint": "Разделяйте имена или термины запятыми.",
       "linesShort_one": "{{count}} строка",
       "linesShort_few": "{{count}} строки",
       "linesShort_many": "{{count}} строк",
@@ -261,7 +265,7 @@
     },
     "manage": {
       "title": "Модели",
-      "description": "Удаляйте загруженные модели, чтобы освободить место на диске.",
+      "supportingModels": "Вспомогательные модели",
       "empty": "Загруженные модели не найдены",
       "deleteModel": "Удалить модель",
       "confirmTitle": "Вы уверены?",
@@ -627,7 +631,10 @@
     }
   },
   "theme": {
-    "toggle": "Переключить тему"
+    "appearance": "Оформление",
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "system": "Системная"
   },
   "replaceStrings": {
     "title": "Поиск и замена слов",
@@ -830,7 +837,6 @@
       "default": "Каждое слово появляется точно вовремя, и зритель ничего не упустит.",
       "placeholder": "Введите строку на своём языке",
       "edit": "Изменить пример текста",
-      "hint": "Нажмите на текст, чтобы ввести свои слова",
       "editingHint": "Нажмите вне поля, чтобы сохранить",
       "more_one": "Ещё {{count}} субтитр",
       "more_few": "Ещё {{count}} субтитра",

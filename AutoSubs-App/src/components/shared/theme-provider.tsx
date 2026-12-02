@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react"
+import { isTauri } from "@tauri-apps/api/core"
 import { getCurrentWindow } from "@tauri-apps/api/window"
 
 type Theme = "dark" | "light" | "system"
@@ -31,10 +32,11 @@ function applyThemeClass(resolved: "dark" | "light") {
 // area exposed while the window is enlarged is painted in the page colour
 // rather than the OS default before the content re-lays out.
 function applyWindowBackground(resolved: "dark" | "light") {
+  if (!isTauri()) return
+
   const color: [number, number, number, number] =
     resolved === "dark" ? [0, 0, 0, 255] : [255, 255, 255, 255]
   getCurrentWindow().setBackgroundColor(color).catch((e) => console.warn("native window theme sync failed", e))
-  getCurrentWindow().setTheme(resolved).catch((e) => console.warn("native window theme sync failed", e))
 }
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
@@ -61,6 +63,14 @@ export function ThemeProvider({
   }, [resolvedTheme])
 
   useEffect(() => {
+    if (!isTauri()) return
+
+    // Clear the native override so the webview's media query follows the OS again.
+    getCurrentWindow().setTheme(theme === "system" ? null : theme)
+      .catch((e) => console.warn("native window theme sync failed", e))
+  }, [theme])
+
+  useEffect(() => {
     const mql = window.matchMedia("(prefers-color-scheme: dark)")
     const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches)
     mql.addEventListener("change", onChange)
@@ -72,19 +82,7 @@ export function ThemeProvider({
     resolvedTheme,
     setTheme: (next: Theme) => {
       localStorage.setItem(storageKey, next)
-
-      const nextResolved: "dark" | "light" = next === "system"
-        ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-        : next
-
-      if (!document.startViewTransition) {
-        setTheme(next)
-        return
-      }
-
-      document.startViewTransition(() => {
-        applyThemeClass(nextResolved)
-      })
+      // A document view transition interrupts the live blur behind Settings.
       setTheme(next)
     },
   }

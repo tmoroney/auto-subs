@@ -1,4 +1,5 @@
 import * as React from "react"
+import { X } from "lucide-react"
 import { Button as SdkButton } from "@ui-sdk/react/button"
 import { Toggle } from "@ui-sdk/react/toggle"
 import { cn } from "@/lib/utils"
@@ -59,6 +60,32 @@ function IconButton({
   return tooltip ? <Tooltip label={tooltip === true ? label : tooltip}>{button}</Tooltip> : button
 }
 
+function RemovablePill({ text, removeLabel, onRemove, surface = "slab" }: {
+  text: string
+  removeLabel: string
+  onRemove: () => void
+  surface?: "slab" | "raised"
+}) {
+  return (
+    <span className={cn(
+      "inline-flex h-[var(--control-md)] min-w-0 max-w-full items-center gap-1.5 rounded-full border border-border ps-3 pe-1 text-[13px]",
+      surface === "raised" ? "bg-slab-raised" : "bg-slab",
+    )}>
+      <span title={text} className="truncate">{text}</span>
+      <IconButton
+        size="xs"
+        variant="bare"
+        tooltip={false}
+        label={removeLabel}
+        className="text-muted-foreground hover:bg-[hsl(var(--foreground)/0.06)] hover:text-foreground"
+        onClick={onRemove}
+      >
+        <X size={12} aria-hidden="true" />
+      </IconButton>
+    </span>
+  )
+}
+
 type ToggleProps = React.ComponentProps<typeof Toggle>
 
 interface ChipProps extends Omit<ToggleProps, "className"> {
@@ -93,4 +120,4 @@ function Chip({ className, size = "md", onEdit, editLabel, editIcon, editExpande
   )
 }
 
-export { PillButton, IconButton, Chip }
+export { PillButton, IconButton, RemovablePill, Chip }

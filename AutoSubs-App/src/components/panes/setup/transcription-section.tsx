@@ -1,7 +1,6 @@
-import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { AudioLines, BookText, ChevronRight, Globe, SlidersHorizontal, Users } from "lucide-react";
-import { Label, PillButton, Switch, Textarea } from "@/components/kit";
+import { Label, PillButton, Switch } from "@/components/kit";
 import { modelLabel } from "@/lib/models";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { SpeakerSelector } from "@/components/panes/setup/diarize-selector";
@@ -9,7 +8,7 @@ import { ExpandableRow, SettingRow, SettingsSection } from "@/components/panes/s
 import { useModels } from "@/contexts/ModelsContext";
 import { useSettingsStore } from "@/stores/settings-store";
 import { LanguageButton } from "@/components/panes/setup/language-button";
-import { migrateCustomPrompt } from "@/lib/transcription";
+import { KeyTermsEditor } from "@/components/panes/setup/key-terms-editor";
 
 /**
  * What the model hears and how: language, model, speakers, vocabulary, and
@@ -23,6 +22,7 @@ export function TranscriptionSection() {
   const enableDiarize = useSettingsStore((s) => s.enableDiarize);
   const maxSpeakers = useSettingsStore((s) => s.maxSpeakers);
   const customPrompt = useSettingsStore((s) => s.customPrompt);
+  const keyTerms = useSettingsStore((s) => s.keyTerms);
   const enableVad = useSettingsStore((s) => s.enableVad);
   const updateSetting = useSettingsStore((s) => s.updateSetting);
   const setLeftSubpage = useWorkspaceStore((s) => s.setLeftSubpage);
@@ -34,7 +34,9 @@ export function TranscriptionSection() {
       : String(maxSpeakers)
     : t("actionBar.common.off");
 
-  const promptSummary = migrateCustomPrompt(customPrompt).replace(/\s+/g, " ").trim();
+  const termsSummary =
+    keyTerms.join(", ") ||
+    (customPrompt.trim() ? t("actionBar.keyTerms.savedContext") : t("actionBar.common.off"));
 
   return (
     <SettingsSection region="setup-transcription">
@@ -48,7 +50,7 @@ export function TranscriptionSection() {
         <PillButton
           type="button"
           variant="ghost"
-          className="w-full max-w-56 justify-end gap-2 pl-3 pr-2 font-normal"
+          className="max-w-56 w-auto justify-end gap-2 pl-3 pr-2 font-normal"
           onClick={() => setLeftSubpage("models")}
         >
           <span className="min-w-0 truncate text-right">
@@ -76,13 +78,15 @@ export function TranscriptionSection() {
 
       <ExpandableRow
         id="vocabulary"
-        label={t("actionBar.format.customPromptTitle")}
+        label={t("actionBar.keyTerms.title")}
         icon={<BookText size={16} />}
-        summary={promptSummary || t("actionBar.common.off")}
+        summary={termsSummary}
       >
-        <VocabularyEditor
-          value={customPrompt}
-          onChange={(value) => updateSetting("customPrompt", value)}
+        <KeyTermsEditor
+          terms={keyTerms}
+          onChange={(terms) => updateSetting("keyTerms", terms)}
+          savedContext={customPrompt}
+          onRemoveSavedContext={() => updateSetting("customPrompt", "")}
         />
       </ExpandableRow>
 
@@ -97,54 +101,6 @@ export function TranscriptionSection() {
         <AdvancedOptions />
       </ExpandableRow>
     </SettingsSection>
-  );
-}
-
-/**
- * Names and terms that help the model. Edited locally and saved when the
- * field loses focus, so the settings file isn't rewritten on every keystroke.
- */
-function VocabularyEditor({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const { t } = useTranslation();
-  const [local, setLocal] = React.useState(() => migrateCustomPrompt(value));
-  // Read on unmount, when the props and state of that render are long gone.
-  const latest = React.useRef({ local, value, onChange });
-  latest.current = { local, value, onChange };
-
-  React.useEffect(() => setLocal(migrateCustomPrompt(value)), [value]);
-
-  // Closing the row unmounts the editor without a blur; save then too.
-  React.useEffect(
-    () => () => {
-      const { local, value, onChange } = latest.current;
-      if (local !== value) onChange(local);
-    },
-    [],
-  );
-
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-xs text-muted-foreground">{t("actionBar.format.customPromptDescription")}</p>
-      <Textarea
-        value={local}
-        onChange={(e) => setLocal(e.target.value)}
-        onBlur={() => {
-          if (local !== value) onChange(local);
-        }}
-        placeholder={t("actionBar.format.customPromptPlaceholder")}
-        className="min-h-[88px] resize-none"
-      />
-      <p className="text-xs text-muted-foreground">{t("actionBar.format.customPromptHint")}</p>
-      <p className="text-xs text-amber-600 dark:text-amber-500">
-        {t("actionBar.format.customPromptLanguageWarning")}
-      </p>
-    </div>
   );
 }
 

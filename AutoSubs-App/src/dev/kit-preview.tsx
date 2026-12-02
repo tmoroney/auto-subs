@@ -53,7 +53,7 @@ import {
   TickMeter,
   TickSlider,
 } from "@/components/kit"
-import { FormatSection } from "@/components/panes/setup/format-section"
+import { FormatSection, useFormatPreview } from "@/components/panes/setup/format-section"
 import { FileDropArea, SourceModeTabs, TimelineTrackSelector } from "@/components/panes/source/source-section"
 import { initI18n } from "@/i18n"
 import { EditorCardPreview, SubtitleListPreview } from "@/dev/subtitle-list-preview"
@@ -69,6 +69,7 @@ function snap(value: number) {
 
 /** Dev-only gallery of the kit, opened with `#kit`. Not shipped in builds. */
 function KitPreview() {
+  const formatPreview = useFormatPreview()
   const [dark, setDark] = React.useState(false)
   const [lines, setLines] = React.useState<"1" | "2">("2")
   const [textCase, setTextCase] = React.useState<"normal" | "upper" | "lower">("normal")
@@ -217,7 +218,7 @@ function KitPreview() {
 
         {/* The real caption card, outside Tauri: the formatter falls back to raw text. */}
         <div className="max-w-[440px]">
-          <FormatSection />
+          <FormatSection {...formatPreview} />
         </div>
 
         {/* Right pane pieces that run without Tauri. */}

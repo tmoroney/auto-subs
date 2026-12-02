@@ -199,3 +199,12 @@
     width: 3px;
     height: 20px;
 }
+
+.k-meter-summary .k-tick {
+    transform: scaleY(0.65);
+    transform-origin: bottom;
+}
+
+.k-meter-summary .k-tick[data-on] {
+    transform: scaleY(1);
+}

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useLiveReformat } from "@/hooks/use-live-reformat";
 import { PaneHeader } from "@/components/shared/pane-header";
 import { TitlebarUpdateStatus } from "@/components/panes/setup/update-status";
-import { FormatSection } from "@/components/panes/setup/format-section";
+import { FormatSection, useFormatPreview } from "@/components/panes/setup/format-section";
 import { useModels } from "@/contexts/ModelsContext";
 import { useTranscriptionRun } from "@/contexts/TranscriptionRunContext";
 import { languages } from "@/lib/languages";
@@ -16,6 +16,7 @@ import { PillButton, Segmented, Slab, Spinner } from "@/components/kit";
 import { SpeakersSection } from "@/components/panes/setup/speakers-section";
 import { useSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import { ModelsPage } from "@/components/panes/setup/models-page";
+import type { ModelFilter } from "@/components/panes/setup/model-list";
 import { useOutputPanelStore } from "@/stores/output-panel-store";
 import { useBatchStore } from "@/stores/batch-store";
 import { useBatchReformat } from "@/hooks/use-batch-reformat";
@@ -23,7 +24,7 @@ import { BatchSpeakersSection } from "@/components/panes/setup/batch-speakers-se
 import { readSubtitleDocument } from "@/lib/file-utils";
 import { ProcessingStepsList } from "@/components/panes/setup/processing-steps-list";
 import { RunSummaryCard } from "@/components/panes/setup/run-summary";
-import { SettingsDropdown } from "@/components/panes/setup/settings-dropdown";
+import { SettingsActions } from "@/components/panes/setup/settings-actions";
 import { TranscriptionSection } from "@/components/panes/setup/transcription-section";
 
 /**
@@ -38,6 +39,7 @@ import { TranscriptionSection } from "@/components/panes/setup/transcription-sec
  */
 export function SetupPane() {
   const { t } = useTranslation();
+  const formatPreview = useFormatPreview();
   const { processingSteps, isProcessing } = useTranscriptionRun();
   const { canUndo, undo } = useLiveReformat();
   const rightViewForBatch = useWorkspaceStore((s) => s.rightView);
@@ -77,6 +79,7 @@ export function SetupPane() {
   const requestCloseOutput = useOutputPanelStore((s) => s.requestClose);
   const progressContainerRef = React.useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = React.useState(false);
+  const [modelsFilter, setModelsFilter] = React.useState<ModelFilter>("language");
   const isReviewing = rightView === "document";
   const isSetup = !isProcessing && !isBatchScope && !isReviewing;
   const isOutputOpen = outputExpanded && isReviewing && !isNarrow;
@@ -110,7 +113,7 @@ export function SetupPane() {
           region="setup-header"
           back={{ label: t("actionBar.rows.format", "Format"), onClick: requestCloseOutput }}
           title={t("captions.title")}
-          actions={<SettingsDropdown />}
+          actions={<SettingsActions />}
         />
         {/* The output panel renders its settings into this element. */}
         <div ref={setLeftPortal} data-region="setup-output-settings" className="relative min-h-0 flex-1" />
@@ -119,17 +122,21 @@ export function SetupPane() {
   }
 
   if (leftSubpage === "models" && !isProcessing) {
+    const backToSetup = () => {
+      setLeftSubpage(null);
+      setModelsFilter("language");
+    };
     return (
       <div data-region="setup-pane" className="flex h-full flex-col">
         <PaneHeader
           side="left"
           region="setup-header"
-          back={{ label: t("workspace.paneSwitch.setup"), onClick: () => setLeftSubpage(null) }}
+          back={{ label: t("workspace.paneSwitch.setup"), onClick: backToSetup }}
           title={t("models.manage.title")}
-          actions={<SettingsDropdown />}
+          actions={<SettingsActions />}
         />
         <div data-region="setup-models" className="flex min-h-0 flex-1 flex-col p-3.5 pt-0 pb-4">
-          <ModelsPage />
+          <ModelsPage filter={modelsFilter} onFilterChange={setModelsFilter} onBack={backToSetup} />
         </div>
       </div>
     );
@@ -141,7 +148,7 @@ export function SetupPane() {
         side="left"
         region="setup-header"
         title={<TitlebarUpdateStatus />}
-        actions={<SettingsDropdown />}
+        actions={<SettingsActions />}
         scrolled={scrolled}
       />
 
@@ -173,7 +180,7 @@ export function SetupPane() {
               <BatchSpeakersSection onOpenFile={(filename) => void openBatchFile(filename)} />
             ) : (
               <>
-                <FormatSection />
+                <FormatSection {...formatPreview} />
                 <ReformatStatus
                   busyLabel={
                     batch.progress
@@ -204,7 +211,7 @@ export function SetupPane() {
               <SpeakersSection />
             ) : (
               <>
-                <FormatSection />
+                <FormatSection {...formatPreview} />
                 <ReformatStatus
                   canUndo={canUndo}
                   onUndo={() => void undo()}
@@ -215,7 +222,7 @@ export function SetupPane() {
           </>
         ) : (
           <>
-            <FormatSection />
+            <FormatSection {...formatPreview} />
             <TranscriptionSection />
           </>
         )}

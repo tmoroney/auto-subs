@@ -1,24 +1,48 @@
-import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Coffee, Loader2 } from "lucide-react";
-import { PillButton, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Slab } from "@/components/kit";
+import { useEffect, useRef, useState, type ReactElement } from "react";
+import { ExternalLink, Coffee, GitPullRequest, Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { PillButton, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, Slab } from "@/components/kit";
 
 interface SupportDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  trigger: ReactElement;
 }
 
-export function SupportDialog({ open, onOpenChange }: SupportDialogProps) {
+export function SupportDialog({ trigger }: SupportDialogProps) {
+  const { t } = useTranslation();
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] p-0 overflow-hidden">
+    <Dialog>
+      <DialogTrigger render={trigger} />
+      <DialogContent className="sm:max-w-[600px] p-0" initialFocus="content">
         <DialogHeader className="p-6 pb-0">
-          <DialogTitle>Support AutoSubs</DialogTitle>
+          <DialogTitle>{t("settings.support.supportAutoSubs")}</DialogTitle>
           <DialogDescription>
             Choose how you'd like to support AutoSubs development.
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 pt-2">
+          <Slab className="flex flex-col gap-3 p-4 sm:col-span-2 sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted">
+                <GitPullRequest size={18} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="font-semibold">{t("settings.support.contributeTitle")}</h3>
+                <p className="text-sm text-muted-foreground">
+                  {t("settings.support.contributeDescription")}
+                </p>
+              </div>
+            </div>
+            <PillButton
+              size="sm"
+              className="shrink-0 self-start sm:self-auto"
+              render={<a href="https://github.com/tmoroney/auto-subs/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" />}
+            >
+              {t("settings.support.contributeGuide")}
+              <ExternalLink size={14} aria-hidden="true" />
+            </PillButton>
+          </Slab>
+
           {/* SubSlate Promo Card */}
           <SubSlatePromoCard />
 

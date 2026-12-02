@@ -180,11 +180,6 @@
 }
 
 /* Custom icon sizing override */
-/* Heart Burst Animation */
-.group:hover .heart-anim {
-    animation: burst 1s ease-out forwards;
-}
-
 body.app-panel-resizing,
 body.app-panel-resizing * {
     cursor: col-resize !important;
@@ -243,19 +238,5 @@ body.app-panel-resizing * {
 
     .draft-settle {
         transition: none;
-    }
-}
-
-
-@keyframes burst {
-    0% {
-        transform: translate(-50%, -50%) scale(0.5);
-        opacity: 0.8;
-    }
-
-    100% {
-        transform: translate(var(--tx), var(--ty)) scale(var(--s))
-            rotate(var(--r));
-        opacity: 0;
     }
 }

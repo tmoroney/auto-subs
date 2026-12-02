@@ -34,9 +34,7 @@ export function ModelsProvider({ children }: { children: React.ReactNode }) {
 
   async function checkDownloadedModels() {
     // The backend command can fail transiently when invoked during window
-    // startup. The result was fetched exactly once on mount with no retry,
-    // so a single transient failure left the "Manage downloaded models"
-    // dialog permanently empty until the next transcription finished.
+    // startup. Retry so the on-device list does not start out empty.
     const maxAttempts = 3;
     for (let attempt = 1; ; attempt++) {
       try {

@@ -192,6 +192,7 @@ export interface Settings {
     activeCensorLists: Array<string>,  // IDs of CensorWordLists toggled on
     exportRange?: "entire" | "inout",
     customPrompt: string,
+    keyTerms: string[],
     customMaxCharsPerLine: number,
     customMaxWordsPerLine: number,
     customDensityUnit: "chars" | "words",

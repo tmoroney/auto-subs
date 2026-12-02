@@ -1,10 +1,8 @@
 {
   "settings": {
     "title": "Einstellungen",
-    "description": "Konfiguriere deine AutoSubs-Einstellungen und Optionen.",
     "gpu": {
-      "title": "GPU-Beschleunigung",
-      "description": "GPU für schnellere Transkription verwenden"
+      "title": "GPU-Beschleunigung"
     },
     "dtw": {
       "title": "Whisper-Wortoptimierung",
@@ -18,12 +16,10 @@
       "summary": "Erzwungene Ausrichtung"
     },
     "uiLanguage": {
-      "title": "App-Sprache",
-      "description": "Aktualisiert Menüs und Buttons"
+      "title": "App-Sprache"
     },
     "cli": {
       "title": "Befehlszeilentool",
-      "description": "Installiere den {{cmd}}-Befehl, damit du Dateien von jedem Terminal transkribieren kannst.",
       "install": "Installieren",
       "remove": "Entfernen",
       "available": "Verfügbar",
@@ -31,8 +27,7 @@
       "errorTitle": "Befehlszeilentool"
     },
     "openFromResolve": {
-      "title": "Aus Resolve öffnen",
-      "description": "Öffnet die App über das Skriptmenü von Resolve"
+      "title": "Aus Resolve öffnen"
     },
     "openLogsFolder": "Logs-Ordner öffnen",
     "preset": {
@@ -40,9 +35,16 @@
       "confirm": "Möchtest du wirklich alle Einstellungen auf Standard zurücksetzen? Das kann nicht rückgängig gemacht werden.",
       "confirmTitle": "Einstellungen zurücksetzen"
     },
+    "help": "Hilfe",
     "support": {
+      "contributeTitle": "Bei AutoSubs mitmachen",
+      "contributeDescription": "Behebe Fehler oder ergänze neue Funktionen.",
+      "contributeGuide": "Beitragsleitfaden",
+      "quickStart": "Schnellstart",
       "supportAutoSubs": "AutoSubs unterstützen",
-      "viewSource": "Quellcode ansehen"
+      "helpDescription": "Finde Anleitungen oder teile dein Feedback.",
+      "reportBug": "Fehler melden",
+      "requestFeature": "Funktion vorschlagen"
     },
     "speechDetection": {
       "title": "Spracherkennung",
@@ -113,6 +115,13 @@
       "fileInput": "Datei",
       "timeline": "Timeline"
     },
+    "keyTerms": {
+      "title": "Schlüsselbegriffe",
+      "description": "Namen und Begriffe, die oft falsch erkannt werden.",
+      "placeholder": "Z. B. DaVinci Resolve",
+      "remove": "{{term}} entfernen",
+      "savedContext": "Gespeicherter Kontext"
+    },
     "format": {
       "removePunctuationTitle": "Interpunktion entfernen",
       "textCaseTitle": "Groß-/Kleinschreibung",
@@ -133,11 +142,6 @@
         "fewerWords": "Weniger Wörter",
         "moreWords": "Mehr Wörter"
       },
-      "customPromptTitle": "Vokabular & Kontext",
-      "customPromptDescription": "Begriffe oder Namen für bessere Erkennung hinzufügen.",
-      "customPromptPlaceholder": "Z.B. OpenAI, DaVinci Resolve – Tutorial über Untertitelbearbeitung.",
-      "customPromptLanguageWarning": "In der gleichen Sprache wie das Audio schreiben – ein Prompt in einer anderen Sprache kann zu falschen Transkriptionen führen.",
-      "customPromptHint": "Namen oder Begriffe mit Kommas trennen.",
       "linesShort_one": "{{count}} Zeile",
       "linesShort_other": "{{count}} Zeilen"
     },
@@ -251,7 +255,7 @@
     },
     "manage": {
       "title": "Heruntergeladene Modelle verwalten",
-      "description": "Lösche gecachte Modelle, um Speicherplatz freizugeben.",
+      "supportingModels": "Zusatzmodelle",
       "empty": "Keine heruntergeladenen Modelle gefunden",
       "deleteModel": "Modell löschen",
       "confirmTitle": "Bist du sicher?",
@@ -611,7 +615,10 @@
     }
   },
   "theme": {
-    "toggle": "Theme umschalten"
+    "appearance": "Darstellung",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
   },
   "replaceStrings": {
     "title": "Wörter suchen/ersetzen",
@@ -806,7 +813,6 @@
       "default": "Jedes Wort erscheint genau im richtigen Moment, ohne Verzögerung.",
       "placeholder": "Tippe eine Zeile in deiner Sprache",
       "edit": "Beispieltext bearbeiten",
-      "hint": "Klicke auf den Text und teste eigene Wörter",
       "editingHint": "Zum Speichern daneben klicken",
       "more_one": "+{{count}} weiterer Untertitel",
       "more_other": "+{{count}} weitere Untertitel"

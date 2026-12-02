@@ -22,6 +22,13 @@
       "supports": "ほとんどの形式に対応",
       "ready_other": "{{count}} 件のファイル準備完了"
     },
+    "keyTerms": {
+      "title": "キーワード",
+      "description": "聞き取りにくい名前や用語を追加します。",
+      "placeholder": "例: DaVinci Resolve",
+      "remove": "{{term}}を削除",
+      "savedContext": "保存済みのコンテキスト"
+    },
     "format": {
       "lineCountTitle": "行数",
       "removePunctuationTitle": "句読点を削除",
@@ -42,11 +49,6 @@
         "fewerWords": "少ない語数",
         "moreWords": "多い語数"
       },
-      "customPromptTitle": "語彙とコンテキスト",
-      "customPromptDescription": "用語や名前を追加して転写の精度を向上させます。",
-      "customPromptPlaceholder": "例: OpenAI, DaVinci Resolve — Resolveでのサブタイトル編集チュートリアル。",
-      "customPromptLanguageWarning": "音声と同じ言語で書いてください — 異なる言語のプロンプトは誤った文字起こしを引き起こす可能性があります。",
-      "customPromptHint": "名前や用語はコンマで区切ってください。",
       "linesShort_other": "{{count}}行"
     },
     "language": {
@@ -231,7 +233,7 @@
       "confirmBody": "{{model}} モデルをデバイスから削除します。今後このモデルを使用する場合は再ダウンロードが必要です。",
       "confirmTitle": "本当によろしいですか？",
       "deleteModel": "モデルを削除",
-      "description": "キャッシュされたモデルを削除してディスク容量を確保。",
+      "supportingModels": "補助モデル",
       "empty": "ダウンロード済みのモデルが見つかりません",
       "title": "モデル",
       "unused": "未使用",
@@ -448,7 +450,6 @@
     "export": "エクスポート"
   },
   "settings": {
-    "description": "AutoSubs の設定とオプションを構成します。",
     "dtw": {
       "description": "Whisper モデルの単語単位のタイミング精度を向上",
       "title": "Whisper 単語タイミング調整",
@@ -462,7 +463,6 @@
     },
     "cli": {
       "title": "コマンドラインツール",
-      "description": "あらゆるターミナルからファイルを文字起こしできるように、{{cmd}} コマンドをインストールします。",
       "install": "インストール",
       "remove": "削除",
       "available": "利用可能",
@@ -470,12 +470,10 @@
       "errorTitle": "コマンドラインツール"
     },
     "openFromResolve": {
-      "title": "Resolveから開く",
-      "description": "Resolveのスクリプトメニューからアプリを開きます"
+      "title": "Resolveから開く"
     },
     "openLogsFolder": "ログフォルダを開く",
     "gpu": {
-      "description": "GPUを使用して高速な文字起こし",
       "title": "GPU アクセラレーション"
     },
     "reset": {
@@ -483,13 +481,19 @@
       "confirm": "すべての設定（文字起こし設定を含む）をリセットしてもよろしいですか？この操作は元に戻せません。",
       "confirmTitle": "設定をリセット"
     },
+    "help": "ヘルプ",
     "support": {
+      "contributeTitle": "AutoSubs に貢献",
+      "contributeDescription": "バグを修正したり、新機能を追加したりできます。",
+      "contributeGuide": "貢献ガイド",
+      "quickStart": "クイックスタート",
       "supportAutoSubs": "AutoSubs をサポート",
-      "viewSource": "コントリビュート"
+      "helpDescription": "ガイドを読んだり、フィードバックを送ったりできます。",
+      "reportBug": "不具合を報告",
+      "requestFeature": "機能を提案"
     },
     "title": "設定",
     "uiLanguage": {
-      "description": "メニューとボタンを更新",
       "title": "アプリの言語"
     },
     "speechDetection": {
@@ -556,7 +560,10 @@
     }
   },
   "theme": {
-    "toggle": "テーマを切り替え"
+    "appearance": "外観",
+    "light": "ライト",
+    "dark": "ダーク",
+    "system": "システム"
   },
   "titlebar": {
     "subtitleHistory": {
@@ -802,7 +809,6 @@
       "default": "すべての言葉が、ぴったりのタイミングで画面に表示されます。",
       "placeholder": "あなたの言語で一文を入力",
       "edit": "サンプルテキストを編集",
-      "hint": "テキストをクリックして自分の言葉で試す",
       "editingHint": "外側をクリックして保存",
       "more_other": "ほか {{count}} 件の字幕"
     }

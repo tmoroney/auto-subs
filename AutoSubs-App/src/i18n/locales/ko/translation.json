@@ -25,6 +25,13 @@
     "fileDialog": {
       "mediaFiles": "미디어 파일 (ffmpeg 지원)"
     },
+    "keyTerms": {
+      "title": "핵심 용어",
+      "description": "인식하기 어려운 이름이나 용어를 추가하세요.",
+      "placeholder": "예: DaVinci Resolve",
+      "remove": "{{term}} 제거",
+      "savedContext": "저장된 맥락"
+    },
     "format": {
       "lineCountTitle": "줄 수",
       "removePunctuationTitle": "구두점 제거",
@@ -45,11 +52,6 @@
         "fewerWords": "단어 적게",
         "moreWords": "단어 많이"
       },
-      "customPromptTitle": "어휘 및 맥락",
-      "customPromptDescription": "용어, 이름 또는 맥락을 추가해 전사 정확도를 높이세요.",
-      "customPromptPlaceholder": "예: OpenAI, DaVinci Resolve — Resolve의 자막 편집 튜토리얼.",
-      "customPromptLanguageWarning": "오디오와 같은 언어로 작성하세요 — 다른 언어의 프롬프트는 잘못된 전사를 유발할 수 있습니다.",
-      "customPromptHint": "이름이나 용어는 쉼표로 구분하세요.",
       "linesShort_other": "{{count}}줄"
     },
     "language": {
@@ -256,7 +258,7 @@
       "confirmBody": "{{model}} 모델을 기기에서 삭제합니다. 나중에 이 모델을 사용하면 다시 다운로드해야 합니다.",
       "confirmTitle": "정말 삭제하시겠습니까?",
       "deleteModel": "모델 삭제",
-      "description": "캐시된 모델을 삭제하여 디스크 공간을 확보하세요.",
+      "supportingModels": "보조 모델",
       "empty": "다운로드된 모델이 없습니다",
       "title": "모델",
       "unused": "사용 안 함",
@@ -448,7 +450,6 @@
     "export": "내보내기"
   },
   "settings": {
-    "description": "AutoSubs 환경설정 및 옵션을 구성합니다.",
     "dtw": {
       "description": "Whisper 모델의 단어 단위 타이밍 정확도를 향상",
       "title": "Whisper 단어 타이밍 보정",
@@ -462,7 +463,6 @@
     },
     "cli": {
       "title": "명령줄 도구",
-      "description": "어떤 터미널에서든 파일을 자막 생성할 수 있도록 {{cmd}} 명령어를 설치하세요.",
       "install": "설치",
       "remove": "제거",
       "available": "사용 가능",
@@ -470,12 +470,10 @@
       "errorTitle": "명령줄 도구"
     },
     "openFromResolve": {
-      "title": "Resolve에서 열기",
-      "description": "Resolve 스크립트 메뉴에서 앱을 엽니다"
+      "title": "Resolve에서 열기"
     },
     "openLogsFolder": "로그 폴더 열기",
     "gpu": {
-      "description": "GPU를 사용하여 빠른 자막 생성",
       "title": "GPU 가속"
     },
     "reset": {
@@ -483,13 +481,19 @@
       "confirm": "자막 설정을 포함한 모든 설정을 초기화하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
       "confirmTitle": "설정 초기화"
     },
+    "help": "도움말",
     "support": {
+      "contributeTitle": "AutoSubs에 기여하기",
+      "contributeDescription": "버그를 수정하거나 새 기능을 추가해 보세요.",
+      "contributeGuide": "기여 안내",
+      "quickStart": "빠른 시작",
       "supportAutoSubs": "AutoSubs 지원",
-      "viewSource": "기여하기"
+      "helpDescription": "가이드를 보거나 의견을 보내세요.",
+      "reportBug": "버그 신고",
+      "requestFeature": "기능 제안"
     },
     "title": "설정",
     "uiLanguage": {
-      "description": "메뉴 및 버튼 업데이트",
       "title": "앱 언어"
     },
     "speechDetection": {
@@ -556,7 +560,10 @@
     }
   },
   "theme": {
-    "toggle": "테마 전환"
+    "appearance": "모양",
+    "light": "라이트",
+    "dark": "다크",
+    "system": "시스템"
   },
   "titlebar": {
     "subtitleHistory": {
@@ -802,7 +809,6 @@
       "default": "모든 단어가 정확한 타이밍에 화면에 나타납니다.",
       "placeholder": "사용하는 언어로 한 줄을 입력하세요",
       "edit": "샘플 텍스트 편집",
-      "hint": "텍스트를 클릭해 직접 입력해 보세요",
       "editingHint": "바깥을 클릭하면 저장됩니다",
       "more_other": "자막 {{count}}개 더"
     }

@@ -19,6 +19,10 @@
     border-radius: 9999px;
 }
 
+.k-input-raised {
+    background: hsl(var(--slab-raised));
+}
+
 .k-textarea {
     display: block;
     min-height: 64px;

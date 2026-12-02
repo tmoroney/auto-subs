@@ -138,7 +138,7 @@ export function SourcePane({
         side="right"
         region="source-header"
         scrolled={scrolled}
-        className="h-16 px-4"
+        className="h-14 px-4"
         title={
           <SourceModeTabs
             audioInputMode={audioInputMode}
@@ -154,7 +154,7 @@ export function SourcePane({
             onRefresh={onTranscriptDocumentsRefresh}
             tooltipLabel={t("subtitles.previousSubtitles")}
             trigger={
-              <IconButton size="lg" label={t("subtitles.previousSubtitles")} tooltip={false}>
+              <IconButton size="md" label={t("subtitles.previousSubtitles")} tooltip={false}>
                 <History size={17} aria-hidden="true" />
               </IconButton>
             }

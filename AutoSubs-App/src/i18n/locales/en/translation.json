@@ -1,10 +1,8 @@
 {
   "settings": {
     "title": "Settings",
-    "description": "Configure your AutoSubs preferences and options.",
     "gpu": {
-      "title": "GPU Acceleration",
-      "description": "Utilise GPU for faster transcription"
+      "title": "GPU Acceleration"
     },
     "dtw": {
       "title": "Whisper Word Refinement",
@@ -18,12 +16,10 @@
       "summary": "Forced alignment"
     },
     "uiLanguage": {
-      "title": "App Language",
-      "description": "Updates menus and buttons"
+      "title": "App Language"
     },
     "cli": {
       "title": "Command-line tool",
-      "description": "Install the {{cmd}} command so you can transcribe files from any terminal.",
       "install": "Install",
       "remove": "Remove",
       "available": "Available",
@@ -31,8 +27,7 @@
       "errorTitle": "Command-line tool"
     },
     "openFromResolve": {
-      "title": "Open from Resolve",
-      "description": "Clicking AutoSubs in Resolve's Scripts menu opens the app"
+      "title": "Open from Resolve"
     },
     "openLogsFolder": "Open Logs Folder",
     "reset": {
@@ -40,9 +35,16 @@
       "confirm": "Are you sure you want to reset all settings, including transcription settings? This action cannot be undone.",
       "confirmTitle": "Reset Settings"
     },
+    "help": "Help",
     "support": {
+      "contributeTitle": "Contribute to AutoSubs",
+      "contributeDescription": "Help fix bugs or build new features.",
+      "contributeGuide": "Contributing guide",
+      "quickStart": "Quick Start",
       "supportAutoSubs": "Support AutoSubs",
-      "viewSource": "Contribute"
+      "helpDescription": "Find guides or share feedback.",
+      "reportBug": "Report a bug",
+      "requestFeature": "Request a feature"
     },
     "speechDetection": {
       "title": "Speech Detection",
@@ -113,6 +115,13 @@
       "fileInput": "File",
       "timeline": "Timeline"
     },
+    "keyTerms": {
+      "title": "Key terms",
+      "description": "Add names and terms the model might mishear.",
+      "placeholder": "e.g. DaVinci Resolve",
+      "remove": "Remove {{term}}",
+      "savedContext": "Saved context"
+    },
     "format": {
       "removePunctuationTitle": "Remove Punctuation",
       "textCaseTitle": "Text Case",
@@ -133,11 +142,6 @@
         "fewerWords": "Fewer words",
         "moreWords": "More words"
       },
-      "customPromptTitle": "Vocabulary & Context",
-      "customPromptDescription": "Add terms, names, or context to improve transcription.",
-      "customPromptPlaceholder": "E.g. OpenAI, DaVinci Resolve — tutorial about subtitle editing.",
-      "customPromptLanguageWarning": "Write in the same language as your audio — a prompt in a different language can cause incorrect transcription.",
-      "customPromptHint": "Separate names or terms with commas.",
       "linesShort_one": "{{count}} line",
       "linesShort_other": "{{count}} lines"
     },
@@ -255,7 +259,7 @@
     },
     "manage": {
       "title": "Models",
-      "description": "Delete cached models to free up disk space.",
+      "supportingModels": "Supporting models",
       "empty": "No downloaded models found",
       "deleteModel": "Delete Model",
       "confirmTitle": "Are you sure?",
@@ -631,7 +635,10 @@
     }
   },
   "theme": {
-    "toggle": "Toggle theme"
+    "appearance": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   },
   "replaceStrings": {
     "title": "Search/Replace Words",
@@ -826,7 +833,6 @@
       "default": "Every word lands right on time, so nobody misses a beat.",
       "placeholder": "Type a line in your language",
       "edit": "Edit sample text",
-      "hint": "Click the text to try your own words",
       "editingHint": "Click outside to save",
       "more_one": "+{{count}} more subtitle",
       "more_other": "+{{count}} more subtitles"

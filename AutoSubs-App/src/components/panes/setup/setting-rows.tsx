@@ -63,6 +63,14 @@ export function SettingRow({
   );
 }
 
+export function ExpandedSettingPanel({ id, className, children }: {
+  id?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return <div id={id} className={cn("rounded-[14px] bg-muted p-3", className)}>{children}</div>;
+}
+
 /**
  * A setting with more to it than fits on one line (word lists, a prompt). It
  * shows a summary and opens in place with the pencil; only one row in the pane
@@ -143,9 +151,9 @@ export function ExpandableRow({
         )}
       </div>
       {expanded && (
-        <div id={panelId} className="mx-1.5 mb-1.5 rounded-[14px] bg-muted p-3">
+        <ExpandedSettingPanel id={panelId} className="mx-1.5 mb-1.5">
           {children}
-        </div>
+        </ExpandedSettingPanel>
       )}
     </div>
   );

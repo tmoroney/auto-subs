@@ -125,16 +125,21 @@ function MenuItem({ className, ...props }: MenuItemProps) {
   return <SdkMenuItem className={cn("k-item", className as string)} {...props} />
 }
 
-type MenuRadioItemProps = Omit<React.ComponentProps<typeof SdkMenuRadioItem>, "children"> & { children?: React.ReactNode }
+type MenuRadioItemProps = Omit<React.ComponentProps<typeof SdkMenuRadioItem>, "children"> & {
+  children?: React.ReactNode
+  showIndicator?: boolean
+}
 
 /** One choice in a `MenuRadioGroup`, with a check when it's the current one. */
-function MenuRadioItem({ className, children, ...props }: MenuRadioItemProps) {
+function MenuRadioItem({ className, children, showIndicator = true, ...props }: MenuRadioItemProps) {
   return (
     <SdkMenuRadioItem className={cn("k-item", className as string)} {...props}>
       {children}
-      <MenuItemIndicator className="k-item-indicator">
-        <Check aria-hidden="true" size={14} />
-      </MenuItemIndicator>
+      {showIndicator && (
+        <MenuItemIndicator className="k-item-indicator">
+          <Check aria-hidden="true" size={14} />
+        </MenuItemIndicator>
+      )}
     </SdkMenuRadioItem>
   )
 }

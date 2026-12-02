@@ -18,6 +18,7 @@ import type { Integration } from "@/contexts/IntegrationContext";
 import type { ProcessingStep } from "@/lib/transcription";
 import { getActiveCensorWords } from "@/censor/merge";
 import { describeError } from "@/lib/transcription";
+import { buildVocabularyPrompt } from "@/lib/key-terms";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useBatchStore, type BatchItem } from "@/stores/batch-store";
 import { inspectWhisperModel } from "@/components/dialogs/import-model-dialog";
@@ -108,6 +109,7 @@ export function TranscriptionRunProvider({
     enableCensor,
     censorStyle,
     customPrompt,
+    keyTerms,
     transcriptionsCompleted,
     subSlateMilestoneShown,
   } = useSettingsStore(
@@ -135,6 +137,7 @@ export function TranscriptionRunProvider({
       enableCensor: s.enableCensor,
       censorStyle: s.censorStyle,
       customPrompt: s.customPrompt,
+      keyTerms: s.keyTerms,
       transcriptionsCompleted: s.transcriptionsCompleted,
       subSlateMilestoneShown: s.subSlateMilestoneShown,
     })),
@@ -335,7 +338,7 @@ export function TranscriptionRunProvider({
       removePunctuation,
       censoredWords: enableCensor ? getActiveCensorWords(useSettingsStore.getState()) : [],
       censorStyle,
-      customPrompt: customPrompt.trim() || undefined,
+      customPrompt: buildVocabularyPrompt(keyTerms, customPrompt),
       asrModelPath: modelPaths.asrModelPath,
       vadModelPath: modelPaths.vadModelPath,
       diarizeSegmentPath: modelPaths.diarizeSegmentPath,

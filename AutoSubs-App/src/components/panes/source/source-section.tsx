@@ -32,7 +32,7 @@ export function SourceModeTabs({
   return (
     <Segmented<"file" | "timeline">
       aria-label={t("actionBar.mode.timeline")}
-      size="lg"
+      size="md"
       value={audioInputMode}
       onValueChange={(mode) => {
         onAudioInputModeChange(mode);

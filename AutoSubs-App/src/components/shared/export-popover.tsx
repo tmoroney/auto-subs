@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Captions, FileJson, FileText, LucideIcon, Palette, Users } from "lucide-react"
-import { PillButton, Popover, PopoverContent, PopoverTrigger, Tooltip } from "@/components/kit"
+import { PillButton, Popover, PopoverContent, PopoverTitle, PopoverTrigger, Tooltip } from "@/components/kit"
 import { useTranslation } from "react-i18next"
 import type { SubtitleExportFormat } from "@/lib/export-file"
 
@@ -91,23 +91,24 @@ export const ExportPopover = React.forwardRef<HTMLButtonElement, ExportPopoverPr
                         }
                     />
                 </Tooltip>
-                <PopoverContent className="w-80 p-2">
-                    <div className="space-y-2">
+                <PopoverContent className="max-h-[var(--available-height)] w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto p-1.5">
+                    <PopoverTitle className="sr-only">{t("importExport.exportTab")}</PopoverTitle>
+                    <div className="space-y-1">
                         {EXPORT_FORMATS.map(({ format, icon: Icon, titleKey, descriptionKey, ariaLabelKey }) => (
                             <PillButton
                                 key={format}
-                                variant="outline"
-                                className="h-auto w-full justify-start border px-4 py-3 hover:border-primary hover:bg-primary/10"
+                                variant="ghost"
+                                className="h-auto w-full justify-start rounded-xl px-3 py-2 text-left hover:bg-primary/10"
                                 onClick={() => handleExport(format)}
                                 aria-label={t(ariaLabelKey)}
                                 type="button"
                                 disabled={!hasSubtitles}
                             >
-                                <div className="flex w-full items-start gap-3 text-left">
-                                    <Icon className="mt-0.5 size-4 shrink-0" />
-                                    <div className="min-w-0 flex-1 space-y-1">
-                                        <div className="text-sm font-medium">{t(titleKey)}</div>
-                                        <div className="whitespace-normal break-words text-xs font-normal leading-4 text-muted-foreground">
+                                <div className="flex w-full items-center gap-3">
+                                    <Icon className="size-4 shrink-0" />
+                                    <div className="min-w-0 flex-1 space-y-0.5">
+                                        <div className="text-sm font-medium leading-5">{t(titleKey)}</div>
+                                        <div className="line-clamp-2 whitespace-normal break-words text-xs font-normal leading-4 text-muted-foreground">
                                             {t(descriptionKey)}
                                         </div>
                                     </div>

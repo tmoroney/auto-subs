@@ -186,7 +186,7 @@ export function LanguageSelector() {
             </div>
             )}
             <Segmented
-                size="sm"
+                size="md"
                 className="m-2"
                 aria-label={t("actionBar.language.source")}
                 value={languageTab}

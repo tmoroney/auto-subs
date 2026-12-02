@@ -45,7 +45,7 @@ export function LanguageButton({ className }: { className?: string } = {}) {
           </span>
           <ChevronsUpDown aria-hidden="true" className="ml-auto size-3.5 shrink-0 text-muted-foreground" />
         </PillButton>} />
-      <PopoverContent className="w-72 p-0" align="center" side="top">
+      <PopoverContent className="w-72 p-0" align="end" side="top">
         <LanguageSelector />
       </PopoverContent>
     </Popover>

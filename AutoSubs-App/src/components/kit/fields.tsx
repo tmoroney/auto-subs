@@ -1,7 +1,9 @@
 import * as React from "react"
+import { Plus } from "lucide-react"
 import { Input as SdkInput } from "@ui-sdk/react/input"
 import { Textarea as SdkTextarea } from "@ui-sdk/react/textarea"
 import { cn } from "@/lib/utils"
+import { IconButton } from "./buttons"
 
 /* Text fields are for names, numbers and search, not prose, so the OS
    shouldn't correct or capitalise what people type. */
@@ -43,6 +45,41 @@ function Input({ start, end, size = "md", className, ...props }: InputProps) {
   )
 }
 
+interface AddItemInputProps extends Omit<InputProps, "start" | "end" | "className" | "onSubmit"> {
+  addLabel: string
+  canAdd: boolean
+  onAdd: () => void
+  surface?: "slab" | "raised"
+}
+
+function AddItemInput({ addLabel, canAdd, onAdd, size = "md", surface = "slab", ...props }: AddItemInputProps) {
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (canAdd) onAdd()
+      }}
+    >
+      <Input
+        size={size}
+        className={surface === "raised" ? "k-input-raised" : undefined}
+        end={
+          <IconButton
+            type="submit"
+            size={size === "lg" ? "sm" : "xs"}
+            variant={canAdd ? "ink" : "default"}
+            disabled={!canAdd}
+            label={addLabel}
+          >
+            <Plus size={14} aria-hidden="true" />
+          </IconButton>
+        }
+        {...props}
+      />
+    </form>
+  )
+}
+
 type SdkTextareaProps = React.ComponentProps<typeof SdkTextarea>
 
 function Textarea({ className, ...props }: Omit<SdkTextareaProps, "className"> & { className?: string }) {
@@ -58,4 +95,4 @@ function FieldLabel({ className, ...props }: FieldLabelProps) {
   return <label className={cn("k-label", className)} {...props} />
 }
 
-export { Input, Textarea, FieldLabel }
+export { AddItemInput, Input, Textarea, FieldLabel }
