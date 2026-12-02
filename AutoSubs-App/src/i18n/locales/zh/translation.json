@@ -117,7 +117,7 @@
       "removePunctuationTitle": "移除标点符号",
       "textCaseTitle": "文本大小写",
       "textCase": {
-        "normal": "正常",
+        "normal": "原始大小写",
         "lowercase": "小写",
         "uppercase": "大写",
         "titleCase": "标题大小写"

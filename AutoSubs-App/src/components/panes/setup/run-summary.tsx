@@ -77,7 +77,7 @@ function useRunSummary(
 
   const textCaseLabel =
     textCase !== "none"
-      ? t(`actionBar.format.textCase.${textCase}`)
+      ? t(`actionBar.format.textCase.${textCase === "titlecase" ? "titleCase" : textCase}`)
       : "";
 
   // Forced alignment replaces DTW in the engine, so only one of them is ever

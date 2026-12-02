@@ -2,7 +2,7 @@ import * as React from "react";
 import { Pencil, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { Chip, Divider, IconButton, Label, Segmented, Select, Slab, TickField } from "@/components/kit";
+import { Chip, Divider, IconButton, Label, Segmented, Slab, TickField } from "@/components/kit";
 import { getDensityCharLimits, reformatSubtitles } from "@/api/formatting-api";
 import { getActiveCensorWords } from "@/censor/merge";
 import { toFormattingOptions } from "@/lib/format-options";
@@ -13,7 +13,7 @@ import type { Settings, Subtitle } from "@/types";
 import { CensorEditor } from "@/components/panes/setup/censor-editor";
 
 type DensityLimits = { less: number; standard: number; more: number };
-type TextCase = Settings["textCase"];
+type SelectableTextCase = Exclude<Settings["textCase"], "titlecase">;
 
 // Latin-profile fallback shown until the backend resolves real values.
 const DEFAULT_LIMITS: DensityLimits = { less: 27, standard: 38, more: 49 };
@@ -170,6 +170,8 @@ export function FormatSection() {
   const lineCounts = LINE_COUNTS.includes(maxLinesPerSubtitle)
     ? LINE_COUNTS
     : [...LINE_COUNTS, maxLinesPerSubtitle].sort((a, b) => a - b);
+  const textCaseTitle = t("actionBar.format.textCaseTitle");
+  const legacyCaseLabel = textCase === "titlecase" ? t("actionBar.format.textCase.titleCase") : null;
 
   const censorWordCount = React.useMemo(
     () => getActiveCensorWords({ enableCensor, censoredWords, activeCensorLists }).length,
@@ -234,7 +236,7 @@ export function FormatSection() {
             <Label>{t("actionBar.format.lineCountTitle")}</Label>
             <Segmented
               aria-label={t("actionBar.format.lineCountTitle")}
-              size="lg"
+              size="md"
               value={String(maxLinesPerSubtitle)}
               onValueChange={(value) => updateSetting("maxLinesPerSubtitle", Number(value))}
               options={lineCounts.map((count) => ({
@@ -244,20 +246,20 @@ export function FormatSection() {
             />
           </div>
           <div className="flex min-w-0 flex-col gap-2.5">
-            <Label>{t("actionBar.format.textCaseTitle")}</Label>
-            <Select<TextCase>
-              aria-label={t("actionBar.format.textCaseTitle")}
-              size="lg"
-              value={textCase}
-              onValueChange={(value) => value && updateSetting("textCase", value)}
-              className="w-full"
+            <Label>{textCaseTitle}</Label>
+            <Segmented<SelectableTextCase>
+              aria-label={legacyCaseLabel ? `${textCaseTitle}: ${legacyCaseLabel}` : textCaseTitle}
+              size="md"
+              value={textCase === "titlecase" ? null : textCase}
+              onValueChange={(value) => updateSetting("textCase", value)}
+              className="[&>[data-slot=segmented-control-item]]:px-1.5"
               options={[
-                { value: "none", label: t("actionBar.format.textCase.normal") },
-                { value: "uppercase", label: t("actionBar.format.textCase.uppercase") },
-                { value: "lowercase", label: t("actionBar.format.textCase.lowercase") },
-                { value: "titlecase", label: t("actionBar.format.textCase.titleCase") },
+                { value: "none", label: "Aa", "aria-label": t("actionBar.format.textCase.normal") },
+                { value: "uppercase", label: "AA", "aria-label": t("actionBar.format.textCase.uppercase") },
+                { value: "lowercase", label: "aa", "aria-label": t("actionBar.format.textCase.lowercase") },
               ]}
             />
+            {legacyCaseLabel && <Label>{legacyCaseLabel}</Label>}
           </div>
         </div>
 
@@ -276,14 +278,14 @@ export function FormatSection() {
 
         <div className="flex flex-wrap items-center gap-1.5">
           <Chip
-            size="lg"
+            size="md"
             pressed={removePunctuation}
             onPressedChange={(pressed) => updateSetting("removePunctuation", pressed)}
           >
             {t("actionBar.format.removePunctuationTitle")}
           </Chip>
           <Chip
-            size="lg"
+            size="md"
             pressed={enableCensor}
             onPressedChange={(pressed) => updateSetting("enableCensor", pressed)}
             onEdit={() => toggleRow(CENSOR_ROW)}

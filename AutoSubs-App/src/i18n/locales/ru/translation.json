@@ -117,7 +117,7 @@
       "removePunctuationTitle": "Убрать пунктуацию",
       "textCaseTitle": "Регистр текста",
       "textCase": {
-        "normal": "Обычный",
+        "normal": "Исходный регистр",
         "lowercase": "строчные",
         "uppercase": "ПРОПИСНЫЕ",
         "titleCase": "Каждое Слово С Заглавной"

@@ -117,7 +117,7 @@
       "removePunctuationTitle": "Supprimer la ponctuation",
       "textCaseTitle": "Casse du texte",
       "textCase": {
-        "normal": "Normal",
+        "normal": "Casse d’origine",
         "lowercase": "minuscules",
         "uppercase": "MAJUSCULES",
         "titleCase": "Casse titre"

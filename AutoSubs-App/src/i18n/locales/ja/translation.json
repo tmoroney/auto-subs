@@ -27,7 +27,7 @@
       "removePunctuationTitle": "句読点を削除",
       "textCase": {
         "lowercase": "小文字",
-        "normal": "通常",
+        "normal": "元の大文字と小文字",
         "titleCase": "タイトルケース",
         "uppercase": "大文字"
       },

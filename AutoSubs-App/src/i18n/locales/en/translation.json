@@ -117,7 +117,7 @@
       "removePunctuationTitle": "Remove Punctuation",
       "textCaseTitle": "Text Case",
       "textCase": {
-        "normal": "Normal",
+        "normal": "Original capitalization",
         "lowercase": "lowercase",
         "uppercase": "UPPERCASE",
         "titleCase": "Title Case"

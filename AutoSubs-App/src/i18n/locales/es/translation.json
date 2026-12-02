@@ -117,7 +117,7 @@
       "removePunctuationTitle": "Quitar puntuación",
       "textCaseTitle": "Mayúsculas/minúsculas",
       "textCase": {
-        "normal": "Normal",
+        "normal": "Capitalización original",
         "lowercase": "minúsculas",
         "uppercase": "MAYÚSCULAS",
         "titleCase": "Tipo título"

@@ -20,7 +20,7 @@ interface SegmentOption<T extends string> {
 
 interface SegmentedProps<T extends string> {
   options: SegmentOption<T>[]
-  value?: T
+  value?: T | null
   defaultValue?: T
   onValueChange?: (value: T) => void
   size?: "sm" | "md" | "lg"

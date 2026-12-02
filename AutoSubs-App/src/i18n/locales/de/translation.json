@@ -117,7 +117,7 @@
       "removePunctuationTitle": "Interpunktion entfernen",
       "textCaseTitle": "Groß-/Kleinschreibung",
       "textCase": {
-        "normal": "Normal",
+        "normal": "Originalschreibweise",
         "lowercase": "kleinbuchstaben",
         "uppercase": "GROSSBUCHSTABEN",
         "titleCase": "Titel-Schreibweise"

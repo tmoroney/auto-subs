@@ -30,7 +30,7 @@
       "removePunctuationTitle": "구두점 제거",
       "textCase": {
         "lowercase": "소문자",
-        "normal": "보통",
+        "normal": "원래 대소문자",
         "titleCase": "제목 형식",
         "uppercase": "대문자"
       },

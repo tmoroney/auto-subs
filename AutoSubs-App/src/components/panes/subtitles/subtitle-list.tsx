@@ -255,8 +255,10 @@ const SubtitleRow = React.memo(function SubtitleRow({
             </div>
 
             <div className="relative min-w-0 flex-1 break-words">
-                {editor ?? (
-                    <div className="rounded-md pr-1 text-foreground leading-relaxed whitespace-pre-line">
+                {editor ? (
+                    <React.Fragment key="editor">{editor}</React.Fragment>
+                ) : (
+                    <div key="display" className="rounded-md pr-1 text-foreground leading-relaxed whitespace-pre-line">
                         {highlightText(subtitle.text ?? "", highlight)}
                     </div>
                 )}
@@ -499,6 +501,9 @@ const SubtitleList = ({
     useLayoutEffect(() => {
         if (handledReformatRef.current === reformatGeneration) return;
         handledReformatRef.current = reformatGeneration;
+        const scrollElement = containerRef.current?.parentElement;
+        // At the top, aligning the first cue would scroll away the list padding.
+        if (!scrollElement || scrollElement.scrollTop <= 0) return;
         const time = topCueTimeRef.current;
         if (time === null) return;
         const index = filteredSubtitleItems.findIndex((item) => item.subtitle.end > time);
