@@ -15,8 +15,9 @@ import {
 import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
-// Coalesce rapid changes without making individual adjustments feel delayed.
-const REFORMAT_DEBOUNCE_MS = 100;
+// Minimum gap between reformats. A change after a quiet spell applies at once;
+// a burst is coalesced into one reformat at the end of the gap.
+const REFORMAT_INTERVAL_MS = 100;
 
 interface UndoPoint {
   snapshot: SubtitleDocumentSnapshot;
@@ -79,6 +80,10 @@ export function useLiveReformat() {
   const [undoPoint, setUndoPoint] = React.useState<UndoPoint | null>(null);
   const undoPointRef = React.useRef(undoPoint);
   undoPointRef.current = undoPoint;
+  // Set as soon as a run takes the undo snapshot, before it resolves, so a run
+  // that starts meanwhile doesn't snapshot a half-reformatted transcript.
+  const undoTakenRef = React.useRef(false);
+  const lastRunRef = React.useRef(0);
   const documentFormatRef = React.useRef(documentFormatSettings);
   documentFormatRef.current = documentFormatSettings;
   // The context recreates these every render; read the latest through refs so
@@ -91,6 +96,7 @@ export function useLiveReformat() {
   // changed meanwhile were for the next run and must not reformat it.
   React.useEffect(() => {
     if (!isReviewing) return;
+    undoTakenRef.current = false;
     setUndoPoint(null);
     if (!filename) {
       appliedRef.current = null;
@@ -108,32 +114,51 @@ export function useLiveReformat() {
   }, [filename, isReviewing]);
 
   // A manual edit ends the run of format changes that Undo would revert.
-  React.useEffect(() => setUndoPoint(null), [editGeneration]);
+  React.useEffect(() => {
+    undoTakenRef.current = false;
+    setUndoPoint(null);
+  }, [editGeneration]);
 
   React.useEffect(() => {
     if (!isReviewing || !filename || !appliedRef.current) return;
     if (formatSettingsEqual(format, appliedRef.current)) return;
 
     const target = pickFormatSettings(format);
-    const timer = window.setTimeout(async () => {
+    const run = async () => {
       const previous = appliedRef.current;
       appliedRef.current = target;
+      lastRunRef.current = performance.now();
       const generationBefore = actionsRef.current.reformatGeneration;
+      let claimed = false;
+      let pointTaken = false;
       try {
-        if (!undoPointRef.current && previous) {
+        if (!undoTakenRef.current && previous) {
+          claimed = true;
+          undoTakenRef.current = true;
           const snapshot = await actionsRef.current.captureDocumentSnapshot();
           if (snapshot) {
+            pointTaken = true;
             setUndoPoint((point) => point ?? { snapshot, format: previous, reformatGeneration: generationBefore });
+          } else {
+            undoTakenRef.current = false;
           }
         }
         await actionsRef.current.reformatSubtitles(target);
       } catch (error) {
         console.error("Failed to reformat subtitles:", error);
         appliedRef.current = previous;
+        if (claimed && !pointTaken) undoTakenRef.current = false;
         const { title, message, detail } = describeError(error, t("errorDialog.reformatFailed"));
         showError({ title, message, detail });
       }
-    }, REFORMAT_DEBOUNCE_MS);
+    };
+
+    // Leading edge: run now unless a run started within the interval. A change
+    // inside the interval waits for its end, and newer changes replace it.
+    const wait = Math.max(0, lastRunRef.current + REFORMAT_INTERVAL_MS - performance.now());
+    let timer: number | undefined;
+    if (wait > 0) timer = window.setTimeout(run, wait);
+    else void run();
 
     return () => window.clearTimeout(timer);
   }, [format, isReviewing, filename, showError, t]);
@@ -141,6 +166,7 @@ export function useLiveReformat() {
   const undo = React.useCallback(async () => {
     const point = undoPointRef.current;
     if (!point) return;
+    undoTakenRef.current = false;
     setUndoPoint(null);
     const format = point.snapshot.formatSettings ?? point.format;
     // Set first, so putting the controls back doesn't trigger a reformat.

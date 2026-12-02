@@ -23,8 +23,12 @@ const PRESETS = ["less", "standard", "more"] as const;
 const SINGLE_WORD = 8;
 const MAX_CHARS = 60;
 const clampChars = (chars: number) => Math.min(MAX_CHARS, Math.max(SINGLE_WORD + 1, Math.round(chars)));
-/** Wait for the user to stop clicking through options before formatting. */
-const DEBOUNCE_MS = 150;
+/**
+ * Minimum gap between preview runs. A change after a quiet spell formats at
+ * once; a burst (such as dragging the density slider) is coalesced into one
+ * run at the end of the gap.
+ */
+const PREVIEW_INTERVAL_MS = 50;
 const CENSOR_ROW = "censor";
 
 /** Lets other parts of the app bring the user to the Format controls. */
@@ -105,10 +109,12 @@ function useFormattedSample(text: string, outputLanguage: string): Subtitle[] | 
     })),
   );
   const [cues, setCues] = React.useState<Subtitle[] | null>(null);
+  const lastRunRef = React.useRef(0);
 
   React.useEffect(() => {
     let cancelled = false;
-    const timer = window.setTimeout(() => {
+    const run = () => {
+      lastRunRef.current = performance.now();
       reformatSubtitles(buildSampleTranscript(text), toFormattingOptions(settings, { language: outputLanguage }))
         .then((result) => {
           if (!cancelled) setCues(result);
@@ -117,7 +123,13 @@ function useFormattedSample(text: string, outputLanguage: string): Subtitle[] | 
           // A preview is not worth an error dialog; keep the last good one.
           console.error("Caption preview failed:", error);
         });
-    }, DEBOUNCE_MS);
+    };
+    // Leading edge: run now unless a run started within the interval. A change
+    // inside the interval waits for its end, and newer changes replace it.
+    const wait = Math.max(0, lastRunRef.current + PREVIEW_INTERVAL_MS - performance.now());
+    let timer: number | undefined;
+    if (wait > 0) timer = window.setTimeout(run, wait);
+    else run();
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
