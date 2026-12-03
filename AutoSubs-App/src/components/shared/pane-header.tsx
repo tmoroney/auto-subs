@@ -79,7 +79,7 @@ export function PaneHeader({
     <div
       data-region={region}
       className={cn(
-        "flex h-14 shrink-0 items-center gap-2 border-b pr-3.5 transition-colors duration-150",
+        "flex h-14 shrink-0 items-center gap-2 border-b pr-4 transition-colors duration-150",
         scrolled ? "border-border" : "border-transparent",
         clearsTrafficLights ? "pl-24" : "pl-3.5",
         className,
