@@ -157,7 +157,18 @@ export function parseSrt(srtData: string) {
 
         const timestampLine = lines[lineIndex]?.trim() ?? "";
         const match = timestampLine.match(SRT_TIMESTAMP);
-        if (!match) continue;
+        if (!match) {
+            // A blank line ends a cue, so a line break that was saved as a
+            // blank line arrives as its own block with no timestamp. It still
+            // belongs to the caption. A block that is itself a cue, even one
+            // whose timestamp we cannot read, is left out.
+            const previous = segments[segments.length - 1];
+            const continuation = lines.join("\n").trim();
+            if (previous && continuation && !lines.some((line) => line.includes("-->"))) {
+                previous.text = `${previous.text}\n\n${continuation}`;
+            }
+            continue;
+        }
 
         const text = lines
             .slice(lineIndex + 1)
