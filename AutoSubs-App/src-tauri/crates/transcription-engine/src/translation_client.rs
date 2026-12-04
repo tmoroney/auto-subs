@@ -81,6 +81,24 @@ fn backoff(attempt: u32) -> Duration {
     Duration::from_millis((500u64 << attempt).min(8000) + jitter)
 }
 
+/// The reply's first element is one chunk per sentence, `[translated, source, ...]`.
+/// Google already puts the space between sentences on the translated text, so
+/// the chunks are concatenated. Reading only the first chunk drops every
+/// sentence after it.
+fn translated_text(body: &str) -> Result<String> {
+    let value: Value = serde_json::from_str(body)?;
+    let Some(chunks) = value.get(0).and_then(Value::as_array) else {
+        return Ok(String::new());
+    };
+    let mut out = String::new();
+    for chunk in chunks {
+        if let Some(part) = chunk.get(0).and_then(Value::as_str) {
+            out.push_str(part);
+        }
+    }
+    Ok(out)
+}
+
 async fn translate_text_with_client(
     client: &reqwest::Client,
     url: &str,
@@ -104,13 +122,7 @@ async fn translate_text_with_client(
         // times out after a 200 is the same outage as a failed connect.
         let retryable_err = match resp_result {
             Ok(resp) if resp.status().is_success() => match resp.text().await {
-                Ok(body) => {
-                    let translated_text: String = serde_json::from_str::<Value>(&body)?[0][0][0]
-                        .as_str()
-                        .unwrap_or("")
-                        .to_string();
-                    return Ok(translated_text);
-                }
+                Ok(body) => return translated_text(&body),
                 Err(e) => format!("reading response: {e}"),
             },
             Ok(resp) if resp.status().as_u16() == 429 || resp.status().is_server_error() => {
@@ -304,6 +316,29 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(out, "hola");
+    }
+
+    #[test]
+    fn keeps_every_sentence_and_the_spacing_between_them() {
+        // The space between sentences is the trailing space on each chunk but
+        // the last, which is how the live endpoint returns them.
+        let body = r#"[[["Buenos días a todos. ","Good morning everyone.",null],["Hoy hablamos del tiempo. ","Today we talk about the weather.",null],["Gracias.","Thank you.",null]],null,"en"]"#;
+        assert_eq!(
+            translated_text(body).unwrap(),
+            "Buenos días a todos. Hoy hablamos del tiempo. Gracias."
+        );
+    }
+
+    #[test]
+    fn skips_a_chunk_with_no_translated_text() {
+        let body = r#"[[["Hola. ",null],null,["adiós.",null]],null,"es"]"#;
+        assert_eq!(translated_text(body).unwrap(), "Hola. adiós.");
+    }
+
+    #[test]
+    fn a_reply_without_sentence_chunks_is_empty() {
+        assert_eq!(translated_text(r#"[null,"en"]"#).unwrap(), "");
+        assert!(translated_text("not json").is_err());
     }
 
     #[tokio::test]
