@@ -41,6 +41,109 @@ assert.equal(crlfCues.length, 2, "CRLF SRT should parse two cues");
 assert.equal(crlfCues[0].text, "Hello\nworld", "in-cue line breaks should be preserved");
 assert.equal(crlfCues[1].text, "Second cue");
 
+// A blank line ends an SRT cue. A line break stored that way used to drop
+// every line after it, while the next real cue survived.
+const blankLineSrt = [
+  "1",
+  "00:00:00,000 --> 00:00:02,000",
+  "Hello",
+  "",
+  "world",
+  "again",
+  "",
+  "",
+  "still here",
+  "",
+  "2",
+  "00:00:03,000 --> 00:00:05,000",
+  "Next",
+  "",
+].join("\n");
+const blankLineCues = parseSrt(blankLineSrt);
+assert.equal(blankLineCues.length, 2);
+assert.equal(blankLineCues[0].text, "Hello\n\nworld\nagain\n\nstill here");
+assert.equal(blankLineCues[1].text, "Next");
+
+const exportedBlankLine = parseSrt(generateSrt([
+  { id: 0, start: 0, end: 2, text: "Hello\n\nworld", words: [] },
+  { id: 1, start: 3, end: 5, text: "Next", words: [] },
+]));
+assert.equal(exportedBlankLine.length, 2);
+assert.equal(exportedBlankLine[0].text, "Hello\n\nworld");
+assert.equal(exportedBlankLine[1].text, "Next");
+
+// Text before the first cue, and a cue whose timestamp we cannot read, stay out.
+const skippedSrt = [
+  "loose text",
+  "",
+  "1",
+  "00:00:00,000 --> 00:00:02,000",
+  "Hello",
+  "",
+  "2",
+  "00:00:03.000 --> 00:00:05.000",
+  "Not a cue",
+  "",
+  "3",
+  "00:00:06,000 --> 00:00:08,000",
+  "Next",
+  "",
+].join("\n");
+const skippedCues = parseSrt(skippedSrt);
+assert.equal(skippedCues.length, 2);
+assert.equal(skippedCues[0].text, "Hello");
+assert.equal(skippedCues[1].text, "Next");
+
+// Text after an unreadable cue belongs to that cue, not the earlier one.
+const afterBrokenSrt = [
+  "1",
+  "00:00:00,000 --> 00:00:02,000",
+  "Hello",
+  "",
+  "2",
+  "00:00:03.000 --> 00:00:05.000",
+  "Broken",
+  "",
+  "still mine",
+  "",
+  "3",
+  "00:00:06,000 --> 00:00:08,000",
+  "Next",
+  "",
+].join("\n");
+const afterBrokenCues = parseSrt(afterBrokenSrt);
+assert.equal(afterBrokenCues.length, 2);
+assert.equal(afterBrokenCues[0].text, "Hello");
+assert.equal(afterBrokenCues[0].end, 2);
+assert.equal(afterBrokenCues[1].text, "Next");
+
+// A readable cue whose first text block is empty still owns the following line.
+const emptyThenTextSrt = [
+  "1",
+  "00:00:00,000 --> 00:00:02,000",
+  "Hello",
+  "",
+  "2",
+  "00:00:03,000 --> 00:00:05,000",
+  "",
+  "world",
+  "",
+  "3",
+  "00:00:06,000 --> 00:00:08,000",
+  "",
+  "4",
+  "00:00:09,000 --> 00:00:10,000",
+  "Next",
+  "",
+].join("\n");
+const emptyThenTextCues = parseSrt(emptyThenTextSrt);
+assert.equal(emptyThenTextCues.length, 3);
+assert.equal(emptyThenTextCues[0].text, "Hello");
+assert.equal(emptyThenTextCues[1].text, "world");
+assert.equal(emptyThenTextCues[1].start, 3);
+assert.equal(emptyThenTextCues[1].end, 5);
+assert.equal(emptyThenTextCues[2].text, "Next");
+
 const bomCues = parseSrt(`\uFEFF${lfSrt}`);
 assert.equal(bomCues.length, 2, "UTF-8 BOM should not break parsing");
 
