@@ -144,6 +144,15 @@ export function parseSrt(srtData: string) {
     const blocks = normalized.split(/\n{2,}/);
     const segments: { id: string; start: number; end: number; text: string }[] = [];
     let idx = 0;
+    // The caption the next text block belongs to. A new timestamp, readable
+    // or not, ends the previous one, so leftover lines cannot inherit its times.
+    let current: { id: string; start: number; end: number; text: string } | null = null;
+
+    const keep = (segment: { id: string; start: number; end: number; text: string }) => {
+        segment.id = idx.toString();
+        segments.push(segment);
+        idx++;
+    };
 
     for (const block of blocks) {
         const lines = block.split("\n");
@@ -158,14 +167,21 @@ export function parseSrt(srtData: string) {
         const timestampLine = lines[lineIndex]?.trim() ?? "";
         const match = timestampLine.match(SRT_TIMESTAMP);
         if (!match) {
-            // A blank line ends a cue, so a line break that was saved as a
-            // blank line arrives as its own block with no timestamp. It still
-            // belongs to the caption. A block that is itself a cue, even one
-            // whose timestamp we cannot read, is left out.
-            const previous = segments[segments.length - 1];
+            // A block with a timestamp arrow is another cue, even when the
+            // timestamp cannot be read. Stop attaching text to the cue before it.
+            if (lines.some((line) => line.includes("-->"))) {
+                current = null;
+                continue;
+            }
+            // A blank line ends a cue, so a line break saved as a blank line
+            // arrives as its own block. It still belongs to the cue just opened.
             const continuation = lines.join("\n").trim();
-            if (previous && continuation && !lines.some((line) => line.includes("-->"))) {
-                previous.text = `${previous.text}\n\n${continuation}`;
+            if (!current || !continuation) continue;
+            if (!current.text) {
+                current.text = continuation;
+                keep(current);
+            } else {
+                current.text = `${current.text}\n\n${continuation}`;
             }
             continue;
         }
@@ -175,14 +191,15 @@ export function parseSrt(srtData: string) {
             .map((line) => line.trimEnd())
             .join("\n")
             .trim();
-        if (!text) continue;
-        segments.push({
-            id: idx.toString(),
+        current = {
+            id: "",
             start: srtTimeToSeconds(match[1]),
             end: srtTimeToSeconds(match[2]),
             text,
-        });
-        idx++;
+        };
+        // An empty text block still opens the cue. A later line belongs to it,
+        // and a cue that never receives text is left out.
+        if (text) keep(current);
     }
 
     return segments;

@@ -94,6 +94,56 @@ assert.equal(skippedCues.length, 2);
 assert.equal(skippedCues[0].text, "Hello");
 assert.equal(skippedCues[1].text, "Next");
 
+// Text after an unreadable cue belongs to that cue, not the earlier one.
+const afterBrokenSrt = [
+  "1",
+  "00:00:00,000 --> 00:00:02,000",
+  "Hello",
+  "",
+  "2",
+  "00:00:03.000 --> 00:00:05.000",
+  "Broken",
+  "",
+  "still mine",
+  "",
+  "3",
+  "00:00:06,000 --> 00:00:08,000",
+  "Next",
+  "",
+].join("\n");
+const afterBrokenCues = parseSrt(afterBrokenSrt);
+assert.equal(afterBrokenCues.length, 2);
+assert.equal(afterBrokenCues[0].text, "Hello");
+assert.equal(afterBrokenCues[0].end, 2);
+assert.equal(afterBrokenCues[1].text, "Next");
+
+// A readable cue whose first text block is empty still owns the following line.
+const emptyThenTextSrt = [
+  "1",
+  "00:00:00,000 --> 00:00:02,000",
+  "Hello",
+  "",
+  "2",
+  "00:00:03,000 --> 00:00:05,000",
+  "",
+  "world",
+  "",
+  "3",
+  "00:00:06,000 --> 00:00:08,000",
+  "",
+  "4",
+  "00:00:09,000 --> 00:00:10,000",
+  "Next",
+  "",
+].join("\n");
+const emptyThenTextCues = parseSrt(emptyThenTextSrt);
+assert.equal(emptyThenTextCues.length, 3);
+assert.equal(emptyThenTextCues[0].text, "Hello");
+assert.equal(emptyThenTextCues[1].text, "world");
+assert.equal(emptyThenTextCues[1].start, 3);
+assert.equal(emptyThenTextCues[1].end, 5);
+assert.equal(emptyThenTextCues[2].text, "Next");
+
 const bomCues = parseSrt(`\uFEFF${lfSrt}`);
 assert.equal(bomCues.length, 2, "UTF-8 BOM should not break parsing");
 
