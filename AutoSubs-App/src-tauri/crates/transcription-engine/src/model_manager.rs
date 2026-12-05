@@ -57,11 +57,33 @@ impl HubProgress for ChannelProgress {
 
 pub struct ModelManager {
     cache_dir: PathBuf,
+    #[cfg(test)]
+    hf_env_override: Option<HfEnv>,
 }
 
 impl ModelManager {
     pub fn new(cache_dir: PathBuf) -> Self {
-        Self { cache_dir }
+        Self {
+            cache_dir,
+            #[cfg(test)]
+            hf_env_override: None,
+        }
+    }
+
+    #[cfg(test)]
+    fn with_hf_env(cache_dir: PathBuf, hf_env: HfEnv) -> Self {
+        Self {
+            cache_dir,
+            hf_env_override: Some(hf_env),
+        }
+    }
+
+    fn resolve_hf_env(&self) -> HfEnv {
+        #[cfg(test)]
+        if let Some(env) = &self.hf_env_override {
+            return env.clone();
+        }
+        HfEnv::from_process_env()
     }
 
     fn model_cache_dir(&self) -> Result<PathBuf> {
@@ -1073,12 +1095,13 @@ impl ModelManager {
             }
         }
 
-        // from_env() reads HF_ENDPOINT (custom HuggingFace mirror) and HF_HOME from the
-        // environment. with_cache_dir() overrides HF_HOME so our own cache location is used.
-        // If the user has an expired/revoked HuggingFace token on disk, public repos will
-        // reject the Authorization header with 401 Unauthorized; `download_hub_attempt`
-        // detects that and falls back to an anonymous client.
-        let (mut api, mut using_token) = build_hf_api(cache_dir.clone(), true, repo_id)?;
+        // Honor HF_ENDPOINT and any stored HuggingFace token from the environment,
+        // while keeping the cache inside `cache_dir`. If the user has an expired or
+        // revoked token on disk, public repos will reject the Authorization header
+        // with 401 Unauthorized; `download_hub_attempt` detects that and falls back
+        // to an anonymous client.
+        let hf_env = self.resolve_hf_env();
+        let (mut api, mut using_token) = build_hf_api(cache_dir.clone(), &hf_env, true, repo_id)?;
 
         let mut last_error = None;
         let mut success = None;
@@ -1088,6 +1111,7 @@ impl ModelManager {
                     &mut api,
                     &mut using_token,
                     &cache_dir,
+                    &hf_env,
                     repo_id,
                     filename,
                     progress,
@@ -1161,6 +1185,7 @@ impl ModelManager {
                     &mut api,
                     &mut using_token,
                     &cache_dir,
+                    &hf_env,
                     repo_id,
                     filename,
                     progress,
@@ -1193,6 +1218,7 @@ impl ModelManager {
         api: &mut Api,
         using_token: &mut bool,
         cache_dir: &Path,
+        hf_env: &HfEnv,
         repo_id: &str,
         filename: &str,
         progress: Option<&LabeledProgressFn>,
@@ -1220,7 +1246,7 @@ impl ModelManager {
                     filename, repo_id
                 );
                 self.cleanup_stale_locks().ok();
-                let (anon_api, _) = build_hf_api(cache_dir.to_path_buf(), false, repo_id)?;
+                let (anon_api, _) = build_hf_api(cache_dir.to_path_buf(), hf_env, false, repo_id)?;
                 *api = anon_api;
                 *using_token = false;
                 self.download_with_stall_watchdog(
@@ -1571,35 +1597,54 @@ async fn download_to_with(
     }
 }
 
-/// Build an `hf-hub` async API client pointed at `cache_dir` while honoring
-/// `HF_ENDPOINT`. Returns `(api, using_token)` so callers know whether an
-/// `Authorization` header may be sent and can fall back to anonymous requests
-/// if stored credentials are rejected with HTTP 401.
-fn build_hf_api(cache_dir: PathBuf, allow_token: bool, repo_id: &str) -> Result<(Api, bool)> {
-    if !allow_token {
-        let api = ApiBuilder::from_env()
-            .with_cache_dir(cache_dir)
-            .with_token(None)
-            .build()
-            .with_context(|| format!("Failed to build hf-hub API for repo '{repo_id}'"))?;
-        return Ok((api, false));
+#[derive(Clone)]
+struct HfEnv {
+    endpoint: Option<String>,
+    token: Option<String>,
+}
+
+impl HfEnv {
+    fn from_process_env() -> Self {
+        let endpoint = std::env::var("HF_ENDPOINT").ok();
+        let token = hf_hub::Cache::from_env().token().or_else(|| {
+            std::env::var("HF_TOKEN")
+                .ok()
+                .map(|v| v.trim().to_string())
+                .filter(|v| !v.is_empty())
+        });
+        Self { endpoint, token }
     }
+}
 
-    let has_token = hf_hub::Cache::from_env().token().is_some()
-        || std::env::var("HF_TOKEN").is_ok_and(|v| !v.trim().is_empty());
+/// Build an `hf-hub` async API client pointed at `cache_dir` using `env`.
+/// Returns `(api, using_token)` so callers know whether an `Authorization`
+/// header may be sent and can fall back to anonymous requests if stored
+/// credentials are rejected with HTTP 401.
+fn build_hf_api(
+    cache_dir: PathBuf,
+    env: &HfEnv,
+    allow_token: bool,
+    repo_id: &str,
+) -> Result<(Api, bool)> {
+    let make_builder = |token: Option<String>| {
+        let mut builder = ApiBuilder::from_cache(hf_hub::Cache::new(cache_dir.clone()))
+            .with_token(token);
+        if let Some(endpoint) = env.endpoint.as_ref() {
+            builder = builder.with_endpoint(endpoint.clone());
+        }
+        builder
+    };
 
-    match ApiBuilder::from_env()
-        .with_cache_dir(cache_dir.clone())
-        .build()
-    {
+    let token = if allow_token { env.token.clone() } else { None };
+    let has_token = token.is_some();
+
+    match make_builder(token).build() {
         Ok(api) => Ok((api, has_token)),
         Err(ApiError::InvalidHeaderValue(_)) if has_token => {
             tracing::warn!(
                 "Stored HuggingFace token contains invalid header characters; falling back to anonymous downloads"
             );
-            let api = ApiBuilder::from_env()
-                .with_cache_dir(cache_dir)
-                .with_token(None)
+            let api = make_builder(None)
                 .build()
                 .with_context(|| format!("Failed to build hf-hub API for repo '{repo_id}'"))?;
             Ok((api, false))
@@ -1943,43 +1988,6 @@ mod tests {
         );
     }
 
-    static HF_ENV_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
-
-    struct HfEnvGuard {
-        saved: Vec<(&'static str, Option<std::ffi::OsString>)>,
-    }
-
-    impl HfEnvGuard {
-        fn set(vars: &[(&'static str, Option<&str>)]) -> Self {
-            let mut saved = Vec::with_capacity(vars.len());
-            for &(key, val) in vars {
-                saved.push((key, std::env::var_os(key)));
-                // SAFETY: Callers hold `HF_ENV_LOCK`, serializing all env mutations in tests.
-                unsafe {
-                    match val {
-                        Some(v) => std::env::set_var(key, v),
-                        None => std::env::remove_var(key),
-                    }
-                }
-            }
-            Self { saved }
-        }
-    }
-
-    impl Drop for HfEnvGuard {
-        fn drop(&mut self) {
-            for (key, val) in self.saved.drain(..).rev() {
-                // SAFETY: `HF_ENV_LOCK` is still held until the guard drops.
-                unsafe {
-                    match val {
-                        Some(v) => std::env::set_var(key, v),
-                        None => std::env::remove_var(key),
-                    }
-                }
-            }
-        }
-    }
-
     #[derive(Clone, Copy)]
     enum MockAuthPolicy {
         /// Mimics public HuggingFace repos: reject any Authorization header with 401,
@@ -2085,26 +2093,25 @@ mod tests {
         (format!("http://{addr}"), requests, handle)
     }
 
+    // `ensure_hub_model` registers a single process-wide `ACTIVE_DOWNLOAD` token
+    // and cancels any prior in-flight hub download, so serialize tests that call it.
+    static HUB_DOWNLOAD_TEST_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
     #[tokio::test]
     async fn ensure_hub_model_falls_back_to_anonymous_when_stale_token_returns_401() {
-        let _lock = HF_ENV_LOCK.lock().await;
+        let _lock = HUB_DOWNLOAD_TEST_LOCK.lock().await;
         let payload = br#"{"ok":true,"source":"public"}"#.to_vec();
         let (endpoint, requests, server) =
             spawn_mock_hf_server(payload.clone(), MockAuthPolicy::RejectAnyAuth).await;
 
         let tmp = tempfile::tempdir().unwrap();
-        let hf_home = tmp.path().join("hf-home");
-        fs::create_dir_all(&hf_home).unwrap();
-        fs::write(hf_home.join("token"), "hf_expired_stale_token\n").unwrap();
-
-        let _env = HfEnvGuard::set(&[
-            ("HF_ENDPOINT", Some(&endpoint)),
-            ("HF_HOME", Some(hf_home.to_str().unwrap())),
-            ("HF_HUB_CACHE", None),
-            ("HF_TOKEN", None),
-        ]);
-
-        let manager = ModelManager::new(tmp.path().join("models"));
+        let manager = ModelManager::with_hf_env(
+            tmp.path().join("models"),
+            HfEnv {
+                endpoint: Some(endpoint),
+                token: Some("hf_expired_stale_token".to_string()),
+            },
+        );
         let path = manager
             .ensure_hub_model("owner/public-repo", "vocab.json", None, None, 0.0, 100.0, "test")
             .await
@@ -2118,25 +2125,20 @@ mod tests {
 
     #[tokio::test]
     async fn ensure_hub_model_keeps_valid_token_when_mirror_requires_auth() {
-        let _lock = HF_ENV_LOCK.lock().await;
+        let _lock = HUB_DOWNLOAD_TEST_LOCK.lock().await;
         let payload = br#"{"ok":true,"source":"private-mirror"}"#.to_vec();
         let (endpoint, requests, server) =
             spawn_mock_hf_server(payload.clone(), MockAuthPolicy::RequireBearer("hf_valid_token"))
                 .await;
 
         let tmp = tempfile::tempdir().unwrap();
-        let hf_home = tmp.path().join("hf-home");
-        fs::create_dir_all(&hf_home).unwrap();
-        fs::write(hf_home.join("token"), "hf_valid_token\n").unwrap();
-
-        let _env = HfEnvGuard::set(&[
-            ("HF_ENDPOINT", Some(&endpoint)),
-            ("HF_HOME", Some(hf_home.to_str().unwrap())),
-            ("HF_HUB_CACHE", None),
-            ("HF_TOKEN", None),
-        ]);
-
-        let manager = ModelManager::new(tmp.path().join("models"));
+        let manager = ModelManager::with_hf_env(
+            tmp.path().join("models"),
+            HfEnv {
+                endpoint: Some(endpoint),
+                token: Some("hf_valid_token".to_string()),
+            },
+        );
         let path = manager
             .ensure_hub_model("owner/private-repo", "vocab.json", None, None, 0.0, 100.0, "test")
             .await
@@ -2150,23 +2152,18 @@ mod tests {
 
     #[tokio::test]
     async fn ensure_hub_model_fails_fast_when_401_persists_without_token() {
-        let _lock = HF_ENV_LOCK.lock().await;
+        let _lock = HUB_DOWNLOAD_TEST_LOCK.lock().await;
         let (endpoint, requests, server) =
             spawn_mock_hf_server(b"{}".to_vec(), MockAuthPolicy::AlwaysUnauthorized).await;
 
         let tmp = tempfile::tempdir().unwrap();
-        let hf_home = tmp.path().join("hf-home");
-        fs::create_dir_all(&hf_home).unwrap();
-        fs::write(hf_home.join("token"), "hf_bad_token\n").unwrap();
-
-        let _env = HfEnvGuard::set(&[
-            ("HF_ENDPOINT", Some(&endpoint)),
-            ("HF_HOME", Some(hf_home.to_str().unwrap())),
-            ("HF_HUB_CACHE", None),
-            ("HF_TOKEN", None),
-        ]);
-
-        let manager = ModelManager::new(tmp.path().join("models"));
+        let manager = ModelManager::with_hf_env(
+            tmp.path().join("models"),
+            HfEnv {
+                endpoint: Some(endpoint),
+                token: Some("hf_bad_token".to_string()),
+            },
+        );
         let err = manager
             .ensure_hub_model("owner/gated-repo", "vocab.json", None, None, 0.0, 100.0, "test")
             .await
@@ -2180,22 +2177,18 @@ mod tests {
 
     #[tokio::test]
     async fn ensure_hub_model_does_not_retry_401_when_no_token_is_present() {
-        let _lock = HF_ENV_LOCK.lock().await;
+        let _lock = HUB_DOWNLOAD_TEST_LOCK.lock().await;
         let (endpoint, requests, server) =
             spawn_mock_hf_server(b"{}".to_vec(), MockAuthPolicy::AlwaysUnauthorized).await;
 
         let tmp = tempfile::tempdir().unwrap();
-        let hf_home = tmp.path().join("hf-home");
-        fs::create_dir_all(&hf_home).unwrap();
-
-        let _env = HfEnvGuard::set(&[
-            ("HF_ENDPOINT", Some(&endpoint)),
-            ("HF_HOME", Some(hf_home.to_str().unwrap())),
-            ("HF_HUB_CACHE", None),
-            ("HF_TOKEN", None),
-        ]);
-
-        let manager = ModelManager::new(tmp.path().join("models"));
+        let manager = ModelManager::with_hf_env(
+            tmp.path().join("models"),
+            HfEnv {
+                endpoint: Some(endpoint),
+                token: None,
+            },
+        );
         let err = manager
             .ensure_hub_model("owner/gated-repo", "vocab.json", None, None, 0.0, 100.0, "test")
             .await
@@ -2209,25 +2202,20 @@ mod tests {
 
     #[tokio::test]
     async fn ensure_hub_model_falls_back_when_stored_token_has_invalid_header_bytes() {
-        let _lock = HF_ENV_LOCK.lock().await;
+        let _lock = HUB_DOWNLOAD_TEST_LOCK.lock().await;
         let payload = br#"{"ok":true,"source":"malformed-token"}"#.to_vec();
         let (endpoint, requests, server) =
             spawn_mock_hf_server(payload.clone(), MockAuthPolicy::RejectAnyAuth).await;
 
         let tmp = tempfile::tempdir().unwrap();
-        let hf_home = tmp.path().join("hf-home");
-        fs::create_dir_all(&hf_home).unwrap();
         // Embedded newline is rejected by http::HeaderValue::from_str.
-        fs::write(hf_home.join("token"), "hf_bad\nline2").unwrap();
-
-        let _env = HfEnvGuard::set(&[
-            ("HF_ENDPOINT", Some(&endpoint)),
-            ("HF_HOME", Some(hf_home.to_str().unwrap())),
-            ("HF_HUB_CACHE", None),
-            ("HF_TOKEN", None),
-        ]);
-
-        let manager = ModelManager::new(tmp.path().join("models"));
+        let manager = ModelManager::with_hf_env(
+            tmp.path().join("models"),
+            HfEnv {
+                endpoint: Some(endpoint),
+                token: Some("hf_bad\nline2".to_string()),
+            },
+        );
         let path = manager
             .ensure_hub_model("owner/public-repo", "vocab.json", None, None, 0.0, 100.0, "test")
             .await
