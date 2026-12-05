@@ -1,7 +1,7 @@
 use crate::manifest::{self, Engine as MEngine, FileEntry, FileSpec, ModelEntry, Source};
 use crate::types::{LabeledProgressFn, ProgressType};
 use eyre::{bail, eyre, Context, Result};
-use hf_hub::api::tokio::{ApiBuilder, Progress as HubProgress};
+use hf_hub::api::tokio::{Api, ApiBuilder, ApiError, Progress as HubProgress};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -57,11 +57,33 @@ impl HubProgress for ChannelProgress {
 
 pub struct ModelManager {
     cache_dir: PathBuf,
+    #[cfg(test)]
+    hf_env_override: Option<HfEnv>,
 }
 
 impl ModelManager {
     pub fn new(cache_dir: PathBuf) -> Self {
-        Self { cache_dir }
+        Self {
+            cache_dir,
+            #[cfg(test)]
+            hf_env_override: None,
+        }
+    }
+
+    #[cfg(test)]
+    fn with_hf_env(cache_dir: PathBuf, hf_env: HfEnv) -> Self {
+        Self {
+            cache_dir,
+            hf_env_override: Some(hf_env),
+        }
+    }
+
+    fn resolve_hf_env(&self) -> HfEnv {
+        #[cfg(test)]
+        if let Some(env) = &self.hf_env_override {
+            return env.clone();
+        }
+        HfEnv::from_process_env()
     }
 
     fn model_cache_dir(&self) -> Result<PathBuf> {
@@ -1073,21 +1095,31 @@ impl ModelManager {
             }
         }
 
-        // from_env() reads HF_ENDPOINT (custom HuggingFace mirror) and HF_HOME from the
-        // environment. with_cache_dir() overrides HF_HOME so our own cache location is used.
-        // We keep retrying the async download helper itself to preserve the previous
-        // transient-failure behavior without the sync API's background-thread workaround.
-        let api = ApiBuilder::from_env()
-            .with_cache_dir(cache_dir)
-            .build()
-            .with_context(|| format!("Failed to build hf-hub API for repo '{repo_id}'"))?;
+        // Honor HF_ENDPOINT and any stored HuggingFace token from the environment,
+        // while keeping the cache inside `cache_dir`. If the user has an expired or
+        // revoked token on disk, public repos will reject the Authorization header
+        // with 401 Unauthorized; `download_hub_attempt` detects that and falls back
+        // to an anonymous client.
+        let hf_env = self.resolve_hf_env();
+        let (mut api, mut using_token) = build_hf_api(cache_dir.clone(), &hf_env, true, repo_id)?;
 
         let mut last_error = None;
         let mut success = None;
         for attempt in 0..=HUB_DOWNLOAD_MAX_RETRIES {
             match self
-                .download_with_stall_watchdog(
-                    &api, repo_id, filename, progress, is_cancelled, offset, scale, label, &cancel_token,
+                .download_hub_attempt(
+                    &mut api,
+                    &mut using_token,
+                    &cache_dir,
+                    &hf_env,
+                    repo_id,
+                    filename,
+                    progress,
+                    is_cancelled,
+                    offset,
+                    scale,
+                    label,
+                    &cancel_token,
                 )
                 .await
             {
@@ -1096,12 +1128,18 @@ impl ModelManager {
                     break;
                 }
                 Err(e) => {
+                    let is_unauth = is_hf_unauthorized(&e);
                     last_error = Some(e);
                     // A cancelled download won't succeed on retry — stop immediately
                     // instead of burning the remaining attempts (each of which would
                     // just re-run cleanup and bail again at the cancellation guard).
                     if cancel_token.is_cancelled() {
                         last_error = Some(eyre!("Model download cancelled"));
+                        break;
+                    }
+                    // If a 401 persists even without a token, retrying with backoff
+                    // won't grant access; fail fast.
+                    if is_unauth {
                         break;
                     }
                     if attempt < HUB_DOWNLOAD_MAX_RETRIES {
@@ -1143,8 +1181,19 @@ impl ModelManager {
             self.cleanup_stale_locks().ok();
 
             let path2 = self
-                .download_with_stall_watchdog(
-                    &api, repo_id, filename, progress, is_cancelled, offset, scale, label, &cancel_token,
+                .download_hub_attempt(
+                    &mut api,
+                    &mut using_token,
+                    &cache_dir,
+                    &hf_env,
+                    repo_id,
+                    filename,
+                    progress,
+                    is_cancelled,
+                    offset,
+                    scale,
+                    label,
+                    &cancel_token,
                 )
                 .await
                 .with_context(|| format!("Failed to re-download '{filename}' from '{repo_id}'"))?;
@@ -1159,12 +1208,62 @@ impl ModelManager {
         Ok(path)
     }
 
+    /// Runs a single hf-hub download attempt. If the request used stored HuggingFace
+    /// credentials and was rejected with HTTP 401 Unauthorized (e.g., an expired or
+    /// revoked `~/.cache/huggingface/token`), rebuilds `api` without a token and retries
+    /// immediately so public model repos still download cleanly.
+    #[allow(clippy::too_many_arguments)]
+    async fn download_hub_attempt(
+        &self,
+        api: &mut Api,
+        using_token: &mut bool,
+        cache_dir: &Path,
+        hf_env: &HfEnv,
+        repo_id: &str,
+        filename: &str,
+        progress: Option<&LabeledProgressFn>,
+        is_cancelled: Option<&(dyn Fn() -> bool + Send + Sync)>,
+        offset: f32,
+        scale: f32,
+        label: &str,
+        cancel_token: &Arc<CancellationToken>,
+    ) -> Result<PathBuf> {
+        match self
+            .download_with_stall_watchdog(
+                api, repo_id, filename, progress, is_cancelled, offset, scale, label, cancel_token,
+            )
+            .await
+        {
+            Ok(path) => Ok(path),
+            Err(e)
+                if !cancel_token.is_cancelled()
+                    && !is_cancelled.is_some_and(|f| f())
+                    && *using_token
+                    && is_hf_unauthorized(&e) =>
+            {
+                tracing::warn!(
+                    "HuggingFace returned 401 Unauthorized for '{}' from '{}'; retrying without stored token",
+                    filename, repo_id
+                );
+                self.cleanup_stale_locks().ok();
+                let (anon_api, _) = build_hf_api(cache_dir.to_path_buf(), hf_env, false, repo_id)?;
+                *api = anon_api;
+                *using_token = false;
+                self.download_with_stall_watchdog(
+                    api, repo_id, filename, progress, is_cancelled, offset, scale, label, cancel_token,
+                )
+                .await
+            }
+            Err(e) => Err(e),
+        }
+    }
+
     /// Runs an async hf-hub download while polling for progress/cancellation/stalls
     /// from the caller. Polling with a stall timeout turns a silent hang into a clear,
     /// recoverable error.
     async fn download_with_stall_watchdog(
         &self,
-        api: &hf_hub::api::tokio::Api,
+        api: &Api,
         repo_id: &str,
         filename: &str,
         progress: Option<&LabeledProgressFn>,
@@ -1498,6 +1597,78 @@ async fn download_to_with(
     }
 }
 
+#[derive(Clone)]
+struct HfEnv {
+    endpoint: Option<String>,
+    token: Option<String>,
+}
+
+impl HfEnv {
+    fn from_process_env() -> Self {
+        let endpoint = std::env::var("HF_ENDPOINT").ok();
+        let token = hf_hub::Cache::from_env().token().or_else(|| {
+            std::env::var("HF_TOKEN")
+                .ok()
+                .map(|v| v.trim().to_string())
+                .filter(|v| !v.is_empty())
+        });
+        Self { endpoint, token }
+    }
+}
+
+/// Build an `hf-hub` async API client pointed at `cache_dir` using `env`.
+/// Returns `(api, using_token)` so callers know whether an `Authorization`
+/// header may be sent and can fall back to anonymous requests if stored
+/// credentials are rejected with HTTP 401.
+fn build_hf_api(
+    cache_dir: PathBuf,
+    env: &HfEnv,
+    allow_token: bool,
+    repo_id: &str,
+) -> Result<(Api, bool)> {
+    let make_builder = |token: Option<String>| {
+        let mut builder = ApiBuilder::from_cache(hf_hub::Cache::new(cache_dir.clone()))
+            .with_token(token);
+        if let Some(endpoint) = env.endpoint.as_ref() {
+            builder = builder.with_endpoint(endpoint.clone());
+        }
+        builder
+    };
+
+    let token = if allow_token { env.token.clone() } else { None };
+    let has_token = token.is_some();
+
+    match make_builder(token).build() {
+        Ok(api) => Ok((api, has_token)),
+        Err(ApiError::InvalidHeaderValue(_)) if has_token => {
+            tracing::warn!(
+                "Stored HuggingFace token contains invalid header characters; falling back to anonymous downloads"
+            );
+            let api = make_builder(None)
+                .build()
+                .with_context(|| format!("Failed to build hf-hub API for repo '{repo_id}'"))?;
+            Ok((api, false))
+        }
+        Err(e) => Err(e).with_context(|| format!("Failed to build hf-hub API for repo '{repo_id}'")),
+    }
+}
+
+fn api_error_is_unauthorized(err: &ApiError) -> bool {
+    match err {
+        ApiError::RequestError(req) => req.status().map(|s| s.as_u16()) == Some(401),
+        ApiError::TooManyRetries(inner) => api_error_is_unauthorized(inner),
+        _ => false,
+    }
+}
+
+fn is_hf_unauthorized(err: &eyre::Report) -> bool {
+    err.chain().any(|cause| {
+        cause
+            .downcast_ref::<ApiError>()
+            .is_some_and(api_error_is_unauthorized)
+    })
+}
+
 /// Cache location of the Sortformer diarization model; see `ModelManager::sortformer_layout`.
 struct SortformerLayout {
     subdir: &'static str,
@@ -1815,5 +1986,244 @@ mod tests {
             start.elapsed() < std::time::Duration::from_secs(STALL_TIMEOUT_SECS),
             "download watchdog should fail fast instead of hanging"
         );
+    }
+
+    #[derive(Clone, Copy)]
+    enum MockAuthPolicy {
+        /// Mimics public HuggingFace repos: reject any Authorization header with 401,
+        /// allow unauthenticated requests.
+        RejectAnyAuth,
+        /// Mimics a private mirror: require a specific Bearer token, reject everything else.
+        RequireBearer(&'static str),
+        /// Mimics a genuinely private/gated repo: reject all requests with 401.
+        AlwaysUnauthorized,
+    }
+
+    /// Minimal HTTP server implementing the `Range` + metadata headers that `hf-hub` expects.
+    async fn spawn_mock_hf_server(
+        body: Vec<u8>,
+        policy: MockAuthPolicy,
+    ) -> (String, Arc<AtomicUsize>, tokio::task::JoinHandle<()>) {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let requests = Arc::new(AtomicUsize::new(0));
+        let req_count = requests.clone();
+
+        let handle = tokio::spawn(async move {
+            loop {
+                let Ok((mut socket, _)) = listener.accept().await else {
+                    break;
+                };
+                let body = body.clone();
+                let req_count = req_count.clone();
+                tokio::spawn(async move {
+                    let mut buf = Vec::new();
+                    let mut tmp = [0u8; 1024];
+                    loop {
+                        let Ok(n) = socket.read(&mut tmp).await else {
+                            return;
+                        };
+                        if n == 0 {
+                            return;
+                        }
+                        buf.extend_from_slice(&tmp[..n]);
+                        if buf.windows(4).any(|w| w == b"\r\n\r\n") {
+                            break;
+                        }
+                    }
+
+                    req_count.fetch_add(1, Ordering::SeqCst);
+                    let req = String::from_utf8_lossy(&buf);
+                    let mut auth_header: Option<String> = None;
+                    let mut range_header: Option<String> = None;
+                    for line in req.lines().skip(1) {
+                        if let Some((k, v)) = line.split_once(':') {
+                            if k.eq_ignore_ascii_case("authorization") {
+                                auth_header = Some(v.trim().to_string());
+                            } else if k.eq_ignore_ascii_case("range") {
+                                range_header = Some(v.trim().to_string());
+                            }
+                        }
+                    }
+
+                    let authorized = match policy {
+                        MockAuthPolicy::RejectAnyAuth => auth_header.is_none(),
+                        MockAuthPolicy::RequireBearer(expected) => {
+                            auth_header.as_deref() == Some(&format!("Bearer {expected}"))
+                        }
+                        MockAuthPolicy::AlwaysUnauthorized => false,
+                    };
+
+                    if !authorized {
+                        let resp = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+                        let _ = socket.write_all(resp.as_bytes()).await;
+                        return;
+                    }
+
+                    let total = body.len();
+                    let (start, end) = range_header
+                        .as_deref()
+                        .and_then(|r| r.strip_prefix("bytes="))
+                        .and_then(|r| r.split_once('-'))
+                        .and_then(|(s, e)| {
+                            let s = s.parse::<usize>().ok()?;
+                            let e = e.parse::<usize>().ok()?.min(total.saturating_sub(1));
+                            Some((s, e))
+                        })
+                        .unwrap_or((0, total.saturating_sub(1)));
+
+                    let slice = &body[start..=end];
+                    let resp = format!(
+                        "HTTP/1.1 206 Partial Content\r\n\
+                         ETag: \"mock-etag-1\"\r\n\
+                         x-repo-commit: 0123456789abcdef0123456789abcdef01234567\r\n\
+                         Content-Range: bytes {start}-{end}/{total}\r\n\
+                         Content-Length: {}\r\n\
+                         Connection: close\r\n\r\n",
+                        slice.len()
+                    );
+                    let _ = socket.write_all(resp.as_bytes()).await;
+                    let _ = socket.write_all(slice).await;
+                });
+            }
+        });
+
+        (format!("http://{addr}"), requests, handle)
+    }
+
+    // `ensure_hub_model` registers a single process-wide `ACTIVE_DOWNLOAD` token
+    // and cancels any prior in-flight hub download, so serialize tests that call it.
+    static HUB_DOWNLOAD_TEST_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+    #[tokio::test]
+    async fn ensure_hub_model_falls_back_to_anonymous_when_stale_token_returns_401() {
+        let _lock = HUB_DOWNLOAD_TEST_LOCK.lock().await;
+        let payload = br#"{"ok":true,"source":"public"}"#.to_vec();
+        let (endpoint, requests, server) =
+            spawn_mock_hf_server(payload.clone(), MockAuthPolicy::RejectAnyAuth).await;
+
+        let tmp = tempfile::tempdir().unwrap();
+        let manager = ModelManager::with_hf_env(
+            tmp.path().join("models"),
+            HfEnv {
+                endpoint: Some(endpoint),
+                token: Some("hf_expired_stale_token".to_string()),
+            },
+        );
+        let path = manager
+            .ensure_hub_model("owner/public-repo", "vocab.json", None, None, 0.0, 100.0, "test")
+            .await
+            .expect("stale token 401 should fall back to anonymous download");
+
+        assert_eq!(fs::read(&path).unwrap(), payload);
+        // 1 failed auth metadata request + 1 anonymous metadata + 1 anonymous range fetch.
+        assert_eq!(requests.load(Ordering::SeqCst), 3);
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn ensure_hub_model_keeps_valid_token_when_mirror_requires_auth() {
+        let _lock = HUB_DOWNLOAD_TEST_LOCK.lock().await;
+        let payload = br#"{"ok":true,"source":"private-mirror"}"#.to_vec();
+        let (endpoint, requests, server) =
+            spawn_mock_hf_server(payload.clone(), MockAuthPolicy::RequireBearer("hf_valid_token"))
+                .await;
+
+        let tmp = tempfile::tempdir().unwrap();
+        let manager = ModelManager::with_hf_env(
+            tmp.path().join("models"),
+            HfEnv {
+                endpoint: Some(endpoint),
+                token: Some("hf_valid_token".to_string()),
+            },
+        );
+        let path = manager
+            .ensure_hub_model("owner/private-repo", "vocab.json", None, None, 0.0, 100.0, "test")
+            .await
+            .expect("valid token should succeed against an auth-requiring mirror");
+
+        assert_eq!(fs::read(&path).unwrap(), payload);
+        // 1 authenticated metadata + 1 authenticated range fetch.
+        assert_eq!(requests.load(Ordering::SeqCst), 2);
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn ensure_hub_model_fails_fast_when_401_persists_without_token() {
+        let _lock = HUB_DOWNLOAD_TEST_LOCK.lock().await;
+        let (endpoint, requests, server) =
+            spawn_mock_hf_server(b"{}".to_vec(), MockAuthPolicy::AlwaysUnauthorized).await;
+
+        let tmp = tempfile::tempdir().unwrap();
+        let manager = ModelManager::with_hf_env(
+            tmp.path().join("models"),
+            HfEnv {
+                endpoint: Some(endpoint),
+                token: Some("hf_bad_token".to_string()),
+            },
+        );
+        let err = manager
+            .ensure_hub_model("owner/gated-repo", "vocab.json", None, None, 0.0, 100.0, "test")
+            .await
+            .expect_err("genuinely unauthorized repo must return an error");
+
+        assert!(is_hf_unauthorized(&err), "expected 401 error, got: {err:#}");
+        // Exactly 2 requests: 1 with token + 1 anonymous fallback, no retry-backoff loop.
+        assert_eq!(requests.load(Ordering::SeqCst), 2);
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn ensure_hub_model_does_not_retry_401_when_no_token_is_present() {
+        let _lock = HUB_DOWNLOAD_TEST_LOCK.lock().await;
+        let (endpoint, requests, server) =
+            spawn_mock_hf_server(b"{}".to_vec(), MockAuthPolicy::AlwaysUnauthorized).await;
+
+        let tmp = tempfile::tempdir().unwrap();
+        let manager = ModelManager::with_hf_env(
+            tmp.path().join("models"),
+            HfEnv {
+                endpoint: Some(endpoint),
+                token: None,
+            },
+        );
+        let err = manager
+            .ensure_hub_model("owner/gated-repo", "vocab.json", None, None, 0.0, 100.0, "test")
+            .await
+            .expect_err("unauthorized repo without token must fail");
+
+        assert!(is_hf_unauthorized(&err), "expected 401 error, got: {err:#}");
+        // Only 1 request when no token was configured.
+        assert_eq!(requests.load(Ordering::SeqCst), 1);
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn ensure_hub_model_falls_back_when_stored_token_has_invalid_header_bytes() {
+        let _lock = HUB_DOWNLOAD_TEST_LOCK.lock().await;
+        let payload = br#"{"ok":true,"source":"malformed-token"}"#.to_vec();
+        let (endpoint, requests, server) =
+            spawn_mock_hf_server(payload.clone(), MockAuthPolicy::RejectAnyAuth).await;
+
+        let tmp = tempfile::tempdir().unwrap();
+        // Embedded newline is rejected by http::HeaderValue::from_str.
+        let manager = ModelManager::with_hf_env(
+            tmp.path().join("models"),
+            HfEnv {
+                endpoint: Some(endpoint),
+                token: Some("hf_bad\nline2".to_string()),
+            },
+        );
+        let path = manager
+            .ensure_hub_model("owner/public-repo", "vocab.json", None, None, 0.0, 100.0, "test")
+            .await
+            .expect("malformed token file should fall back to anonymous download");
+
+        assert_eq!(fs::read(&path).unwrap(), payload);
+        // Built anonymously up front: 1 metadata + 1 range fetch.
+        assert_eq!(requests.load(Ordering::SeqCst), 2);
+        server.abort();
     }
 }
