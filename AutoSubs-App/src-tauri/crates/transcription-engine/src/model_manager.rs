@@ -2202,18 +2202,19 @@ mod tests {
 
     #[tokio::test]
     async fn ensure_vad_model_preserves_underlying_error_cause_chain() {
-        // Bind and immediately drop a listener so the port refuses connections immediately,
-        // or return a 403 so we don't wait through retries.
-        let (url, requests, server) =
-            spawn_scripted_server(vec![ScriptedResponse::Status(403, "Forbidden")]).await;
-        let endpoint = url.trim_end_matches("/model.onnx");
+        // Bind and immediately drop a listener so connecting to its address fails
+        // with a real reqwest/OS connection error nested beneath `Failed to GET`.
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        drop(listener);
+        let endpoint = format!("http://{addr}");
 
         let dir = tempfile::tempdir().unwrap();
         let manager = ModelManager::new(dir.path().to_path_buf());
         let err = manager
-            .ensure_vad_model_from_endpoint(endpoint, None, None)
+            .ensure_vad_model_from_endpoint(&endpoint, None, None)
             .await
-            .expect_err("403 from VAD endpoint must fail");
+            .expect_err("unreachable VAD endpoint must fail");
 
         let full = format!("{err:#}");
         assert!(
@@ -2221,10 +2222,18 @@ mod tests {
             "missing outer context: {full}"
         );
         assert!(
-            full.contains("403") && full.contains(endpoint),
-            "underlying HTTP status/URL cause was lost: {full}"
+            full.contains(&format!("Failed to GET '{endpoint}")),
+            "missing GET context: {full}"
         );
-        assert_eq!(requests.load(Ordering::SeqCst), 1);
-        server.abort();
+        assert!(
+            err.chain().any(|cause| cause.is::<reqwest::Error>()),
+            "nested reqwest connection cause was flattened away: {full}"
+        );
+        // Verify the formatted chain actually includes detail beneath `Failed to GET`.
+        let after_get = full.split("Failed to GET").nth(1).unwrap_or("");
+        assert!(
+            after_get.contains("error sending request"),
+            "missing underlying request cause in formatted error: {full}"
+        );
     }
 }
