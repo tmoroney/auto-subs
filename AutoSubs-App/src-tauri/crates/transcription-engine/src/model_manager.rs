@@ -552,10 +552,20 @@ impl ModelManager {
         progress: Option<&LabeledProgressFn>,
         is_cancelled: Option<&(dyn Fn() -> bool + Send + Sync)>,
     ) -> Result<PathBuf> {
-        const VAD_TIMEOUT_SECS: u64 = 120;
-
         let hf_endpoint = std::env::var("HF_ENDPOINT")
             .unwrap_or_else(|_| "https://huggingface.co".to_string());
+        self.ensure_vad_model_from_endpoint(&hf_endpoint, progress, is_cancelled)
+            .await
+    }
+
+    async fn ensure_vad_model_from_endpoint(
+        &self,
+        hf_endpoint: &str,
+        progress: Option<&LabeledProgressFn>,
+        is_cancelled: Option<&(dyn Fn() -> bool + Send + Sync)>,
+    ) -> Result<PathBuf> {
+        const VAD_TIMEOUT_SECS: u64 = 120;
+
         let hf_endpoint = hf_endpoint.trim_end_matches('/');
         let vad = manifest::vad();
         let vad_url = format!(
@@ -589,7 +599,7 @@ impl ModelManager {
         {
             Ok(Ok(())) => {}
             Ok(Err(e)) => {
-                bail!("Failed to download Silero VAD model: {}", e);
+                return Err(e).context("Failed to download Silero VAD model");
             }
             Err(_) => {
                 bail!(
@@ -1409,19 +1419,74 @@ fn remove_snapshot_file_and_blob(path: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Download a model with cancellation and progress, failing after
-/// `STALL_TIMEOUT_SECS` without data (a stalled connection otherwise hangs
-/// forever: reqwest has no read timeout), and reports `(bytes_done, total)`.
+enum DownloadAttemptError {
+    Retryable(eyre::Report),
+    Fatal(eyre::Report),
+}
+
+fn is_retryable_status(status: reqwest::StatusCode) -> bool {
+    status.is_server_error()
+        || status == reqwest::StatusCode::REQUEST_TIMEOUT
+        || status == reqwest::StatusCode::TOO_MANY_REQUESTS
+}
+
+/// Sleep for `duration`, waking periodically to abort promptly if cancelled.
+async fn sleep_cancellable(
+    duration: std::time::Duration,
+    is_cancelled: Option<&(dyn Fn() -> bool + Send + Sync)>,
+) -> Result<()> {
+    let deadline = Instant::now() + duration;
+    let mut tick = tokio::time::interval(std::time::Duration::from_millis(50));
+    tick.tick().await;
+    loop {
+        if is_cancelled.is_some_and(|f| f()) {
+            bail!("Model download cancelled");
+        }
+        let now = Instant::now();
+        if now >= deadline {
+            return Ok(());
+        }
+        let remaining = deadline - now;
+        tokio::select! {
+            _ = tokio::time::sleep(remaining) => return Ok(()),
+            _ = tick.tick() => {}
+        }
+    }
+}
+
+/// Download a model with cancellation, transient-error retries, Content-Length
+/// verification, and progress, failing after `STALL_TIMEOUT_SECS` without data
+/// (a stalled connection otherwise hangs forever: reqwest has no read timeout),
+/// and reports `(bytes_done, total)`.
 async fn download_to_with(
     dest_path: &Path,
     url: &str,
     is_cancelled: Option<&(dyn Fn() -> bool + Send + Sync)>,
+    on_progress: impl FnMut(u64, Option<u64>),
+) -> Result<()> {
+    download_to_with_retries(
+        dest_path,
+        url,
+        is_cancelled,
+        HUB_DOWNLOAD_MAX_RETRIES,
+        std::time::Duration::from_millis(500),
+        on_progress,
+    )
+    .await
+}
+
+async fn download_to_with_retries(
+    dest_path: &Path,
+    url: &str,
+    is_cancelled: Option<&(dyn Fn() -> bool + Send + Sync)>,
+    max_retries: usize,
+    base_backoff: std::time::Duration,
     mut on_progress: impl FnMut(u64, Option<u64>),
 ) -> Result<()> {
-    use futures::StreamExt;
-    use std::io::{ErrorKind, Write};
-
-    let parent = dest_path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    let parent = dest_path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
     fs::create_dir_all(parent).context("Failed to create model directory")?;
     // Explicit client with a connect timeout so a dead/blocked endpoint fails fast
     // instead of hanging on connection setup. Callers that need a bound on the whole
@@ -1430,54 +1495,145 @@ async fn download_to_with(
         .connect_timeout(std::time::Duration::from_secs(30))
         .build()
         .context("Failed to build HTTP client")?;
-    let resp = client.get(url).send().await.context("Failed to GET url")?;
-    if !resp.status().is_success() {
-        bail!("Failed to download '{}': status {}", url, resp.status());
+
+    for attempt in 0..=max_retries {
+        if is_cancelled.is_some_and(|f| f()) {
+            bail!("Model download cancelled");
+        }
+        if attempt > 0 && dest_path.exists() && validate_model_file(dest_path).is_ok() {
+            return Ok(());
+        }
+
+        match download_once(&client, parent, dest_path, url, is_cancelled, &mut on_progress).await {
+            Ok(()) => return Ok(()),
+            Err(DownloadAttemptError::Fatal(err)) => return Err(err),
+            Err(DownloadAttemptError::Retryable(err)) => {
+                if is_cancelled.is_some_and(|f| f()) {
+                    bail!("Model download cancelled");
+                }
+                if attempt >= max_retries {
+                    return Err(err);
+                }
+                let backoff = base_backoff.saturating_mul(1u32 << attempt.min(30));
+                tracing::warn!(
+                    "Transient error downloading '{}' (attempt {}/{}): {:#}; retrying in {:?}",
+                    url,
+                    attempt + 1,
+                    max_retries + 1,
+                    err,
+                    backoff
+                );
+                sleep_cancellable(backoff, is_cancelled).await?;
+            }
+        }
     }
+
+    unreachable!("retry loop returns on final attempt")
+}
+
+async fn download_once(
+    client: &reqwest::Client,
+    parent: &Path,
+    dest_path: &Path,
+    url: &str,
+    is_cancelled: Option<&(dyn Fn() -> bool + Send + Sync)>,
+    on_progress: &mut impl FnMut(u64, Option<u64>),
+) -> std::result::Result<(), DownloadAttemptError> {
+    use futures::StreamExt;
+    use std::io::{ErrorKind, Write};
+
+    let mut tick = tokio::time::interval(std::time::Duration::from_millis(250));
+    let send_fut = client.get(url).send();
+    tokio::pin!(send_fut);
+    let resp = loop {
+        tokio::select! {
+            res = &mut send_fut => {
+                break res
+                    .with_context(|| format!("Failed to GET '{url}'"))
+                    .map_err(DownloadAttemptError::Retryable)?;
+            }
+            _ = tick.tick() => {
+                if is_cancelled.is_some_and(|f| f()) {
+                    return Err(DownloadAttemptError::Fatal(eyre!("Model download cancelled")));
+                }
+            }
+        }
+    };
+
+    if !resp.status().is_success() {
+        let status = resp.status();
+        let err = eyre!("Failed to download '{}': status {}", url, status);
+        return if is_retryable_status(status) {
+            Err(DownloadAttemptError::Retryable(err))
+        } else {
+            Err(DownloadAttemptError::Fatal(err))
+        };
+    }
+
     // A competing request may be staging the same model. Each one owns its
     // temporary file, and only a completed download can reach the cache path.
     let mut staged = tempfile::Builder::new()
         .prefix(".autosubs-download-")
         .suffix(".part")
         .tempfile_in(parent)
-        .context("Failed to create temp download file")?;
+        .context("Failed to create temp download file")
+        .map_err(DownloadAttemptError::Fatal)?;
     let total = resp.content_length();
-    let mut done = 0;
+    let mut done = 0u64;
     let mut stream = resp.bytes_stream();
-    let mut tick = tokio::time::interval(std::time::Duration::from_millis(250));
     let mut last_data = Instant::now();
     loop {
         // StreamExt::next is cancel-safe when polled against the ticker.
         tokio::select! {
             chunk = stream.next() => {
                 let Some(chunk) = chunk else { break };
-                let chunk = chunk.context("Failed to read response chunk")?;
-                staged.write_all(&chunk).context("Failed to write file")?;
+                let chunk = chunk
+                    .with_context(|| format!("Failed to read response chunk from '{url}'"))
+                    .map_err(DownloadAttemptError::Retryable)?;
+                staged
+                    .write_all(&chunk)
+                    .context("Failed to write file")
+                    .map_err(DownloadAttemptError::Fatal)?;
                 done += chunk.len() as u64;
                 last_data = Instant::now();
                 on_progress(done, total);
             }
             _ = tick.tick() => {
                 if is_cancelled.is_some_and(|f| f()) {
-                    bail!("Model download cancelled");
+                    return Err(DownloadAttemptError::Fatal(eyre!("Model download cancelled")));
                 }
                 if last_data.elapsed().as_secs() > STALL_TIMEOUT_SECS {
-                    bail!(
+                    return Err(DownloadAttemptError::Retryable(eyre!(
                         "Timed out downloading '{}': no data for {}s (network stalled). \
                          Check your connection and try again.",
                         url,
                         STALL_TIMEOUT_SECS
-                    );
+                    )));
                 }
             }
         }
     }
     if is_cancelled.is_some_and(|f| f()) {
-        bail!("Model download cancelled");
+        return Err(DownloadAttemptError::Fatal(eyre!("Model download cancelled")));
+    }
+    if let Some(expected) = total {
+        if done != expected {
+            return Err(DownloadAttemptError::Retryable(eyre!(
+                "Incomplete download for '{}': received {} of {} bytes",
+                url,
+                done,
+                expected
+            )));
+        }
     }
     validate_model_blob(staged.path(), dest_path)
-        .with_context(|| format!("Model validation failed for {}", dest_path.display()))?;
-    staged.as_file().sync_all().context("Failed to sync download file")?;
+        .with_context(|| format!("Model validation failed for {}", dest_path.display()))
+        .map_err(DownloadAttemptError::Fatal)?;
+    staged
+        .as_file()
+        .sync_all()
+        .context("Failed to sync download file")
+        .map_err(DownloadAttemptError::Fatal)?;
 
     // Keep a completed file published by another request. Repair an invalid
     // cache entry with an atomic replacement on both Windows and Unix.
@@ -1493,8 +1649,10 @@ async fn download_to_with(
     match published {
         Ok(_) => Ok(()),
         Err(_) if validate_model_file(dest_path).is_ok() => Ok(()),
-        Err(err) => Err(err.error)
-            .with_context(|| format!("Failed to finalize download to {}", dest_path.display())),
+        Err(err) => Err(DownloadAttemptError::Fatal(
+            eyre::Error::from(err.error)
+                .wrap_err(format!("Failed to finalize download to {}", dest_path.display())),
+        )),
     }
 }
 
@@ -1814,6 +1972,268 @@ mod tests {
         assert!(
             start.elapsed() < std::time::Duration::from_secs(STALL_TIMEOUT_SECS),
             "download watchdog should fail fast instead of hanging"
+        );
+    }
+
+    enum ScriptedResponse {
+        Status(u16, &'static str),
+        /// Send `Content-Length: advertised` header, then write `body` and close.
+        Body { advertised: usize, body: Vec<u8> },
+    }
+
+    /// Spawn a local HTTP server that replies with each `ScriptedResponse` in order.
+    async fn spawn_scripted_server(
+        responses: Vec<ScriptedResponse>,
+    ) -> (String, Arc<AtomicUsize>, tokio::task::JoinHandle<()>) {
+        use std::collections::VecDeque;
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let requests = Arc::new(AtomicUsize::new(0));
+        let req_count = requests.clone();
+        let queue = Arc::new(tokio::sync::Mutex::new(VecDeque::from(responses)));
+
+        let handle = tokio::spawn(async move {
+            loop {
+                let Ok((mut socket, _)) = listener.accept().await else {
+                    break;
+                };
+                let mut buf = [0u8; 1024];
+                let _ = socket.read(&mut buf).await;
+                req_count.fetch_add(1, Ordering::SeqCst);
+
+                let next = queue.lock().await.pop_front();
+                match next {
+                    Some(ScriptedResponse::Status(code, reason)) => {
+                        let resp = format!(
+                            "HTTP/1.1 {code} {reason}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                        );
+                        let _ = socket.write_all(resp.as_bytes()).await;
+                    }
+                    Some(ScriptedResponse::Body { advertised, body }) => {
+                        let header = format!(
+                            "HTTP/1.1 200 OK\r\nContent-Length: {advertised}\r\nConnection: close\r\n\r\n"
+                        );
+                        let _ = socket.write_all(header.as_bytes()).await;
+                        let _ = socket.write_all(&body).await;
+                    }
+                    None => {
+                        let resp = "HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+                        let _ = socket.write_all(resp.as_bytes()).await;
+                    }
+                }
+            }
+        });
+
+        (format!("http://{addr}/model.onnx"), requests, handle)
+    }
+
+    #[tokio::test]
+    async fn flat_download_retries_transient_5xx_and_429() {
+        let body = vec![42u8; 200_000];
+        let (url, requests, server) = spawn_scripted_server(vec![
+            ScriptedResponse::Status(503, "Service Unavailable"),
+            ScriptedResponse::Status(429, "Too Many Requests"),
+            ScriptedResponse::Body {
+                advertised: body.len(),
+                body: body.clone(),
+            },
+        ])
+        .await;
+
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("model.onnx");
+        download_to_with_retries(
+            &dest,
+            &url,
+            None,
+            3,
+            std::time::Duration::from_millis(5),
+            |_, _| {},
+        )
+        .await
+        .expect("transient 503/429 should recover on retry");
+
+        assert_eq!(requests.load(Ordering::SeqCst), 3);
+        assert_eq!(fs::read(&dest).unwrap(), body);
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn flat_download_does_not_retry_non_retryable_4xx() {
+        let (url, requests, server) = spawn_scripted_server(vec![
+            ScriptedResponse::Status(404, "Not Found"),
+            ScriptedResponse::Body {
+                advertised: 200_000,
+                body: vec![1u8; 200_000],
+            },
+        ])
+        .await;
+
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("model.onnx");
+        let err = download_to_with_retries(
+            &dest,
+            &url,
+            None,
+            3,
+            std::time::Duration::from_millis(5),
+            |_, _| {},
+        )
+        .await
+        .expect_err("404 should fail immediately without retrying");
+
+        assert!(format!("{err:#}").contains("404"), "{err:#}");
+        assert_eq!(requests.load(Ordering::SeqCst), 1);
+        assert!(!dest.exists());
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn flat_download_rejects_truncated_body_and_retries() {
+        // 150 KB exceeds the 100 KB `validate_model_blob` floor, so only the
+        // Content-Length check catches this truncated response.
+        let full_body = vec![9u8; 200_000];
+        let truncated_body = vec![3u8; 150_000];
+        let (url, requests, server) = spawn_scripted_server(vec![
+            ScriptedResponse::Body {
+                advertised: full_body.len(),
+                body: truncated_body,
+            },
+            ScriptedResponse::Body {
+                advertised: full_body.len(),
+                body: full_body.clone(),
+            },
+        ])
+        .await;
+
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("model.onnx");
+        download_to_with_retries(
+            &dest,
+            &url,
+            None,
+            2,
+            std::time::Duration::from_millis(5),
+            |_, _| {},
+        )
+        .await
+        .expect("truncated first transfer should be discarded and retried");
+
+        assert_eq!(requests.load(Ordering::SeqCst), 2);
+        assert_eq!(fs::read(&dest).unwrap(), full_body);
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn flat_download_fails_without_caching_when_body_stays_truncated() {
+        let (url, requests, server) = spawn_scripted_server(vec![
+            ScriptedResponse::Body {
+                advertised: 200_000,
+                body: vec![3u8; 150_000],
+            },
+            ScriptedResponse::Body {
+                advertised: 200_000,
+                body: vec![3u8; 150_000],
+            },
+        ])
+        .await;
+
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("model.onnx");
+        let err = download_to_with_retries(
+            &dest,
+            &url,
+            None,
+            1,
+            std::time::Duration::from_millis(5),
+            |_, _| {},
+        )
+        .await
+        .expect_err("persistently truncated body must fail");
+
+        assert_eq!(requests.load(Ordering::SeqCst), 2);
+        assert!(!dest.exists(), "truncated body must never be published to cache");
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+        // reqwest may surface an unexpected-EOF stream error or our Content-Length check catches it.
+        let msg = format!("{err:#}");
+        assert!(
+            msg.contains("Incomplete download") || msg.contains("Failed to read response chunk"),
+            "{msg}"
+        );
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn flat_download_cancels_promptly_during_retry_backoff() {
+        let (url, requests, server) = spawn_scripted_server(vec![
+            ScriptedResponse::Status(503, "Service Unavailable"),
+            ScriptedResponse::Body {
+                advertised: 200_000,
+                body: vec![7u8; 200_000],
+            },
+        ])
+        .await;
+
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("model.onnx");
+        let started = Instant::now();
+        let cancelled = move || started.elapsed() > std::time::Duration::from_millis(120);
+        let err = download_to_with_retries(
+            &dest,
+            &url,
+            Some(&cancelled),
+            3,
+            std::time::Duration::from_secs(5),
+            |_, _| {},
+        )
+        .await
+        .expect_err("cancellation during backoff should abort promptly");
+
+        assert!(format!("{err:#}").contains("cancelled"), "{err:#}");
+        assert!(started.elapsed() < std::time::Duration::from_secs(2));
+        assert_eq!(requests.load(Ordering::SeqCst), 1);
+        assert!(!dest.exists());
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn ensure_vad_model_preserves_underlying_error_cause_chain() {
+        // Bind and immediately drop a listener so connecting to its address fails
+        // with a real reqwest/OS connection error nested beneath `Failed to GET`.
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        drop(listener);
+        let endpoint = format!("http://{addr}");
+
+        let dir = tempfile::tempdir().unwrap();
+        let manager = ModelManager::new(dir.path().to_path_buf());
+        let err = manager
+            .ensure_vad_model_from_endpoint(&endpoint, None, None)
+            .await
+            .expect_err("unreachable VAD endpoint must fail");
+
+        let full = format!("{err:#}");
+        assert!(
+            full.contains("Failed to download Silero VAD model"),
+            "missing outer context: {full}"
+        );
+        assert!(
+            full.contains(&format!("Failed to GET '{endpoint}")),
+            "missing GET context: {full}"
+        );
+        assert!(
+            err.chain().any(|cause| cause.is::<reqwest::Error>()),
+            "nested reqwest connection cause was flattened away: {full}"
+        );
+        // Verify the formatted chain actually includes detail beneath `Failed to GET`.
+        let after_get = full.split("Failed to GET").nth(1).unwrap_or("");
+        assert!(
+            after_get.contains("error sending request"),
+            "missing underlying request cause in formatted error: {full}"
         );
     }
 }
