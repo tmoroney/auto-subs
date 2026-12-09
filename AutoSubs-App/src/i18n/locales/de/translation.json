@@ -114,6 +114,8 @@
       "timeline": "Timeline"
     },
     "format": {
+      "continuousCaptionsTitle": "Lückenlose Untertitel",
+      "continuousCaptionsDescription": "SRT-Untertitel bis zum nächsten stehen lassen",
       "removePunctuationTitle": "Interpunktion entfernen",
       "removePunctuationDescription": "Entfernt Kommas, Punkte usw.",
       "textCaseTitle": "Groß-/Kleinschreibung",

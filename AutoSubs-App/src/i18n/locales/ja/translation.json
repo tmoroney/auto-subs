@@ -29,6 +29,8 @@
       "lineCountDescription": "字幕ごとの最大行数",
       "lineCountTitle": "行数",
       "removePunctuationDescription": "読点・句点などを削除",
+      "continuousCaptionsTitle": "字幕の連続表示",
+      "continuousCaptionsDescription": "次のSRT字幕が始まるまで、現在の字幕を表示する",
       "removePunctuationTitle": "句読点を削除",
       "textCase": {
         "lowercase": "小文字",

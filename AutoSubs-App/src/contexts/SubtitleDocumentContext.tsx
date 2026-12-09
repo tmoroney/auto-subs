@@ -33,6 +33,7 @@ import {
 } from '@/utils/subtitle-export';
 import { loadFontForLanguage } from '@/lib/font-loader';
 import { preserveSubtitleEdits } from '@/utils/subtitle-edits';
+import { useSettingsStore } from '@/stores/settings-store';
 
 function getTranscriptSourceType(
   audioInputMode: "file" | "timeline",
@@ -343,6 +344,7 @@ export function SubtitleDocumentProvider({ children }: { children: React.ReactNo
       const startedFilename = currentSubtitleDocumentFilename;
       const startedSubtitles = subtitlesToExport;
       const startedSpeakers = speakersToExport;
+      const { continuousCaptions } = useSettingsStore.getState();
 
       let storageName: string | null = null;
       if (startedFilename) {
@@ -392,7 +394,7 @@ export function SubtitleDocumentProvider({ children }: { children: React.ReactNo
       const exportSubtitles = sameDocument ? subtitlesRef.current : startedSubtitles;
       const exportSpeakers = sameDocument ? speakersRef.current : startedSpeakers;
 
-      const content = buildSubtitleExportContent(format, exportSubtitles, exportSpeakers);
+      const content = buildSubtitleExportContent(format, exportSubtitles, exportSpeakers, continuousCaptions);
       if (!content || content.trim() === '') {
         console.error(`Generated ${format} data is empty`);
         throw new Error(`Generated ${format} data is empty`);

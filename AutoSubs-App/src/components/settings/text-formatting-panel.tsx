@@ -44,6 +44,7 @@ export function TextFormattingPanel({
     applyDisabled = false,
 }: TextFormattingPanelProps) {
     const { t } = useTranslation()
+    const continuousCaptionsId = React.useId()
     const {
         textDensity,
         customMaxCharsPerLine,
@@ -52,6 +53,7 @@ export function TextFormattingPanel({
         maxLinesPerSubtitle,
         textCase,
         removePunctuation,
+        continuousCaptions,
         enableCensor,
         activeCensorLists,
         censoredWords,
@@ -68,6 +70,7 @@ export function TextFormattingPanel({
             maxLinesPerSubtitle: s.maxLinesPerSubtitle,
             textCase: s.textCase,
             removePunctuation: s.removePunctuation,
+            continuousCaptions: s.continuousCaptions,
             enableCensor: s.enableCensor,
             activeCensorLists: s.activeCensorLists,
             censoredWords: s.censoredWords,
@@ -224,6 +227,24 @@ export function TextFormattingPanel({
                     <Switch
                         checked={removePunctuation}
                         onCheckedChange={(checked: boolean) => updateSetting("removePunctuation", checked)}
+                    />
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        <Label htmlFor={continuousCaptionsId} className="text-sm font-medium">
+                            {t("actionBar.format.continuousCaptionsTitle")}
+                        </Label>
+                        <p id={`${continuousCaptionsId}-description`} className="text-xs text-muted-foreground">
+                            {t("actionBar.format.continuousCaptionsDescription")}
+                        </p>
+                    </div>
+                    <Switch
+                        id={continuousCaptionsId}
+                        aria-describedby={`${continuousCaptionsId}-description`}
+                        className="shrink-0"
+                        checked={continuousCaptions}
+                        onCheckedChange={(checked) => updateSetting("continuousCaptions", checked)}
                     />
                 </div>
 

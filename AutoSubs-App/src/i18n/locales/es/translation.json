@@ -114,6 +114,8 @@
       "timeline": "Línea de tiempo"
     },
     "format": {
+      "continuousCaptionsTitle": "Subtítulos continuos",
+      "continuousCaptionsDescription": "Muestra cada subtítulo SRT hasta que empiece el siguiente",
       "removePunctuationTitle": "Quitar puntuación",
       "removePunctuationDescription": "Elimina comas, puntos, etc.",
       "textCaseTitle": "Mayúsculas/minúsculas",
