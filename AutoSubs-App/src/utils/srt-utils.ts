@@ -7,13 +7,15 @@ export interface GenerateSrtOptions {
     /** When true, wrap each cue in `<font color>` with its speaker's colour. */
     colorBySpeaker?: boolean;
     speakers?: Speaker[];
+    /** Extend finished cues to the next start without changing the saved timings. */
+    continuousCaptions?: boolean;
 }
 
-// src/utils/srtUtils.ts
-export function formatTimecode(seconds: number): string {
+export function formatTimecode(seconds: number, roundMilliseconds = false): string {
     const safeSeconds = typeof seconds === "number" && !isNaN(seconds) ? Math.max(0, seconds) : 0;
-    const ms = Math.floor((safeSeconds % 1) * 1000);
-    const total = Math.floor(safeSeconds);
+    const rounded = Math.round(safeSeconds * 1000);
+    const ms = roundMilliseconds ? rounded % 1000 : Math.floor((safeSeconds % 1) * 1000);
+    const total = roundMilliseconds ? Math.floor(rounded / 1000) : Math.floor(safeSeconds);
     const s = total % 60;
     const m = Math.floor((total / 60) % 60);
     const h = Math.floor(total / 3600);
@@ -29,9 +31,18 @@ export function generateSrt(subtitles: Subtitle[], options?: GenerateSrtOptions)
     }
 
     // Deep clone and filter out invalid/malformed entries upfront
-    const sanitized = (JSON.parse(JSON.stringify(subtitles)) as any[]).filter(
+    const copied = (JSON.parse(JSON.stringify(subtitles)) as any[]).filter(
         sub => sub && typeof sub === 'object' && 'start' in sub && 'end' in sub
     ) as Subtitle[];
+    const idBase = speakerIdBase(copied);
+    const continuousCaptions = options?.continuousCaptions === true;
+    // Measure gaps between exportable cues so an empty cue cannot hide a gap.
+    const sanitized = continuousCaptions ? copied.filter(sub => {
+        const start = Number(sub.start);
+        const end = Number(sub.end);
+        return sub.start != null && sub.end != null && !!String(sub.text ?? '').trim() &&
+            Number.isFinite(start) && Number.isFinite(end) && end >= start;
+    }) : copied;
 
     // Guard against negative timeline offsets: if any cue starts before 0, shift the
     // whole set so the earliest start becomes 0. This keeps SRT valid while preserving
@@ -45,7 +56,64 @@ export function generateSrt(subtitles: Subtitle[], options?: GenerateSrtOptions)
         }
     }
 
-    // 1. Enforce minimum duration and fix overlaps
+    if (continuousCaptions) {
+        applyContinuousTiming(sanitized);
+    } else {
+        applyDefaultSrtTiming(sanitized);
+    }
+
+    // A duplicate or out-of-order start can leave a cue with no display time.
+    // SRT cannot represent that cue without moving a speech-aligned start.
+    const exportable = continuousCaptions ? sanitized.filter(sub =>
+        Math.round(Number(sub.end) * 1000) > Math.round(Number(sub.start) * 1000)
+    ) : sanitized;
+    const includeSpeakerLabels = options?.includeSpeakerLabels === true;
+    const colorBySpeaker = options?.colorBySpeaker === true;
+    const speakers = options?.speakers ?? [];
+
+    return exportable
+        .map((sub, i) => {
+            const start = Number(sub.start);
+            const end = Number(sub.end);
+            let text = sub.text !== undefined ? String(sub.text).trim() : '';
+
+            if (includeSpeakerLabels && text) {
+                const label = srtCueSpeakerLabel(sub.speaker_id, speakers, idBase);
+                if (label) {
+                    text = `${label}: ${text}`;
+                }
+            }
+
+            if (isNaN(start) || isNaN(end) || !text) {
+                return ''; // Skip invalid or empty entries
+            }
+
+            const color = colorBySpeaker ? speakerCueColor(sub.speaker_id, speakers, idBase) : null;
+            if (color) {
+                text = `<font color="${color}">${text}</font>`;
+            }
+
+            return `${i + 1}\n${formatTimecode(start, continuousCaptions)} --> ${formatTimecode(end, continuousCaptions)}\n${text}\n`;
+        })
+        .filter(Boolean) // Remove any empty strings from invalid entries
+        .join("\n");
+}
+
+function applyContinuousTiming(subtitles: Subtitle[]): void {
+    if (subtitles.length < 2) return;
+
+    let nextStart = Number(subtitles[subtitles.length - 1].start);
+    for (let i = subtitles.length - 2; i >= 0; i--) {
+        const cue = subtitles[i];
+        const start = Number(cue.start);
+        cue.end = Math.max(start, nextStart);
+        // An imported cue can be out of order. Use the earliest following
+        // start to avoid overlapping any later cue in the document.
+        nextStart = Math.min(nextStart, start);
+    }
+}
+
+function applyDefaultSrtTiming(sanitized: Subtitle[]): void {
     const MIN_DURATION = 0.4; // 400ms minimum duration for readability
 
     for (let i = 0; i < sanitized.length; i++) {
@@ -91,38 +159,6 @@ export function generateSrt(subtitles: Subtitle[], options?: GenerateSrtOptions)
         sanitized[i].start = start;
         sanitized[i].end = end;
     }
-
-    const includeSpeakerLabels = options?.includeSpeakerLabels === true;
-    const colorBySpeaker = options?.colorBySpeaker === true;
-    const speakers = options?.speakers ?? [];
-    const idBase = speakerIdBase(sanitized);
-
-    return sanitized
-        .map((sub, i) => {
-            const start = Number(sub.start);
-            const end = Number(sub.end);
-            let text = sub.text !== undefined ? String(sub.text).trim() : '';
-
-            if (includeSpeakerLabels && text) {
-                const label = srtCueSpeakerLabel(sub.speaker_id, speakers, idBase);
-                if (label) {
-                    text = `${label}: ${text}`;
-                }
-            }
-
-            if (isNaN(start) || isNaN(end) || !text) {
-                return ''; // Skip invalid or empty entries
-            }
-
-            const color = colorBySpeaker ? speakerCueColor(sub.speaker_id, speakers, idBase) : null;
-            if (color) {
-                text = `<font color="${color}">${text}</font>`;
-            }
-
-            return `${i + 1}\n${formatTimecode(start)} --> ${formatTimecode(end)}\n${text}\n`;
-        })
-        .filter(Boolean) // Remove any empty strings from invalid entries
-        .join("\n");
 }
 
 const SRT_TIMESTAMP =

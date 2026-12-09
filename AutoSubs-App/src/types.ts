@@ -186,6 +186,7 @@ export interface Settings {
     splitOnPunctuation: boolean,
     textCase: "none" | "uppercase" | "lowercase" | "titlecase";
     removePunctuation: boolean,
+    continuousCaptions: boolean,
     enableCensor: boolean,
     censoredWords: Array<string>,
     censorStyle: CensorStyle,

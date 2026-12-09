@@ -114,6 +114,8 @@
       "timeline": "Timeline"
     },
     "format": {
+      "continuousCaptionsTitle": "Continuous Captions",
+      "continuousCaptionsDescription": "Keep each SRT caption visible until the next starts",
       "removePunctuationTitle": "Remove Punctuation",
       "removePunctuationDescription": "Removes commas, periods, etc.",
       "textCaseTitle": "Text Case",

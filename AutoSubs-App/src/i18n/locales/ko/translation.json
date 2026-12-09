@@ -32,6 +32,8 @@
       "lineCountDescription": "자막당 최대 줄 수",
       "lineCountTitle": "줄 수",
       "removePunctuationDescription": "쉼표, 마침표 등을 제거",
+      "continuousCaptionsTitle": "연속 자막",
+      "continuousCaptionsDescription": "다음 SRT 자막이 시작될 때까지 현재 자막을 표시합니다",
       "removePunctuationTitle": "구두점 제거",
       "textCase": {
         "lowercase": "소문자",

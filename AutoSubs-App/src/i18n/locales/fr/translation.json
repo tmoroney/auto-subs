@@ -114,6 +114,8 @@
       "timeline": "Timeline"
     },
     "format": {
+      "continuousCaptionsTitle": "Sous-titres continus",
+      "continuousCaptionsDescription": "Prolonge chaque sous-titre SRT jusqu’au suivant",
       "removePunctuationTitle": "Supprimer la ponctuation",
       "removePunctuationDescription": "Supprime les virgules, points, etc.",
       "textCaseTitle": "Casse du texte",

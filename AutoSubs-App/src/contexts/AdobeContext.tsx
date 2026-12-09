@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { TimelineInfo } from '@/types';
 import { requestSequenceInfo, requestAudioExport, requestImportSRT, requestJumpToTime } from '@/api/adobe-api';
 import { getAudioExportDir, getSubtitleDocumentPath, loadSubtitleDocumentSubtitles } from '@/utils/file-utils';
-import { generateSrt } from '@/utils/srt-utils';
+import { buildAdobeSrtExport } from '@/utils/export-file';
 import { writeTextFile } from '@tauri-apps/plugin-fs';
 import { useSettingsStore } from '@/stores/settings-store';
 import { useIntegration } from '@/contexts/IntegrationContext';
@@ -178,10 +178,13 @@ export function AdobeProvider({ children }: { children: React.ReactNode }) {
   async function pushToTimeline(filename?: string) {
     if (!filename || !selectedIntegration) return;
     try {
+      const { continuousCaptions } = useSettingsStore.getState();
       const filePath = await getSubtitleDocumentPath(filename);
       const subtitles = await loadSubtitleDocumentSubtitles(filename);
-      const srtPath = filePath.replace(/\.json$/, '.srt');
-      const srtData = generateSrt(subtitles);
+      const { path: srtPath, content: srtData } = await buildAdobeSrtExport(filePath, subtitles, {
+        continuousCaptions,
+        premiere: selectedIntegration === 'premiere',
+      });
       await writeTextFile(srtPath, srtData);
 
       const hostName = selectedIntegration === 'aftereffects' ? 'After Effects' : 'Premiere Pro';

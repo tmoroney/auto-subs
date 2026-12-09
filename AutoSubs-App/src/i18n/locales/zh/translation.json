@@ -114,6 +114,8 @@
       "timeline": "时间线"
     },
     "format": {
+      "continuousCaptionsTitle": "连续字幕",
+      "continuousCaptionsDescription": "保留当前 SRT 字幕，直到下一条开始",
       "removePunctuationTitle": "移除标点符号",
       "removePunctuationDescription": "移除逗号、句号等。",
       "textCaseTitle": "文本大小写",

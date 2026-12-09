@@ -114,6 +114,8 @@
       "timeline": "Таймлайн"
     },
     "format": {
+      "continuousCaptionsTitle": "Непрерывные субтитры",
+      "continuousCaptionsDescription": "Показывать субтитр SRT до начала следующего",
       "removePunctuationTitle": "Убрать пунктуацию",
       "removePunctuationDescription": "Удаляет запятые, точки и другие знаки",
       "textCaseTitle": "Регистр текста",

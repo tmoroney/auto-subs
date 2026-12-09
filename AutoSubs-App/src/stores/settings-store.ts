@@ -67,6 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   splitOnPunctuation: true,
   textCase: "none",
   removePunctuation: false,
+  continuousCaptions: false,
   enableCensor: false,
   censoredWords: [],
   censorStyle: "middle",
