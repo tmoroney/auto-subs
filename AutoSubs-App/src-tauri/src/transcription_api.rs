@@ -701,7 +701,7 @@ async fn create_normalized_audio<R: Runtime>(
     // TempPath keeps the file reserved while letting FFmpeg open it on Windows.
     audio::normalize(app, source, out_path.to_path_buf(), None)
         .await
-        .map_err(|e| eyre::eyre!("Failed to normalize audio: {}", e))?;
+        .map_err(eyre::Report::msg)?;
 
     Ok(out_path)
 }
