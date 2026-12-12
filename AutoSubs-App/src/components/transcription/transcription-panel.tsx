@@ -472,7 +472,15 @@ export function TranscriptionPanel({
         : tErr("errorDialog.transcriptionFailed", "Transcription failed");
 
       const { title, message, detail } = describeError(error, fallbackTitle);
-      showError({ title, message, detail });
+      if (message.startsWith("Failed to normalize audio: FFmpeg failed to start (")) {
+        showError({
+          title: tErr("errorDialog.ffmpegStartFailed.title"),
+          message: tErr("errorDialog.ffmpegStartFailed.message"),
+          detail: message,
+        });
+      } else {
+        showError({ title, message, detail });
+      }
     } finally {
       setIsProcessing(false);
       setTranscriptionProgress(0);

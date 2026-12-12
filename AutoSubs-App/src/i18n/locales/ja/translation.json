@@ -753,6 +753,10 @@
     "sameLanguageSourceAndTarget": {
       "title": "元の言語と翻訳先の言語が同じです",
       "message": "翻訳する前に、元の言語または翻訳先の言語を変更してください。"
+    },
+    "ffmpegStartFailed": {
+      "title": "FFmpeg を起動できません",
+      "message": "AutoSubs を再インストールするか、FFmpeg をインストールしてシステムの PATH に追加してください。その後、AutoSubs を再起動してください。"
     }
   }
 }

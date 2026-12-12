@@ -755,6 +755,10 @@
     "sameLanguageSourceAndTarget": {
       "title": "El idioma de origen y destino es el mismo",
       "message": "Elige otro idioma de origen o de destino antes de traducir."
+    },
+    "ffmpegStartFailed": {
+      "title": "FFmpeg no se inició",
+      "message": "Reinstala AutoSubs o instala FFmpeg y añádelo al PATH del sistema. Luego reinicia AutoSubs."
     }
   }
 }
