@@ -184,8 +184,12 @@ async fn prepare_speech_segments(
             callback(0, crate::ProgressType::Analyze, "progressSteps.analyze.vad");
         }
         let vad_start = std::time::Instant::now();
-        let speech_segments = crate::vad::get_segments(&vad_model_path_str, audio_samples)
-            .map_err(|e| eyre::eyre!("{:?}", e))?;
+        let speech_segments = crate::vad::get_segments_with_threshold(
+            &vad_model_path_str,
+            audio_samples,
+            options.vad_threshold,
+        )
+        .map_err(|e| eyre::eyre!("{:?}", e))?;
         tracing::info!(
             "VAD: detected {} speech segment(s) in {:.2}s",
             speech_segments.len(),
