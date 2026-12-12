@@ -200,6 +200,12 @@ async fn run_transcribe<R: Runtime>(app: AppHandle<R>, m: Matches) -> ! {
         );
     }
 
+    let vad_threshold = parse_vad_threshold(arg_str(&m, "vad-threshold").as_deref())
+        .unwrap_or_else(|message| {
+            eprintln!("autosubs: {message}");
+            flush_and_exit(2);
+        });
+
     let options = FrontendTranscribeOptions {
         audio_path: input,
         offset: None,
@@ -212,6 +218,7 @@ async fn run_transcribe<R: Runtime>(app: AppHandle<R>, m: Matches) -> ! {
         enable_diarize: Some(arg_flag(&m, "diarize")),
         enable_forced_alignment: Some(forced_alignment),
         enable_vad: arg_flag(&m, "no-vad").then_some(false),
+        vad_threshold,
         max_speakers: arg_num(&m, "max-speakers"),
         diarize_backend,
         density,
@@ -553,6 +560,24 @@ fn arg_flag(m: &Matches, name: &str) -> bool {
 
 fn arg_num<T: std::str::FromStr>(m: &Matches, name: &str) -> Option<T> {
     arg_str(m, name).and_then(|s| s.parse().ok())
+}
+
+fn parse_vad_threshold(value: Option<&str>) -> Result<Option<f32>, &'static str> {
+    let Some(raw) = value else { return Ok(None) };
+    raw.parse::<f32>()
+        .ok()
+        .filter(|&p| p > 0.0 && p < 1.0)
+        .map(Some)
+        .ok_or("--vad-threshold must be greater than 0 and less than 1")
+}
+
+#[test]
+fn vad_threshold_preserves_defaults_and_rejects_invalid_probabilities() {
+    assert_eq!(parse_vad_threshold(None), Ok(None));
+    assert_eq!(parse_vad_threshold(Some("0.3")), Ok(Some(0.3)));
+    for raw in ["", "speech", "-0.1", "0", "1", "1.1", "NaN", "inf", "-inf"] {
+        assert!(parse_vad_threshold(Some(raw)).is_err(), "{raw}");
+    }
 }
 
 /// Parse a `--density` value into `TextDensity`, case-insensitively. Returns

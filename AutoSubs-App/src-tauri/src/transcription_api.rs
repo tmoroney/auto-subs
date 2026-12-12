@@ -111,6 +111,8 @@ pub struct FrontendTranscribeOptions {
     pub enable_diarize: Option<bool>,
     pub enable_forced_alignment: Option<bool>,
     pub enable_vad: Option<bool>,
+    #[serde(skip)] // Only the CLI accepts and validates this override.
+    pub vad_threshold: Option<f32>,
     pub max_speakers: Option<usize>,
     /// "sortformer" (default) or "pyannote"; see `transcription_engine::DiarizeBackend`.
     pub diarize_backend: Option<String>,
@@ -407,6 +409,7 @@ pub async fn transcribe_audio<R: Runtime>(
         // VAD stays on by default but can be disabled for audio it handles
         // poorly (muffled, band-limited phone speech, heavy noise).
         transcribe_options.enable_vad = options.enable_vad.or(Some(true));
+        transcribe_options.vad_threshold = options.vad_threshold;
         transcribe_options.enable_diarize = options.enable_diarize;
         transcribe_options.enable_forced_alignment = Some(
             options.enable_forced_alignment.unwrap_or(false) && !options.translate.unwrap_or(false),

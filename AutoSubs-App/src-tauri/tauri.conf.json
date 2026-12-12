@@ -186,6 +186,12 @@
           "description": "Disable Whisper word refinement (DTW word timestamps)."
         },
         {
+          "name": "vad-threshold",
+          "description": "Speech detection threshold (0 < value < 1, default 0.5). Lower values detect more speech.",
+          "takesValue": true,
+          "conflictsWithAll": ["no-vad", "diarize"]
+        },
+        {
           "name": "no-vad",
           "description": "Disable Speech Detection (VAD); use if words are missed."
         },
