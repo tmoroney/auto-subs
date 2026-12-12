@@ -755,6 +755,10 @@
     "sameLanguageSourceAndTarget": {
       "title": "Quell- und Zielsprache sind gleich",
       "message": "Bitte wähle vor dem Übersetzen eine andere Quell- oder Zielsprache."
+    },
+    "ffmpegStartFailed": {
+      "title": "FFmpeg startet nicht",
+      "message": "Installiere AutoSubs neu oder installiere FFmpeg und füge es dem Systempfad (PATH) hinzu. Starte AutoSubs danach neu."
     }
   }
 }

@@ -769,6 +769,10 @@
     "sameLanguageSourceAndTarget": {
       "title": "Исходный и целевой языки совпадают",
       "message": "Перед переводом выберите другой исходный или целевой язык."
+    },
+    "ffmpegStartFailed": {
+      "title": "FFmpeg не запускается",
+      "message": "Переустановите AutoSubs или установите FFmpeg и добавьте его в системную переменную PATH. Затем перезапустите AutoSubs."
     }
   }
 }

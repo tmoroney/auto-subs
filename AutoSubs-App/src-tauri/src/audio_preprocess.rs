@@ -199,32 +199,32 @@ pub async fn run_ffmpeg<R: Runtime>(
     app: &AppHandle<R>,
     args: &[String],
 ) -> Result<(bool, Option<i32>, Vec<u8>, Vec<u8>)> {
-    let sidecar_command = app.shell().sidecar("ffmpeg");
-    let result = match sidecar_command {
+    let sidecar_error = match app.shell().sidecar("ffmpeg") {
         Ok(cmd) => match cmd.args(args.to_vec()).output().await {
             Ok(o) => {
-                let stderr_str = String::from_utf8_lossy(&o.stderr);
-                if !o.status.success() && stderr_str.contains("shim file") {
-                    tracing::warn!("ffmpeg sidecar shim error, falling back to system ffmpeg");
-                    let sys = TokioCommand::new("ffmpeg").args(args).output().await?;
-                    (sys.status.success(), sys.status.code(), sys.stdout, sys.stderr)
-                } else {
-                    (o.status.success(), o.status.code(), o.stdout, o.stderr)
+                let stderr = String::from_utf8_lossy(&o.stderr);
+                if o.status.success() || !stderr.contains("shim file") {
+                    return Ok((o.status.success(), o.status.code(), o.stdout, o.stderr));
                 }
+                stderr.into_owned()
             }
-            Err(_) => {
-                tracing::warn!("ffmpeg sidecar unavailable, falling back to system ffmpeg");
-                let sys = TokioCommand::new("ffmpeg").args(args).output().await?;
-                (sys.status.success(), sys.status.code(), sys.stdout, sys.stderr)
-            }
+            Err(e) => e.to_string(),
         },
-        Err(e) => {
-            tracing::warn!("ffmpeg sidecar init error: {}. Falling back to system ffmpeg", e);
-            let sys = TokioCommand::new("ffmpeg").args(args).output().await?;
-            (sys.status.success(), sys.status.code(), sys.stdout, sys.stderr)
-        }
+        Err(e) => e.to_string(),
     };
-    Ok(result)
+
+    run_system_ffmpeg(TokioCommand::new("ffmpeg").args(args), &sidecar_error).await
+}
+
+async fn run_system_ffmpeg(
+    command: &mut TokioCommand,
+    sidecar_error: &str,
+) -> Result<(bool, Option<i32>, Vec<u8>, Vec<u8>)> {
+    tracing::warn!("Bundled FFmpeg failed: {sidecar_error}. Trying system FFmpeg");
+    let sys = command.output().await.map_err(|e| {
+        eyre::eyre!("FFmpeg failed to start (bundled: {sidecar_error}, system: {e})")
+    })?;
+    Ok((sys.status.success(), sys.status.code(), sys.stdout, sys.stderr))
 }
 
 /// Converts audio/video files to mono 16kHz 16-bit PCM WAV using FFmpeg.
@@ -347,6 +347,29 @@ pub async fn normalize<R: Runtime>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn missing_system_ffmpeg_reports_both_launch_errors() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut command = TokioCommand::new(dir.path().join("missing-ffmpeg"));
+        let expected = command.output().await.unwrap_err().to_string();
+        let error = run_system_ffmpeg(&mut command, "access denied").await.unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            format!("FFmpeg failed to start (bundled: access denied, system: {expected})")
+        );
+    }
+
+    #[tokio::test]
+    async fn working_system_fallback_returns_its_output() {
+        // The test harness supports --list on every platform, without an FFmpeg install.
+        let mut command = TokioCommand::new(std::env::current_exe().unwrap());
+        command.arg("--list");
+        let (success, code, stdout, _) = run_system_ffmpeg(&mut command, "missing").await.unwrap();
+        assert!(success);
+        assert_eq!(code, Some(0));
+        assert!(String::from_utf8_lossy(&stdout).contains("working_system_fallback_returns_its_output"));
+    }
 
     #[test]
     fn parse_rematrix_60_channels_from_real_log() {

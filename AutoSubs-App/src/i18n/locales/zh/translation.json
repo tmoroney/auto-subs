@@ -753,6 +753,10 @@
     "sameLanguageSourceAndTarget": {
       "title": "源语言和目标语言相同",
       "message": "翻译前请选择不同的源语言或目标语言。"
+    },
+    "ffmpegStartFailed": {
+      "title": "无法启动 FFmpeg",
+      "message": "请重新安装 AutoSubs，或安装 FFmpeg 并将其添加到系统 PATH，然后重启 AutoSubs。"
     }
   }
 }
