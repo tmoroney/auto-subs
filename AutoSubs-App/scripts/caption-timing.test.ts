@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatEditableTime, parseEditableTime, retimeSubtitle } from "../src/utils/caption-timing.ts";
-import { preserveSubtitleEdits } from "../src/utils/subtitle-edits.ts";
+import { formatEditableTime, parseEditableTime, retimeSubtitle } from "../src/lib/caption-timing.ts";
+import { preserveSubtitleEdits } from "../src/lib/subtitle-edits.ts";
 import type { Subtitle } from "../src/types.ts";
 
 function cue(id: number, words: [string, number, number][]): Subtitle {
@@ -139,4 +139,11 @@ test("an older transcript keeps a speaker change on a caption moved clear of its
     kept.segments.map(segment => [segment.speaker_id, segment.text, segment.start, segment.end]),
     [["1", "a b", 0, 2], ["2", "c d", 10, 12]],
   );
+});
+
+test("editable times drop the hours under an hour when asked", () => {
+  assert.equal(formatEditableTime(3.41, false), "00:03.410");
+  assert.equal(formatEditableTime(3723.5, false), "01:02:03.500");
+  assert.equal(formatEditableTime(3.41), "00:00:03.410");
+  assert.equal(parseEditableTime(formatEditableTime(83.45, false)), 83.45);
 });

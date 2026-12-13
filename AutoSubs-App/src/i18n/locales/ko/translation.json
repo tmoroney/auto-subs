@@ -4,13 +4,9 @@
     "censor": {
       "title": "민감한 단어 검열",
       "wordCount": "{{count}}개 단어",
-      "dialogDescription": "자막에서 검열할 단어를 추가하세요.",
-      "dialogTitle": "민감한 단어 검열",
-      "empty": "검열된 단어가 없습니다.",
       "inputPlaceholder": "검열할 단어 추가",
       "lists": "단어 목록",
       "customSection": "사용자 정의 단어",
-      "customSectionDescription": "검열할 개별 단어를 입력하세요.",
       "listWordCount": "{{count}}개 단어",
       "styleTitle": "검열 방식",
       "styleMiddle": "가운데 글자 (H***o)",
@@ -23,39 +19,39 @@
     "fileDrop": {
       "aria": "오디오 파일을 여기에 놓거나 클릭하여 선택",
       "prompt": "파일을 놓거나 클릭",
-      "supports": "대부분의 형식 지원"
+      "supports": "대부분의 형식 지원",
+      "ready_other": "파일 {{count}}개 준비됨"
     },
     "fileDialog": {
       "mediaFiles": "미디어 파일 (ffmpeg 지원)"
     },
+    "keyTerms": {
+      "title": "핵심 용어",
+      "description": "인식하기 어려운 이름이나 용어를 추가하세요.",
+      "placeholder": "예: DaVinci Resolve",
+      "remove": "{{term}} 제거",
+      "savedContext": "저장된 맥락"
+    },
     "format": {
-      "lineCountDescription": "자막당 최대 줄 수",
       "lineCountTitle": "줄 수",
-      "removePunctuationDescription": "쉼표, 마침표 등을 제거",
       "removePunctuationTitle": "구두점 제거",
       "textCase": {
         "lowercase": "소문자",
-        "normal": "보통",
+        "normal": "원래 대소문자",
         "titleCase": "제목 형식",
         "uppercase": "대문자"
       },
-      "textCaseDescription": "자막 대소문자 변경",
       "textCaseTitle": "텍스트 케이스",
-      "textDensityTitle": "텍스트 밀도",
-      "textDensityDescription": "줄당 문자 또는 단어 수",
+      "textDensityTitle": "줄 길이",
       "textDensity": {
         "single": "단어 단위",
-        "less": "적게",
+        "less": "짧게",
         "standard": "표준",
-        "more": "많이",
-        "custom": "사용자 지정"
+        "more": "길게",
+        "custom": "사용자 지정",
+        "shorter": "줄 짧게",
+        "longer": "줄 길게"
       },
-      "customPromptButton": "프롬프트",
-      "customPromptTitle": "어휘 및 맥락",
-      "customPromptDescription": "용어, 이름 또는 맥락을 추가해 전사 정확도를 높이세요.",
-      "customPromptPlaceholder": "예: OpenAI, DaVinci Resolve — Resolve의 자막 편집 튜토리얼.",
-      "customPromptLanguageWarning": "오디오와 같은 언어로 작성하세요 — 다른 언어의 프롬프트는 잘못된 전사를 유발할 수 있습니다.",
-      "customPromptHint": "이름이나 용어는 쉼표로 구분하세요.",
       "linesShort_other": "{{count}}줄"
     },
     "language": {
@@ -76,8 +72,6 @@
     },
     "speakers": {
       "countTitle": "화자 수",
-      "description": "다른 화자 식별",
-      "disabled": "비활성화됨",
       "title": "화자 레이블",
       "liteTitle": "가벼운 화자 모델",
       "liteDescription": "가볍지만 정확도는 낮습니다.",
@@ -95,11 +89,11 @@
       "noneSelected": "선택된 트랙 없음",
       "selectAll": "모두 선택",
       "selectedLabel": "{{label}} 선택됨",
-      "trackN": "트랙 {{n}}"
+      "trackN": "트랙 {{n}}",
+      "refresh": "트랙 새로고침"
     },
     "rows": {
-      "format": "서식",
-      "options": "옵션"
+      "format": "서식"
     },
     "advanced": {
       "title": "고급 옵션"
@@ -108,6 +102,9 @@
       "characters": "글자 수",
       "words": "단어 수",
       "charsShort": "{{count}}자",
+      "charsUnit": "자",
+      "wordsUnit": "단어",
+      "unit": "단위",
       "wordsShort_other": "{{count}}단어"
     }
   },
@@ -126,12 +123,7 @@
     "edit": "편집"
   },
   "completion": {
-    "processingComplete": "처리 완료",
-    "subtitlesReady": "자막이 준비되었습니다!",
-    "noSpeechDetected": "음성이 감지되지 않았습니다. 오디오 파일이 무음이거나 인식 가능한 음성이 포함되어 있지 않을 수 있습니다.",
-    "viewSubtitles": "자막 보기",
-    "exportToFile": "파일로 내보내기",
-    "addToTimeline": "타임라인으로 전송"
+    "noSpeechDetected": "음성이 감지되지 않았습니다. 오디오 파일이 무음이거나 인식 가능한 음성이 포함되어 있지 않을 수 있습니다."
   },
   "importExport": {
     "button": "내보내기 / 가져오기",
@@ -204,7 +196,13 @@
       "accuracy": "정확도",
       "recommended": "추천",
       "search": "검색",
-      "speed": "속도"
+      "speed": "속도",
+      "filter": "필터",
+      "onDevice": "이 기기에 있음",
+      "allModels": "모든 모델",
+      "incompatible": "설정에서 언어 변경",
+      "currentLanguage": "현재 언어",
+      "orderLabel": "정렬: {{order}}"
     },
     "base": {
       "badge": "다국어",
@@ -263,10 +261,12 @@
       "confirmBody": "{{model}} 모델을 기기에서 삭제합니다. 나중에 이 모델을 사용하면 다시 다운로드해야 합니다.",
       "confirmTitle": "정말 삭제하시겠습니까?",
       "deleteModel": "모델 삭제",
-      "description": "캐시된 모델을 삭제하여 디스크 공간을 확보하세요.",
+      "supportingModels": "보조 모델",
       "empty": "다운로드된 모델이 없습니다",
       "title": "모델",
-      "unused": "사용 안 함"
+      "unused": "사용 안 함",
+      "downloadModel": "{{model}} 다운로드",
+      "downloadFailed": "모델을 다운로드하지 못했습니다"
     },
     "moonshine_base": {
       "badge": "영어",
@@ -407,7 +407,6 @@
       "badge": "Multilingual"
     },
     "bestPick": "최적 선택",
-    "availableCount": "{{count}}개 모델 사용 가능",
     "orukeet": {
       "label": "Orukeet",
       "description": "로컬 처리, 유럽 25개 언어",
@@ -439,7 +438,8 @@
         "unreadable": "AutoSubs가 이 파일을 읽지 못했습니다:\n\n{{path}}\n\n파일을 열 권한이 있는지 확인하세요.",
         "incomplete": "이 모델 파일은 불완전하거나 손상되었습니다. 다운로드가 끝나지 않았을 수 있습니다:\n\n{{path}}\n\n다시 다운로드한 다음 가져오세요."
       }
-    }
+    },
+    "inUse": "사용 중"
   },
   "progressSteps": {
     "download": "모델 다운로드 중",
@@ -453,7 +453,6 @@
     "export": "내보내기"
   },
   "settings": {
-    "description": "AutoSubs 환경설정 및 옵션을 구성합니다.",
     "dtw": {
       "description": "Whisper 모델의 단어 단위 타이밍 정확도를 향상",
       "title": "Whisper 단어 타이밍 보정",
@@ -467,7 +466,6 @@
     },
     "cli": {
       "title": "명령줄 도구",
-      "description": "어떤 터미널에서든 파일을 자막 생성할 수 있도록 {{cmd}} 명령어를 설치하세요.",
       "install": "설치",
       "remove": "제거",
       "available": "사용 가능",
@@ -475,12 +473,10 @@
       "errorTitle": "명령줄 도구"
     },
     "openFromResolve": {
-      "title": "Resolve에서 열기",
-      "description": "Resolve 스크립트 메뉴에서 앱을 엽니다"
+      "title": "Resolve에서 열기"
     },
     "openLogsFolder": "로그 폴더 열기",
     "gpu": {
-      "description": "GPU를 사용하여 빠른 자막 생성",
       "title": "GPU 가속"
     },
     "reset": {
@@ -488,13 +484,19 @@
       "confirm": "자막 설정을 포함한 모든 설정을 초기화하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
       "confirmTitle": "설정 초기화"
     },
+    "help": "도움말",
     "support": {
+      "contributeTitle": "AutoSubs에 기여하기",
+      "contributeDescription": "버그를 수정하거나 새 기능을 추가해 보세요.",
+      "contributeGuide": "기여 안내",
+      "quickStart": "빠른 시작",
       "supportAutoSubs": "AutoSubs 지원",
-      "viewSource": "기여하기"
+      "helpDescription": "가이드를 보거나 의견을 보내세요.",
+      "reportBug": "버그 신고",
+      "requestFeature": "기능 제안"
     },
     "title": "설정",
     "uiLanguage": {
-      "description": "메뉴 및 버튼 업데이트",
       "title": "앱 언어"
     },
     "speechDetection": {
@@ -507,11 +509,10 @@
       "fill": "채우기",
       "outline": "윤곽선"
     },
-    "description": "오디오에서 감지된 화자입니다.",
     "name": "이름",
     "namePlaceholder": "화자 이름 입력",
     "outputTrack": "출력 트랙",
-    "title": "화자 편집"
+    "customColor": "사용자 지정 색상"
   },
   "subtitles": {
     "addToTimeline": "타임라인으로 전송",
@@ -520,37 +521,31 @@
     },
     "jumpToTimeline": "타임라인의 해당 지점으로 이동",
     "loading": "자막 불러오는 중...",
-    "reformat": "재포맷",
     "search": {
+      "clear": "검색 지우기",
       "caseMatch": "대소문자 일치",
       "replaceAll": "모두 바꾸기",
       "replaceWithPlaceholder": "다음으로 바꾸기...",
       "wholeWord": "전체 단어"
     },
     "searchAria": "자막 검색",
-    "searchPlaceholder": "자막 검색...",
+    "searchPlaceholderCount_other": "자막 {{count}}개 검색...",
     "speakers": "화자",
     "title": "자막",
     "unknownSpeaker": "알 수 없는 화자",
     "previousSubtitles": "자막 기록",
     "waitingForSubtitles": "자막을 기다리는 중...",
     "status": {
-      "count_one": "자막 {{count}}개",
-      "count_other": "자막 {{count}}개",
       "matches_one": "{{count}}개 일치",
       "matches_other": "{{count}}개 일치"
     },
     "wordMove": {
-      "firstWord": "첫 단어",
-      "lastWord": "마지막 단어",
-      "toPrevious": "첫 단어 위로 이동 ({{shortcut}})",
-      "toNext": "마지막 단어 아래로 이동 ({{shortcut}})"
+      "toPrevious": "첫 단어 위로 이동 · {{shortcut}}",
+      "toNext": "마지막 단어 아래로 이동 · {{shortcut}}"
     },
     "captionActions": {
       "addAfter": "자막 추가",
-      "addAfterTitle": "아래에 빈 자막 삽입",
-      "deleteCaption": "삭제",
-      "deleteCaptionTitle": "자막을 삭제하고 텍스트는 인접 자막에 합침"
+      "deleteCaption": "삭제"
     },
     "changeSpeaker": "화자 변경",
     "timing": {
@@ -561,11 +556,17 @@
         "invalid": "00:01:23.450 형식으로 입력하세요",
         "order": "끝은 시작보다 뒤여야 합니다",
         "overlap": "다른 자막과 겹칩니다"
-      }
+      },
+      "earlier": "0.1초 앞으로",
+      "later": "0.1초 뒤로",
+      "duration": "길이"
     }
   },
   "theme": {
-    "toggle": "테마 전환"
+    "appearance": "모양",
+    "light": "라이트",
+    "dark": "다크",
+    "system": "시스템"
   },
   "titlebar": {
     "subtitleHistory": {
@@ -616,14 +617,6 @@
     },
     "status": {
       "disconnected": "연결 끊김"
-    },
-    "standalone": {
-      "productName": "독립 실행",
-      "description": "편집기 없이 파일 전사",
-      "tooltip": {
-        "ready": "준비됨",
-        "helper": "오디오 또는 비디오 파일을 전사하고 자막을 내보냅니다."
-      }
     }
   },
   "replaceStrings": {
@@ -668,7 +661,6 @@
     "notConnected": "타임라인으로 자막을 보내려면 DaVinci Resolve에 연결하세요.",
     "noSubtitles": "보낼 자막이 없습니다",
     "chooseTrack": "출력 트랙 선택",
-    "reviewAndSend": "검토 후 보내기",
     "errors": {
       "notConnected": "연결된 편집기가 없습니다. 템플릿을 사용자화하려면 DaVinci Resolve, Adobe Premiere Pro 또는 After Effects에 연결하세요.",
       "timedOut": "연결 시간이 초과되었습니다. 편집 소프트웨어가 실행 중인지 확인한 후 다시 시도하세요."
@@ -753,6 +745,82 @@
     "sameLanguageSourceAndTarget": {
       "title": "원본 언어와 대상 언어가 같습니다",
       "message": "번역하기 전에 원본 언어 또는 대상 언어를 다르게 선택하세요."
+    }
+  },
+  "workspace": {
+    "paneSwitch": {
+      "setup": "설정"
+    },
+    "new": "새로 만들기",
+    "editor": {
+      "choose": "편집기 선택",
+      "connect": {
+        "davinciTitle": "Resolve에서 AutoSubs 열기",
+        "davinciBody": "Workspace › Scripts › AutoSubs 실행 후 돌아오세요. 타임라인이 자동으로 표시됩니다.",
+        "premiereTitle": "Premiere Pro 열기",
+        "aftereffectsTitle": "After Effects 열기",
+        "adobeBody": "AutoSubs 확장 프로그램이 자동으로 연결됩니다. 타임라인이 여기에 표시됩니다.",
+        "notConnected": "연결 안 됨",
+        "refresh": "다시 확인"
+      }
+    },
+    "moreActions": "추가 작업",
+    "rerun": "다시 실행",
+    "reformatted": "자막 서식을 다시 적용함",
+    "undo": "실행 취소",
+    "speakers": {
+      "cueCount_one": "자막 {{count}}개",
+      "cueCount_other": "자막 {{count}}개",
+      "showOnly": "이 화자만 보기",
+      "showAll": "모든 화자 보기",
+      "only": "{{name}}만",
+      "edit": "{{name}} 편집"
+    },
+    "batch": {
+      "addFiles": "파일 추가",
+      "remove": "제거",
+      "generateAll": "모두 생성 ({{count}})",
+      "progress": "{{total}}개 중 {{done}}개 완료",
+      "open": "열기",
+      "retry": "다시 시도",
+      "allFiles": "모든 파일",
+      "noSpeakers": "이 파일에는 화자가 없습니다.",
+      "title_one": "파일 {{count}}개",
+      "title_other": "파일 {{count}}개",
+      "exported_one": "파일 {{count}}개 내보냄",
+      "exported_other": "파일 {{count}}개 내보냄",
+      "exportAll": "모두 내보내기 ({{count}})",
+      "status": {
+        "queued": "대기 중",
+        "done": "완료",
+        "failed": "실패",
+        "cancelled": "취소됨"
+      },
+      "totalLength": "총 길이"
+    },
+    "scope": {
+      "oneFile": "{{name}} 편집 중",
+      "allFiles_one": "파일 {{count}}개 편집 중",
+      "allFiles_other": "파일 {{count}}개 모두 편집 중"
+    },
+    "reformattingFiles": "{{total}}개 중 {{done}}개 서식 적용 중…"
+  },
+  "format": {
+    "style": {
+      "label": "자막 스타일",
+      "social": "소셜",
+      "broadcast": "방송",
+      "film": "영화·TV",
+      "custom": "사용자 지정",
+      "reference": "{{name}} 스타일"
+    },
+    "sample": {
+      "restore": "샘플 텍스트 복원",
+      "default": "모든 단어가 정확한 타이밍에 화면에 나타납니다.",
+      "placeholder": "사용하는 언어로 한 줄을 입력하세요",
+      "edit": "샘플 텍스트 편집",
+      "editingHint": "바깥을 클릭하면 저장됩니다",
+      "more_other": "자막 {{count}}개 더"
     }
   }
 }

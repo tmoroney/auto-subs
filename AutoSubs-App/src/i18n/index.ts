@@ -72,6 +72,11 @@ export function initI18n(uiLanguage: string) {
           escapeValue: false,
         },
       });
+    // Kit labels drop mono caps for scripts without case (see kit.css :lang rules).
+    i18n.on("languageChanged", (lng) => {
+      document.documentElement.lang = lng;
+    });
+    document.documentElement.lang = normalized;
   } else {
     i18n.changeLanguage(normalized);
   }

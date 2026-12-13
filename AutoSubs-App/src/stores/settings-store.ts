@@ -72,9 +72,11 @@ export const DEFAULT_SETTINGS: Settings = {
   censorStyle: "middle",
   activeCensorLists: [],
   customPrompt: "",
+  keyTerms: [],
   customMaxCharsPerLine: 38,
   customMaxWordsPerLine: 3,
   customDensityUnit: "words",
+  sampleTexts: {},
 
   // Resolve settings
   selectedInputTracksByApp: {
