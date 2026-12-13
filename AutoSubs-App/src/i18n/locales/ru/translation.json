@@ -440,6 +440,18 @@
       "details": "Большая многоязычная модель транскрибации от Cohere.",
       "badge": "Многоязычная"
     },
+    "cohere_2_nano": {
+      "label": "Cohere 2 Nano",
+      "description": "Многоязычная (быстрая)",
+      "details": "Компактная Cohere Transcribe 2.0 с определением языка, 14 языков.",
+      "badge": "Многоязычная"
+    },
+    "cohere_2": {
+      "label": "Cohere 2",
+      "description": "Многоязычная (большая)",
+      "details": "Cohere Transcribe 2.0 с определением языка, 14 языков.",
+      "badge": "Многоязычная"
+    },
     "gigaam_v4_ctc": {
       "label": "GigaAM v4",
       "description": "Русский и английский",

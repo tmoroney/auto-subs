@@ -430,6 +430,18 @@
       "details": "Großes mehrsprachiges Transkriptionsmodell von Cohere.",
       "badge": "Mehrsprachig"
     },
+    "cohere_2_nano": {
+      "label": "Cohere 2 Nano",
+      "description": "Mehrsprachig (Schnell)",
+      "details": "Kleineres Cohere Transcribe 2.0 mit Spracherkennung, 14 Sprachen.",
+      "badge": "Mehrsprachig"
+    },
+    "cohere_2": {
+      "label": "Cohere 2",
+      "description": "Mehrsprachig (Groß)",
+      "details": "Cohere Transcribe 2.0 mit Spracherkennung, 14 Sprachen.",
+      "badge": "Mehrsprachig"
+    },
     "gigaam_v3": {
       "label": "GigaAM v3",
       "description": "Am besten für Russisch",

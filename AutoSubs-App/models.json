@@ -427,6 +427,41 @@
         "image": "arctic-wolf.png",
         "languageSupport": { "kind": "restricted", "languages": ["ru", "en"] }
       }
+    },
+    {
+      "id": "cohere-2-nano",
+      "engine": "cohere",
+      "quantization": "int8",
+      "_files_comment": "Cohere Transcribe 2.0 Nano exported with sherpa-onnx's v2 script: 8-bit MatMulNBits encoder, fp32 decoder (an 8-bit decoder ran slower on CPU). Each .onnx.data file must sit next to its .onnx file.",
+      "source": {
+        "type": "hf",
+        "repo": "tom-moroney/cohere-transcribe-2.0-nano-onnx",
+        "files": [
+          "cohere-encoder.int8.onnx",
+          "cohere-encoder.int8.onnx.data",
+          "cohere-decoder.onnx",
+          "tokens.txt"
+        ]
+      },
+      "ui": {"size": "910MB", "ramMb": 2048, "accuracy": 4.5, "speed": 3, "image": "moose.png", "languageSupport": {"kind": "restricted", "languages": ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"], "autoDetect": true}}
+    },
+    {
+      "id": "cohere-2",
+      "engine": "cohere",
+      "quantization": "int8",
+      "_files_comment": "Same export and file layout as cohere-2-nano.",
+      "source": {
+        "type": "hf",
+        "repo": "tom-moroney/cohere-transcribe-2.0-onnx",
+        "files": [
+          "cohere-encoder.int8.onnx",
+          "cohere-encoder.int8.onnx.data",
+          "cohere-decoder.onnx",
+          "cohere-decoder.onnx.data",
+          "tokens.txt"
+        ]
+      },
+      "ui": {"size": "3.5GB", "ramMb": 6144, "accuracy": 5, "speed": 2, "image": "moose.png", "languageSupport": {"kind": "restricted", "languages": ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"], "autoDetect": true}}
     }
   ],
   "_vad_comment": "Voice-activity detection model, auto-downloaded during transcription (not user-selectable).",

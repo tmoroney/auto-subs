@@ -382,6 +382,18 @@
       "details": "Cohere の大型多言語文字起こしモデル。",
       "label": "Cohere"
     },
+    "cohere_2_nano": {
+      "badge": "多言語",
+      "description": "多言語（高速）",
+      "details": "言語の自動検出に対応した小型版 Cohere Transcribe 2.0。14 言語。",
+      "label": "Cohere 2 Nano"
+    },
+    "cohere_2": {
+      "badge": "多言語",
+      "description": "多言語（大型）",
+      "details": "言語の自動検出に対応した Cohere Transcribe 2.0。14 言語。",
+      "label": "Cohere 2"
+    },
     "gigaam_v3": {
       "label": "GigaAM v3",
       "description": "ロシア語に最適",
