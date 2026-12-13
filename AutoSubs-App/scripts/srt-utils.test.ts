@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { parseSrt, generateSrt } from "../src/lib/srt-utils.ts";
 import {
   buildSubtitleExportContent,
@@ -216,5 +217,69 @@ const txtContent = buildSubtitleExportContent(
   [speaker("Alex"), speaker("Blair")],
 );
 assert.match(txtContent, /Alex:\nHello world/);
+
+const endOfRecordingCues: Subtitle[] = [
+  { id: 0, start: 11, end: 11.9, text: "Previous cue", words: [] },
+  { id: 1, start: 11.9, end: 12, text: "Final cue", words: [] },
+];
+
+test("all SRT export formats stop a short final cue at the recording end", () => {
+  for (const format of ["srt", "srt-speakers", "srt-colors"] as const) {
+    const cues = parseSrt(buildSubtitleExportContent(format, endOfRecordingCues, [], 12));
+    assert.equal(cues.length, 2, format);
+    assert.equal(cues[1].text, "Final cue", format);
+    assert.equal(cues[1].end, 12, format);
+  }
+
+  // The native formatter rounds 16,008 samples at 16 kHz to 1.001 seconds.
+  const rounded = [{ ...endOfRecordingCues[0], start: 0, end: 1.001 }];
+  assert.equal(parseSrt(generateSrt(rounded, { mediaEnd: 1.0005 }))[0].end, 1);
+  assert.equal(parseSrt(generateSrt(rounded, { mediaEnd: 0.9 }))[0].end, 1.001);
+  const offset = [{ ...rounded[0], start: -37.282, end: -27.282 }];
+  assert.equal(parseSrt(generateSrt(offset, { mediaEnd: -27.2825 }))[0].end, 9.999);
+});
+
+test("SRT preserves all cues when their durations compete for space at the recording end", () => {
+  const overlapping: Subtitle[] = [
+    { id: 0, start: 0.994, end: 0.998, text: "First", words: [] },
+    { id: 1, start: 0.994, end: 1, text: "Second", words: [] },
+    { id: 2, start: 0.995, end: 1, text: "Third", words: [] },
+  ];
+  const stacked = overlapping.map((cue, i) => ({ ...cue, start: 0, end: i === 0 ? 0.005 : 0.006 }));
+  for (const input of [overlapping, stacked]) {
+    const mediaEnd = input[2].end;
+    const cues = parseSrt(generateSrt(input, { mediaEnd }));
+    assert.deepEqual(cues.map(({ text }) => text), ["First", "Second", "Third"]);
+    assert.equal(cues[2].end, mediaEnd);
+    for (const [index, cue] of cues.entries()) {
+      assert.ok(cue.end > cue.start);
+      if (index > 0) assert.ok(cues[index - 1].end <= cue.start);
+    }
+  }
+});
+
+test("SRT preserves a one-millisecond cue at the recording end", () => {
+  const cues: Subtitle[] = [
+    { id: 0, start: 0, end: 1, text: "Previous cue", words: [] },
+    { id: 1, start: 1, end: 1.001, text: "Final cue", words: [] },
+  ];
+  assert.match(generateSrt(cues, { mediaEnd: 1.001 }), /00:00:01,000 --> 00:00:01,001\nFinal cue/);
+
+  const followed = [...cues, { ...cues[0], id: 2, start: 1.001, end: 2 }];
+  const middle = parseSrt(generateSrt(followed, { mediaEnd: 2 }))[1];
+  assert.deepEqual([middle.start, middle.end], [1, 1.001]);
+
+  const shifted = [
+    { ...cues[0], start: -37.001, end: -37 },
+    { ...cues[1], start: -37, end: -36.999 },
+  ];
+  const normalized = parseSrt(generateSrt(shifted, { mediaEnd: -36.999 }));
+  assert.deepEqual(normalized.map(({ start, end }) => [start, end]), [[0, 0.001], [0.001, 0.002]]);
+});
+
+test("SRT still pads a short final cue when the recording end is unknown", () => {
+  const cues = parseSrt(buildSubtitleExportContent("srt", endOfRecordingCues, []));
+  assert.equal(cues[1].end, 12.3);
+});
 
 console.log("srt-utils tests passed");

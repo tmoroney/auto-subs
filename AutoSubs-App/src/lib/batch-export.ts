@@ -33,7 +33,7 @@ export async function exportTranscriptsToFolder(
     const content =
       format === "json"
         ? serializeRawTranscriptExport({ subtitles, speakers, document })
-        : buildSubtitleExportContent(format, subtitles, speakers);
+        : buildSubtitleExportContent(format, subtitles, speakers, document.mediaEnd);
 
     await writeTextFile(await join(folder, uniqueExportName(baseName, extension, taken)), content);
     written++;

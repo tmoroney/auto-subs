@@ -7,12 +7,37 @@ export interface GenerateSrtOptions {
     /** When true, wrap each cue in `<font color>` with its speaker's colour. */
     colorBySpeaker?: boolean;
     speakers?: Speaker[];
+    mediaEnd?: number;
+}
+
+function srtMilliseconds(seconds: number, origin = 0, round = Math.floor): number {
+    const milliseconds = (seconds - origin) * 1000;
+    // Subtracting a negative timeline offset can lose precision even near zero.
+    const tolerance = Number.EPSILON * (Math.abs(milliseconds) + Math.abs(origin) * 1000);
+    return round(milliseconds + tolerance);
+}
+
+function recordingLimits(cues: Subtitle[], mediaEnd: number, origin: number): number[] {
+    const eof = srtMilliseconds(mediaEnd, origin);
+    const roundedEnd = srtMilliseconds(mediaEnd, origin, Math.round);
+    const limits = new Array<number>(cues.length);
+    let next = Infinity;
+    for (let i = cues.length - 1; i >= 0; i--) {
+        const end = srtMilliseconds(Number(cues[i].end), origin);
+        // The engine rounds to the nearest millisecond. Preserve later manual edits.
+        const limit = end > roundedEnd ? end : eof;
+        // Reserve one printable millisecond for each following cue, even in a run of overlaps.
+        next = Math.min(limit, next - 1);
+        limits[i] = next;
+    }
+    return limits;
 }
 
 export function formatTimecode(seconds: number): string {
     const safeSeconds = typeof seconds === "number" && !isNaN(seconds) ? Math.max(0, seconds) : 0;
-    const ms = Math.floor((safeSeconds % 1) * 1000);
-    const total = Math.floor(safeSeconds);
+    const totalMs = srtMilliseconds(safeSeconds);
+    const ms = totalMs % 1000;
+    const total = Math.floor(totalMs / 1000);
     const s = total % 60;
     const m = Math.floor((total / 60) % 60);
     const h = Math.floor(total / 3600);
@@ -37,10 +62,13 @@ export function generateSrt(subtitles: Subtitle[], options?: GenerateSrtOptions)
     // relative timing. SRT cannot represent negative timecodes.
     const numericStarts = sanitized.map(sub => Number(sub.start)).filter(v => !isNaN(v));
     const minStart = numericStarts.length > 0 ? Math.min(0, ...numericStarts) : 0;
+    const limits = typeof options?.mediaEnd === 'number' && Number.isFinite(options.mediaEnd)
+        ? recordingLimits(sanitized, options.mediaEnd, minStart)
+        : undefined;
     if (minStart < 0) {
         for (const sub of sanitized) {
-            sub.start = Number(sub.start) - minStart;
-            sub.end = Number(sub.end) - minStart;
+            sub.start = srtMilliseconds(Number(sub.start), minStart) / 1000;
+            sub.end = srtMilliseconds(Number(sub.end), minStart) / 1000;
         }
     }
 
@@ -78,13 +106,18 @@ export function generateSrt(subtitles: Subtitle[], options?: GenerateSrtOptions)
             }
         }
 
-        // Prevent exact overlaps (SRT importers like Premiere prefer a small gap)
-        if (i > 0) {
-            let prevEnd = Number(sanitized[i - 1].end);
-            if (start <= prevEnd) {
-                start = prevEnd + 0.001; // Push it forward to create a 1ms gap
-                if (end < start) end = start + MIN_DURATION; // Ensure valid duration
-            }
+        const previous = sanitized[i - 1];
+        if (limits) {
+            const previousMs = previous ? srtMilliseconds(Number(previous.end)) : -1;
+            const endMs = Math.min(srtMilliseconds(end), limits[i]);
+            // Prefer a gap for Premiere, but never spend the cue's last millisecond on it.
+            const earliest = previousMs + (previousMs + 1 < endMs ? 1 : 0);
+            const startMs = Math.min(Math.max(srtMilliseconds(start), earliest), limits[i] - 1);
+            start = startMs / 1000;
+            end = Math.max(endMs, startMs + 1) / 1000;
+        } else if (previous && start <= Number(previous.end)) {
+            start = Number(previous.end) + 0.001;
+            if (end < start) end = start + MIN_DURATION;
         }
 
         sanitized[i].start = start;
