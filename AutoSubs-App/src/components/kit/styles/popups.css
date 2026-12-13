@@ -150,6 +150,40 @@
     box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5);
 }
 
+.k-dialog.error-report-dialog {
+    max-width: 760px;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+}
+
+.error-report-dialog > * {
+    min-width: 0;
+}
+
+.error-report-dialog__message {
+    min-width: 0;
+}
+
+.error-report-dialog__message code {
+    display: block;
+    width: 100%;
+    min-width: 100%;
+    min-height: min(12rem, 30vh);
+    max-height: min(40vh, 24rem);
+    box-sizing: border-box;
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid hsl(var(--border));
+    border-radius: 12px;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .k-dialog::backdrop {
     background: transparent;
 }

@@ -133,14 +133,14 @@ export function ErrorReportDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <AlertDialogContent>
+      <AlertDialogContent className="error-report-dialog">
         <DialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
             <AlertCircle className="size-6 text-red-500" />
             {title}
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-lg">
-            {message}
+          <AlertDialogDescription className="error-report-dialog__message">
+            <code>{message}</code>
           </AlertDialogDescription>
         </DialogHeader>
 
