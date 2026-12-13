@@ -132,7 +132,6 @@
         "titleCase": "标题大小写"
       },
       "lineCountTitle": "行数",
-      "textDensityTitle": "行长度",
       "textDensity": {
         "single": "单词",
         "less": "较短",
@@ -223,7 +222,6 @@
       "maxDurationHint": "较长的语音会拆分成多条字幕",
       "gap": "字幕间隔",
       "gapHint": "让字幕切换清晰可见",
-      "reset": "重置时间",
       "cpsUnit": "字符/秒",
       "secondsUnit": "秒",
       "decrease": "减少",
@@ -830,18 +828,20 @@
       "film": "影视",
       "custom": "自定义",
       "reference": "{{name}} 风格",
-      "adapts": "随语言调整"
+      "adapts": "随语言调整",
+      "reset": "恢复为样式"
     },
     "sample": {
       "restore": "恢复示例文本",
       "default": "每一个字都准时出现在画面上，观众不会错过任何内容。",
       "placeholder": "用你的语言输入一句话",
       "edit": "编辑示例文本",
-      "editingHint": "点击外部即可保存",
-      "more_other": "还有 {{count}} 条字幕"
+      "more_other": "还有 {{count}} 条字幕",
+      "page": "字幕 {{n}}/{{count}}",
+      "save": "保存"
     },
     "lineLimit": {
-      "set": "设置最大长度",
+      "label": "行长度",
       "clear": "使用样式长度"
     }
   }

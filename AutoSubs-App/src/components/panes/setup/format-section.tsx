@@ -1,8 +1,8 @@
 import * as React from "react";
-import { CaseSensitive, EyeOff, Pencil, Quote, RotateCcw, Rows2, Ruler, Timer } from "lucide-react";
+import { CaseSensitive, EyeOff, Pencil, Quote, RotateCcw, Timer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { Divider, IconButton, Segmented, Select, Slab, Stepper, Switch, Textarea } from "@/components/kit";
+import { Divider, IconButton, PillButton, Segmented, Select, Slab, Stepper, Switch, Textarea } from "@/components/kit";
 import { getCaptionStyles, getDensityCharLimits, reformatSubtitles } from "@/api/formatting-api";
 import { getActiveCensorWords } from "@/censor/merge";
 import { toFormattingOptions } from "@/lib/format-options";
@@ -14,6 +14,7 @@ import {
   type CaptionStyles,
 } from "@/lib/format-presets";
 import { buildSampleTranscript } from "@/lib/sample-transcript";
+import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useOptionalSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
@@ -28,6 +29,10 @@ type SelectableTextCase = Exclude<Settings["textCase"], "titlecase">;
 // Latin-profile fallback shown until the backend resolves real values.
 const DEFAULT_LIMITS: DensityLimits = { less: 27, standard: 38, more: 49 };
 const LINE_COUNTS = [1, 2];
+/** The preview pages through at most this many of the sample's subtitles. */
+const MAX_DOTS = 8;
+/** The smallest the preview shrinks a long line, as a share of its normal size. */
+const MIN_FIT = 0.5;
 /** Formats stored before caption styles may use these presets; they show as a fixed length. */
 const PRESETS = ["less", "standard", "more"] as const;
 type Preset = (typeof PRESETS)[number];
@@ -318,8 +323,6 @@ export function FormatSection({ outputLanguage, limits, styles, stylesGuessed, s
     const unit = styleValues?.customDensityUnit ?? customUnit;
     commitCustomLength(unit, styleValues?.amount ?? savedAmount(unit));
   };
-  const lengthTitle = t("actionBar.format.textDensityTitle");
-
   // Changing a style's settings by hand makes the format Custom, the dropdown's placeholder.
   const captionStyle = formatStyle === "custom" ? null : formatStyle;
   const applyCaptionStyle = (id: CaptionStyleId | null) => {
@@ -363,6 +366,72 @@ export function FormatSection({ outputLanguage, limits, styles, stylesGuessed, s
             }))}
           />
         }
+        footer={
+          // Line count and length change the caption's shape, so they sit right under it.
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 pb-3">
+            <Segmented
+              aria-label={t("actionBar.format.lineCountTitle")}
+              size="sm"
+              value={String(maxLinesPerSubtitle)}
+              onValueChange={(value) => updateSetting("maxLinesPerSubtitle", Number(value))}
+              options={lineCounts.map((count) => ({
+                value: String(count),
+                label: t("actionBar.format.linesShort", { count }),
+              }))}
+            />
+            <div className="flex items-center gap-1.5">
+              {hasLimit ? (
+                <>
+                  <Stepper
+                    size="sm"
+                    aria-label={t(customUnit === "words" ? "actionBar.density.words" : "actionBar.density.characters")}
+                    value={customValue}
+                    onValueCommit={(amount) => commitCustomLength(customUnit, amount)}
+                    min={customUnit === "words" ? 1 : MIN_CHARS}
+                    max={customUnit === "words" ? MAX_WORDS : MAX_CHARS}
+                    end={
+                      <Select<LengthUnit>
+                        aria-label={t("actionBar.density.unit")}
+                        value={customUnit}
+                        onValueChange={(unit) => {
+                          if (unit && unit !== customUnit) commitCustomLength(unit, savedAmount(unit));
+                        }}
+                        options={[
+                          { value: "chars", label: t("actionBar.density.charsUnit") },
+                          { value: "words", label: t("actionBar.density.wordsUnit") },
+                        ]}
+                      />
+                    }
+                    decrementLabel={t("actionBar.format.textDensity.shorter")}
+                    incrementLabel={t("actionBar.format.textDensity.longer")}
+                  />
+                  {style && (
+                    <IconButton
+                      label={t("format.lineLimit.clear")}
+                      variant="bare"
+                      size="sm"
+                      onClick={() => updateSetting("textDensity", "auto")}
+                    >
+                      <RotateCcw size={14} aria-hidden="true" />
+                    </IconButton>
+                  )}
+                </>
+              ) : (
+                // Names what it controls; clicking sets a maximum, starting from the style's length.
+                // Sits on the same muted track as the line count tabs, so the toolbar reads as one set.
+                <PillButton
+                  variant="ghost"
+                  title={autoLength}
+                  onClick={setLimit}
+                  className="gap-1.5 bg-muted font-normal hover:bg-accent"
+                >
+                  <span className="text-muted-foreground">{t("format.lineLimit.label")}</span>
+                  {t("actionBar.common.auto")}
+                </PillButton>
+              )}
+            </div>
+          </div>
+        }
         text={sample.text}
         cues={cues}
         lineCount={maxLinesPerSubtitle}
@@ -375,64 +444,6 @@ export function FormatSection({ outputLanguage, limits, styles, stylesGuessed, s
 
       <div className="flex flex-col gap-6 px-4 pb-4 pt-4">
         <div className="k-rows -mx-4 -my-3">
-          <SettingRow label={lengthTitle} icon={<Ruler size={16} />}>
-            {hasLimit ? (
-              <>
-                <Stepper
-                  size="sm"
-                  aria-label={t(customUnit === "words" ? "actionBar.density.words" : "actionBar.density.characters")}
-                  value={customValue}
-                  onValueCommit={(amount) => commitCustomLength(customUnit, amount)}
-                  min={customUnit === "words" ? 1 : MIN_CHARS}
-                  max={customUnit === "words" ? MAX_WORDS : MAX_CHARS}
-                  end={
-                    <Select<LengthUnit>
-                      aria-label={t("actionBar.density.unit")}
-                      value={customUnit}
-                      onValueChange={(unit) => {
-                        if (unit && unit !== customUnit) commitCustomLength(unit, savedAmount(unit));
-                      }}
-                      options={[
-                        { value: "chars", label: t("actionBar.density.charsUnit") },
-                        { value: "words", label: t("actionBar.density.wordsUnit") },
-                      ]}
-                    />
-                  }
-                  decrementLabel={t("actionBar.format.textDensity.shorter")}
-                  incrementLabel={t("actionBar.format.textDensity.longer")}
-                />
-                {style && (
-                  <IconButton
-                    label={t("format.lineLimit.clear")}
-                    variant="bare"
-                    size="sm"
-                    onClick={() => updateSetting("textDensity", "auto")}
-                  >
-                    <RotateCcw size={14} aria-hidden="true" />
-                  </IconButton>
-                )}
-              </>
-            ) : (
-              <>
-                <span className="k-row-value" data-muted="">{autoLength}</span>
-                <IconButton label={t("format.lineLimit.set")} variant="bare" size="sm" onClick={setLimit}>
-                  <Pencil size={14} aria-hidden="true" />
-                </IconButton>
-              </>
-            )}
-          </SettingRow>
-          <SettingRow label={t("actionBar.format.lineCountTitle")} icon={<Rows2 size={16} />}>
-            <Segmented
-              aria-label={t("actionBar.format.lineCountTitle")}
-              size="sm"
-              value={String(maxLinesPerSubtitle)}
-              onValueChange={(value) => updateSetting("maxLinesPerSubtitle", Number(value))}
-              options={lineCounts.map((count) => ({
-                value: String(count),
-                label: t("actionBar.format.linesShort", { count }),
-              }))}
-            />
-          </SettingRow>
           <SettingRow label={textCaseTitle} icon={<CaseSensitive size={16} />}>
             {legacyCaseLabel && <span className="k-row-value" data-muted="">{legacyCaseLabel}</span>}
             <Segmented<SelectableTextCase>
@@ -493,6 +504,7 @@ export function FormatSection({ outputLanguage, limits, styles, stylesGuessed, s
 
 function SamplePreview({
   title,
+  footer,
   text,
   cues,
   lineCount,
@@ -502,6 +514,8 @@ function SamplePreview({
 }: {
   /** Fills the top left of the preview; the caption style dropdown. */
   title: React.ReactNode;
+  /** Controls under the caption, along the bottom of the preview. */
+  footer?: React.ReactNode;
   text: string;
   cues: Subtitle[] | null;
   lineCount: number;
@@ -515,7 +529,6 @@ function SamplePreview({
   const editButtonRef = React.useRef<HTMLButtonElement>(null);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
   const returnFocus = React.useRef(false);
-  const hintId = React.useId();
 
   React.useLayoutEffect(() => {
     if (editing) {
@@ -530,12 +543,46 @@ function SamplePreview({
     }
   }, [editing]);
 
-  const first = cues?.[0];
-  const lines = first ? first.text.split("\n") : [text];
+  // Which subtitle the preview shows; the dots below switch it.
+  const [page, setPage] = React.useState(0);
+  const count = Math.min(cues?.length ?? 0, MAX_DOTS);
+  const shown = cues?.[Math.min(page, Math.max(count - 1, 0))];
+  // A new sample or layout starts again from its first subtitle.
+  React.useEffect(() => setPage(0), [cues]);
+  const lines = shown ? shown.text.split("\n") : [text];
   const more = cues ? cues.length - 1 : 0;
   const fontSize = lineCount > 2 || lines.length > 2 ? 17 : 21;
+  // A formatted subtitle keeps its own line breaks: long lines shrink to fit
+  // rather than wrap, so the preview never shows more lines than it will have.
+  const fitted = !!shown;
+  const captionRef = React.useRef<HTMLParagraphElement>(null);
+  const [fit, setFit] = React.useState(1);
+  const caption = lines.join("\n");
+  React.useLayoutEffect(() => {
+    const el = captionRef.current;
+    const box = el?.parentElement;
+    if (!el || !box || !fitted) return setFit(1);
+    const measure = () => {
+      el.style.fontSize = `${fontSize}px`;
+      const need = el.scrollWidth;
+      const room = box.clientWidth;
+      const next = need > room ? Math.max(room / need, MIN_FIT) : 1;
+      // Put the size back now: React skips the render when the fit is unchanged.
+      el.style.fontSize = `${fontSize * next}px`;
+      setFit(next);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [caption, fontSize, fitted]);
 
+  // Set once editing ends, so the textarea's blur as it goes away doesn't save again.
+  const closed = React.useRef(false);
   const finish = (save: boolean) => {
+    if (closed.current) return;
+    closed.current = true;
+    returnFocus.current = true;
     setEditing(false);
     if (save && draft !== text) onSave(draft);
   };
@@ -544,34 +591,43 @@ function SamplePreview({
     <>
       <div className="flex items-center justify-between gap-3 pl-4 pr-3 pt-3">
         {title}
-        <div className="flex items-center gap-1.5">
+        {/* Restore only shows while editing, beside Save, so it isn't mistaken for the line length's reset. */}
+        {editing ? (
+          // Keep focus in the text box, so pressing these isn't taken as clicking outside to save.
+          <div className="flex items-center gap-1.5" onPointerDown={(e) => e.preventDefault()}>
+            <IconButton
+              label={t("format.sample.restore")}
+              size="sm"
+              disabled={!isCustom}
+              onClick={() => {
+                finish(false);
+                onReset();
+              }}
+            >
+              <RotateCcw size={13} aria-hidden="true" />
+            </IconButton>
+            <PillButton size="sm" variant="action" onClick={() => finish(true)}>
+              {t("format.sample.save")}
+            </PillButton>
+          </div>
+        ) : (
           <IconButton
             ref={editButtonRef}
             label={t("format.sample.edit")}
             size="sm"
-            disabled={editing}
             onClick={() => {
               setDraft(text);
+              closed.current = false;
               setEditing(true);
             }}
           >
             <Pencil size={13} aria-hidden="true" />
           </IconButton>
-          <IconButton
-            label={t("format.sample.restore")}
-            size="sm"
-            disabled={!isCustom}
-            onClick={onReset}
-          >
-            <RotateCcw size={13} aria-hidden="true" />
-          </IconButton>
-        </div>
+        )}
       </div>
-      <div className="relative flex min-h-[140px] flex-col items-center justify-center px-4 pb-10 pt-2">
-        <div
-          className="flex min-h-[72px] w-full items-center justify-center"
-          onBlurCapture={editing ? () => finish(true) : undefined}
-        >
+      {/* The caption alone is centred; the dots hang just under it without moving it. */}
+      <div className="flex min-h-[140px] flex-col items-center justify-center px-4 py-6">
+        <div className="relative flex w-full justify-center">
           {editing ? (
             <Textarea
               ref={textareaRef}
@@ -579,15 +635,15 @@ function SamplePreview({
               rows={2}
               dir="auto"
               aria-label={t("format.sample.edit")}
-              aria-describedby={hintId}
               placeholder={t("format.sample.placeholder")}
               onValueChange={setDraft}
+              // Clicking outside saves, like Save.
+              onBlur={() => finish(true)}
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
                 if (e.key !== "Escape" && (e.key !== "Enter" || e.shiftKey)) return;
                 e.preventDefault();
                 e.stopPropagation();
-                returnFocus.current = true;
                 finish(e.key === "Enter");
               }}
               className="h-[72px] max-w-xl !resize-none !text-[16px] leading-snug"
@@ -595,19 +651,43 @@ function SamplePreview({
           ) : (
             <p
               dir="auto"
-              className="max-w-full whitespace-pre-line break-words text-center font-medium leading-tight tracking-tight"
-              style={{ fontSize }}
+              ref={captionRef}
+              className={cn(
+                "max-w-full text-center font-medium leading-tight tracking-tight",
+                fitted ? "overflow-hidden whitespace-pre" : "whitespace-pre-line break-words",
+              )}
+              style={{ fontSize: fontSize * fit }}
             >
               {lines.join("\n")}
             </p>
           )}
+          <div className="absolute inset-x-0 top-full mt-2 flex h-4 items-center justify-center">
+            {!editing && more > 0 && (
+                // One dot per subtitle; the bright one is shown, and clicking another shows it.
+                <div role="group" aria-label={t("format.sample.more", { count: more })} className="flex justify-center">
+                  {Array.from({ length: count }, (_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      aria-label={t("format.sample.page", { n: i + 1, count: cues?.length ?? 0 })}
+                      aria-current={i === page ? "true" : undefined}
+                      onClick={() => setPage(i)}
+                      className="group grid size-4 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span
+                        className={cn(
+                          "size-1.5 rounded-full transition-colors",
+                          i === page ? "bg-foreground/70" : "bg-muted-foreground/30 group-hover:bg-muted-foreground/60",
+                        )}
+                      />
+                    </button>
+                  ))}
+                </div>
+            )}
+          </div>
         </div>
-        {/* Sits in the bottom padding, which is deeper than the top to balance
-            the header above, so the caption stays put whether or not it has text. */}
-        <span id={hintId} className="k-label absolute inset-x-4 bottom-4 justify-center text-center">
-          {editing ? t("format.sample.editingHint") : more > 0 ? t("format.sample.more", { count: more }) : null}
-        </span>
       </div>
+      {footer}
     </>
   );
 }

@@ -42,7 +42,6 @@
         "uppercase": "대문자"
       },
       "textCaseTitle": "텍스트 케이스",
-      "textDensityTitle": "줄 길이",
       "textDensity": {
         "single": "단어 단위",
         "less": "짧게",
@@ -117,7 +116,6 @@
       "maxDurationHint": "더 긴 말은 여러 자막으로 나뉩니다",
       "gap": "자막 사이 간격",
       "gapHint": "다음 자막으로 바뀌는 것이 보이게 합니다",
-      "reset": "타이밍 초기화",
       "cpsUnit": "자/초",
       "secondsUnit": "초",
       "decrease": "줄이기",
@@ -830,18 +828,20 @@
       "film": "영화·TV",
       "custom": "사용자 지정",
       "reference": "{{name}} 스타일",
-      "adapts": "언어에 맞게 조정"
+      "adapts": "언어에 맞게 조정",
+      "reset": "스타일로 되돌리기"
     },
     "sample": {
       "restore": "샘플 텍스트 복원",
       "default": "모든 단어가 정확한 타이밍에 화면에 나타납니다.",
       "placeholder": "사용하는 언어로 한 줄을 입력하세요",
       "edit": "샘플 텍스트 편집",
-      "editingHint": "바깥을 클릭하면 저장됩니다",
-      "more_other": "자막 {{count}}개 더"
+      "more_other": "자막 {{count}}개 더",
+      "page": "자막 {{n}}/{{count}}",
+      "save": "저장"
     },
     "lineLimit": {
-      "set": "최대 길이 설정",
+      "label": "줄 길이",
       "clear": "스타일 길이 사용"
     }
   }

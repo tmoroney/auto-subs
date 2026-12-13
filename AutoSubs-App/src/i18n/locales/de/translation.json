@@ -132,7 +132,6 @@
         "titleCase": "Titel-Schreibweise"
       },
       "lineCountTitle": "Zeilenanzahl",
-      "textDensityTitle": "Zeilenlänge",
       "textDensity": {
         "single": "Einzelnes Wort",
         "less": "Kurz",
@@ -226,7 +225,6 @@
       "maxDurationHint": "Längere Sprache wird auf mehr Untertitel verteilt",
       "gap": "Untertitelabstand",
       "gapHint": "Damit der Wechsel zum nächsten Untertitel sichtbar ist",
-      "reset": "Timing zurücksetzen",
       "cpsUnit": "Z./s",
       "secondsUnit": "s",
       "decrease": "Verringern",
@@ -834,19 +832,21 @@
       "film": "Film & TV",
       "custom": "Eigene",
       "reference": "{{name}}-Stil",
-      "adapts": "Passt sich der Sprache an"
+      "adapts": "Passt sich der Sprache an",
+      "reset": "Auf Stil zurücksetzen"
     },
     "sample": {
       "restore": "Beispieltext zurücksetzen",
       "default": "Jedes Wort erscheint genau im richtigen Moment, ohne Verzögerung.",
       "placeholder": "Tippe eine Zeile in deiner Sprache",
       "edit": "Beispieltext bearbeiten",
-      "editingHint": "Zum Speichern daneben klicken",
       "more_one": "+{{count}} weiterer Untertitel",
-      "more_other": "+{{count}} weitere Untertitel"
+      "more_other": "+{{count}} weitere Untertitel",
+      "page": "Untertitel {{n}} von {{count}}",
+      "save": "Speichern"
     },
     "lineLimit": {
-      "set": "Maximale Länge festlegen",
+      "label": "Zeilenlänge",
       "clear": "Länge des Stils nutzen"
     }
   }

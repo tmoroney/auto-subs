@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { Label, PillButton, Stepper } from "@/components/kit";
+import { PillButton, Stepper } from "@/components/kit";
 import type { TimingSettings } from "@/lib/format-presets";
 import { useSettingsStore } from "@/stores/settings-store";
 
@@ -12,10 +12,24 @@ const MAX_GAP = 0.5;
 
 const SECONDS: Intl.NumberFormatOptions = { maximumFractionDigits: 2 };
 
+/** One setting in an open panel: its name, and a hint if the name needs one, on the left; the control on the right. */
+function EditorRow({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0 space-y-0.5">
+        {/* Plain text, not mono caps, so settings inside a panel stay quieter than the row that opened it. */}
+        <p className="text-[13px] text-foreground">{title}</p>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      </div>
+      <div className="flex shrink-0 items-center gap-1.5">{children}</div>
+    </div>
+  );
+}
+
 /**
  * How long subtitles stay on screen: reading speed, shortest and longest time,
  * and the gap between them. The caption style sets these for the language
- * until the user edits one; Reset Timing goes back to the style's.
+ * until the user edits one; Reset to Style goes back to the style's.
  */
 export function TimingEditor({ styleTiming }: {
   /** The style's timing for the language; null without a style or before the formatter gives it. */
@@ -46,13 +60,7 @@ export function TimingEditor({ styleTiming }: {
   const seconds = t("actionBar.timing.secondsUnit");
 
   const row = (title: string, hint: string, control: React.ReactNode) => (
-    <div className="flex items-center justify-between gap-3">
-      <div className="min-w-0 space-y-0.5">
-        <Label strong className="flex">{title}</Label>
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      </div>
-      <div className="shrink-0">{control}</div>
-    </div>
+    <EditorRow title={title} hint={hint}>{control}</EditorRow>
   );
   const unit = (text: string) => <span className="k-stepper-unit">{text}</span>;
   const steps = {
@@ -73,6 +81,7 @@ export function TimingEditor({ styleTiming }: {
           max={MAX_READING_SPEED}
           digits={4}
           end={unit(t("actionBar.timing.cpsUnit"))}
+          size="sm"
           {...steps}
         />,
       )}
@@ -89,6 +98,7 @@ export function TimingEditor({ styleTiming }: {
           format={SECONDS}
           digits={4}
           end={unit(seconds)}
+          size="sm"
           {...steps}
         />,
       )}
@@ -105,6 +115,7 @@ export function TimingEditor({ styleTiming }: {
           format={SECONDS}
           digits={4}
           end={unit(seconds)}
+          size="sm"
           {...steps}
         />,
       )}
@@ -121,6 +132,7 @@ export function TimingEditor({ styleTiming }: {
           format={SECONDS}
           digits={4}
           end={unit(seconds)}
+          size="sm"
           {...steps}
         />,
       )}
@@ -131,7 +143,7 @@ export function TimingEditor({ styleTiming }: {
           disabled={!hasStyle || !customTiming}
           onClick={() => updateSetting("customTiming", false)}
         >
-          {t("actionBar.timing.reset")}
+          {t("format.style.reset")}
         </PillButton>
       </div>
     </div>

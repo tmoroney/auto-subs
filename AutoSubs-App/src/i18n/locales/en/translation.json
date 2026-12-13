@@ -132,7 +132,6 @@
         "titleCase": "Title Case"
       },
       "lineCountTitle": "Line Count",
-      "textDensityTitle": "Line Length",
       "textDensity": {
         "single": "Single Word",
         "less": "Short",
@@ -228,7 +227,6 @@
       "maxDurationHint": "Longer speech is split into more subtitles",
       "gap": "Gap Between Subtitles",
       "gapHint": "So viewers see each change",
-      "reset": "Reset Timing",
       "cpsUnit": "chars/s",
       "secondsUnit": "s",
       "decrease": "Decrease",
@@ -854,19 +852,21 @@
       "film": "Film & TV",
       "custom": "Custom",
       "reference": "{{name}}-style",
-      "adapts": "Adapts to language"
+      "adapts": "Adapts to language",
+      "reset": "Reset to Style"
     },
     "sample": {
       "restore": "Restore sample text",
       "default": "Every word lands right on time, so nobody misses a beat.",
       "placeholder": "Type a line in your language",
       "edit": "Edit sample text",
-      "editingHint": "Click outside to save",
       "more_one": "+{{count}} more subtitle",
-      "more_other": "+{{count}} more subtitles"
+      "more_other": "+{{count}} more subtitles",
+      "page": "Subtitle {{n}} of {{count}}",
+      "save": "Save"
     },
     "lineLimit": {
-      "set": "Set a maximum length",
+      "label": "Line length",
       "clear": "Use the style's length"
     }
   }

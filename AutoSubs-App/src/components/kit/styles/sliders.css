@@ -230,10 +230,6 @@
     transition: border-color var(--motion-base) var(--motion-ease);
 }
 
-.k-stepper-box:focus-within {
-    border-color: hsl(var(--signal));
-}
-
 .k-stepper-input {
     width: calc(var(--k-stepper-digits, 2) * 1ch + 16px);
     padding: 0 8px;

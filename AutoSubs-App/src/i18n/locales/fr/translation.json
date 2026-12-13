@@ -132,7 +132,6 @@
         "titleCase": "Casse titre"
       },
       "lineCountTitle": "Nombre de lignes",
-      "textDensityTitle": "Longueur de ligne",
       "textDensity": {
         "single": "Mot unique",
         "less": "Courte",
@@ -226,7 +225,6 @@
       "maxDurationHint": "Un discours plus long est réparti en plus de sous-titres",
       "gap": "Écart entre sous-titres",
       "gapHint": "Rend visible le passage au sous-titre suivant",
-      "reset": "Réinitialiser le minutage",
       "cpsUnit": "car./s",
       "secondsUnit": "s",
       "decrease": "Diminuer",
@@ -834,19 +832,21 @@
       "film": "Cinéma et TV",
       "custom": "Personnalisé",
       "reference": "Style {{name}}",
-      "adapts": "S'adapte à la langue"
+      "adapts": "S'adapte à la langue",
+      "reset": "Revenir au style"
     },
     "sample": {
       "restore": "Rétablir le texte d'exemple",
       "default": "Chaque mot arrive pile au bon moment, sans rien manquer.",
       "placeholder": "Écrivez une ligne dans votre langue",
       "edit": "Modifier le texte d'exemple",
-      "editingHint": "Cliquez ailleurs pour enregistrer",
       "more_one": "+{{count}} sous-titre de plus",
-      "more_other": "+{{count}} sous-titres de plus"
+      "more_other": "+{{count}} sous-titres de plus",
+      "page": "Sous-titre {{n}} sur {{count}}",
+      "save": "Enregistrer"
     },
     "lineLimit": {
-      "set": "Définir une longueur max",
+      "label": "Longueur de ligne",
       "clear": "Longueur du style"
     }
   }
