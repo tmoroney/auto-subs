@@ -132,15 +132,15 @@
         "titleCase": "Title Case"
       },
       "lineCountTitle": "Line Count",
-      "textDensityTitle": "Text Density",
+      "textDensityTitle": "Line Length",
       "textDensity": {
         "single": "Single Word",
-        "less": "Less",
+        "less": "Short",
         "standard": "Standard",
-        "more": "More",
+        "more": "Long",
         "custom": "Custom",
-        "fewerWords": "Fewer words",
-        "moreWords": "More words"
+        "shorter": "Shorter lines",
+        "longer": "Longer lines"
       },
       "linesShort_one": "{{count}} line",
       "linesShort_other": "{{count}} lines"
@@ -212,6 +212,9 @@
       "characters": "Characters",
       "words": "Words",
       "charsShort": "{{count}} chars",
+      "charsUnit": "chars",
+      "wordsUnit": "words",
+      "unit": "Unit",
       "wordsShort_one": "{{count}} word",
       "wordsShort_other": "{{count}} words"
     }
@@ -827,8 +830,15 @@
     "reformattingFiles": "Reformatting {{done}} of {{total}}…"
   },
   "format": {
+    "style": {
+      "label": "Caption style",
+      "social": "Social",
+      "broadcast": "Broadcast",
+      "film": "Film & TV",
+      "custom": "Custom",
+      "reference": "{{name}}-style"
+    },
     "sample": {
-      "label": "Caption preview",
       "restore": "Restore sample text",
       "default": "Every word lands right on time, so nobody misses a beat.",
       "placeholder": "Type a line in your language",

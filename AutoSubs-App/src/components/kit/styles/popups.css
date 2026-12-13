@@ -55,6 +55,13 @@
     cursor: default;
 }
 
+.k-item-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 2px 0;
+}
+
 .k-item-indicator {
     margin-inline-start: auto;
     color: hsl(var(--foreground));

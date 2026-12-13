@@ -1,11 +1,18 @@
 import * as React from "react";
-import { Pencil, RotateCcw } from "lucide-react";
+import { Pencil, RotateCcw, Settings2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { Chip, Divider, IconButton, Label, Segmented, Slab, Textarea, TickField } from "@/components/kit";
+import { Chip, Divider, IconButton, Label, Segmented, Select, Slab, Stepper, Textarea } from "@/components/kit";
 import { getDensityCharLimits, reformatSubtitles } from "@/api/formatting-api";
 import { getActiveCensorWords } from "@/censor/merge";
 import { toFormattingOptions } from "@/lib/format-options";
+import {
+  CAPTION_STYLE_IDS,
+  captionStyleSettings,
+  captionStyleSpec,
+  matchCaptionStyle,
+  type CaptionStyleId,
+} from "@/lib/format-presets";
 import { buildSampleTranscript } from "@/lib/sample-transcript";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -20,13 +27,19 @@ type SelectableTextCase = Exclude<Settings["textCase"], "titlecase">;
 const DEFAULT_LIMITS: DensityLimits = { less: 27, standard: 38, more: 49 };
 const LINE_COUNTS = [1, 2];
 const PRESETS = ["less", "standard", "more"] as const;
-/** Density slider range in characters per line; its lowest value means one word per line. */
+type Preset = (typeof PRESETS)[number];
+type LengthChoice = Preset | "custom";
+/** Line length range in characters per line; its lowest value means one word per line. */
 const SINGLE_WORD = 8;
 const MAX_CHARS = 60;
-const clampChars = (chars: number) => Math.min(MAX_CHARS, Math.max(SINGLE_WORD + 1, Math.round(chars)));
+const MIN_CHARS = SINGLE_WORD + 1;
+const MAX_WORDS = 12;
+const clampChars = (chars: number) => Math.min(MAX_CHARS, Math.max(MIN_CHARS, Math.round(chars)));
+const clampWords = (words: number) => Math.min(MAX_WORDS, Math.max(1, Math.round(words)));
+type LengthUnit = "chars" | "words";
 /**
  * Minimum gap between preview runs. A change after a quiet spell formats at
- * once; a burst (such as dragging the density slider) is coalesced into one
+ * once; a burst (such as holding the line length stepper) is coalesced into one
  * run at the end of the gap.
  */
 const PREVIEW_INTERVAL_MS = 50;
@@ -195,10 +208,8 @@ export function FormatSection({ outputLanguage, limits, sample, cues }: ReturnTy
     [enableCensor, censoredWords, activeCensorLists],
   );
 
-  // Density is one slider in characters per line. The far left is a single
-  // word; landing on a preset's length picks the preset; anywhere else is a
-  // custom length.
-  const presetAt = (chars: number) => PRESETS.find((p) => Math.abs(limits[p] - chars) <= 1);
+  // Line length is three presets or Custom. Custom counts characters or
+  // words per line; one word per line is the "single" setting.
   const storedChars =
     textDensity === "single"
       ? SINGLE_WORD
@@ -207,27 +218,80 @@ export function FormatSection({ outputLanguage, limits, sample, cues }: ReturnTy
           ? clampChars(customMaxWordsPerLine * 6)
           : clampChars(customMaxCharsPerLine)
         : limits[textDensity];
-  const densityLabel = (chars: number) => {
-    if (chars <= SINGLE_WORD) return t("actionBar.format.textDensity.single");
-    if (chars === storedChars && textDensity === "custom" && customDensityUnit === "words")
-      return t("actionBar.density.wordsShort", { count: customMaxWordsPerLine });
-    const preset = presetAt(chars);
-    const count = t("actionBar.density.charsShort", { count: preset ? limits[preset] : chars });
-    return preset ? `${t(`actionBar.format.textDensity.${preset}`)} · ${count}` : count;
-  };
-  const commitDensity = (chars: number) => {
-    if (chars <= SINGLE_WORD) return updateSetting("textDensity", "single");
-    const preset = presetAt(chars);
-    if (preset) return updateSetting("textDensity", preset);
-    updateSetting("customDensityUnit", "chars");
-    updateSetting("customMaxCharsPerLine", chars);
+  const lengthChoice: LengthChoice = (PRESETS as readonly string[]).includes(textDensity)
+    ? (textDensity as Preset)
+    : "custom";
+  const customUnit: LengthUnit = textDensity === "single" || customDensityUnit === "words" ? "words" : "chars";
+  const customValue =
+    textDensity === "single" ? 1 : customUnit === "words" ? clampWords(customMaxWordsPerLine) : clampChars(customMaxCharsPerLine);
+  const commitCustomLength = (unit: LengthUnit, amount: number) => {
+    updateSetting("customDensityUnit", unit);
+    if (unit === "words") {
+      const words = clampWords(amount);
+      if (words === 1) return updateSetting("textDensity", "single");
+      updateSetting("customMaxWordsPerLine", words);
+    } else {
+      updateSetting("customMaxCharsPerLine", clampChars(amount));
+    }
     updateSetting("textDensity", "custom");
+  };
+  // Each unit keeps its own last value, so switching back and forth loses nothing.
+  const savedAmount = (unit: LengthUnit) => (unit === "words" ? customMaxWordsPerLine : customMaxCharsPerLine);
+  const chooseLength = (choice: LengthChoice) => {
+    if (choice !== "custom") return updateSetting("textDensity", choice);
+    if (textDensity === "custom" || textDensity === "single") return;
+    commitCustomLength(customDensityUnit, savedAmount(customDensityUnit));
+  };
+  const lengthTitle = t("actionBar.format.textDensityTitle");
+
+  // The caption style the layout settings match, if any. Changing any of them
+  // by hand drops back to Custom, which is the dropdown's placeholder.
+  const captionStyle = matchCaptionStyle({
+    maxLinesPerSubtitle,
+    textDensity,
+    customDensityUnit,
+    customMaxCharsPerLine,
+    customMaxWordsPerLine,
+  });
+  const applyCaptionStyle = (id: CaptionStyleId | null) => {
+    if (!id) return;
+    for (const [key, value] of Object.entries(captionStyleSettings(id))) {
+      updateSetting(key as keyof Settings, value as never);
+    }
+  };
+  const styleDescription = (id: CaptionStyleId) => {
+    const { lines, unit, amount, reference } = captionStyleSpec(id);
+    const length =
+      unit === "words"
+        ? t("actionBar.density.wordsShort", { count: amount })
+        : t("actionBar.density.charsShort", { count: amount });
+    return [
+      reference && t("format.style.reference", { name: reference }),
+      t("actionBar.format.linesShort", { count: lines }),
+      length,
+    ]
+      .filter(Boolean)
+      .join(" · ");
   };
 
   return (
     <Slab id={FORMAT_SECTION_ID} data-region="setup-format" className="flex shrink-0 scroll-mt-3 flex-col overflow-hidden">
       <SamplePreview
         key={outputLanguage}
+        title={
+          <Select<CaptionStyleId>
+            aria-label={t("format.style.label")}
+            size="sm"
+            value={captionStyle}
+            onValueChange={applyCaptionStyle}
+            placeholder={t("format.style.custom")}
+            options={CAPTION_STYLE_IDS.map((id) => ({
+              value: id,
+              label: t(`format.style.${id}`),
+              description: styleDescription(id),
+            }))}
+          />
+        }
         text={sample.text}
         cues={cues}
         lineCount={maxLinesPerSubtitle}
@@ -271,18 +335,55 @@ export function FormatSection({ outputLanguage, limits, sample, cues }: ReturnTy
           </div>
         </div>
 
-        <TickField
-          label={t("actionBar.format.textDensityTitle")}
-          aria-label={t("actionBar.format.textDensityTitle")}
-          value={storedChars}
-          onValueCommit={commitDensity}
-          min={SINGLE_WORD}
-          max={MAX_CHARS}
-          marks={PRESETS.map((p) => limits[p])}
-          valueText={densityLabel}
-          startLabel={t("actionBar.format.textDensity.fewerWords")}
-          endLabel={t("actionBar.format.textDensity.moreWords")}
-        />
+        <div className="flex flex-col gap-2.5">
+          <div className="flex min-h-6 items-center justify-between gap-3">
+            <Label>{lengthTitle}</Label>
+            {lengthChoice === "custom" ? (
+              <Stepper
+                aria-label={t(customUnit === "words" ? "actionBar.density.words" : "actionBar.density.characters")}
+                value={customValue}
+                onValueCommit={(amount) => commitCustomLength(customUnit, amount)}
+                min={customUnit === "words" ? 1 : MIN_CHARS}
+                max={customUnit === "words" ? MAX_WORDS : MAX_CHARS}
+                end={
+                  <Select<LengthUnit>
+                    aria-label={t("actionBar.density.unit")}
+                    value={customUnit}
+                    onValueChange={(unit) => {
+                      if (unit && unit !== customUnit) commitCustomLength(unit, savedAmount(unit));
+                    }}
+                    options={[
+                      { value: "chars", label: t("actionBar.density.charsUnit") },
+                      { value: "words", label: t("actionBar.density.wordsUnit") },
+                    ]}
+                  />
+                }
+                decrementLabel={t("actionBar.format.textDensity.shorter")}
+                incrementLabel={t("actionBar.format.textDensity.longer")}
+              />
+            ) : (
+              <Label>{t("actionBar.density.charsShort", { count: storedChars })}</Label>
+            )}
+          </div>
+          <Segmented<LengthChoice>
+            aria-label={lengthTitle}
+            size="md"
+            value={lengthChoice}
+            onValueChange={chooseLength}
+            options={[
+              ...PRESETS.map((preset) => ({ value: preset, label: t(`actionBar.format.textDensity.${preset}`) })),
+              {
+                value: "custom" as const,
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Settings2 size={12} aria-hidden="true" className="shrink-0" />
+                    {t("actionBar.format.textDensity.custom")}
+                  </span>
+                ),
+              },
+            ]}
+          />
+        </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           <Chip
@@ -318,6 +419,7 @@ export function FormatSection({ outputLanguage, limits, sample, cues }: ReturnTy
 }
 
 function SamplePreview({
+  title,
   text,
   cues,
   lineCount,
@@ -325,6 +427,8 @@ function SamplePreview({
   onSave,
   onReset,
 }: {
+  /** Fills the top left of the preview; the caption style dropdown. */
+  title: React.ReactNode;
   text: string;
   cues: Subtitle[] | null;
   lineCount: number;
@@ -366,7 +470,7 @@ function SamplePreview({
   return (
     <>
       <div className="flex items-center justify-between gap-3 pl-4 pr-3 pt-3">
-        <Label dot="signal" className="ml-1">{t("format.sample.label")}</Label>
+        {title}
         <div className="flex items-center gap-1.5">
           <IconButton
             ref={editButtonRef}
@@ -390,7 +494,7 @@ function SamplePreview({
           </IconButton>
         </div>
       </div>
-      <div className="flex min-h-[140px] flex-col items-center justify-center gap-1 px-4 pb-3 pt-1">
+      <div className="relative flex min-h-[140px] flex-col items-center justify-center px-4 pb-10 pt-2">
         <div
           className="flex min-h-[72px] w-full items-center justify-center"
           onBlurCapture={editing ? () => finish(true) : undefined}
@@ -425,7 +529,9 @@ function SamplePreview({
             </p>
           )}
         </div>
-        <span id={hintId} className="k-label min-h-4 text-center">
+        {/* Sits in the bottom padding, which is deeper than the top to balance
+            the header above, so the caption stays put whether or not it has text. */}
+        <span id={hintId} className="k-label absolute inset-x-4 bottom-4 justify-center text-center">
           {editing ? t("format.sample.editingHint") : more > 0 ? t("format.sample.more", { count: more }) : null}
         </span>
       </div>

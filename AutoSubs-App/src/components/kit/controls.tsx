@@ -7,6 +7,14 @@ import {
 import { Switch as SdkSwitch, SwitchThumb } from "@ui-sdk/react/switch"
 import { Slider, SliderControl, SliderThumb, SliderTrack } from "@ui-sdk/react/slider"
 import { Meter } from "@ui-sdk/react/meter"
+import {
+  NumberInput,
+  NumberInputControl,
+  NumberInputDecrement,
+  NumberInputGroup,
+  NumberInputIncrement,
+} from "@ui-sdk/react/number-input"
+import { Minus, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 /* ---------- Segmented ---------- */
@@ -426,6 +434,91 @@ function TickField({
   )
 }
 
+/* ---------- Stepper ---------- */
+
+interface StepperProps {
+  /** The saved value. While a button is held or the value is scrubbed, the stepper shows its own live value. */
+  value: number
+  /** Runs once per change: per click, or when a hold or scrub ends. */
+  onValueCommit: (value: number) => void
+  min?: number
+  max?: number
+  step?: number
+  /**
+   * Joined to the number inside the box, behind a divider: a unit label, or
+   * a `Select` that switches the unit.
+   */
+  end?: React.ReactNode
+  decrementLabel: string
+  incrementLabel: string
+  disabled?: boolean
+  "aria-label"?: string
+  className?: string
+}
+
+/**
+ * A compact number with minus and plus buttons, for fine tuning next to a set
+ * of presets. Type the number or use the buttons.
+ */
+function Stepper({
+  value,
+  onValueCommit,
+  min,
+  max,
+  step = 1,
+  end,
+  decrementLabel,
+  incrementLabel,
+  disabled,
+  "aria-label": ariaLabel,
+  className,
+}: StepperProps) {
+  const [live, setLive] = React.useState<number | null>(null)
+  const shown = live ?? value
+  return (
+    <NumberInput
+      value={shown}
+      min={min}
+      max={max}
+      step={step}
+      wheel={false}
+      disabled={disabled}
+      aria-label={ariaLabel}
+      onValueChange={(next) => setLive(next)}
+      onValueCommit={(next) => {
+        setLive(null)
+        if (next !== null && next !== value) onValueCommit(next)
+      }}
+      className={cn("k-stepper", className)}
+    >
+      <NumberInputGroup className="k-stepper-group">
+        <NumberInputDecrement aria-label={decrementLabel} className="k-icon-btn" data-size="xs">
+          <Minus size={11} aria-hidden="true" />
+        </NumberInputDecrement>
+        <div
+          className="k-stepper-box"
+          onPointerDown={(event) => {
+            // Clicking the box's padding edits the number, like a field.
+            if (event.target !== event.currentTarget) return
+            const input = event.currentTarget.querySelector("input")
+            if (input) {
+              event.preventDefault()
+              input.focus()
+              input.select()
+            }
+          }}
+        >
+          <NumberInputControl aria-label={ariaLabel} className="k-stepper-input" />
+          {end}
+        </div>
+        <NumberInputIncrement aria-label={incrementLabel} className="k-icon-btn" data-size="xs">
+          <Plus size={11} aria-hidden="true" />
+        </NumberInputIncrement>
+      </NumberInputGroup>
+    </NumberInput>
+  )
+}
+
 /* ---------- Tick meter ---------- */
 
 interface TickMeterProps {
@@ -457,5 +550,5 @@ function TickMeter({ value, max = 5, resolution = 2, size = "sm", "aria-label": 
   )
 }
 
-export { Segmented, Switch, TickSlider, TickField, PillSlider, TickMeter }
+export { Segmented, Switch, TickSlider, TickField, PillSlider, Stepper, TickMeter }
 export type { SegmentOption }

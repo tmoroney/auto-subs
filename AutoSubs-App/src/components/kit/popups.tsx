@@ -55,6 +55,8 @@ import { cn } from "@/lib/utils"
 interface SelectOption<T extends string = string> {
   value: T
   label: React.ReactNode
+  /** A second, quieter line in the menu only; the trigger shows just the label. */
+  description?: React.ReactNode
   disabled?: boolean
 }
 
@@ -99,8 +101,22 @@ function Select<T extends string>({
       </SelectTrigger>
       <SelectContent className="k-popup" sideOffset={6}>
         {options.map((option) => (
-          <SelectItem key={option.value} value={option.value} disabled={option.disabled} className="k-item">
-            <SelectItemText>{option.label}</SelectItemText>
+          <SelectItem
+            key={option.value}
+            value={option.value}
+            disabled={option.disabled}
+            // With a description, the trigger shows only the label.
+            label={option.description && typeof option.label === "string" ? option.label : undefined}
+            className="k-item"
+          >
+            {option.description ? (
+              <span className="k-item-body">
+                <SelectItemText>{option.label}</SelectItemText>
+                <span className="k-label">{option.description}</span>
+              </span>
+            ) : (
+              <SelectItemText>{option.label}</SelectItemText>
+            )}
             <SelectItemIndicator className="k-item-indicator">
               <Check aria-hidden="true" size={14} />
             </SelectItemIndicator>

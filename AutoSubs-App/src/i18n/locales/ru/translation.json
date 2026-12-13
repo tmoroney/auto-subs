@@ -132,15 +132,15 @@
         "titleCase": "Каждое Слово С Заглавной"
       },
       "lineCountTitle": "Количество строк",
-      "textDensityTitle": "Плотность текста",
+      "textDensityTitle": "Длина строки",
       "textDensity": {
         "single": "По одному слову",
-        "less": "Меньше",
-        "standard": "Стандартно",
-        "more": "Больше",
+        "less": "Короткая",
+        "standard": "Стандартная",
+        "more": "Длинная",
         "custom": "Своя",
-        "fewerWords": "Меньше слов",
-        "moreWords": "Больше слов"
+        "shorter": "Строки короче",
+        "longer": "Строки длиннее"
       },
       "linesShort_one": "{{count}} строка",
       "linesShort_few": "{{count}} строки",
@@ -216,6 +216,9 @@
       "characters": "Символов",
       "words": "Слов",
       "charsShort": "{{count}} симв.",
+      "charsUnit": "симв.",
+      "wordsUnit": "сл.",
+      "unit": "Единица",
       "wordsShort_one": "{{count}} слово",
       "wordsShort_few": "{{count}} слова",
       "wordsShort_many": "{{count}} слов",
@@ -831,8 +834,15 @@
     "reformattingFiles": "Форматирование {{done}} из {{total}}…"
   },
   "format": {
+    "style": {
+      "label": "Стиль субтитров",
+      "social": "Соцсети",
+      "broadcast": "Эфир",
+      "film": "Кино и ТВ",
+      "custom": "Свой",
+      "reference": "В стиле {{name}}"
+    },
     "sample": {
-      "label": "Предпросмотр субтитров",
       "restore": "Вернуть пример текста",
       "default": "Каждое слово появляется точно вовремя, и зритель ничего не упустит.",
       "placeholder": "Введите строку на своём языке",

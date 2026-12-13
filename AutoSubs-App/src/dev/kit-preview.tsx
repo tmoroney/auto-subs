@@ -49,6 +49,7 @@ import {
   Segmented,
   Select,
   Slab,
+  Stepper,
   Switch,
   TickMeter,
   TickSlider,
@@ -74,6 +75,7 @@ function KitPreview() {
   const [lines, setLines] = React.useState<"1" | "2">("2")
   const [textCase, setTextCase] = React.useState<"normal" | "upper" | "lower">("normal")
   const [density, setDensity] = React.useState(12)
+  const [stepper, setStepper] = React.useState(38)
   const [speakers, setSpeakers] = React.useState(true)
   const [query, setQuery] = React.useState("")
   const [sort, setSort] = React.useState("name")
@@ -168,6 +170,19 @@ function KitPreview() {
                 marks={[27, 38, 49]}
                 valueText={(v) => `${v} chars`}
               />
+              <div className="flex items-center justify-between">
+                <Label>Stepper</Label>
+                <Stepper
+                  aria-label="Stepper"
+                  value={stepper}
+                  onValueCommit={setStepper}
+                  min={8}
+                  max={60}
+                  end={<span className="k-stepper-unit">chars</span>}
+                  decrementLabel="Shorter lines"
+                  incrementLabel="Longer lines"
+                />
+              </div>
               <div className="flex flex-wrap gap-2">
                 <Chip>No punctuation</Chip>
                 <Chip defaultPressed>Censor words</Chip>

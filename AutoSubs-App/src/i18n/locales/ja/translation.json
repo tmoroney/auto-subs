@@ -39,15 +39,15 @@
         "uppercase": "大文字"
       },
       "textCaseTitle": "文字ケース",
-      "textDensityTitle": "テキスト密度",
+      "textDensityTitle": "行の長さ",
       "textDensity": {
         "single": "単語単位",
-        "less": "少なめ",
+        "less": "短め",
         "standard": "標準",
-        "more": "多め",
+        "more": "長め",
         "custom": "カスタム",
-        "fewerWords": "少ない語数",
-        "moreWords": "多い語数"
+        "shorter": "行を短く",
+        "longer": "行を長く"
       },
       "linesShort_other": "{{count}}行"
     },
@@ -102,6 +102,9 @@
       "characters": "文字数",
       "words": "単語数",
       "charsShort": "{{count}}文字",
+      "charsUnit": "文字",
+      "wordsUnit": "語",
+      "unit": "単位",
       "wordsShort_other": "{{count}}単語"
     }
   },
@@ -803,8 +806,15 @@
     "reformattingFiles": "{{total}} 件中 {{done}} 件を再フォーマット中…"
   },
   "format": {
+    "style": {
+      "label": "字幕スタイル",
+      "social": "SNS",
+      "broadcast": "放送",
+      "film": "映画・ドラマ",
+      "custom": "カスタム",
+      "reference": "{{name}}風"
+    },
     "sample": {
-      "label": "字幕プレビュー",
       "restore": "サンプルテキストを元に戻す",
       "default": "すべての言葉が、ぴったりのタイミングで画面に表示されます。",
       "placeholder": "あなたの言語で一文を入力",

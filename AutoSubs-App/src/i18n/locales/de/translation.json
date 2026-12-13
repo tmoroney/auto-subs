@@ -132,15 +132,15 @@
         "titleCase": "Titel-Schreibweise"
       },
       "lineCountTitle": "Zeilenanzahl",
-      "textDensityTitle": "Textdichte",
+      "textDensityTitle": "Zeilenlänge",
       "textDensity": {
         "single": "Einzelnes Wort",
-        "less": "Weniger",
+        "less": "Kurz",
         "standard": "Standard",
-        "more": "Mehr",
-        "custom": "Benutzerdefiniert",
-        "fewerWords": "Weniger Wörter",
-        "moreWords": "Mehr Wörter"
+        "more": "Lang",
+        "custom": "Eigene",
+        "shorter": "Kürzere Zeilen",
+        "longer": "Längere Zeilen"
       },
       "linesShort_one": "{{count}} Zeile",
       "linesShort_other": "{{count}} Zeilen"
@@ -210,6 +210,9 @@
       "characters": "Zeichen",
       "words": "Wörter",
       "charsShort": "{{count}} Zeichen",
+      "charsUnit": "Zeichen",
+      "wordsUnit": "Wörter",
+      "unit": "Einheit",
       "wordsShort_one": "{{count}} Wort",
       "wordsShort_other": "{{count}} Wörter"
     }
@@ -807,8 +810,15 @@
     "reformattingFiles": "Formatiere {{done}} von {{total}}…"
   },
   "format": {
+    "style": {
+      "label": "Untertitelstil",
+      "social": "Social Media",
+      "broadcast": "Rundfunk",
+      "film": "Film & TV",
+      "custom": "Eigene",
+      "reference": "{{name}}-Stil"
+    },
     "sample": {
-      "label": "Untertitel-Vorschau",
       "restore": "Beispieltext zurücksetzen",
       "default": "Jedes Wort erscheint genau im richtigen Moment, ohne Verzögerung.",
       "placeholder": "Tippe eine Zeile in deiner Sprache",

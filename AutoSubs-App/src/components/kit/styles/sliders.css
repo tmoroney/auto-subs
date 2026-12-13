@@ -208,3 +208,96 @@
 .k-meter-summary .k-tick[data-on] {
     transform: scaleY(1);
 }
+
+/* ---------- Stepper ---------- */
+
+.k-stepper-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* The number and its unit share one bordered box between the buttons. */
+.k-stepper-box {
+    display: inline-flex;
+    align-items: stretch;
+    height: var(--control-xs);
+    border: 1px solid hsl(var(--border));
+    border-radius: 7px;
+    background: hsl(var(--slab));
+    overflow: hidden;
+    cursor: text;
+    transition: border-color var(--motion-base) var(--motion-ease);
+}
+
+.k-stepper-box:focus-within {
+    border-color: hsl(var(--signal));
+}
+
+.k-stepper-input {
+    width: calc(2ch + 16px);
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: hsl(var(--foreground));
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    outline: none;
+}
+
+/* A unit joined to the number: a label, or a select that switches it.
+   Scoped under .k-stepper so it outranks the select's own size rules. */
+.k-stepper .k-stepper-unit,
+.k-stepper .k-stepper-box > [data-slot="select-trigger"].k-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: auto;
+    min-width: 0;
+    padding: 0 6px 0 7px;
+    border: 0;
+    border-left: 1px solid hsl(var(--border));
+    border-radius: 0;
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+/* Letter spacing trails the last letter; pull it back so the text centres. */
+.k-stepper .k-stepper-box > .k-select > [data-slot="select-value"] {
+    margin-right: -0.07em;
+    line-height: 1;
+}
+
+.k-stepper .k-stepper-box > [data-slot="select-trigger"].k-select {
+    cursor: pointer;
+    transition:
+        background-color var(--motion-base) var(--motion-ease),
+        color var(--motion-base) var(--motion-ease);
+}
+
+.k-stepper .k-stepper-box > [data-slot="select-trigger"].k-select:hover,
+.k-stepper .k-stepper-box > [data-slot="select-trigger"].k-select[data-open] {
+    background: hsl(var(--accent));
+    color: hsl(var(--foreground));
+}
+
+/* Rotate the chevron about its own centre; WebKit can pick another origin for SVG. */
+.k-stepper .k-stepper-box > .k-select .k-select-chevron {
+    display: block;
+    flex-shrink: 0;
+    width: 11px;
+    height: 11px;
+    transform-origin: 50% 50%;
+    transform-box: fill-box;
+}
+
+.k-stepper[data-disabled] .k-stepper-box {
+    cursor: default;
+}

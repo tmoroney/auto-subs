@@ -42,15 +42,15 @@
         "uppercase": "대문자"
       },
       "textCaseTitle": "텍스트 케이스",
-      "textDensityTitle": "텍스트 밀도",
+      "textDensityTitle": "줄 길이",
       "textDensity": {
         "single": "단어 단위",
-        "less": "적게",
+        "less": "짧게",
         "standard": "표준",
-        "more": "많이",
+        "more": "길게",
         "custom": "사용자 지정",
-        "fewerWords": "단어 적게",
-        "moreWords": "단어 많이"
+        "shorter": "줄 짧게",
+        "longer": "줄 길게"
       },
       "linesShort_other": "{{count}}줄"
     },
@@ -102,6 +102,9 @@
       "characters": "글자 수",
       "words": "단어 수",
       "charsShort": "{{count}}자",
+      "charsUnit": "자",
+      "wordsUnit": "단어",
+      "unit": "단위",
       "wordsShort_other": "{{count}}단어"
     }
   },
@@ -803,8 +806,15 @@
     "reformattingFiles": "{{total}}개 중 {{done}}개 서식 적용 중…"
   },
   "format": {
+    "style": {
+      "label": "자막 스타일",
+      "social": "소셜",
+      "broadcast": "방송",
+      "film": "영화·TV",
+      "custom": "사용자 지정",
+      "reference": "{{name}} 스타일"
+    },
     "sample": {
-      "label": "자막 미리보기",
       "restore": "샘플 텍스트 복원",
       "default": "모든 단어가 정확한 타이밍에 화면에 나타납니다.",
       "placeholder": "사용하는 언어로 한 줄을 입력하세요",

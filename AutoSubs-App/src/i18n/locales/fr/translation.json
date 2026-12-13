@@ -132,15 +132,15 @@
         "titleCase": "Casse titre"
       },
       "lineCountTitle": "Nombre de lignes",
-      "textDensityTitle": "Densité de texte",
+      "textDensityTitle": "Longueur de ligne",
       "textDensity": {
         "single": "Mot unique",
-        "less": "Moins",
+        "less": "Courte",
         "standard": "Standard",
-        "more": "Plus",
+        "more": "Longue",
         "custom": "Personnalisé",
-        "fewerWords": "Moins de mots",
-        "moreWords": "Plus de mots"
+        "shorter": "Lignes plus courtes",
+        "longer": "Lignes plus longues"
       },
       "linesShort_one": "{{count}} ligne",
       "linesShort_other": "{{count}} lignes"
@@ -210,6 +210,9 @@
       "characters": "Caractères",
       "words": "Mots",
       "charsShort": "{{count}} car.",
+      "charsUnit": "car.",
+      "wordsUnit": "mots",
+      "unit": "Unité",
       "wordsShort_one": "{{count}} mot",
       "wordsShort_other": "{{count}} mots"
     }
@@ -807,8 +810,15 @@
     "reformattingFiles": "Mise en forme {{done}} sur {{total}}…"
   },
   "format": {
+    "style": {
+      "label": "Style des sous-titres",
+      "social": "Réseaux sociaux",
+      "broadcast": "Télévision",
+      "film": "Cinéma et TV",
+      "custom": "Personnalisé",
+      "reference": "Style {{name}}"
+    },
     "sample": {
-      "label": "Aperçu du sous-titre",
       "restore": "Rétablir le texte d'exemple",
       "default": "Chaque mot arrive pile au bon moment, sans rien manquer.",
       "placeholder": "Écrivez une ligne dans votre langue",

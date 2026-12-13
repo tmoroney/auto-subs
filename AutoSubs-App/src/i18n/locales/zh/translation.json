@@ -132,15 +132,15 @@
         "titleCase": "标题大小写"
       },
       "lineCountTitle": "行数",
-      "textDensityTitle": "文字密度",
+      "textDensityTitle": "行长度",
       "textDensity": {
         "single": "单词",
-        "less": "较少",
+        "less": "较短",
         "standard": "标准",
-        "more": "较多",
+        "more": "较长",
         "custom": "自定义",
-        "fewerWords": "更少字词",
-        "moreWords": "更多字词"
+        "shorter": "缩短行",
+        "longer": "加长行"
       },
       "linesShort_other": "{{count}}行"
     },
@@ -208,6 +208,9 @@
       "characters": "字符数",
       "words": "词数",
       "charsShort": "{{count}}字符",
+      "charsUnit": "字符",
+      "wordsUnit": "词",
+      "unit": "单位",
       "wordsShort_other": "{{count}}词"
     }
   },
@@ -803,8 +806,15 @@
     "reformattingFiles": "正在重新格式化 {{done}}/{{total}}…"
   },
   "format": {
+    "style": {
+      "label": "字幕样式",
+      "social": "社交媒体",
+      "broadcast": "广播电视",
+      "film": "影视",
+      "custom": "自定义",
+      "reference": "{{name}} 风格"
+    },
     "sample": {
-      "label": "字幕预览",
       "restore": "恢复示例文本",
       "default": "每一个字都准时出现在画面上，观众不会错过任何内容。",
       "placeholder": "用你的语言输入一句话",

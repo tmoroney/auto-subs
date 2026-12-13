@@ -43,31 +43,34 @@ export function SupportDialog({ trigger }: SupportDialogProps) {
             </PillButton>
           </Slab>
 
-          {/* SubSlate Promo Card */}
-          <SubSlatePromoCard />
-
           {/* Buy Me a Coffee Card */}
-          <Slab className="relative overflow-hidden group border-2 border-yellow-200/60 dark:border-yellow-900/60 bg-gradient-to-b from-yellow-50/50 to-white dark:from-yellow-950/10 dark:to-zinc-900 shadow-sm flex flex-col h-full">
-            <div className="p-6 flex flex-col h-full justify-between items-center text-center space-y-4">
-              <div className="space-y-3 flex-1 flex flex-col items-center justify-center">
-                <div className="size-12 rounded-full bg-yellow-100 dark:bg-yellow-900/20 flex items-center justify-center mb-1 shadow-sm group-hover:scale-110 transition-transform duration-300 border border-yellow-50 dark:border-yellow-900/30">
-                  <Coffee className="size-6 text-yellow-600 fill-yellow-600" />
+          <Slab
+            tone="flat"
+            className="flex h-full flex-col border-2 border-yellow-400/20 bg-gradient-to-b from-yellow-400/[0.08] via-transparent to-transparent"
+          >
+            <div className="flex h-full flex-col items-center justify-between gap-6 p-6 text-center">
+              <div className="flex flex-1 flex-col items-center justify-center gap-3">
+                <div className="flex size-12 items-center justify-center rounded-full border border-yellow-400/30 bg-yellow-400/10 text-yellow-600 dark:text-yellow-400">
+                  <Coffee className="size-6" aria-hidden="true" />
                 </div>
-                <h3 className="text-2xl font-bold tracking-tight text-yellow-950 dark:text-yellow-50">Buy me a coffee?</h3>
-                <p className="text-sm text-yellow-900/70 dark:text-yellow-200/60 leading-relaxed px-4 font-medium">
+                <h3 className="text-lg font-semibold tracking-tight">Buy me a coffee?</h3>
+                <p className="max-w-[28ch] text-sm leading-relaxed text-muted-foreground">
                   If AutoSubs has saved you time, consider buying me a coffee to support the project!
                 </p>
               </div>
 
               <PillButton size="lg"
                 render={<a href="https://buymeacoffee.com/tmoroney" target="_blank" rel="noopener noreferrer" />}
-                className="w-full bg-[#FFDD00] hover:bg-[#FFDD00]/90 text-black font-bold text-sm shadow-md shadow-yellow-500/20 dark:shadow-none transition-all active:scale-95 border-none"
+                className="w-full border-0 bg-[#FFDD00] font-semibold text-black hover:bg-[#FFDD00]/90"
               >
-                <Coffee className="size-4" />
+                <Coffee className="size-4" aria-hidden="true" />
                 Donate
               </PillButton>
             </div>
           </Slab>
+
+          {/* SubSlate Promo Card */}
+          <SubSlatePromoCard />
         </div>
       </DialogContent>
     </Dialog>
@@ -209,7 +212,7 @@ const subSlateStyles = `
 .ss-promo-card {
   height: 100%;
   width: 100%;
-  border-radius: 12px;
+  border-radius: var(--radius-slab);
   overflow: hidden;
   font-family: "Plus Jakarta Sans", sans-serif;
   transition: opacity 0.3s ease;
@@ -223,7 +226,7 @@ const subSlateStyles = `
 .ss-promo-inner {
   position: relative;
   width: 100%; height: 100%;
-  border-radius: 12px;
+  border-radius: calc(var(--radius-slab) - 2px);
   background: #fff;
   overflow: hidden;
   display: flex; flex-direction: column;
