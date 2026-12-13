@@ -230,12 +230,13 @@
     transition: border-color var(--motion-base) var(--motion-ease);
 }
 
+/* A quiet border instead of the blue ring, so keyboard users still see which number is being edited. */
 .k-stepper-box:focus-within {
-    border-color: hsl(var(--signal));
+    border-color: hsl(var(--foreground) / 0.4);
 }
 
 .k-stepper-input {
-    width: calc(2ch + 16px);
+    width: calc(var(--k-stepper-digits, 2) * 1ch + 16px);
     padding: 0 8px;
     border: 0;
     background: transparent;
@@ -286,6 +287,21 @@
 .k-stepper .k-stepper-box > [data-slot="select-trigger"].k-select[data-open] {
     background: hsl(var(--accent));
     color: hsl(var(--foreground));
+}
+
+/* A stepper in a setting row: one step up, so the number reads at a glance. */
+.k-stepper[data-size="sm"] .k-stepper-box {
+    height: var(--control-sm);
+}
+
+.k-stepper[data-size="sm"] .k-stepper-input {
+    font-size: 12.5px;
+}
+
+.k-stepper[data-size="sm"] .k-stepper-unit,
+.k-stepper[data-size="sm"] .k-stepper-box > [data-slot="select-trigger"].k-select {
+    padding: 0 8px 0 9px;
+    font-size: 11px;
 }
 
 /* Rotate the chevron about its own centre; WebKit can pick another origin for SVG. */

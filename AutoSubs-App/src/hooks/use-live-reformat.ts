@@ -40,6 +40,12 @@ function selectFormat(s: FormatSettings): FormatSettings {
     censoredWords: s.censoredWords,
     activeCensorLists: s.activeCensorLists,
     censorStyle: s.censorStyle,
+    readingSpeed: s.readingSpeed,
+    minCueDuration: s.minCueDuration,
+    maxCueDuration: s.maxCueDuration,
+    minCueGap: s.minCueGap,
+    formatStyle: s.formatStyle,
+    customTiming: s.customTiming,
   };
 }
 

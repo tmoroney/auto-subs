@@ -1,23 +1,24 @@
 /* ---------- Segmented control ---------- */
 
-/* Outer height is the control size; pick it with the `size` prop. */
+/* Outer height is the control size plus a little, so labels don't look
+   squashed inside the raised tab; pick it with the `size` prop. */
 .k-seg {
-    --seg-control: var(--control-md);
-    --seg-padding: 2px;
+    --seg-control: calc(var(--control-md) + 4px);
+    --seg-padding: 3px;
     --seg-item-padding-x: 12px;
     --seg-font-size: 13px;
 }
 
 .k-seg[data-size="sm"] {
-    --seg-control: var(--control-sm);
+    --seg-control: calc(var(--control-sm) + 4px);
     --seg-padding: 2px;
     --seg-item-padding-x: 10px;
     --seg-font-size: 12px;
 }
 
 .k-seg[data-size="lg"] {
-    --seg-control: var(--control-lg);
-    --seg-padding: 3px;
+    --seg-control: calc(var(--control-lg) + 4px);
+    --seg-padding: 4px;
     --seg-item-padding-x: 14px;
     --seg-font-size: 14px;
 }
@@ -33,6 +34,16 @@
     padding: var(--seg-padding);
     border-radius: 9999px;
     background: hsl(var(--muted));
+}
+
+/* On a filled panel the track would match the panel; tint it so the tabs still read. */
+.k-panel [data-slot="segmented-control"].k-seg {
+    background: hsl(var(--foreground) / 0.07);
+}
+
+/* In dark mode a lighter track would match the selected tab, so sink it below the panel instead. */
+.dark .k-panel [data-slot="segmented-control"].k-seg {
+    background: hsl(0 0% 0% / 0.3);
 }
 
 .k-seg [data-slot="segmented-control-indicator"] {

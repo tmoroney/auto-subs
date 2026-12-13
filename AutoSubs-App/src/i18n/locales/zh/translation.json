@@ -132,7 +132,6 @@
         "titleCase": "标题大小写"
       },
       "lineCountTitle": "行数",
-      "textDensityTitle": "行长度",
       "textDensity": {
         "single": "单词",
         "less": "较短",
@@ -212,6 +211,21 @@
       "wordsUnit": "词",
       "unit": "单位",
       "wordsShort_other": "{{count}}词"
+    },
+    "timing": {
+      "title": "时间",
+      "readingSpeed": "阅读速度",
+      "readingSpeedHint": "每秒字符数，0 为关闭",
+      "minDuration": "最短显示时间",
+      "minDurationHint": "字幕在屏幕上停留的最短时间",
+      "maxDuration": "最长显示时间",
+      "maxDurationHint": "较长的语音会拆分成多条字幕",
+      "gap": "字幕间隔",
+      "gapHint": "让字幕切换清晰可见",
+      "cpsUnit": "字符/秒",
+      "secondsUnit": "秒",
+      "decrease": "减少",
+      "increase": "增加"
     }
   },
   "speakerEditor": {
@@ -808,19 +822,27 @@
   "format": {
     "style": {
       "label": "字幕样式",
-      "social": "社交媒体",
+      "youtube": "YouTube",
+      "social": "短视频",
       "broadcast": "广播电视",
       "film": "影视",
       "custom": "自定义",
-      "reference": "{{name}} 风格"
+      "reference": "{{name}} 风格",
+      "adapts": "随语言调整",
+      "reset": "恢复为样式"
     },
     "sample": {
       "restore": "恢复示例文本",
       "default": "每一个字都准时出现在画面上，观众不会错过任何内容。",
       "placeholder": "用你的语言输入一句话",
       "edit": "编辑示例文本",
-      "editingHint": "点击外部即可保存",
-      "more_other": "还有 {{count}} 条字幕"
+      "more_other": "还有 {{count}} 条字幕",
+      "page": "字幕 {{n}}/{{count}}",
+      "save": "保存"
+    },
+    "lineLimit": {
+      "label": "行长度",
+      "clear": "使用样式长度"
     }
   }
 }

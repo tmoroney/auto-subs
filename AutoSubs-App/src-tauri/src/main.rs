@@ -693,6 +693,7 @@ fn main() {
             transcription_api::cancel_transcription,
             transcription_api::reformat_subtitles,
             transcription_api::density_char_limits,
+            transcription_api::caption_styles,
             models::get_downloaded_models,
             models::delete_model,
             models::inspect_whisper_model,

@@ -132,7 +132,6 @@
         "titleCase": "Tipo título"
       },
       "lineCountTitle": "Número de líneas",
-      "textDensityTitle": "Longitud de línea",
       "textDensity": {
         "single": "Palabra única",
         "less": "Corta",
@@ -215,6 +214,21 @@
       "unit": "Unidad",
       "wordsShort_one": "{{count}} palabra",
       "wordsShort_other": "{{count}} palabras"
+    },
+    "timing": {
+      "title": "Tiempos",
+      "readingSpeed": "Velocidad de lectura",
+      "readingSpeedHint": "Caracteres por segundo; 0 lo desactiva",
+      "minDuration": "Duración mínima",
+      "minDurationHint": "Tiempo mínimo que un subtítulo está en pantalla",
+      "maxDuration": "Duración máxima",
+      "maxDurationHint": "El habla más larga se divide en más subtítulos",
+      "gap": "Espacio entre subtítulos",
+      "gapHint": "Para que se vea el cambio al siguiente subtítulo",
+      "cpsUnit": "car./s",
+      "secondsUnit": "s",
+      "decrease": "Reducir",
+      "increase": "Aumentar"
     }
   },
   "speakerEditor": {
@@ -812,20 +826,28 @@
   "format": {
     "style": {
       "label": "Estilo de subtítulos",
-      "social": "Redes sociales",
+      "youtube": "YouTube",
+      "social": "Shorts y Reels",
       "broadcast": "Televisión",
       "film": "Cine y TV",
       "custom": "Personalizado",
-      "reference": "Estilo {{name}}"
+      "reference": "Estilo {{name}}",
+      "adapts": "Se adapta al idioma",
+      "reset": "Volver al estilo"
     },
     "sample": {
       "restore": "Restaurar texto de ejemplo",
       "default": "Cada palabra llega justo a tiempo, para que nadie se pierda nada.",
       "placeholder": "Escribe una línea en tu idioma",
       "edit": "Editar texto de ejemplo",
-      "editingHint": "Haz clic fuera para guardar",
       "more_one": "+{{count}} subtítulo más",
-      "more_other": "+{{count}} subtítulos más"
+      "more_other": "+{{count}} subtítulos más",
+      "page": "Subtítulo {{n}} de {{count}}",
+      "save": "Guardar"
+    },
+    "lineLimit": {
+      "label": "Longitud de línea",
+      "clear": "Usar la del estilo"
     }
   }
 }

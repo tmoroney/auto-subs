@@ -68,7 +68,7 @@ export function ExpandedSettingPanel({ id, className, children }: {
   className?: string;
   children: React.ReactNode;
 }) {
-  return <div id={id} className={cn("rounded-[14px] bg-muted p-3", className)}>{children}</div>;
+  return <div id={id} className={cn("k-panel rounded-[14px] bg-muted p-3", className)}>{children}</div>;
 }
 
 /**

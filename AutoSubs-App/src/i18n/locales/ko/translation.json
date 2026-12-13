@@ -42,7 +42,6 @@
         "uppercase": "대문자"
       },
       "textCaseTitle": "텍스트 케이스",
-      "textDensityTitle": "줄 길이",
       "textDensity": {
         "single": "단어 단위",
         "less": "짧게",
@@ -106,6 +105,21 @@
       "wordsUnit": "단어",
       "unit": "단위",
       "wordsShort_other": "{{count}}단어"
+    },
+    "timing": {
+      "title": "타이밍",
+      "readingSpeed": "읽기 속도",
+      "readingSpeedHint": "초당 글자 수, 0이면 끔",
+      "minDuration": "최소 표시 시간",
+      "minDurationHint": "자막이 화면에 머무는 최소 시간",
+      "maxDuration": "최대 표시 시간",
+      "maxDurationHint": "더 긴 말은 여러 자막으로 나뉩니다",
+      "gap": "자막 사이 간격",
+      "gapHint": "다음 자막으로 바뀌는 것이 보이게 합니다",
+      "cpsUnit": "자/초",
+      "secondsUnit": "초",
+      "decrease": "줄이기",
+      "increase": "늘리기"
     }
   },
   "common": {
@@ -808,19 +822,27 @@
   "format": {
     "style": {
       "label": "자막 스타일",
-      "social": "소셜",
+      "youtube": "YouTube",
+      "social": "쇼츠 & 릴스",
       "broadcast": "방송",
       "film": "영화·TV",
       "custom": "사용자 지정",
-      "reference": "{{name}} 스타일"
+      "reference": "{{name}} 스타일",
+      "adapts": "언어에 맞게 조정",
+      "reset": "스타일로 되돌리기"
     },
     "sample": {
       "restore": "샘플 텍스트 복원",
       "default": "모든 단어가 정확한 타이밍에 화면에 나타납니다.",
       "placeholder": "사용하는 언어로 한 줄을 입력하세요",
       "edit": "샘플 텍스트 편집",
-      "editingHint": "바깥을 클릭하면 저장됩니다",
-      "more_other": "자막 {{count}}개 더"
+      "more_other": "자막 {{count}}개 더",
+      "page": "자막 {{n}}/{{count}}",
+      "save": "저장"
+    },
+    "lineLimit": {
+      "label": "줄 길이",
+      "clear": "스타일 길이 사용"
     }
   }
 }

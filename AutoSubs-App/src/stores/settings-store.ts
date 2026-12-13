@@ -14,6 +14,8 @@ import {
   selectionAfterRemoval,
 } from "@/lib/imported-models";
 import { DEFAULT_PRESET_ID } from "@/presets/built-in-presets";
+import { LEGACY_CUE_TIMING } from "@/lib/format-settings";
+import type { CaptionStyleId, CaptionStyleValues } from "@/lib/format-presets";
 import { createTauriStorage, hasStoredValue } from "@/lib/tauri-storage";
 
 // ─── Store file config ────────────────────────────────────────────────────
@@ -62,7 +64,8 @@ export const DEFAULT_SETTINGS: Settings = {
   exportRange: "inout",
 
   // Text settings
-  textDensity: "standard",
+  // The style's line length until the user sets a maximum.
+  textDensity: "auto",
   maxLinesPerSubtitle: 1,
   splitOnPunctuation: true,
   textCase: "none",
@@ -76,6 +79,11 @@ export const DEFAULT_SETTINGS: Settings = {
   customMaxCharsPerLine: 38,
   customMaxWordsPerLine: 3,
   customDensityUnit: "words",
+  ...LEGACY_CUE_TIMING,
+  // YouTube, since most people subtitle YouTube videos. Its timing applies
+  // until the user edits it; the values above are then the starting point.
+  formatStyle: "youtube",
+  customTiming: false,
   sampleTexts: {},
 
   // Resolve settings
@@ -115,6 +123,12 @@ export function normalizePersistedSettings(persisted: unknown): Partial<Settings
   } = persisted as Record<string, unknown>;
 
   const next = rest as Partial<Settings>;
+
+  // Caption styles replace the old line length presets: settings saved before
+  // them, or still on a preset, move to the default style.
+  if (!next.formatStyle || next.formatStyle === "custom") next.formatStyle = DEFAULT_SETTINGS.formatStyle;
+  if (["less", "standard", "more"].includes(next.textDensity as string)) next.textDensity = "auto";
+  if (typeof next.customTiming !== "boolean") next.customTiming = false;
 
   // Imported models arrived after the index format, so older files have none.
   // The built-in count may differ from the version that saved the file.
@@ -172,6 +186,11 @@ interface SettingsStore extends Settings {
 
   // Actions
   updateSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
+  /**
+   * Choose a caption style. Its line length and timing apply again, and its
+   * line count when known.
+   */
+  applyFormatStyle: (style: CaptionStyleId, values?: CaptionStyleValues) => void;
   resetSettings: () => void;
   /** Append an imported model; it lands after every existing model. */
   addImportedModel: (model: ImportedModel) => void;
@@ -212,6 +231,14 @@ export const useSettingsStore = create<SettingsStore>()(
           }
 
           return patch;
+        }),
+
+      applyFormatStyle: (style, values) =>
+        set({
+          formatStyle: style,
+          textDensity: "auto",
+          customTiming: false,
+          ...(values ? { maxLinesPerSubtitle: values.maxLinesPerSubtitle } : {}),
         }),
 
       resetSettings: () =>
@@ -263,6 +290,7 @@ export const useSettingsStore = create<SettingsStore>()(
         const {
           isHydrated,
           updateSetting,
+          applyFormatStyle,
           resetSettings,
           addImportedModel,
           renameImportedModel,
