@@ -437,10 +437,10 @@
         "type": "hf",
         "repo": "tom-moroney/cohere-transcribe-2.0-nano-onnx",
         "files": [
-          "cohere-encoder.int8.onnx",
-          "cohere-encoder.int8.onnx.data",
-          "cohere-decoder.onnx",
-          "tokens.txt"
+          { "path": "cohere-encoder.int8.onnx", "revision": "8c2148ecc97f2138b60ef1b46bac12c4a881ea20" },
+          { "path": "cohere-encoder.int8.onnx.data", "revision": "8c2148ecc97f2138b60ef1b46bac12c4a881ea20" },
+          { "path": "cohere-decoder.onnx", "revision": "8c2148ecc97f2138b60ef1b46bac12c4a881ea20" },
+          { "path": "tokens.txt", "revision": "8c2148ecc97f2138b60ef1b46bac12c4a881ea20" }
         ]
       },
       "ui": {"size": "910MB", "ramMb": 2048, "accuracy": 4.5, "speed": 3, "image": "moose.png", "languageSupport": {"kind": "restricted", "languages": ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"], "autoDetect": true}}
@@ -454,11 +454,11 @@
         "type": "hf",
         "repo": "tom-moroney/cohere-transcribe-2.0-onnx",
         "files": [
-          "cohere-encoder.int8.onnx",
-          "cohere-encoder.int8.onnx.data",
-          "cohere-decoder.onnx",
-          "cohere-decoder.onnx.data",
-          "tokens.txt"
+          { "path": "cohere-encoder.int8.onnx", "revision": "1df39fdda5f3a21b2e0abf66d7e923375184a25c" },
+          { "path": "cohere-encoder.int8.onnx.data", "revision": "1df39fdda5f3a21b2e0abf66d7e923375184a25c" },
+          { "path": "cohere-decoder.onnx", "revision": "1df39fdda5f3a21b2e0abf66d7e923375184a25c" },
+          { "path": "cohere-decoder.onnx.data", "revision": "1df39fdda5f3a21b2e0abf66d7e923375184a25c" },
+          { "path": "tokens.txt", "revision": "1df39fdda5f3a21b2e0abf66d7e923375184a25c" }
         ]
       },
       "ui": {"size": "3.5GB", "ramMb": 6144, "accuracy": 5, "speed": 2, "image": "moose.png", "languageSupport": {"kind": "restricted", "languages": ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"], "autoDetect": true}}
