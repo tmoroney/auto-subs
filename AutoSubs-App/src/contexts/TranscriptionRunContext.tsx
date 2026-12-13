@@ -20,16 +20,16 @@ import { getActiveCensorWords } from "@/censor/merge";
 import { describeError } from "@/lib/transcription";
 import { buildVocabularyPrompt } from "@/lib/key-terms";
 import { toLayoutOptions } from "@/lib/layout-options";
-
-/** The layout options as transcribe_audio names them. */
-function transcribeLayoutOptions(settings: Parameters<typeof toLayoutOptions>[0]) {
-  const { textDensity, ...layout } = toLayoutOptions(settings);
-  return { density: textDensity, ...layout };
-}
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { useBatchStore, type BatchItem } from "@/stores/batch-store";
 import { inspectWhisperModel } from "@/components/dialogs/import-model-dialog";
 import { tryClaimRun } from "@/lib/run-lock";
+
+// The layout options as transcribe_audio names them.
+function transcribeLayoutOptions(settings: Parameters<typeof toLayoutOptions>[0]) {
+  const { textDensity, ...layout } = toLayoutOptions(settings);
+  return { density: textDensity, ...layout };
+}
 
 /**
  * One transcription run, shared by both workspace panes: the right pane picks
@@ -304,6 +304,8 @@ export function TranscriptionRunProvider({
   const buildTranscriptionOptions = (
     audioInfo: { path: string; offset: number },
     modelPaths: EnsureModelsResponse,
+    // A batch passes the settings it saves with each result, so a reset mid-batch can't change later files.
+    settings: Parameters<typeof toLayoutOptions>[0] = useSettingsStore.getState(),
   ): TranscriptionOptions => {
     return {
       audioPath: audioInfo.path,
@@ -319,7 +321,7 @@ export function TranscriptionRunProvider({
       enableDiarize,
       maxSpeakers: speakerLimit,
       diarizeBackend,
-      ...transcribeLayoutOptions(useSettingsStore.getState()),
+      ...transcribeLayoutOptions(settings),
       textCase,
       removePunctuation,
       censoredWords: enableCensor ? getActiveCensorWords(useSettingsStore.getState()) : [],
@@ -430,7 +432,7 @@ export function TranscriptionRunProvider({
           const audioInfo = await getSourceAudio("file", item.path, []);
           if (!audioInfo) throw new Error("cancelled");
           const transcript = await invoke("transcribe_audio", {
-            options: buildTranscriptionOptions(audioInfo, modelPaths),
+            options: buildTranscriptionOptions(audioInfo, modelPaths, settings),
           });
           completeAllProgressSteps();
           const saved = await saveTranscriptionResult(transcript as any, settings, item.path, "");

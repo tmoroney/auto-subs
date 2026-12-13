@@ -172,7 +172,7 @@ async fn main() -> Result<()> {
         remove_punctuation: false,
         censored_words: vec![],
         censor_style: Default::default(),
-        ..Default::default(),
+        ..Default::default()
     };
 
     let mut engine = Engine::new(config);

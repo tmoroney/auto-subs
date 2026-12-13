@@ -15,12 +15,8 @@ type LayoutSettings = Pick<
   | "minCueGap"
 >;
 
-/**
- * The layout part of the formatter's options, shared by transcribing and
- * reformatting. The style sets the line length and timing for the text's
- * script; a line limit or edited timing is sent only when the user set one,
- * and replaces the style's value.
- */
+// A line limit or edited timing is sent only when the user set one, and
+// replaces the style's value for the text's script.
 export function toLayoutOptions(format: LayoutSettings) {
   const style = format.formatStyle === "custom" ? undefined : format.formatStyle;
   const density = format.textDensity === "auto" ? (style ? undefined : "standard") : format.textDensity;

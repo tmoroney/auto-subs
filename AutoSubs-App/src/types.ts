@@ -327,10 +327,10 @@ export interface EnsureModelsResponse {
     alignerDir?: string,
 }
 
-/** A caption style the formatter knows; see `src/lib/format-presets.ts`. */
+// A caption style the formatter knows; see `src/lib/format-presets.ts`.
 export type FormatStyleId = "youtube" | "social" | "broadcast" | "film";
 
-/** Display timing the formatter schedules subtitles with. Seconds, except reading speed in characters per second (0 = off). */
+// Display timing the formatter schedules subtitles with. Seconds, except reading speed in characters per second (0 = off).
 export interface CueTimingOptions {
     maxCharsPerSecond?: number,
     minCueDuration?: number,

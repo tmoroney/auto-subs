@@ -1301,6 +1301,7 @@ fn split_points(
     let mut best = vec![f64::INFINITY; n + 1];
     let mut from = vec![0usize; n + 1];
     best[0] = 0.0;
+    let widest = toks[first..end].iter().map(|t| grapheme_count(&t.word) + grapheme_count(&t.punc)).max().unwrap_or(0);
     for i in 0..n {
         if !best[i].is_finite() || (i > 0 && !breakable(first + i)) {
             continue;
@@ -1311,8 +1312,12 @@ fn split_points(
             }
             let range = (first + i)..(first + j);
             if j - i > 1 && !fits(toks, range.clone(), cfg) {
-                // Adding words never makes a subtitle fit again.
-                break;
+                // The wrapper's balanced breaks can make a longer subtitle fit
+                // when a shorter one doesn't, so stop only past what any layout holds.
+                if cannot_fit(toks, range, widest, cfg) {
+                    break;
+                }
+                continue;
             }
             let cost = best[i] + cue_cost(toks, range, first, end, hold_until, cfg);
             if cost < best[j] {
@@ -1346,6 +1351,21 @@ fn fits(toks: &[Tok], range: std::ops::Range<usize>, cfg: &PostProcessConfig) ->
     let lines = wrap_group(slice, cfg);
     lines.len() <= cfg.max_lines.max(1)
         && lines.iter().all(|line| line.len() == 1 || line_width(line, cfg) <= cfg.max_chars_per_line)
+}
+
+/// Whether no subtitle that starts with this range can fit, however it wraps:
+/// it is spoken for too long, or has more words or characters than its lines
+/// hold. Each grows as words are added, so the range only gets further away.
+fn cannot_fit(toks: &[Tok], range: std::ops::Range<usize>, widest: usize, cfg: &PostProcessConfig) -> bool {
+    let slice = &toks[range];
+    let duration = slice[slice.len() - 1].end - slice[0].start;
+    let lines = cfg.max_lines.max(1);
+    let words_cap = cfg.max_words_per_line.unwrap_or(usize::MAX).max(1);
+    // A line may hold one token wider than the limit, so allow for the widest.
+    let line_cap = cfg.max_chars_per_line.max(widest);
+    (cfg.max_sub_dur > 0.0 && duration > cfg.max_sub_dur)
+        || slice.len() > lines.saturating_mul(words_cap)
+        || line_width(slice, cfg) > lines.saturating_mul(line_cap).saturating_add(lines - 1)
 }
 
 fn line_width(line: &[Tok], cfg: &PostProcessConfig) -> usize {
@@ -1501,7 +1521,8 @@ fn schedule_cues(cues: &mut [Segment], cfg: &PostProcessConfig, media_end: f64) 
         let natural_end = cues[index].end;
         let next_start = cues.get(index + 1).map_or(media_end, |cue| cue.start.min(media_end));
         // Keep the gap when there's room; a cue squeezed below it touches the next.
-        let limit = if next_start - gap > start { next_start - gap } else { next_start };
+        // The last cue has no next cue to keep a gap from, so it may run to the media end.
+        let limit = if index + 1 < cues.len() && next_start - gap > start { next_start - gap } else { next_start };
 
         let mut desired_end = natural_end.max(start + min_duration);
         if let Some(cps) = cfg.max_chars_per_sec.filter(|cps| *cps > 0.0) {
@@ -1643,6 +1664,16 @@ mod tests {
         let cues = process_segments(&[timed_words(&refs)], &cfg);
         assert!(cues.len() >= 3);
         assert!(cues.iter().all(|cue| cue.end - cue.start <= 3.0 + 1e-9));
+    }
+
+    #[test]
+    fn partial_timing_is_checked_against_the_style() {
+        // Film's minimum is 0.833 s, so a 0.9 s maximum alone is valid.
+        let mut cfg = PostProcessConfig::latin();
+        cfg.apply_style(FormatStyle::Film, StyleScript::Latin).unwrap();
+        cfg.apply_timing(&CueTiming { max_duration: Some(0.9), ..Default::default() }).unwrap();
+        assert_eq!(cfg.max_sub_dur, 0.9);
+        assert!(cfg.apply_timing(&CueTiming { max_duration: Some(0.5), ..Default::default() }).is_err());
     }
 
     #[test]
@@ -2259,6 +2290,28 @@ mod tests {
         cfg.max_chars_per_line = 32;
         let cues = process_segments(&[timed_words(&words)], &cfg);
         assert_eq!(cues[0].text, "That's why he speaks like that.");
+    }
+
+    #[test]
+    fn last_cue_keeps_no_gap_before_the_media_end() {
+        let segments = [timed_words(&[("Hello", 0.0, 1.0)])];
+        let mut cfg = PostProcessConfig::latin();
+        cfg.apply_timing(&CueTiming { min_gap: Some(0.5), ..Default::default() }).unwrap();
+        let cues = process_segments_until(&segments, &cfg, 1.0);
+        assert_eq!((cues[0].start, cues[0].end), (0.0, 1.0));
+    }
+
+    #[test]
+    fn longer_subtitle_kept_when_its_wrap_fits() {
+        // "Hello. you readers" wraps to three lines at 10 characters, but adding
+        // "a" balances it into two, so all four words share one subtitle.
+        let segments = [timed_words(&[("Hello.", 0.0, 0.2), ("you", 0.2, 0.4), ("readers", 0.4, 0.6), ("a", 0.6, 0.8)])];
+        let mut cfg = PostProcessConfig::latin();
+        cfg.max_chars_per_line = 10;
+        cfg.max_lines = 2;
+        let cues = process_segments(&segments, &cfg);
+        let texts: Vec<&str> = cues.iter().map(|c| c.text.as_str()).collect();
+        assert_eq!(texts, ["Hello. you\nreaders a"]);
     }
 
     #[test]

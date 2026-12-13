@@ -42,6 +42,18 @@ mod tests {
     }
 
     #[test]
+    fn partial_timing_waits_for_the_style() {
+        use crate::transcription_api::FrontendCueTiming;
+        // A maximum alone is checked once the style's minimum is known.
+        let max_only = FrontendCueTiming { max_cue_duration: Some(0.9), ..Default::default() };
+        assert!(max_only.to_engine().is_ok());
+        let crossed = FrontendCueTiming { min_cue_duration: Some(4.0), max_cue_duration: Some(2.0), ..Default::default() };
+        assert!(crossed.to_engine().is_err());
+        let negative = FrontendCueTiming { min_cue_gap: Some(-1.0), ..Default::default() };
+        assert!(negative.to_engine().is_err());
+    }
+
+    #[test]
     fn reformat_keeps_the_media_end_across_ipc_calls() {
         use tauri::{
             WebviewWindowBuilder,

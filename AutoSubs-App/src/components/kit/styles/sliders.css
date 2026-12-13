@@ -230,6 +230,11 @@
     transition: border-color var(--motion-base) var(--motion-ease);
 }
 
+/* A quiet border instead of the blue ring, so keyboard users still see which number is being edited. */
+.k-stepper-box:focus-within {
+    border-color: hsl(var(--foreground) / 0.4);
+}
+
 .k-stepper-input {
     width: calc(var(--k-stepper-digits, 2) * 1ch + 16px);
     padding: 0 8px;

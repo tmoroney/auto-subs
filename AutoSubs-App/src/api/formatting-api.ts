@@ -91,11 +91,8 @@ export async function reformatSubtitles(
  * Resolved max characters per line for each density preset in a language
  * ("auto" uses the Latin profile), for showing real numbers in the UI.
  */
-/**
- * What each caption style resolves to for `lang`. With a transcript's `text`,
- * the formatter finds the script as it does when laying it out, so "auto"
- * gives the values that transcript uses; without text, "auto" gives Latin's.
- */
+// With a transcript's text, "auto" resolves to the script that transcript uses;
+// without it, "auto" gives Latin's values.
 export async function getCaptionStyles(lang: string | undefined, text?: string): Promise<CaptionStyles> {
     return invoke("caption_styles", { lang, text });
 }

@@ -1,11 +1,11 @@
 //! Measure how the formatter's subtitles compare with common subtitling
 //! guidelines, on saved AutoSubs transcripts.
 //!
-//! cargo run --example format_metrics -- <transcript.json>... [--examples N]
+//! cargo run --example format_metrics -- <transcript.json>... [--examples] [--dump]
 //!
 //! Each transcript's `originalSegments` (raw engine words) is formatted with
-//! three setups: the app default (1 line, Standard length, default timing) and
-//! the Broadcast and Film & TV caption styles. For each, the tool counts
+//! three setups: the legacy baseline (1 line, Standard length, the formatter's
+//! timing from before caption styles) and the Broadcast and Film & TV caption styles. For each, the tool counts
 //! subtitles that break a guideline and prints a few examples of each kind.
 
 use serde_json::Value;
@@ -18,13 +18,13 @@ struct Setup {
     lines: usize,
     chars: Option<usize>,
     timing: CueTiming,
-    /// Reading speed to judge against; the default setup has no limit of its own.
+    /// Reading speed to judge against; the legacy setup has no limit of its own.
     judge_cps: f64,
 }
 
 fn setups() -> Vec<Setup> {
     vec![
-        Setup { name: "Default", lines: 1, chars: None, timing: CueTiming::default(), judge_cps: 20.0 },
+        Setup { name: "Legacy", lines: 1, chars: None, timing: CueTiming::default(), judge_cps: 20.0 },
         Setup {
             name: "Broadcast",
             lines: 2,
@@ -188,6 +188,10 @@ fn main() {
     let dump = args.iter().any(|a| a == "--dump");
     for path in args.iter().filter(|a| !a.starts_with("--")) {
         let (lang, segments) = load(path);
+        if segments.is_empty() {
+            println!("\n## {path}: no speech, skipped");
+            continue;
+        }
         let name = std::path::Path::new(path).file_name().unwrap().to_string_lossy();
         let words: usize = segments.iter().map(|s| s.words.as_ref().map_or(0, Vec::len)).sum();
         let media_end = segments.last().map_or(0.0, |s| s.end) + 2.0;

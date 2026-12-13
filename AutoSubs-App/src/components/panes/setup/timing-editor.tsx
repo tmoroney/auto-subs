@@ -4,7 +4,7 @@ import { PillButton, Stepper } from "@/components/kit";
 import type { TimingSettings } from "@/lib/format-presets";
 import { useSettingsStore } from "@/stores/settings-store";
 
-/** Limits the inputs allow; the engine rejects values outside its own wider ones. */
+// Limits the inputs allow; the engine rejects values outside its own wider ones.
 const MAX_READING_SPEED = 40;
 const MAX_MIN_DURATION = 5;
 const MAX_MAX_DURATION = 15;
@@ -12,7 +12,7 @@ const MAX_GAP = 0.5;
 
 const SECONDS: Intl.NumberFormatOptions = { maximumFractionDigits: 2 };
 
-/** One setting in an open panel: its name, and a hint if the name needs one, on the left; the control on the right. */
+// One setting in an open panel: its name, and a hint if the name needs one, on the left; the control on the right.
 function EditorRow({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3">
@@ -26,13 +26,10 @@ function EditorRow({ title, hint, children }: { title: string; hint?: string; ch
   );
 }
 
-/**
- * How long subtitles stay on screen: reading speed, shortest and longest time,
- * and the gap between them. The caption style sets these for the language
- * until the user edits one; Reset to Style goes back to the style's.
- */
+// The caption style sets these for the language until the user edits one;
+// Reset to Style goes back to the style's.
 export function TimingEditor({ styleTiming }: {
-  /** The style's timing for the language; null without a style or before the formatter gives it. */
+  // The style's timing for the language; null without a style or before the formatter gives it.
   styleTiming: TimingSettings | null;
 }) {
   const { t } = useTranslation();
@@ -49,6 +46,8 @@ export function TimingEditor({ styleTiming }: {
   const updateSetting = useSettingsStore((s) => s.updateSetting);
   const fromStyle = hasStyle && !customTiming;
   const timing = fromStyle && styleTiming ? styleTiming : saved;
+  // An edit copies the style's timing, so wait until the formatter gives it for this language.
+  const pending = fromStyle && !styleTiming;
   // The first edit starts from the style's timing, so the other values don't jump.
   const commit = (key: keyof TimingSettings, value: number) => {
     if (fromStyle) {
@@ -77,6 +76,7 @@ export function TimingEditor({ styleTiming }: {
           aria-label={t("actionBar.timing.readingSpeed")}
           value={timing.readingSpeed}
           onValueCommit={(value) => commit("readingSpeed", value)}
+          disabled={pending}
           min={0}
           max={MAX_READING_SPEED}
           digits={4}
@@ -92,6 +92,7 @@ export function TimingEditor({ styleTiming }: {
           aria-label={t("actionBar.timing.minDuration")}
           value={timing.minCueDuration}
           onValueCommit={(value) => commit("minCueDuration", value)}
+          disabled={pending}
           min={0}
           max={Math.min(MAX_MIN_DURATION, timing.maxCueDuration)}
           step={0.1}
@@ -109,6 +110,7 @@ export function TimingEditor({ styleTiming }: {
           aria-label={t("actionBar.timing.maxDuration")}
           value={timing.maxCueDuration}
           onValueCommit={(value) => commit("maxCueDuration", value)}
+          disabled={pending}
           min={Math.max(1, timing.minCueDuration)}
           max={MAX_MAX_DURATION}
           step={0.5}
@@ -126,6 +128,7 @@ export function TimingEditor({ styleTiming }: {
           aria-label={t("actionBar.timing.gap")}
           value={timing.minCueGap}
           onValueCommit={(value) => commit("minCueGap", value)}
+          disabled={pending}
           min={0}
           max={MAX_GAP}
           step={0.01}

@@ -1,10 +1,7 @@
 import type { Settings } from "../types";
 
-/**
- * The formatter's timing when no limits are set, which transcripts were
- * formatted with before timing was a setting. A transcript saved then keeps
- * it, so reopening it doesn't change it.
- */
+// Transcripts saved before timing was a setting keep the formatter's old
+// timing, so reopening one doesn't change it.
 export const LEGACY_CUE_TIMING = {
   readingSpeed: 0,
   minCueDuration: 1,

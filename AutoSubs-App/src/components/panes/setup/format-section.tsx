@@ -29,17 +29,16 @@ type SelectableTextCase = Exclude<Settings["textCase"], "titlecase">;
 // Latin-profile fallback shown until the backend resolves real values.
 const DEFAULT_LIMITS: DensityLimits = { less: 27, standard: 38, more: 49 };
 const LINE_COUNTS = [1, 2];
-/** The preview pages through at most this many of the sample's subtitles. */
+// The preview pages through at most this many of the sample's subtitles.
 const MAX_DOTS = 8;
-/** The smallest the preview shrinks a long line, as a share of its normal size. */
+// The smallest the preview shrinks a long line, as a share of its normal size.
 const MIN_FIT = 0.5;
-/** Formats stored before caption styles may use these presets; they show as a fixed length. */
+// Formats stored before caption styles may use these presets; they show as a fixed length.
 const PRESETS = ["less", "standard", "more"] as const;
 type Preset = (typeof PRESETS)[number];
-/** Line length range in characters per line; its lowest value means one word per line. */
-const SINGLE_WORD = 8;
+// Low enough for the Japanese and Chinese Shorts & Reels style's 8 characters.
+const MIN_CHARS = 4;
 const MAX_CHARS = 60;
-const MIN_CHARS = SINGLE_WORD + 1;
 const MAX_WORDS = 12;
 const clampChars = (chars: number) => Math.min(MAX_CHARS, Math.max(MIN_CHARS, Math.round(chars)));
 const clampWords = (words: number) => Math.min(MAX_WORDS, Math.max(1, Math.round(words)));
@@ -87,17 +86,11 @@ function useDensityLimits(outputLanguage: string): DensityLimits {
   return limits;
 }
 
-/** Enough of a transcript's text for the formatter to tell its script. */
+// Enough of a transcript's text for the formatter to tell its script.
 const SCRIPT_SAMPLE_CHARS = 1000;
 
-/**
- * Where the format card takes style values from. While a transcript is open
- * the controls reformat it, so they show the values its subtitles use: the
- * formatter finds its script from its language or, when the model reported
- * none, its text. Otherwise they're for the next run, in the output language;
- * on Auto that isn't known until the speech is transcribed, so the values are
- * a guess from the interface language.
- */
+// An open transcript uses its own language or text; otherwise the output language,
+// which on Auto is only a guess from the interface language until speech is heard.
 function useStyleSource(outputLanguage: string): { lang: string | undefined; text?: string; guessed: boolean } {
   const document = useOptionalSubtitleDocument();
   const isReviewing = useWorkspaceStore((s) => s.rightView === "document");
@@ -118,15 +111,16 @@ function useStyleSource(outputLanguage: string): { lang: string | undefined; tex
   return { lang: outputLanguage, guessed: spokenAuto };
 }
 
-/** What each caption style means for the language or transcript, from the formatter. */
+// What each caption style means for the language or transcript, from the formatter.
 function useCaptionStyles(lang: string | undefined, text: string | undefined): CaptionStyles | null {
-  const [styles, setStyles] = React.useState<CaptionStyles | null>(null);
+  // Values for an older language or transcript are dropped, so an edit can't copy them while the new ones load.
+  const [resolved, setResolved] = React.useState<{ lang?: string; text?: string; styles: CaptionStyles } | null>(null);
 
   React.useEffect(() => {
     let cancelled = false;
     getCaptionStyles(lang, text)
-      .then((resolved) => {
-        if (!cancelled) setStyles(resolved);
+      .then((styles) => {
+        if (!cancelled) setResolved({ lang, text, styles });
       })
       .catch(() => {
         // Keep the previous values on error; without Tauri there are none.
@@ -136,7 +130,7 @@ function useCaptionStyles(lang: string | undefined, text: string | undefined): C
     };
   }, [lang, text]);
 
-  return styles;
+  return resolved && resolved.lang === lang && resolved.text === text ? resolved.styles : null;
 }
 
 /**
@@ -514,7 +508,7 @@ function SamplePreview({
 }: {
   /** Fills the top left of the preview; the caption style dropdown. */
   title: React.ReactNode;
-  /** Controls under the caption, along the bottom of the preview. */
+  // Controls under the caption, along the bottom of the preview.
   footer?: React.ReactNode;
   text: string;
   cues: Subtitle[] | null;
@@ -577,6 +571,11 @@ function SamplePreview({
     return () => observer.disconnect();
   }, [caption, fontSize, fitted]);
 
+  // Tabbing between the text box, Restore and Save keeps editing open.
+  const actionsRef = React.useRef<HTMLDivElement>(null);
+  const leavingEditor = (next: EventTarget | null) =>
+    !(next instanceof Node && (actionsRef.current?.contains(next) || textareaRef.current?.contains(next)));
+
   // Set once editing ends, so the textarea's blur as it goes away doesn't save again.
   const closed = React.useRef(false);
   const finish = (save: boolean) => {
@@ -594,7 +593,15 @@ function SamplePreview({
         {/* Restore only shows while editing, beside Save, so it isn't mistaken for the line length's reset. */}
         {editing ? (
           // Keep focus in the text box, so pressing these isn't taken as clicking outside to save.
-          <div className="flex items-center gap-1.5" onPointerDown={(e) => e.preventDefault()}>
+          <div
+            ref={actionsRef}
+            className="flex items-center gap-1.5"
+            onPointerDown={(e) => e.preventDefault()}
+            onBlur={(e) => {
+              if (!leavingEditor(e.relatedTarget)) return;
+              finish(true);
+            }}
+          >
             <IconButton
               label={t("format.sample.restore")}
               size="sm"
@@ -638,7 +645,9 @@ function SamplePreview({
               placeholder={t("format.sample.placeholder")}
               onValueChange={setDraft}
               // Clicking outside saves, like Save.
-              onBlur={() => finish(true)}
+              onBlur={(e) => {
+                if (leavingEditor(e.relatedTarget)) finish(true);
+              }}
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
                 if (e.key !== "Escape" && (e.key !== "Enter" || e.shiftKey)) return;

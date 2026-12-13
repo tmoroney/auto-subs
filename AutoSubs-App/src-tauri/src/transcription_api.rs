@@ -109,15 +109,18 @@ pub struct FrontendCueTiming {
 }
 
 impl FrontendCueTiming {
-    /// The engine's timing limits, or an error naming the bad value.
-    fn to_engine(self) -> Result<CueTiming, String> {
+    /// The engine's timing limits, or an error naming the bad value. A value
+    /// given alone is checked against the style's other one when it's applied.
+    pub(crate) fn to_engine(self) -> Result<CueTiming, String> {
         let timing = CueTiming {
             max_chars_per_sec: self.max_chars_per_second,
             min_duration: self.min_cue_duration,
             max_duration: self.max_cue_duration,
             min_gap: self.min_cue_gap,
         };
-        PostProcessConfig::default().apply_timing(&timing)?;
+        // No duration limits here, so only the given values are compared.
+        let mut unlimited = PostProcessConfig { min_sub_dur: 0.0, max_sub_dur: 0.0, ..PostProcessConfig::default() };
+        unlimited.apply_timing(&timing)?;
         Ok(timing)
     }
 }
