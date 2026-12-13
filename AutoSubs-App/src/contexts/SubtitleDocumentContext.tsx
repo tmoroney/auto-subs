@@ -628,6 +628,9 @@ export function SubtitleDocumentProvider({ children }: { children: React.ReactNo
   );
 }
 
+/** The document context, or null outside its provider (the kit page). */
+export const useOptionalSubtitleDocument = () => useContext(SubtitleDocumentContext);
+
 export const useSubtitleDocument = () => {
   const context = useContext(SubtitleDocumentContext);
   if (!context) {

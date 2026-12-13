@@ -1,24 +1,26 @@
 import * as React from "react";
-import { Pencil, RotateCcw, Settings2 } from "lucide-react";
+import { CaseSensitive, EyeOff, Pencil, Quote, RotateCcw, Rows2, Ruler, Timer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { Chip, Divider, IconButton, Label, Segmented, Select, Slab, Stepper, Textarea } from "@/components/kit";
-import { getDensityCharLimits, reformatSubtitles } from "@/api/formatting-api";
+import { Divider, IconButton, Segmented, Select, Slab, Stepper, Switch, Textarea } from "@/components/kit";
+import { getCaptionStyles, getDensityCharLimits, reformatSubtitles } from "@/api/formatting-api";
 import { getActiveCensorWords } from "@/censor/merge";
 import { toFormattingOptions } from "@/lib/format-options";
 import {
   CAPTION_STYLE_IDS,
-  captionStyleSettings,
-  captionStyleSpec,
-  matchCaptionStyle,
+  CAPTION_STYLE_REFERENCES,
+  styleTiming,
   type CaptionStyleId,
+  type CaptionStyles,
 } from "@/lib/format-presets";
 import { buildSampleTranscript } from "@/lib/sample-transcript";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
+import { useOptionalSubtitleDocument } from "@/contexts/SubtitleDocumentContext";
 import type { Settings, Subtitle } from "@/types";
 import { CensorEditor } from "@/components/panes/setup/censor-editor";
-import { ExpandedSettingPanel } from "@/components/panes/setup/setting-rows";
+import { TimingEditor } from "@/components/panes/setup/timing-editor";
+import { ExpandableRow, SettingRow } from "@/components/panes/setup/setting-rows";
 
 type DensityLimits = { less: number; standard: number; more: number };
 type SelectableTextCase = Exclude<Settings["textCase"], "titlecase">;
@@ -26,9 +28,9 @@ type SelectableTextCase = Exclude<Settings["textCase"], "titlecase">;
 // Latin-profile fallback shown until the backend resolves real values.
 const DEFAULT_LIMITS: DensityLimits = { less: 27, standard: 38, more: 49 };
 const LINE_COUNTS = [1, 2];
+/** Formats stored before caption styles may use these presets; they show as a fixed length. */
 const PRESETS = ["less", "standard", "more"] as const;
 type Preset = (typeof PRESETS)[number];
-type LengthChoice = Preset | "custom";
 /** Line length range in characters per line; its lowest value means one word per line. */
 const SINGLE_WORD = 8;
 const MAX_CHARS = 60;
@@ -44,6 +46,7 @@ type LengthUnit = "chars" | "words";
  */
 const PREVIEW_INTERVAL_MS = 50;
 const CENSOR_ROW = "censor";
+const TIMING_ROW = "timing";
 
 /** Lets other parts of the app bring the user to the Format controls. */
 export const FORMAT_SECTION_ID = "format-section";
@@ -77,6 +80,58 @@ function useDensityLimits(outputLanguage: string): DensityLimits {
   }, [outputLanguage]);
 
   return limits;
+}
+
+/** Enough of a transcript's text for the formatter to tell its script. */
+const SCRIPT_SAMPLE_CHARS = 1000;
+
+/**
+ * Where the format card takes style values from. While a transcript is open
+ * the controls reformat it, so they show the values its subtitles use: the
+ * formatter finds its script from its language or, when the model reported
+ * none, its text. Otherwise they're for the next run, in the output language;
+ * on Auto that isn't known until the speech is transcribed, so the values are
+ * a guess from the interface language.
+ */
+function useStyleSource(outputLanguage: string): { lang: string | undefined; text?: string; guessed: boolean } {
+  const document = useOptionalSubtitleDocument();
+  const isReviewing = useWorkspaceStore((s) => s.rightView === "document");
+  const spokenAuto = useSettingsStore((s) => s.language === "auto" && !s.translate);
+  const open = Boolean(document && isReviewing && document.currentSubtitleDocumentFilename);
+  const subtitles = document?.subtitles;
+  const text = React.useMemo(() => {
+    if (!open || !subtitles) return undefined;
+    let sample = "";
+    for (const subtitle of subtitles) {
+      if (sample.length >= SCRIPT_SAMPLE_CHARS) break;
+      sample += `${subtitle.text} `;
+    }
+    return sample;
+  }, [open, subtitles]);
+
+  if (open) return { lang: document?.subtitleLanguage, text, guessed: false };
+  return { lang: outputLanguage, guessed: spokenAuto };
+}
+
+/** What each caption style means for the language or transcript, from the formatter. */
+function useCaptionStyles(lang: string | undefined, text: string | undefined): CaptionStyles | null {
+  const [styles, setStyles] = React.useState<CaptionStyles | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    getCaptionStyles(lang, text)
+      .then((resolved) => {
+        if (!cancelled) setStyles(resolved);
+      })
+      .catch(() => {
+        // Keep the previous values on error; without Tauri there are none.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [lang, text]);
+
+  return styles;
 }
 
 /**
@@ -119,6 +174,12 @@ function useFormattedSample(text: string, outputLanguage: string): Subtitle[] | 
       censoredWords: s.censoredWords,
       activeCensorLists: s.activeCensorLists,
       censorStyle: s.censorStyle,
+      readingSpeed: s.readingSpeed,
+      minCueDuration: s.minCueDuration,
+      maxCueDuration: s.maxCueDuration,
+      minCueGap: s.minCueGap,
+      formatStyle: s.formatStyle,
+      customTiming: s.customTiming,
     })),
   );
   const [cues, setCues] = React.useState<Subtitle[] | null>(null);
@@ -156,16 +217,18 @@ function useFormattedSample(text: string, outputLanguage: string): Subtitle[] | 
 export function useFormatPreview() {
   const outputLanguage = useOutputLanguage();
   const limits = useDensityLimits(outputLanguage);
+  const styleSource = useStyleSource(outputLanguage);
+  const styles = useCaptionStyles(styleSource.lang, styleSource.text);
   const sample = useSampleText(outputLanguage);
   const cues = useFormattedSample(sample.text, outputLanguage);
-  return { outputLanguage, limits, sample, cues };
+  return { outputLanguage, limits, styles, stylesGuessed: styleSource.guessed, sample, cues };
 }
 
 /**
  * How the subtitles read, edited on a preview of them: a sample caption on
  * top, run through the real formatter, and every format control underneath.
  */
-export function FormatSection({ outputLanguage, limits, sample, cues }: ReturnType<typeof useFormatPreview>) {
+export function FormatSection({ outputLanguage, limits, styles, stylesGuessed, sample, cues }: ReturnType<typeof useFormatPreview>) {
   const { t } = useTranslation();
   const {
     textDensity,
@@ -178,6 +241,8 @@ export function FormatSection({ outputLanguage, limits, sample, cues }: ReturnTy
     enableCensor,
     activeCensorLists,
     censoredWords,
+    readingSpeed,
+    formatStyle,
   } = useSettingsStore(
     useShallow((s) => ({
       textDensity: s.textDensity,
@@ -190,11 +255,13 @@ export function FormatSection({ outputLanguage, limits, sample, cues }: ReturnTy
       enableCensor: s.enableCensor,
       activeCensorLists: s.activeCensorLists,
       censoredWords: s.censoredWords,
+      readingSpeed: s.readingSpeed,
+      formatStyle: s.formatStyle,
     })),
   );
+  const applyFormatStyle = useSettingsStore((s) => s.applyFormatStyle);
   const updateSetting = useSettingsStore((s) => s.updateSetting);
-  const censorOpen = useWorkspaceStore((s) => s.expandedRow === CENSOR_ROW);
-  const toggleRow = useWorkspaceStore((s) => s.toggleRow);
+  const customTiming = useSettingsStore((s) => s.customTiming);
 
   // Keep an unusual saved line count selectable rather than silently changing it.
   const lineCounts = LINE_COUNTS.includes(maxLinesPerSubtitle)
@@ -208,22 +275,31 @@ export function FormatSection({ outputLanguage, limits, sample, cues }: ReturnTy
     [enableCensor, censoredWords, activeCensorLists],
   );
 
-  // Line length is three presets or Custom. Custom counts characters or
-  // words per line; one word per line is the "single" setting.
-  const storedChars =
-    textDensity === "single"
-      ? SINGLE_WORD
-      : textDensity === "custom"
-        ? customDensityUnit === "words"
-          ? clampChars(customMaxWordsPerLine * 6)
-          : clampChars(customMaxCharsPerLine)
-        : limits[textDensity];
-  const lengthChoice: LengthChoice = (PRESETS as readonly string[]).includes(textDensity)
-    ? (textDensity as Preset)
-    : "custom";
-  const customUnit: LengthUnit = textDensity === "single" || customDensityUnit === "words" ? "words" : "chars";
+  // The style sets the line length for the language, unless the user sets a
+  // maximum: one number of characters or words a line, in every language.
+  // One word a line is "single". Formats from before styles have no style, so
+  // their length is always their own.
+  const style = formatStyle === "custom" ? null : formatStyle;
+  const styleValues = style && styles ? styles[style] : null;
+  const hasLimit = !style || textDensity !== "auto";
+  const preset = (PRESETS as readonly string[]).includes(textDensity) ? (textDensity as Preset) : null;
+  const customUnit: LengthUnit = textDensity === "single" || (!preset && customDensityUnit === "words") ? "words" : "chars";
   const customValue =
-    textDensity === "single" ? 1 : customUnit === "words" ? clampWords(customMaxWordsPerLine) : clampChars(customMaxCharsPerLine);
+    textDensity === "single"
+      ? 1
+      : preset
+        ? limits[preset]
+        : customUnit === "words"
+          ? clampWords(customMaxWordsPerLine)
+          : clampChars(customMaxCharsPerLine);
+  // Without a maximum the row shows the style's length for the language.
+  const autoLength = stylesGuessed
+    ? t("format.style.adapts")
+    : styleValues
+      ? styleValues.customDensityUnit === "words"
+        ? t("actionBar.density.wordsShort", { count: styleValues.amount })
+        : t("actionBar.density.charsShort", { count: styleValues.amount })
+      : t("actionBar.common.auto");
   const commitCustomLength = (unit: LengthUnit, amount: number) => {
     updateSetting("customDensityUnit", unit);
     if (unit === "words") {
@@ -237,36 +313,31 @@ export function FormatSection({ outputLanguage, limits, sample, cues }: ReturnTy
   };
   // Each unit keeps its own last value, so switching back and forth loses nothing.
   const savedAmount = (unit: LengthUnit) => (unit === "words" ? customMaxWordsPerLine : customMaxCharsPerLine);
-  const chooseLength = (choice: LengthChoice) => {
-    if (choice !== "custom") return updateSetting("textDensity", choice);
-    if (textDensity === "custom" || textDensity === "single") return;
-    commitCustomLength(customDensityUnit, savedAmount(customDensityUnit));
+  // A maximum starts from the style's length, so the first step is a small change.
+  const setLimit = () => {
+    const unit = styleValues?.customDensityUnit ?? customUnit;
+    commitCustomLength(unit, styleValues?.amount ?? savedAmount(unit));
   };
   const lengthTitle = t("actionBar.format.textDensityTitle");
 
-  // The caption style the layout settings match, if any. Changing any of them
-  // by hand drops back to Custom, which is the dropdown's placeholder.
-  const captionStyle = matchCaptionStyle({
-    maxLinesPerSubtitle,
-    textDensity,
-    customDensityUnit,
-    customMaxCharsPerLine,
-    customMaxWordsPerLine,
-  });
+  // Changing a style's settings by hand makes the format Custom, the dropdown's placeholder.
+  const captionStyle = formatStyle === "custom" ? null : formatStyle;
   const applyCaptionStyle = (id: CaptionStyleId | null) => {
-    if (!id) return;
-    for (const [key, value] of Object.entries(captionStyleSettings(id))) {
-      updateSetting(key as keyof Settings, value as never);
-    }
+    if (id) applyFormatStyle(id, styles?.[id]);
   };
   const styleDescription = (id: CaptionStyleId) => {
-    const { lines, unit, amount, reference } = captionStyleSpec(id);
-    const length =
-      unit === "words"
+    const reference = CAPTION_STYLE_REFERENCES[id] && t("format.style.reference", { name: CAPTION_STYLE_REFERENCES[id] });
+    // Until the formatter says what the style means here, describe it by its source alone.
+    if (!styles) return reference ?? "";
+    const { maxLinesPerSubtitle: lines, customDensityUnit: unit, amount } = styles[id];
+    // On Auto the length depends on the language spoken, so it isn't shown.
+    const length = stylesGuessed
+      ? null
+      : unit === "words"
         ? t("actionBar.density.wordsShort", { count: amount })
         : t("actionBar.density.charsShort", { count: amount });
     return [
-      reference && t("format.style.reference", { name: reference }),
+      reference,
       t("actionBar.format.linesShort", { count: lines }),
       length,
     ]
@@ -303,12 +374,57 @@ export function FormatSection({ outputLanguage, limits, sample, cues }: ReturnTy
       <Divider />
 
       <div className="flex flex-col gap-6 px-4 pb-4 pt-4">
-        <div className="grid grid-cols-2 gap-4">
-          <div className="flex min-w-0 flex-col gap-2.5">
-            <Label>{t("actionBar.format.lineCountTitle")}</Label>
+        <div className="k-rows -mx-4 -my-3">
+          <SettingRow label={lengthTitle} icon={<Ruler size={16} />}>
+            {hasLimit ? (
+              <>
+                <Stepper
+                  size="sm"
+                  aria-label={t(customUnit === "words" ? "actionBar.density.words" : "actionBar.density.characters")}
+                  value={customValue}
+                  onValueCommit={(amount) => commitCustomLength(customUnit, amount)}
+                  min={customUnit === "words" ? 1 : MIN_CHARS}
+                  max={customUnit === "words" ? MAX_WORDS : MAX_CHARS}
+                  end={
+                    <Select<LengthUnit>
+                      aria-label={t("actionBar.density.unit")}
+                      value={customUnit}
+                      onValueChange={(unit) => {
+                        if (unit && unit !== customUnit) commitCustomLength(unit, savedAmount(unit));
+                      }}
+                      options={[
+                        { value: "chars", label: t("actionBar.density.charsUnit") },
+                        { value: "words", label: t("actionBar.density.wordsUnit") },
+                      ]}
+                    />
+                  }
+                  decrementLabel={t("actionBar.format.textDensity.shorter")}
+                  incrementLabel={t("actionBar.format.textDensity.longer")}
+                />
+                {style && (
+                  <IconButton
+                    label={t("format.lineLimit.clear")}
+                    variant="bare"
+                    size="sm"
+                    onClick={() => updateSetting("textDensity", "auto")}
+                  >
+                    <RotateCcw size={14} aria-hidden="true" />
+                  </IconButton>
+                )}
+              </>
+            ) : (
+              <>
+                <span className="k-row-value" data-muted="">{autoLength}</span>
+                <IconButton label={t("format.lineLimit.set")} variant="bare" size="sm" onClick={setLimit}>
+                  <Pencil size={14} aria-hidden="true" />
+                </IconButton>
+              </>
+            )}
+          </SettingRow>
+          <SettingRow label={t("actionBar.format.lineCountTitle")} icon={<Rows2 size={16} />}>
             <Segmented
               aria-label={t("actionBar.format.lineCountTitle")}
-              size="md"
+              size="sm"
               value={String(maxLinesPerSubtitle)}
               onValueChange={(value) => updateSetting("maxLinesPerSubtitle", Number(value))}
               options={lineCounts.map((count) => ({
@@ -316,103 +432,60 @@ export function FormatSection({ outputLanguage, limits, sample, cues }: ReturnTy
                 label: t("actionBar.format.linesShort", { count }),
               }))}
             />
-          </div>
-          <div className="flex min-w-0 flex-col gap-2.5">
-            <Label>{textCaseTitle}</Label>
+          </SettingRow>
+          <SettingRow label={textCaseTitle} icon={<CaseSensitive size={16} />}>
+            {legacyCaseLabel && <span className="k-row-value" data-muted="">{legacyCaseLabel}</span>}
             <Segmented<SelectableTextCase>
               aria-label={legacyCaseLabel ? `${textCaseTitle}: ${legacyCaseLabel}` : textCaseTitle}
-              size="md"
+              size="sm"
               value={textCase === "titlecase" ? null : textCase}
               onValueChange={(value) => updateSetting("textCase", value)}
-              className="[&>[data-slot=segmented-control-item]]:px-1.5"
               options={[
                 { value: "none", label: "Aa", "aria-label": t("actionBar.format.textCase.normal") },
                 { value: "uppercase", label: "AA", "aria-label": t("actionBar.format.textCase.uppercase") },
                 { value: "lowercase", label: "aa", "aria-label": t("actionBar.format.textCase.lowercase") },
               ]}
             />
-            {legacyCaseLabel && <Label>{legacyCaseLabel}</Label>}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2.5">
-          <div className="flex min-h-6 items-center justify-between gap-3">
-            <Label>{lengthTitle}</Label>
-            {lengthChoice === "custom" ? (
-              <Stepper
-                aria-label={t(customUnit === "words" ? "actionBar.density.words" : "actionBar.density.characters")}
-                value={customValue}
-                onValueCommit={(amount) => commitCustomLength(customUnit, amount)}
-                min={customUnit === "words" ? 1 : MIN_CHARS}
-                max={customUnit === "words" ? MAX_WORDS : MAX_CHARS}
-                end={
-                  <Select<LengthUnit>
-                    aria-label={t("actionBar.density.unit")}
-                    value={customUnit}
-                    onValueChange={(unit) => {
-                      if (unit && unit !== customUnit) commitCustomLength(unit, savedAmount(unit));
-                    }}
-                    options={[
-                      { value: "chars", label: t("actionBar.density.charsUnit") },
-                      { value: "words", label: t("actionBar.density.wordsUnit") },
-                    ]}
-                  />
-                }
-                decrementLabel={t("actionBar.format.textDensity.shorter")}
-                incrementLabel={t("actionBar.format.textDensity.longer")}
+          </SettingRow>
+          <SettingRow label={t("actionBar.format.removePunctuationTitle")} icon={<Quote size={16} />}>
+            <Switch
+              checked={removePunctuation}
+              aria-label={t("actionBar.format.removePunctuationTitle")}
+              onCheckedChange={(checked: boolean) => updateSetting("removePunctuation", checked)}
+            />
+          </SettingRow>
+          <ExpandableRow
+            id={CENSOR_ROW}
+            label={t("actionBar.censor.title")}
+            icon={<EyeOff size={16} />}
+            // The switch already says when it's off.
+            summary={enableCensor ? t("actionBar.density.wordsShort", { count: censorWordCount }) : undefined}
+            trailing={
+              <Switch
+                checked={enableCensor}
+                aria-label={t("actionBar.censor.title")}
+                onCheckedChange={(checked: boolean) => updateSetting("enableCensor", checked)}
               />
-            ) : (
-              <Label>{t("actionBar.density.charsShort", { count: storedChars })}</Label>
-            )}
-          </div>
-          <Segmented<LengthChoice>
-            aria-label={lengthTitle}
-            size="md"
-            value={lengthChoice}
-            onValueChange={chooseLength}
-            options={[
-              ...PRESETS.map((preset) => ({ value: preset, label: t(`actionBar.format.textDensity.${preset}`) })),
-              {
-                value: "custom" as const,
-                label: (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Settings2 size={12} aria-hidden="true" className="shrink-0" />
-                    {t("actionBar.format.textDensity.custom")}
-                  </span>
-                ),
-              },
-            ]}
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Chip
-            size="md"
-            pressed={removePunctuation}
-            onPressedChange={(pressed) => updateSetting("removePunctuation", pressed)}
+            }
           >
-            {t("actionBar.format.removePunctuationTitle")}
-          </Chip>
-          <Chip
-            size="md"
-            pressed={enableCensor}
-            onPressedChange={(pressed) => updateSetting("enableCensor", pressed)}
-            onEdit={() => toggleRow(CENSOR_ROW)}
-            editLabel={`${t("common.edit")}: ${t("actionBar.censor.title")}`}
-            editIcon={<Pencil size={12} aria-hidden="true" />}
-            editExpanded={censorOpen}
-          >
-            {enableCensor
-              ? `${t("actionBar.censor.title")} · ${censorWordCount}`
-              : t("actionBar.censor.title")}
-          </Chip>
-        </div>
-
-        {censorOpen && (
-          <ExpandedSettingPanel>
             <CensorEditor />
-          </ExpandedSettingPanel>
-        )}
+          </ExpandableRow>
+          <ExpandableRow
+            id={TIMING_ROW}
+            label={t("actionBar.timing.title")}
+            icon={<Timer size={16} />}
+            // The style sets the timing for the language until the user edits it.
+            summary={
+              style && !customTiming
+                ? t("actionBar.common.auto")
+                : readingSpeed > 0
+                  ? `${readingSpeed} ${t("actionBar.timing.cpsUnit")}`
+                  : t("format.style.custom")
+            }
+          >
+            <TimingEditor styleTiming={styleValues ? styleTiming(styleValues) : null} />
+          </ExpandableRow>
+        </div>
       </div>
     </Slab>
   );

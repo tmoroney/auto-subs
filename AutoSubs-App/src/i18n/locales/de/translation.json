@@ -215,6 +215,22 @@
       "unit": "Einheit",
       "wordsShort_one": "{{count}} Wort",
       "wordsShort_other": "{{count}} Wörter"
+    },
+    "timing": {
+      "title": "Timing",
+      "readingSpeed": "Lesegeschwindigkeit",
+      "readingSpeedHint": "Zeichen pro Sekunde; 0 ist aus",
+      "minDuration": "Mindestdauer",
+      "minDurationHint": "Kürzeste Zeit, die ein Untertitel zu sehen ist",
+      "maxDuration": "Höchstdauer",
+      "maxDurationHint": "Längere Sprache wird auf mehr Untertitel verteilt",
+      "gap": "Untertitelabstand",
+      "gapHint": "Damit der Wechsel zum nächsten Untertitel sichtbar ist",
+      "reset": "Timing zurücksetzen",
+      "cpsUnit": "Z./s",
+      "secondsUnit": "s",
+      "decrease": "Verringern",
+      "increase": "Erhöhen"
     }
   },
   "speakerEditor": {
@@ -812,11 +828,13 @@
   "format": {
     "style": {
       "label": "Untertitelstil",
-      "social": "Social Media",
+      "youtube": "YouTube",
+      "social": "Shorts & Reels",
       "broadcast": "Rundfunk",
       "film": "Film & TV",
       "custom": "Eigene",
-      "reference": "{{name}}-Stil"
+      "reference": "{{name}}-Stil",
+      "adapts": "Passt sich der Sprache an"
     },
     "sample": {
       "restore": "Beispieltext zurücksetzen",
@@ -826,6 +844,10 @@
       "editingHint": "Zum Speichern daneben klicken",
       "more_one": "+{{count}} weiterer Untertitel",
       "more_other": "+{{count}} weitere Untertitel"
+    },
+    "lineLimit": {
+      "set": "Maximale Länge festlegen",
+      "clear": "Länge des Stils nutzen"
     }
   }
 }

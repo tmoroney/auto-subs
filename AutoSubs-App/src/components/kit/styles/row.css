@@ -40,11 +40,11 @@
 
 .k-row-text .k-label {
     color: hsl(var(--foreground));
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .k-row-description {
-    font-size: 11px;
+    font-size: 12px;
     color: hsl(var(--muted-foreground));
 }
 

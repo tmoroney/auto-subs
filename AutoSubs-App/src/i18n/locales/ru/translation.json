@@ -223,6 +223,22 @@
       "wordsShort_few": "{{count}} слова",
       "wordsShort_many": "{{count}} слов",
       "wordsShort_other": "{{count}} слова"
+    },
+    "timing": {
+      "title": "Тайминг",
+      "readingSpeed": "Скорость чтения",
+      "readingSpeedHint": "Символов в секунду; 0 выключает",
+      "minDuration": "Мин. длительность",
+      "minDurationHint": "Наименьшее время показа субтитра",
+      "maxDuration": "Макс. длительность",
+      "maxDurationHint": "Длинная речь делится на несколько субтитров",
+      "gap": "Пауза между субтитрами",
+      "gapHint": "Чтобы смена субтитров была заметна",
+      "reset": "Сбросить тайминг",
+      "cpsUnit": "симв./с",
+      "secondsUnit": "с",
+      "decrease": "Уменьшить",
+      "increase": "Увеличить"
     }
   },
   "speakerEditor": {
@@ -836,11 +852,13 @@
   "format": {
     "style": {
       "label": "Стиль субтитров",
-      "social": "Соцсети",
+      "youtube": "YouTube",
+      "social": "Shorts и Reels",
       "broadcast": "Эфир",
       "film": "Кино и ТВ",
       "custom": "Свой",
-      "reference": "В стиле {{name}}"
+      "reference": "В стиле {{name}}",
+      "adapts": "Зависит от языка"
     },
     "sample": {
       "restore": "Вернуть пример текста",
@@ -852,6 +870,10 @@
       "more_few": "Ещё {{count}} субтитра",
       "more_many": "Ещё {{count}} субтитров",
       "more_other": "Ещё {{count}} субтитра"
+    },
+    "lineLimit": {
+      "set": "Задать макс. длину",
+      "clear": "Длина из стиля"
     }
   }
 }

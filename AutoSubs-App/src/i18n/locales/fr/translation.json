@@ -215,6 +215,22 @@
       "unit": "Unité",
       "wordsShort_one": "{{count}} mot",
       "wordsShort_other": "{{count}} mots"
+    },
+    "timing": {
+      "title": "Minutage",
+      "readingSpeed": "Vitesse de lecture",
+      "readingSpeedHint": "Caractères par seconde ; 0 désactive",
+      "minDuration": "Durée minimale",
+      "minDurationHint": "Durée minimale d'un sous-titre à l'écran",
+      "maxDuration": "Durée maximale",
+      "maxDurationHint": "Un discours plus long est réparti en plus de sous-titres",
+      "gap": "Écart entre sous-titres",
+      "gapHint": "Rend visible le passage au sous-titre suivant",
+      "reset": "Réinitialiser le minutage",
+      "cpsUnit": "car./s",
+      "secondsUnit": "s",
+      "decrease": "Diminuer",
+      "increase": "Augmenter"
     }
   },
   "speakerEditor": {
@@ -812,11 +828,13 @@
   "format": {
     "style": {
       "label": "Style des sous-titres",
-      "social": "Réseaux sociaux",
+      "youtube": "YouTube",
+      "social": "Shorts et Reels",
       "broadcast": "Télévision",
       "film": "Cinéma et TV",
       "custom": "Personnalisé",
-      "reference": "Style {{name}}"
+      "reference": "Style {{name}}",
+      "adapts": "S'adapte à la langue"
     },
     "sample": {
       "restore": "Rétablir le texte d'exemple",
@@ -826,6 +844,10 @@
       "editingHint": "Cliquez ailleurs pour enregistrer",
       "more_one": "+{{count}} sous-titre de plus",
       "more_other": "+{{count}} sous-titres de plus"
+    },
+    "lineLimit": {
+      "set": "Définir une longueur max",
+      "clear": "Longueur du style"
     }
   }
 }

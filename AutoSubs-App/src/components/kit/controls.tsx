@@ -449,9 +449,15 @@ interface StepperProps {
    * a `Select` that switches the unit.
    */
   end?: React.ReactNode
+  /** How the number shows, e.g. `{ maximumFractionDigits: 2 }` for seconds. */
+  format?: Intl.NumberFormatOptions
+  /** Characters the number box fits; 2 by default. */
+  digits?: number
   decrementLabel: string
   incrementLabel: string
   disabled?: boolean
+  /** xs for dense panels; sm for a stepper that sits in a setting row. */
+  size?: "xs" | "sm"
   "aria-label"?: string
   className?: string
 }
@@ -467,12 +473,16 @@ function Stepper({
   max,
   step = 1,
   end,
+  format,
+  digits,
   decrementLabel,
   incrementLabel,
   disabled,
+  size = "xs",
   "aria-label": ariaLabel,
   className,
 }: StepperProps) {
+  const iconSize = size === "sm" ? 13 : 11
   const [live, setLive] = React.useState<number | null>(null)
   const shown = live ?? value
   return (
@@ -481,6 +491,7 @@ function Stepper({
       min={min}
       max={max}
       step={step}
+      format={format}
       wheel={false}
       disabled={disabled}
       aria-label={ariaLabel}
@@ -490,10 +501,12 @@ function Stepper({
         if (next !== null && next !== value) onValueCommit(next)
       }}
       className={cn("k-stepper", className)}
+      data-size={size}
+      style={digits ? ({ "--k-stepper-digits": digits } as React.CSSProperties) : undefined}
     >
       <NumberInputGroup className="k-stepper-group">
-        <NumberInputDecrement aria-label={decrementLabel} className="k-icon-btn" data-size="xs">
-          <Minus size={11} aria-hidden="true" />
+        <NumberInputDecrement aria-label={decrementLabel} className="k-icon-btn" data-size={size}>
+          <Minus size={iconSize} aria-hidden="true" />
         </NumberInputDecrement>
         <div
           className="k-stepper-box"
@@ -511,8 +524,8 @@ function Stepper({
           <NumberInputControl aria-label={ariaLabel} className="k-stepper-input" />
           {end}
         </div>
-        <NumberInputIncrement aria-label={incrementLabel} className="k-icon-btn" data-size="xs">
-          <Plus size={11} aria-hidden="true" />
+        <NumberInputIncrement aria-label={incrementLabel} className="k-icon-btn" data-size={size}>
+          <Plus size={iconSize} aria-hidden="true" />
         </NumberInputIncrement>
       </NumberInputGroup>
     </NumberInput>

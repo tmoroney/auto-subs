@@ -11,7 +11,7 @@ use std::time::Instant;
 use tauri::{AppHandle, Emitter, Manager, Runtime, command};
 use transcription_engine::formatting::process_segments_until;
 use transcription_engine::{
-    Callbacks, CensorStyle, ContentFormatting, DiarizeBackend, Engine, EngineConfig, LabeledProgressFn, PostProcessConfig, ProgressType, SegmentStage,
+    Callbacks, CensorStyle, ContentFormatting, CueTiming, DiarizeBackend, FormatStyle, StyleScript, Engine, EngineConfig, LabeledProgressFn, PostProcessConfig, ProgressType, SegmentStage,
     Segment as WDSegment, TextCase, TextDensity, TranscribeOptions, TranscribeOutput,
 };
 
@@ -96,6 +96,32 @@ fn round_to_places(val: f64, places: u32) -> f64 {
     (val * factor).trunc() / factor
 }
 
+/// Display timing limits, flattened into both option structs. Each missing
+/// value keeps the formatter's default.
+#[derive(Debug, Deserialize, Clone, Copy, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct FrontendCueTiming {
+    /// Reading speed in characters per second; 0 turns the limit off.
+    pub max_chars_per_second: Option<f64>,
+    pub min_cue_duration: Option<f64>,
+    pub max_cue_duration: Option<f64>,
+    pub min_cue_gap: Option<f64>,
+}
+
+impl FrontendCueTiming {
+    /// The engine's timing limits, or an error naming the bad value.
+    fn to_engine(self) -> Result<CueTiming, String> {
+        let timing = CueTiming {
+            max_chars_per_sec: self.max_chars_per_second,
+            min_duration: self.min_cue_duration,
+            max_duration: self.max_cue_duration,
+            min_gap: self.min_cue_gap,
+        };
+        PostProcessConfig::default().apply_timing(&timing)?;
+        Ok(timing)
+    }
+}
+
 // --- Frontend Options Struct ---
 #[derive(Debug, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -118,6 +144,11 @@ pub struct FrontendTranscribeOptions {
     pub max_lines: Option<usize>,
     pub custom_max_chars_per_line: Option<usize>,
     pub custom_max_words_per_line: Option<usize>,
+    #[serde(flatten)]
+    pub timing: FrontendCueTiming,
+    /// A caption style, which replaces the line count, line limit and timing
+    /// with its values for the text's script.
+    pub caption_style: Option<FormatStyle>,
     // Content formatting (applied after structural line wrapping).
     pub text_case: Option<String>,
     pub remove_punctuation: Option<bool>,
@@ -326,6 +357,8 @@ pub async fn transcribe_audio<R: Runtime>(
     options: FrontendTranscribeOptions,
 ) -> Result<Transcript, String> {
     let _job = begin_transcription_job(&ACTIVE_TRANSCRIPTION, &SHOULD_CANCEL)?;
+    // Reject bad timing before spending minutes transcribing.
+    let timing = options.timing.to_engine()?;
     let start_time = Instant::now();
     let options_log = TranscribeOptionsLogView::from(&options);
     match serde_json::to_string(&options_log) {
@@ -547,6 +580,8 @@ pub async fn transcribe_audio<R: Runtime>(
             remove_punctuation: options.remove_punctuation.unwrap_or(false),
             censored_words: options.censored_words.clone().unwrap_or_default(),
             censor_style: options.censor_style.unwrap_or_default(),
+            timing,
+            style: options.caption_style,
         };
 
         // Run transcription.
@@ -826,6 +861,11 @@ pub struct FrontendFormattingOptions {
     pub text_density: Option<String>,
     pub custom_max_chars_per_line: Option<usize>,
     pub custom_max_words_per_line: Option<usize>,
+    #[serde(flatten)]
+    pub timing: FrontendCueTiming,
+    /// A caption style, which sets the line count, line limit and timing for
+    /// the text's script; the options above that are given replace its values.
+    pub caption_style: Option<FormatStyle>,
     // Content formatting (applied after structural line wrapping).
     pub text_case: Option<String>,
     pub remove_punctuation: Option<bool>,
@@ -870,16 +910,21 @@ pub async fn reformat_subtitles(
     // Some engines do not report a language, so keep reformatting consistent
     // with initial transcription by inferring the dominant script for `auto`.
     let lang = options.language.as_deref().unwrap_or("en");
+    let text = engine_segments
+        .iter()
+        .map(|segment| segment.text.as_str())
+        .collect::<Vec<_>>()
+        .join(" ");
     let mut config = if lang.eq_ignore_ascii_case("auto") {
-        let text = engine_segments
-            .iter()
-            .map(|segment| segment.text.as_str())
-            .collect::<Vec<_>>()
-            .join(" ");
         PostProcessConfig::for_text(&text)
     } else {
         PostProcessConfig::for_language(lang)
     };
+    // A caption style sets the line count, line limit and timing for the
+    // text's script; anything the user set below replaces its value.
+    if let Some(style) = options.caption_style {
+        config.apply_style(style, transcription_engine::style_script(lang, &text))?;
+    }
 
     if let Some(ref density_str) = options.text_density {
         let density: TextDensity = match density_str.to_lowercase().as_str() {
@@ -909,6 +954,7 @@ pub async fn reformat_subtitles(
     config.remove_punctuation = options.remove_punctuation.unwrap_or(false);
     config.censored_words = options.censored_words.clone().unwrap_or_default();
     config.censor_style = options.censor_style.unwrap_or_default();
+    config.apply_timing(&options.timing.to_engine()?)?;
 
     // Run the formatting engine
     let media_end = options.media_end.filter(|end| end.is_finite()).unwrap_or(f64::INFINITY);
@@ -941,6 +987,67 @@ pub async fn reformat_subtitles(
         .collect();
 
     Ok(result)
+}
+
+/// One caption style's values for a language, as the app's settings name them.
+#[derive(Debug, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct CaptionStyleValues {
+    pub max_lines_per_subtitle: usize,
+    pub custom_density_unit: &'static str,
+    /// Characters or words a line, in `custom_density_unit`.
+    pub amount: usize,
+    pub reading_speed: f64,
+    pub min_cue_duration: f64,
+    pub max_cue_duration: f64,
+    pub min_cue_gap: f64,
+}
+
+#[derive(Debug, Serialize)]
+pub struct CaptionStyles {
+    pub youtube: CaptionStyleValues,
+    pub social: CaptionStyleValues,
+    pub broadcast: CaptionStyleValues,
+    pub film: CaptionStyleValues,
+}
+
+/// What each caption style resolves to, so the UI shows the values the
+/// formatter uses. Given a transcript's text, the script is found the way the
+/// formatter finds it (from `lang`, or from the text when `lang` is "auto";
+/// missing means English, as in `reformat_subtitles`), so the values are the
+/// ones its subtitles are laid out with. Without text, "auto" gives the Latin
+/// values.
+#[command]
+pub fn caption_styles(lang: Option<String>, text: Option<String>) -> CaptionStyles {
+    let lang = lang.unwrap_or_else(|| "en".into());
+    let text = text.unwrap_or_default();
+    let script = if lang.eq_ignore_ascii_case("auto") && text.trim().is_empty() {
+        StyleScript::Latin
+    } else {
+        transcription_engine::style_script(&lang, &text)
+    };
+    let resolve = |style: FormatStyle| {
+        let v = transcription_engine::style_values(style, script);
+        let (unit, amount) = match v.max_words_per_line {
+            Some(words) => ("words", words),
+            None => ("chars", v.max_chars_per_line.unwrap_or(42)),
+        };
+        CaptionStyleValues {
+            max_lines_per_subtitle: v.lines,
+            custom_density_unit: unit,
+            amount,
+            reading_speed: v.timing.max_chars_per_sec.unwrap_or(0.0),
+            min_cue_duration: v.timing.min_duration.unwrap_or(0.0),
+            max_cue_duration: v.timing.max_duration.unwrap_or(0.0),
+            min_cue_gap: v.timing.min_gap.unwrap_or(0.0),
+        }
+    };
+    CaptionStyles {
+        youtube: resolve(FormatStyle::Youtube),
+        social: resolve(FormatStyle::Social),
+        broadcast: resolve(FormatStyle::Broadcast),
+        film: resolve(FormatStyle::Film),
+    }
 }
 
 #[derive(Debug, Serialize)]

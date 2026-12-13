@@ -49,6 +49,7 @@ async fn main() -> eyre::Result<()> {
                 remove_punctuation: false,
                 censored_words: vec![],
                 censor_style: CensorStyle::Middle,
+                ..Default::default(),
             }),
             Some(callbacks),
         )

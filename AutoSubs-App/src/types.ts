@@ -181,7 +181,7 @@ export interface Settings {
     enableVad: boolean,
 
     // Text settings
-    textDensity: "less" | "standard" | "more" | "single" | "custom",
+    textDensity: "auto" | "less" | "standard" | "more" | "single" | "custom",
     maxLinesPerSubtitle: number,
     splitOnPunctuation: boolean,
     textCase: "none" | "uppercase" | "lowercase" | "titlecase";
@@ -196,6 +196,18 @@ export interface Settings {
     customMaxCharsPerLine: number,
     customMaxWordsPerLine: number,
     customDensityUnit: "chars" | "words",
+    // Display timing: reading speed in characters per second (0 = off), and
+    // on-screen duration and the gap between subtitles in seconds.
+    readingSpeed: number,
+    minCueDuration: number,
+    maxCueDuration: number,
+    minCueGap: number,
+    // The caption style the layout and timing come from, which the formatter
+    // resolves for the text's script. Line length follows it while textDensity
+    // is "auto", and timing while customTiming is off; the line count is the
+    // user's. "custom" (no style) is only in formats stored before styles.
+    formatStyle: FormatStyleId | "custom",
+    customTiming: boolean,
     // Caption preview text the user typed, per transcription language.
     sampleTexts: Record<string, string>,
 
@@ -264,10 +276,16 @@ export interface TranscriptionOptions {
     enableDiarize: boolean,
     maxSpeakers: number | null,
     diarizeBackend: DiarizeBackend,
-    density: "less" | "standard" | "more" | "single" | "custom",
+    density?: "less" | "standard" | "more" | "single" | "custom",
     maxLines: number,
     customMaxCharsPerLine?: number | undefined,
     customMaxWordsPerLine?: number | undefined,
+    // Display timing; see CueTimingOptions.
+    maxCharsPerSecond?: number,
+    minCueDuration?: number,
+    maxCueDuration?: number,
+    minCueGap?: number,
+    captionStyle?: FormatStyleId,
     // Content formatting applied in the Rust backend.
     textCase: "none" | "uppercase" | "lowercase" | "titlecase",
     removePunctuation: boolean,
@@ -309,8 +327,21 @@ export interface EnsureModelsResponse {
     alignerDir?: string,
 }
 
+/** A caption style the formatter knows; see `src/lib/format-presets.ts`. */
+export type FormatStyleId = "youtube" | "social" | "broadcast" | "film";
+
+/** Display timing the formatter schedules subtitles with. Seconds, except reading speed in characters per second (0 = off). */
+export interface CueTimingOptions {
+    maxCharsPerSecond?: number,
+    minCueDuration?: number,
+    maxCueDuration?: number,
+    minCueGap?: number,
+    /** A style replaces the line count, line limit and timing with its values for the text's script. */
+    captionStyle?: FormatStyleId,
+}
+
 // Formatting options for reformatting subtitles without re-transcribing
-export interface FormattingOptions {
+export interface FormattingOptions extends CueTimingOptions {
     maxLines?: number,
     textDensity?: "less" | "standard" | "more" | "single" | "custom",
     customMaxCharsPerLine?: number,

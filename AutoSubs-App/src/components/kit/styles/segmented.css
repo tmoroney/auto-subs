@@ -1,23 +1,24 @@
 /* ---------- Segmented control ---------- */
 
-/* Outer height is the control size; pick it with the `size` prop. */
+/* Outer height is the control size plus a little, so labels don't look
+   squashed inside the raised tab; pick it with the `size` prop. */
 .k-seg {
-    --seg-control: var(--control-md);
-    --seg-padding: 2px;
+    --seg-control: calc(var(--control-md) + 4px);
+    --seg-padding: 3px;
     --seg-item-padding-x: 12px;
     --seg-font-size: 13px;
 }
 
 .k-seg[data-size="sm"] {
-    --seg-control: var(--control-sm);
+    --seg-control: calc(var(--control-sm) + 4px);
     --seg-padding: 2px;
     --seg-item-padding-x: 10px;
     --seg-font-size: 12px;
 }
 
 .k-seg[data-size="lg"] {
-    --seg-control: var(--control-lg);
-    --seg-padding: 3px;
+    --seg-control: calc(var(--control-lg) + 4px);
+    --seg-padding: 4px;
     --seg-item-padding-x: 14px;
     --seg-font-size: 14px;
 }

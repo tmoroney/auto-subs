@@ -1,64 +1,43 @@
-import type { Settings } from "@/types";
+import type { FormatStyleId, Settings } from "@/types";
 
 /**
- * Caption styles: named bundles of line layout settings. A style sets how many
- * lines a subtitle has and how long each line is; case, punctuation and
+ * Caption styles: named bundles of layout and timing. A style sets how many
+ * lines a subtitle has, how long each line is, how fast it may read, how long
+ * it stays on screen and the gap before the next; case, punctuation and
  * censoring stay as the user set them.
  *
- * Lengths follow common subtitling guidelines for Latin-script text:
- * broadcast at 37 characters a line (as the BBC), film and TV at 42 (as
- * Netflix), social at a few words. Reading speed and on-screen duration
- * aren't part of a style yet.
+ * The formatter owns the values, so they live in one place: it picks a
+ * style's values for the script of the text (Japanese gets 16 characters a
+ * line at 7 a second, for example), so a transcript gets them even when the
+ * app doesn't know its language. The app asks the formatter what each style
+ * means for the output language to show the numbers (`getCaptionStyles`,
+ * `caption_styles` in Rust) and keeps no copy of them.
  */
-export type CaptionStyleId = "social" | "broadcast" | "film";
+export type CaptionStyleId = FormatStyleId;
 
-export type CaptionStyleLayout = Pick<
+export const CAPTION_STYLE_IDS: readonly CaptionStyleId[] = ["youtube", "social", "broadcast", "film"];
+
+/** Whose guideline each style follows, shown as "<name>-style". Proper names, so not translated. */
+export const CAPTION_STYLE_REFERENCES: Partial<Record<CaptionStyleId, string>> = {
+  broadcast: "BBC",
+  film: "Netflix",
+};
+
+/** What a style resolves to for one language, named as the settings name them. */
+export type CaptionStyleValues = Pick<
   Settings,
-  "maxLinesPerSubtitle" | "textDensity" | "customDensityUnit" | "customMaxCharsPerLine" | "customMaxWordsPerLine"
->;
-
-type StyleSpec = {
-  lines: number;
-  unit: "chars" | "words";
+  "maxLinesPerSubtitle" | "customDensityUnit" | "readingSpeed" | "minCueDuration" | "maxCueDuration" | "minCueGap"
+> & {
+  /** Characters or words a line, in `customDensityUnit`. */
   amount: number;
-  /** Whose guideline the style follows, shown as "<name>-style". A proper name, so not translated. */
-  reference?: string;
 };
 
-const STYLES: Record<CaptionStyleId, StyleSpec> = {
-  social: { lines: 1, unit: "words", amount: 3 },
-  broadcast: { lines: 2, unit: "chars", amount: 37, reference: "BBC" },
-  film: { lines: 2, unit: "chars", amount: 42, reference: "Netflix" },
-};
+export type CaptionStyles = Record<CaptionStyleId, CaptionStyleValues>;
 
-export const CAPTION_STYLE_IDS = Object.keys(STYLES) as CaptionStyleId[];
+export type TimingSettings = Pick<Settings, "readingSpeed" | "minCueDuration" | "maxCueDuration" | "minCueGap">;
 
-export function captionStyleSpec(id: CaptionStyleId): StyleSpec {
-  return STYLES[id];
-}
-
-/**
- * The settings to apply for a style. Only the custom value for the style's
- * own unit changes, so the other unit keeps the user's last value.
- */
-export function captionStyleSettings(id: CaptionStyleId): Partial<CaptionStyleLayout> {
-  const { lines, unit, amount } = STYLES[id];
-  return {
-    maxLinesPerSubtitle: lines,
-    textDensity: "custom",
-    customDensityUnit: unit,
-    ...(unit === "chars" ? { customMaxCharsPerLine: amount } : { customMaxWordsPerLine: amount }),
-  };
-}
-
-/** The style the current settings match exactly, or null when they match none. */
-export function matchCaptionStyle(settings: CaptionStyleLayout): CaptionStyleId | null {
-  if (settings.textDensity !== "custom") return null;
-  return (
-    CAPTION_STYLE_IDS.find((id) => {
-      const { lines, unit, amount } = STYLES[id];
-      const current = unit === "chars" ? settings.customMaxCharsPerLine : settings.customMaxWordsPerLine;
-      return settings.maxLinesPerSubtitle === lines && settings.customDensityUnit === unit && current === amount;
-    }) ?? null
-  );
+/** A style's timing, as the timing settings name it. */
+export function styleTiming(values: CaptionStyleValues): TimingSettings {
+  const { readingSpeed, minCueDuration, maxCueDuration, minCueGap } = values;
+  return { readingSpeed, minCueDuration, maxCueDuration, minCueGap };
 }

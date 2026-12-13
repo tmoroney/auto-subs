@@ -19,6 +19,12 @@ const format = (overrides: Partial<FormatSettings> = {}): FormatSettings => ({
   censoredWords: ["heck"],
   activeCensorLists: ["builtin:en-profanity"],
   censorStyle: "middle",
+  readingSpeed: 0,
+  minCueDuration: 1,
+  maxCueDuration: 6,
+  minCueGap: 0,
+  formatStyle: "custom",
+  customTiming: true,
   ...overrides,
 });
 
@@ -50,4 +56,19 @@ test("transcripts without a usable stored format read as unknown", () => {
   assert.equal(readStoredFormatSettings("standard"), null);
   const { censorStyle: _missing, ...partial } = format();
   assert.equal(readStoredFormatSettings(partial), null);
+});
+
+test("a format stored before timing keeps the timing it was made with", () => {
+  const { readingSpeed: _a, minCueDuration: _b, maxCueDuration: _c, minCueGap: _d, formatStyle: _e, customTiming: _f, ...older } = format();
+  assert.deepEqual(readStoredFormatSettings(older), format());
+});
+
+test("stored timing is kept", () => {
+  const stored = format({ readingSpeed: 15, minCueGap: 0.08 });
+  assert.deepEqual(readStoredFormatSettings(JSON.parse(JSON.stringify(stored))), stored);
+});
+
+test("a stored style is kept", () => {
+  const stored = format({ formatStyle: "film" });
+  assert.deepEqual(readStoredFormatSettings(JSON.parse(JSON.stringify(stored))), stored);
 });

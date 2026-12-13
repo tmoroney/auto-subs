@@ -106,6 +106,22 @@
       "wordsUnit": "語",
       "unit": "単位",
       "wordsShort_other": "{{count}}単語"
+    },
+    "timing": {
+      "title": "タイミング",
+      "readingSpeed": "読む速さ",
+      "readingSpeedHint": "1秒あたりの文字数。0でオフ",
+      "minDuration": "最短表示時間",
+      "minDurationHint": "字幕が画面に表示される最短の時間",
+      "maxDuration": "最長表示時間",
+      "maxDurationHint": "長い発話は複数の字幕に分割されます",
+      "gap": "字幕の間隔",
+      "gapHint": "次の字幕への切り替わりが見えるようにします",
+      "reset": "タイミングをリセット",
+      "cpsUnit": "文字/秒",
+      "secondsUnit": "秒",
+      "decrease": "減らす",
+      "increase": "増やす"
     }
   },
   "common": {
@@ -808,11 +824,13 @@
   "format": {
     "style": {
       "label": "字幕スタイル",
-      "social": "SNS",
+      "youtube": "YouTube",
+      "social": "ショート・リール",
       "broadcast": "放送",
       "film": "映画・ドラマ",
       "custom": "カスタム",
-      "reference": "{{name}}風"
+      "reference": "{{name}}風",
+      "adapts": "言語に合わせて調整"
     },
     "sample": {
       "restore": "サンプルテキストを元に戻す",
@@ -821,6 +839,10 @@
       "edit": "サンプルテキストを編集",
       "editingHint": "外側をクリックして保存",
       "more_other": "ほか {{count}} 件の字幕"
+    },
+    "lineLimit": {
+      "set": "最大の長さを設定",
+      "clear": "スタイルの長さを使う"
     }
   }
 }

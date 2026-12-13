@@ -36,6 +36,9 @@ struct Tok {
     /// formatter respects whisper's natural utterance boundaries instead of
     /// re-merging short utterances across silence gaps.
     pub segment_break: bool,
+    /// False for the second and later characters of a word that was split
+    /// into characters (no-space scripts); splitting a subtitle there cuts a word.
+    pub word_start: bool,
 }
 
 /// Minimum inter-segment silence (seconds) for a whisper segment boundary to
@@ -120,6 +123,27 @@ pub struct PostProcessConfig {
     /// Max words per rendered line (Custom density "words" unit). `None` = char limit only.
     #[serde(default)]
     pub max_words_per_line: Option<usize>,
+    /// Reading speed limit in characters per second. A cue that would read
+    /// faster stays on screen longer, into the silence after it. `None` = off.
+    #[serde(default)]
+    pub max_chars_per_sec: Option<f64>,
+    /// Minimum time between one cue's end and the next cue's start, so the
+    /// viewer sees the change. 0 lets cues touch.
+    #[serde(default)]
+    pub min_gap_sec: f64,
+}
+
+/// Timing limits requested by the caller. Each `None` keeps the profile default.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+pub struct CueTiming {
+    /// Characters per second; `Some(0.0)` or `None` turns the limit off.
+    pub max_chars_per_sec: Option<f64>,
+    /// Shortest time a cue stays on screen, in seconds.
+    pub min_duration: Option<f64>,
+    /// Longest time a cue stays on screen, in seconds; longer speech splits.
+    pub max_duration: Option<f64>,
+    /// Minimum gap between cues, in seconds.
+    pub min_gap: Option<f64>,
 }
 
 impl Default for PostProcessConfig {
@@ -138,6 +162,8 @@ impl Default for PostProcessConfig {
             censored_words: Vec::new(),
             censor_style: CensorStyle::default(),
             max_words_per_line: None,
+            max_chars_per_sec: None,
+            min_gap_sec: 0.0,
         }
     }
 }
@@ -194,8 +220,56 @@ impl PostProcessConfig {
                 self.max_words_per_line = Some(w);
                 self.max_chars_per_line = usize::MAX;
             }
-            _ => if let Some(c) = max_chars { self.max_chars_per_line = c; }
+            _ => {
+                if let Some(c) = max_chars {
+                    // A character limit replaces any word limit set before (by a style).
+                    self.max_words_per_line = None;
+                    self.max_chars_per_line = c;
+                }
+            }
         }
+    }
+
+    /// Apply caller timing limits, rejecting values the scheduler can't honour.
+    pub fn apply_timing(&mut self, timing: &CueTiming) -> Result<(), String> {
+        let check = |name: &str, value: Option<f64>, max: f64| match value {
+            Some(v) if !v.is_finite() || v < 0.0 || v > max => {
+                Err(format!("{name} must be between 0 and {max}, got {v}"))
+            }
+            _ => Ok(()),
+        };
+        check("reading speed", timing.max_chars_per_sec, 100.0)?;
+        check("minimum duration", timing.min_duration, 10.0)?;
+        check("maximum duration", timing.max_duration, 60.0)?;
+        check("minimum gap", timing.min_gap, 2.0)?;
+
+        let min_duration = timing.min_duration.unwrap_or(self.min_sub_dur);
+        let max_duration = timing.max_duration.unwrap_or(self.max_sub_dur);
+        if max_duration > 0.0 && max_duration < min_duration {
+            return Err(format!(
+                "maximum duration ({max_duration}s) is shorter than the minimum ({min_duration}s)"
+            ));
+        }
+        if let Some(cps) = timing.max_chars_per_sec {
+            self.max_chars_per_sec = (cps > 0.0).then_some(cps);
+        }
+        self.min_sub_dur = min_duration;
+        self.max_sub_dur = max_duration;
+        if let Some(gap) = timing.min_gap {
+            self.min_gap_sec = gap;
+        }
+        Ok(())
+    }
+
+    /// Apply a caption style's layout and timing for a script, replacing any
+    /// line count, line limit and timing set before.
+    pub fn apply_style(&mut self, style: FormatStyle, script: StyleScript) -> Result<(), String> {
+        let values = style_values(style, script);
+        self.single_word = false;
+        self.max_lines = values.lines;
+        self.max_words_per_line = None;
+        self.apply_custom_limit(values.max_chars_per_line, values.max_words_per_line);
+        self.apply_timing(&values.timing)
     }
 
     /// Convenience constructors for common profiles
@@ -205,6 +279,150 @@ impl PostProcessConfig {
     pub fn se_asian_no_space() -> Self { Self::with_profile(ScriptProfile::SEAsianNoSpace) }
     pub fn rtl() -> Self { Self::with_profile(ScriptProfile::RTL) }
     pub fn indic() -> Self { Self::with_profile(ScriptProfile::Indic) }
+}
+
+/// A named caption style. The formatter picks its line layout and timing for
+/// the script of the text, so one style works in every language.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FormatStyle {
+    /// One line a subtitle for long-form online video: Film's line length
+    /// and timing on a single line.
+    Youtube,
+    /// Short single lines for short-form video (Shorts, Reels, TikTok).
+    Social,
+    /// Broadcast television, after the BBC's guidelines.
+    Broadcast,
+    /// Film and streaming, after Netflix's timed text style guides.
+    Film,
+}
+
+impl FormatStyle {
+    pub const ALL: [FormatStyle; 4] =
+        [FormatStyle::Youtube, FormatStyle::Social, FormatStyle::Broadcast, FormatStyle::Film];
+}
+
+/// Writing systems whose subtitle guidelines differ. Finer than
+/// [`ScriptProfile`]: Japanese and Chinese wrap alike but read at very
+/// different speeds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StyleScript { Latin, Japanese, Chinese, Korean, Thai, Arabic, Indic }
+
+/// The script to take style values for: from the language code, or for
+/// `auto` (and unknown codes the engine reports as such) from the text.
+pub fn style_script(lang: &str, text: &str) -> StyleScript {
+    let primary = lang.split(['-', '_']).next().unwrap_or(lang).to_ascii_lowercase();
+    match primary.as_str() {
+        "ja" => StyleScript::Japanese,
+        "zh" | "yue" => StyleScript::Chinese,
+        "auto" | "" | "none" => match profile_for_text(text) {
+            ScriptProfile::CJK if has_kana(text) => StyleScript::Japanese,
+            ScriptProfile::CJK => StyleScript::Chinese,
+            ScriptProfile::Korean => StyleScript::Korean,
+            ScriptProfile::SEAsianNoSpace => StyleScript::Thai,
+            ScriptProfile::RTL => StyleScript::Arabic,
+            ScriptProfile::Indic => StyleScript::Indic,
+            ScriptProfile::Latin => StyleScript::Latin,
+        },
+        _ => match profile_for_lang(&primary) {
+            ScriptProfile::CJK => StyleScript::Chinese,
+            ScriptProfile::Korean => StyleScript::Korean,
+            ScriptProfile::SEAsianNoSpace => StyleScript::Thai,
+            ScriptProfile::RTL => StyleScript::Arabic,
+            ScriptProfile::Indic => StyleScript::Indic,
+            ScriptProfile::Latin => StyleScript::Latin,
+        },
+    }
+}
+
+fn has_kana(text: &str) -> bool {
+    text.chars().any(|c| matches!(c as u32, 0x3040..=0x30FF))
+}
+
+/// What a style resolves to for one script.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct StyleValues {
+    pub lines: usize,
+    /// Line limit in characters, or `None` when the limit is in words.
+    pub max_chars_per_line: Option<usize>,
+    pub max_words_per_line: Option<usize>,
+    pub timing: CueTiming,
+}
+
+/// A style's layout and timing for a script.
+///
+/// Values are per writing system, not per language: every language maps to
+/// one of these scripts (unknown ones to Latin, or by the script of the text),
+/// so no language goes without values.
+///
+/// Film follows the SDH (same-language caption) sections of Netflix's timed
+/// text style guides for adult programs. AutoSubs transcribes speech nearly
+/// word for word, which is what SDH limits are set for; translated subtitle
+/// limits assume condensed text and read slower. Latin 42 characters a line
+/// at 20 a second (English, German, Dutch, Danish, Portuguese and others
+/// agree); Japanese 16 at 7; Chinese 18 at 11; Korean 16 at 14; Thai 35 at 20;
+/// Hindi 42 at 25, used for every Indic script. The Arabic guide couldn't be
+/// read, so Arabic and Hebrew take the Latin values. On screen 5/6 s to 7 s,
+/// with a two-frame gap at 24 fps. Korean counts spaces and Latin characters
+/// as half a character, which isn't modelled, so its lines come out a little
+/// short.
+///
+/// Broadcast follows the BBC for Latin script: 37 characters a line. The BBC
+/// reads at 160 to 180 words a minute by condensing text; verbatim speech
+/// mostly can't, so the limit is 17 a second. The BBC's guide covers English
+/// only, so other scripts use the Film values.
+///
+/// YouTube has no published guideline. It is Film on one line: Netflix's
+/// limits are per line, so a single line within them stays readable, and it
+/// adapts to every script without figures of its own.
+///
+/// Social is one short line: three words in scripts that space words, a few
+/// characters in those that don't. Its timing is Film's.
+pub fn style_values(style: FormatStyle, script: StyleScript) -> StyleValues {
+    let (film_chars, film_cps) = match script {
+        StyleScript::Latin => (42, 20.0),
+        StyleScript::Japanese => (16, 7.0),
+        StyleScript::Chinese => (18, 11.0),
+        StyleScript::Korean => (16, 14.0),
+        StyleScript::Thai => (35, 20.0),
+        StyleScript::Arabic => (42, 20.0),
+        StyleScript::Indic => (42, 25.0),
+    };
+    let film_timing = CueTiming {
+        max_chars_per_sec: Some(film_cps),
+        min_duration: Some(0.833),
+        max_duration: Some(7.0),
+        min_gap: Some(0.083),
+    };
+    match style {
+        FormatStyle::Film => StyleValues {
+            lines: 2,
+            max_chars_per_line: Some(film_chars),
+            max_words_per_line: None,
+            timing: film_timing,
+        },
+        FormatStyle::Broadcast if script == StyleScript::Latin => StyleValues {
+            lines: 2,
+            max_chars_per_line: Some(37),
+            max_words_per_line: None,
+            timing: CueTiming {
+                max_chars_per_sec: Some(17.0),
+                min_duration: Some(1.0),
+                max_duration: Some(7.0),
+                min_gap: Some(0.08),
+            },
+        },
+        FormatStyle::Broadcast => style_values(FormatStyle::Film, script),
+        FormatStyle::Youtube => StyleValues { lines: 1, ..style_values(FormatStyle::Film, script) },
+        FormatStyle::Social => {
+            let (chars, words) = match script {
+                StyleScript::Japanese | StyleScript::Chinese => (Some(8), None),
+                StyleScript::Thai => (Some(15), None),
+                _ => (None, Some(3)),
+            };
+            StyleValues { lines: 1, max_chars_per_line: chars, max_words_per_line: words, timing: film_timing }
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -436,6 +654,7 @@ pub fn process_segments_until(
             speaker,
             leading_space,
             segment_break,
+            word_start: true,
         });
     }
 
@@ -455,33 +674,51 @@ pub fn process_segments_until(
     if cfg.single_word {
         let mut cues: Vec<Segment> = toks.into_iter().map(|mut t| {
             apply_content_formatting(&mut t, cfg, &censor_set);
+            remove_punctuation(&mut t, cfg);
             segment_from_lines(&[std::slice::from_ref(&t)], cfg)
         }).collect();
-        schedule_min_duration(&mut cues, cfg.min_sub_dur, media_end);
+        schedule_cues(&mut cues, cfg, media_end);
         return cues;
     }
 
-    // 5) Hard boundaries are independent of visual line length: speakers,
-    //    meaningful pauses, sentence endings, and maximum cue duration.
-    let groups = split_into_cue_groups(toks, cfg);
-
-    // 6) Transform and render each group exactly once. Wrapping happens after
-    //    case conversion so Unicode case expansion cannot violate CPL.
-    let mut cues = Vec::new();
-    for mut group in groups {
-        for t in &mut group {
-                apply_content_formatting(t, cfg, &censor_set);
-        }
-        let lines = wrap_group(&group, cfg);
-        let max_lines = cfg.max_lines.max(1);
-        for cue_lines in lines.chunks(max_lines) {
-            cues.push(segment_from_lines(cue_lines, cfg));
-        }
+    // 5) Transform every word once, before measuring. Case conversion can
+    //    change a word's width, so it must happen before any line fitting.
+    let mut toks = toks;
+    for t in &mut toks {
+        apply_content_formatting(t, cfg, &censor_set);
     }
 
-    // 7) Minimum display duration is a scheduling concern and therefore runs
-    //    last, while also clamping any natural overlap between adjacent cues.
-    schedule_min_duration(&mut cues, cfg.min_sub_dur, media_end);
+    // 6) Choose where each subtitle starts and ends for readability, then
+    //    break each subtitle's text into lines. Both use the punctuation
+    //    (sentence ends, commas) and count it in line widths, so removing
+    //    punctuation never moves a split: it only changes the text shown.
+    let layout: Vec<(std::ops::Range<usize>, Vec<usize>)> = split_into_cues(&toks, cfg, media_end)
+        .into_iter()
+        .map(|range| {
+            let lines = wrap_group(&toks[range.clone()], cfg).iter().map(|line| line.len()).collect();
+            (range, lines)
+        })
+        .collect();
+
+    // 7) Remove punctuation from the laid-out text.
+    for t in &mut toks {
+        remove_punctuation(t, cfg);
+    }
+    let mut cues = Vec::with_capacity(layout.len());
+    for (range, line_lengths) in layout {
+        let mut lines = Vec::with_capacity(line_lengths.len());
+        let mut start = range.start;
+        for len in line_lengths {
+            lines.push(&toks[start..start + len]);
+            start += len;
+        }
+        cues.push(segment_from_lines(&lines, cfg));
+    }
+
+    // 8) Display timing (minimum and maximum duration, reading speed, gaps)
+    //    is a scheduling concern and therefore runs last, while also clamping
+    //    any natural overlap between adjacent cues.
+    schedule_cues(&mut cues, cfg, media_end);
 
     cues
 }
@@ -644,8 +881,9 @@ fn titlecase_latin(s: &str) -> String {
     out
 }
 
-/// Apply content formatting to a single token in place:
-/// 1) censor (if core word matches), 2) strip punctuation, 3) case transform.
+/// Apply content formatting to a single token in place: 1) censor (if the core
+/// word matches), 2) case transform. Punctuation removal is separate and runs
+/// after layout; see [`remove_punctuation`].
 fn apply_content_formatting(t: &mut Tok, cfg: &PostProcessConfig, censor_set: &HashSet<String>) {
     // 1) Censor: check if the cleaned word (punctuation stripped, lowercased) is in the set.
     if !censor_set.is_empty() {
@@ -667,21 +905,24 @@ fn apply_content_formatting(t: &mut Tok, cfg: &PostProcessConfig, censor_set: &H
         }
     }
 
-    // 2) Remove punctuation: clear the trailing punctuation field and strip any
-    //    non-letter/digit/whitespace/apostrophe characters from the word body.
-    if cfg.remove_punctuation {
-        t.punc.clear();
-        if !t.word.is_empty() {
-            t.word = strip_punct_chars(&t.word);
-        }
-    }
-
-    // 3) Apply case transform to the word (punctuation is case-insensitive in practice).
+    // 2) Apply case transform to the word (punctuation is case-insensitive in practice).
     match cfg.text_case {
         TextCase::None => {}
         TextCase::Lowercase => { t.word = t.word.to_lowercase(); }
         TextCase::Uppercase => { t.word = t.word.to_uppercase(); }
         TextCase::Titlecase => { t.word = titlecase_latin(&t.word); }
+    }
+}
+
+/// Remove punctuation: clear the trailing punctuation field and strip any
+/// non-letter/digit/whitespace/apostrophe characters from the word body.
+/// Runs after subtitles and lines are laid out, so it only changes the text.
+fn remove_punctuation(t: &mut Tok, cfg: &PostProcessConfig) {
+    if cfg.remove_punctuation {
+        t.punc.clear();
+        if !t.word.is_empty() {
+            t.word = strip_punct_chars(&t.word);
+        }
     }
 }
 
@@ -764,6 +1005,7 @@ fn split_no_space_tokens(toks: &mut Vec<Tok>) {
                 speaker: token.speaker.clone(),
                 leading_space: index == 0 && token.leading_space,
                 segment_break: index == 0 && token.segment_break,
+                word_start: index == 0 && token.word_start,
             });
         }
     }
@@ -968,36 +1210,245 @@ fn is_kinsoku_break(tokens: &[Tok], index: usize) -> bool {
         && !right_char.is_some_and(violates_kinsoku_start)
 }
 
-/// Partition normalized words at boundaries that must survive visual wrapping.
-/// A maximum-duration boundary is introduced before a word when adding that
-/// word would exceed the configured duration. A single intrinsically long word
-/// remains indivisible.
-fn split_into_cue_groups(toks: Vec<Tok>, cfg: &PostProcessConfig) -> Vec<Vec<Tok>> {
-    let mut groups = Vec::new();
-    let mut current: Vec<Tok> = Vec::new();
+/// Speech separated by a pause this long can always be held on screen until
+/// the next subtitle; shorter gaps are closed when scheduling.
+const CLOSE_GAP_SEC: f64 = 0.5;
 
-    for tok in toks {
-        if let Some(previous) = current.last() {
-            let speaker_change = previous.speaker != tok.speaker;
-            let long_pause = tok.start - previous.end >= cfg.split_gap_sec;
-            let exceeds_max_duration = cfg.max_sub_dur > 0.0
-                && tok.end - current[0].start > cfg.max_sub_dur;
-            if speaker_change || tok.segment_break || long_pause || exceeds_max_duration {
-                groups.push(std::mem::take(&mut current));
+/// Reading speed the splitter aims for when the caller sets no limit.
+const DEFAULT_TARGET_CPS: f64 = 20.0;
+
+// Costs the splitter trades off, in arbitrary units. A subtitle costs
+// `CUE_COST`, so text shares a subtitle unless that makes it worse to read.
+const CUE_COST: f64 = 1.0;
+const BREAK_COST_SENTENCE: f64 = 0.0;
+const BREAK_COST_CLAUSE: f64 = 1.0;
+const BREAK_COST_PAUSE: f64 = 1.5;
+const BREAK_COST_PLAIN: f64 = 3.0;
+const FRAGMENT_COST: f64 = 6.0;
+const DANGLING_COST: f64 = 3.0;
+const INSIDE_WORD_COST: f64 = 3.0;
+const SHORT_DURATION_COST: f64 = 4.0;
+const READING_SPEED_COST: f64 = 12.0;
+
+/// Choose subtitle boundaries: a list of token ranges, one per subtitle.
+///
+/// Speaker changes, engine segment breaks and long pauses always start a new
+/// subtitle. Between them, every way of splitting the words is scored and the
+/// cheapest is kept (dynamic programming over split points). A subtitle must
+/// fit in `max_lines` lines and last no longer than the maximum duration; it
+/// costs more when it reads faster than the reading speed, stays up for less
+/// than the minimum duration, is a short scrap of a sentence, or ends at a
+/// weak point (mid-clause rather than at a sentence end, comma or pause).
+fn split_into_cues(toks: &[Tok], cfg: &PostProcessConfig, media_end: f64) -> Vec<std::ops::Range<usize>> {
+    let mut cues = Vec::new();
+    let mut block_start = 0;
+    for index in 1..=toks.len() {
+        let hard = index == toks.len() || {
+            let (previous, token) = (&toks[index - 1], &toks[index]);
+            previous.speaker != token.speaker
+                || token.segment_break
+                || token.start - previous.end >= cfg.split_gap_sec
+        };
+        if hard {
+            let hold_until = toks.get(index).map_or(media_end, |t| t.start.min(media_end));
+            split_block(toks, block_start..index, hold_until, cfg, &mut cues);
+            block_start = index;
+        }
+    }
+    cues
+}
+
+/// Split one run of speech with no hard boundary inside it. `hold_until` is
+/// when the next run starts: the last subtitle may stay up until then.
+fn split_block(
+    toks: &[Tok],
+    block: std::ops::Range<usize>,
+    hold_until: f64,
+    cfg: &PostProcessConfig,
+    cues: &mut Vec<std::ops::Range<usize>>,
+) {
+    let (first, end) = (block.start, block.end);
+    let n = end - first;
+    // Prefer legal split points; if they leave no way through (a long run of
+    // word pieces with no space), split anywhere rather than overflow.
+    let mut from = split_points(toks, first, end, hold_until, cfg, true);
+    if from.is_none() {
+        from = split_points(toks, first, end, hold_until, cfg, false);
+    }
+    let from = from.expect("splitting anywhere always succeeds: one token always fits");
+    let mut bounds = Vec::new();
+    let mut k = n;
+    while k > 0 {
+        bounds.push((first + from[k])..(first + k));
+        k = from[k];
+    }
+    cues.extend(bounds.into_iter().rev());
+}
+
+/// For each prefix length k of the block, where its last subtitle starts in
+/// the cheapest split. `None` when the block can't be split at legal points.
+fn split_points(
+    toks: &[Tok],
+    first: usize,
+    end: usize,
+    hold_until: f64,
+    cfg: &PostProcessConfig,
+    legal_only: bool,
+) -> Option<Vec<usize>> {
+    let n = end - first;
+    let breakable = |index: usize| !legal_only || can_break_before(toks, index, cfg);
+    // best[k]: cheapest cost of splitting toks[first..first + k]; from[k]: where its last subtitle starts.
+    let mut best = vec![f64::INFINITY; n + 1];
+    let mut from = vec![0usize; n + 1];
+    best[0] = 0.0;
+    for i in 0..n {
+        if !best[i].is_finite() || (i > 0 && !breakable(first + i)) {
+            continue;
+        }
+        for j in (i + 1)..=n {
+            if j < n && !breakable(first + j) {
+                continue;
+            }
+            let range = (first + i)..(first + j);
+            if j - i > 1 && !fits(toks, range.clone(), cfg) {
+                // Adding words never makes a subtitle fit again.
+                break;
+            }
+            let cost = best[i] + cue_cost(toks, range, first, end, hold_until, cfg);
+            if cost < best[j] {
+                best[j] = cost;
+                from[j] = i;
             }
         }
+    }
+    best[n].is_finite().then_some(from)
+}
 
-        let ends_sentence = is_terminal_punct(&tok.punc);
-        current.push(tok);
-        if ends_sentence {
-            groups.push(std::mem::take(&mut current));
+/// Whether a subtitle may start at this token. In spaced scripts a token with
+/// no leading space continues the previous word, unless that word ended a
+/// sentence; in Japanese, kinsoku rules forbid some characters at the start
+/// or end of a line.
+fn can_break_before(toks: &[Tok], index: usize, cfg: &PostProcessConfig) -> bool {
+    let joined = cfg.insert_interword_space
+        && !toks[index].leading_space
+        && !is_terminal_punct(&toks[index - 1].punc);
+    !joined && !(cfg.enforce_kinsoku && !is_kinsoku_break(toks, index))
+}
+
+/// A subtitle fits when its words wrap into `max_lines` lines and it is
+/// spoken within the maximum duration.
+fn fits(toks: &[Tok], range: std::ops::Range<usize>, cfg: &PostProcessConfig) -> bool {
+    let slice = &toks[range];
+    let duration = slice[slice.len() - 1].end - slice[0].start;
+    if cfg.max_sub_dur > 0.0 && duration > cfg.max_sub_dur {
+        return false;
+    }
+    let lines = wrap_group(slice, cfg);
+    lines.len() <= cfg.max_lines.max(1)
+        && lines.iter().all(|line| line.len() == 1 || line_width(line, cfg) <= cfg.max_chars_per_line)
+}
+
+fn line_width(line: &[Tok], cfg: &PostProcessConfig) -> usize {
+    line.iter()
+        .enumerate()
+        .map(|(index, t)| {
+            usize::from(index > 0 && cfg.insert_interword_space && t.leading_space)
+                + grapheme_count(&t.word)
+                + grapheme_count(&t.punc)
+        })
+        .sum()
+}
+
+/// What one subtitle covering `range` costs, given the block it sits in.
+fn cue_cost(
+    toks: &[Tok],
+    range: std::ops::Range<usize>,
+    block_start: usize,
+    block_end: usize,
+    hold_until: f64,
+    cfg: &PostProcessConfig,
+) -> f64 {
+    let slice = &toks[range.clone()];
+    let start = slice[0].start;
+    let last = &slice[slice.len() - 1];
+    let chars = line_width(slice, cfg) as f64;
+
+    // How long it can stay up: until the next subtitle, less the gap, or for
+    // the last one in a block, into the pause after it.
+    let next_start = if range.end < block_end { toks[range.end].start } else { hold_until };
+    let mut shown = (next_start - cfg.min_gap_sec.max(0.0)).max(last.end) - start;
+    if cfg.max_sub_dur > 0.0 {
+        shown = shown.min(cfg.max_sub_dur.max(last.end - start));
+    }
+    let shown = shown.max(1e-3);
+
+    let mut cost = CUE_COST;
+
+    // Where it ends. The end of a block is a natural boundary.
+    if range.end < block_end {
+        let gap = toks[range.end].start - last.end;
+        cost += if is_terminal_punct(&last.punc) {
+            BREAK_COST_SENTENCE
+        } else if is_comma_like(&last.punc) {
+            BREAK_COST_CLAUSE
+        } else if gap >= cfg.split_gap_sec * 0.5 {
+            BREAK_COST_PAUSE
+        } else {
+            BREAK_COST_PLAIN
+        };
+        if !toks[range.end].word_start {
+            cost += INSIDE_WORD_COST;
         }
     }
 
-    if !current.is_empty() {
-        groups.push(current);
+    // Reading speed, judged on the time it can be shown.
+    let target = cfg.max_chars_per_sec.filter(|c| *c > 0.0).unwrap_or(DEFAULT_TARGET_CPS);
+    let over = chars / shown / target - 1.0;
+    if over > 0.0 {
+        cost += READING_SPEED_COST * over * over;
     }
-    groups
+
+    // Too short to register.
+    if cfg.min_sub_dur > 0.0 && shown < cfg.min_sub_dur {
+        cost += SHORT_DURATION_COST * (1.0 - shown / cfg.min_sub_dur);
+    }
+
+    // A sentence's first or last few words stranded at an edge of the
+    // subtitle, the rest of the sentence in the next or previous one:
+    // "...speaks like that. This" or "of tow. Right. I think".
+    let width = |tokens: &[Tok]| line_width(tokens, cfg) as f64;
+    let stub = (cfg.max_chars_per_line.min(60) as f64 / 4.0).max(1.0);
+    if !is_terminal_punct(&last.punc) && range.end < block_end {
+        if let Some(stop) = slice.iter().rposition(|t| is_terminal_punct(&t.punc)) {
+            if stop + 1 < slice.len() && width(&slice[stop + 1..]) < stub {
+                cost += DANGLING_COST;
+            }
+        }
+    }
+    if range.start > block_start && !is_terminal_punct(&toks[range.start - 1].punc) {
+        if let Some(stop) = slice.iter().position(|t| is_terminal_punct(&t.punc)) {
+            if stop + 1 < slice.len() && width(&slice[..=stop]) < stub {
+                cost += DANGLING_COST;
+            }
+        }
+    }
+
+    // A scrap of a sentence: short, and not a whole sentence on its own.
+    let starts_clean = range.start == block_start || is_terminal_punct(&toks[range.start - 1].punc);
+    let ends_clean = range.end == block_end || is_terminal_punct(&last.punc);
+    if !(starts_clean && ends_clean) {
+        let room = if cfg.max_chars_per_line == usize::MAX {
+            // Word limits: judge by words instead of characters.
+            let words = cfg.max_words_per_line.unwrap_or(1) as f64;
+            (slice.len() as f64) / words
+        } else {
+            chars / cfg.max_chars_per_line.max(1) as f64
+        };
+        if room < 0.5 {
+            cost += FRAGMENT_COST * (1.0 - 2.0 * room);
+        }
+    }
+    cost
 }
 
 fn segment_from_lines(lines: &[&[Tok]], cfg: &PostProcessConfig) -> Segment {
@@ -1036,12 +1487,35 @@ fn segment_from_lines(lines: &[&[Tok]], cfg: &PostProcessConfig) -> Segment {
     }
 }
 
-fn schedule_min_duration(cues: &mut [Segment], min_duration: f64, media_end: f64) {
-    let min_duration = min_duration.max(0.0);
+/// Decide how long each cue stays on screen. A cue is held for at least the
+/// minimum duration and long enough to read at the reading speed, but never
+/// past the maximum duration (unless its own speech is longer), the media end,
+/// or the next cue less the minimum gap. A gap shorter than half a second is
+/// closed down to the minimum gap. Holding a cue only uses the silence after
+/// it, so speech that is simply too fast still reads too fast.
+fn schedule_cues(cues: &mut [Segment], cfg: &PostProcessConfig, media_end: f64) {
+    let min_duration = cfg.min_sub_dur.max(0.0);
+    let gap = cfg.min_gap_sec.max(0.0);
     for index in 0..cues.len() {
+        let start = cues[index].start;
+        let natural_end = cues[index].end;
         let next_start = cues.get(index + 1).map_or(media_end, |cue| cue.start.min(media_end));
-        let desired_end = cues[index].end.max(cues[index].start + min_duration);
-        cues[index].end = round3(desired_end.min(next_start).max(cues[index].start));
+        // Keep the gap when there's room; a cue squeezed below it touches the next.
+        let limit = if next_start - gap > start { next_start - gap } else { next_start };
+
+        let mut desired_end = natural_end.max(start + min_duration);
+        if let Some(cps) = cfg.max_chars_per_sec.filter(|cps| *cps > 0.0) {
+            desired_end = desired_end.max(start + reading_chars(&cues[index].text) as f64 / cps);
+        }
+        // A short gap makes the screen blink between subtitles: close it, so
+        // this subtitle stays up until the next (less the minimum gap).
+        if index + 1 < cues.len() && next_start - desired_end < CLOSE_GAP_SEC {
+            desired_end = desired_end.max(next_start);
+        }
+        if cfg.max_sub_dur > 0.0 {
+            desired_end = desired_end.min((start + cfg.max_sub_dur).max(natural_end));
+        }
+        cues[index].end = round3(desired_end.min(limit).max(start));
 
         let cue_end = cues[index].end;
         if let Some(words) = cues[index].words.as_mut() {
@@ -1053,9 +1527,138 @@ fn schedule_min_duration(cues: &mut [Segment], min_duration: f64, media_end: f64
     }
 }
 
+/// Characters a viewer reads: spaces and punctuation count, line breaks don't.
+fn reading_chars(text: &str) -> usize {
+    grapheme_count(&text.replace('\n', ""))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn timed_words(words: &[(&str, f64, f64)]) -> Segment {
+        let words: Vec<WordTimestamp> = words
+            .iter()
+            .enumerate()
+            .map(|(index, (text, start, end))| WordTimestamp {
+                text: if index == 0 { text.to_string() } else { format!(" {text}") },
+                start: *start,
+                end: *end,
+                probability: None,
+            })
+            .collect();
+        Segment {
+            start: words[0].start,
+            end: words[words.len() - 1].end,
+            text: words.iter().map(|w| w.text.as_str()).collect(),
+            words: Some(words),
+            speaker_id: None,
+        }
+    }
+
+    #[test]
+    fn reading_speed_holds_cue_into_following_silence() {
+        // 24 characters spoken in 1 s, then 3 s of silence.
+        let segments = [
+            timed_words(&[("Quickly", 0.0, 0.3), ("spoken", 0.3, 0.6), ("sentence.", 0.6, 1.0)]),
+            timed_words(&[("Next.", 4.0, 4.5)]),
+        ];
+        let mut cfg = PostProcessConfig::latin();
+        cfg.apply_timing(&CueTiming { max_chars_per_sec: Some(10.0), ..Default::default() }).unwrap();
+        let cues = process_segments(&segments, &cfg);
+        assert_eq!(cues[0].text, "Quickly spoken sentence.");
+        // 24 characters at 10 per second.
+        assert_eq!(cues[0].end, 2.4);
+        assert_eq!(cues[1].start, 4.0);
+    }
+
+    #[test]
+    fn reading_speed_stops_at_next_cue_less_gap() {
+        let segments = [
+            timed_words(&[("Quickly", 0.0, 0.3), ("spoken", 0.3, 0.6), ("sentence.", 0.6, 1.0)]),
+            timed_words(&[("Next.", 1.5, 2.0)]),
+        ];
+        let mut cfg = PostProcessConfig::latin();
+        cfg.apply_timing(&CueTiming {
+            max_chars_per_sec: Some(10.0),
+            min_gap: Some(0.08),
+            ..Default::default()
+        })
+        .unwrap();
+        let cues = process_segments(&segments, &cfg);
+        assert_eq!(cues[0].end, 1.42);
+    }
+
+    #[test]
+    fn reading_speed_respects_max_duration() {
+        let segments = [timed_words(&[("A", 0.0, 0.1), ("considerably", 0.1, 0.5), ("longer", 0.5, 0.8), ("line.", 0.8, 1.0)])];
+        let mut cfg = PostProcessConfig::latin();
+        cfg.apply_timing(&CueTiming {
+            max_chars_per_sec: Some(2.0),
+            max_duration: Some(5.0),
+            ..Default::default()
+        })
+        .unwrap();
+        let cues = process_segments(&segments, &cfg);
+        assert_eq!(cues[0].end, 5.0);
+    }
+
+    #[test]
+    fn min_gap_separates_touching_cues() {
+        let segments = [
+            timed_words(&[("First", 0.0, 0.6), ("one.", 0.6, 1.2)]),
+            timed_words(&[("Second", 1.2, 1.8), ("one.", 1.8, 2.4)]),
+        ];
+        let mut cfg = PostProcessConfig::latin();
+        cfg.max_chars_per_line = 12;
+        cfg.apply_timing(&CueTiming { min_gap: Some(0.08), ..Default::default() }).unwrap();
+        let cues = process_segments(&segments, &cfg);
+        assert_eq!(cues.len(), 2);
+        assert_eq!(cues[0].end, 1.12);
+        assert!(cues[0].words.as_ref().unwrap().iter().all(|w| w.end <= 1.12));
+        assert_eq!(cues[1].start, 1.2);
+    }
+
+    #[test]
+    fn min_gap_gives_way_when_cue_is_shorter_than_gap() {
+        let segments = [
+            timed_words(&[("Hi.", 0.0, 0.05)]),
+            timed_words(&[("There.", 0.05, 0.5)]),
+        ];
+        let mut cfg = PostProcessConfig::latin();
+        cfg.max_chars_per_line = 6;
+        cfg.apply_timing(&CueTiming { min_gap: Some(0.08), min_duration: Some(0.0), ..Default::default() }).unwrap();
+        let cues = process_segments(&segments, &cfg);
+        assert_eq!(cues[0].end, 0.05);
+    }
+
+    #[test]
+    fn timing_limits_split_long_speech() {
+        let words: Vec<(String, f64, f64)> =
+            (0..20).map(|i| (format!("w{i}"), i as f64 * 0.5, i as f64 * 0.5 + 0.4)).collect();
+        let refs: Vec<(&str, f64, f64)> = words.iter().map(|(t, s, e)| (t.as_str(), *s, *e)).collect();
+        let mut cfg = PostProcessConfig::latin();
+        cfg.max_chars_per_line = 200;
+        cfg.apply_timing(&CueTiming { max_duration: Some(3.0), ..Default::default() }).unwrap();
+        let cues = process_segments(&[timed_words(&refs)], &cfg);
+        assert!(cues.len() >= 3);
+        assert!(cues.iter().all(|cue| cue.end - cue.start <= 3.0 + 1e-9));
+    }
+
+    #[test]
+    fn apply_timing_rejects_bad_values() {
+        let mut cfg = PostProcessConfig::latin();
+        assert!(cfg.apply_timing(&CueTiming { max_chars_per_sec: Some(f64::NAN), ..Default::default() }).is_err());
+        assert!(cfg.apply_timing(&CueTiming { min_gap: Some(-1.0), ..Default::default() }).is_err());
+        assert!(cfg
+            .apply_timing(&CueTiming { min_duration: Some(4.0), max_duration: Some(2.0), ..Default::default() })
+            .is_err());
+        // A rejected call leaves the config untouched.
+        assert_eq!(cfg.min_sub_dur, 1.0);
+        assert_eq!(cfg.max_sub_dur, 6.0);
+        cfg.apply_timing(&CueTiming { max_chars_per_sec: Some(0.0), ..Default::default() }).unwrap();
+        assert_eq!(cfg.max_chars_per_sec, None);
+    }
 
     #[test]
     fn restores_space_before_number_when_word_token_loses_it() {
@@ -1496,8 +2099,10 @@ mod tests {
 
     #[test]
     fn terminal_punct_forces_line_break() {
+        // Too long for one line: the split falls at the sentence end.
         let mut cfg = PostProcessConfig::default();
         cfg.max_lines = 1;
+        cfg.max_chars_per_line = 12;
 
         let seg = Segment {
             start: 0.0,
@@ -1513,8 +2118,147 @@ mod tests {
         };
 
         let cues = process_segments(&[seg], &cfg);
-        assert!(cues.len() >= 2, "expected separate cues after terminal punct, got {}: {:?}",
-            cues.len(), cues.iter().map(|c| &c.text).collect::<Vec<_>>());
+        let texts: Vec<&str> = cues.iter().map(|c| c.text.as_str()).collect();
+        assert_eq!(texts, ["Hello.", "Goodbye."]);
+    }
+
+    #[test]
+    fn style_script_reads_the_language_or_the_text() {
+        assert_eq!(style_script("ja", ""), StyleScript::Japanese);
+        assert_eq!(style_script("zh-TW", ""), StyleScript::Chinese);
+        assert_eq!(style_script("ko", ""), StyleScript::Korean);
+        assert_eq!(style_script("hi", ""), StyleScript::Indic);
+        assert_eq!(style_script("fr", ""), StyleScript::Latin);
+        assert_eq!(style_script("auto", "今日はいい天気です"), StyleScript::Japanese);
+        assert_eq!(style_script("auto", "今天天气很好"), StyleScript::Chinese);
+        assert_eq!(style_script("auto", "Hello there"), StyleScript::Latin);
+    }
+
+    #[test]
+    fn styles_adapt_to_the_script() {
+        let mut cfg = PostProcessConfig::for_language("ja");
+        cfg.apply_style(FormatStyle::Film, StyleScript::Japanese).unwrap();
+        assert_eq!((cfg.max_lines, cfg.max_chars_per_line), (2, 16));
+        assert_eq!(cfg.max_chars_per_sec, Some(7.0));
+
+        let mut cfg = PostProcessConfig::for_language("en");
+        cfg.apply_style(FormatStyle::Broadcast, StyleScript::Latin).unwrap();
+        assert_eq!((cfg.max_lines, cfg.max_chars_per_line), (2, 37));
+        assert_eq!(cfg.max_chars_per_sec, Some(17.0));
+
+        // Social counts words where words are spaced, characters where not.
+        let mut cfg = PostProcessConfig::for_language("en");
+        cfg.apply_style(FormatStyle::Social, StyleScript::Latin).unwrap();
+        assert_eq!((cfg.max_lines, cfg.max_words_per_line), (1, Some(3)));
+        let mut cfg = PostProcessConfig::for_language("zh");
+        cfg.apply_style(FormatStyle::Social, StyleScript::Chinese).unwrap();
+        assert_eq!((cfg.max_words_per_line, cfg.max_chars_per_line), (None, 8));
+
+        // YouTube is Film on one line, in every script.
+        for script in [StyleScript::Latin, StyleScript::Japanese, StyleScript::Chinese, StyleScript::Korean,
+            StyleScript::Thai, StyleScript::Arabic, StyleScript::Indic]
+        {
+            let film = style_values(FormatStyle::Film, script);
+            assert_eq!(style_values(FormatStyle::Youtube, script), StyleValues { lines: 1, ..film });
+        }
+
+        // Broadcast follows the BBC only for Latin script; elsewhere it's Film.
+        for script in [StyleScript::Japanese, StyleScript::Korean, StyleScript::Arabic] {
+            assert_eq!(style_values(FormatStyle::Broadcast, script), style_values(FormatStyle::Film, script));
+        }
+    }
+
+    #[test]
+    fn settings_after_a_style_replace_only_their_own_value() {
+        // A character limit on Shorts & Reels replaces its word limit and keeps the rest.
+        let mut cfg = PostProcessConfig::for_language("en");
+        cfg.apply_style(FormatStyle::Social, StyleScript::Latin).unwrap();
+        cfg.apply_density(TextDensity::Custom);
+        cfg.apply_custom_limit(Some(20), None);
+        assert_eq!((cfg.max_words_per_line, cfg.max_chars_per_line, cfg.max_lines), (None, 20, 1));
+        assert_eq!(cfg.max_chars_per_sec, Some(20.0));
+
+        // Timing given keeps the style's line layout, and missing values keep its timing.
+        let mut cfg = PostProcessConfig::for_language("ja");
+        cfg.apply_style(FormatStyle::Youtube, StyleScript::Japanese).unwrap();
+        cfg.apply_timing(&CueTiming { max_chars_per_sec: Some(5.0), ..Default::default() }).unwrap();
+        assert_eq!((cfg.max_lines, cfg.max_chars_per_line), (1, 16));
+        assert_eq!((cfg.max_chars_per_sec, cfg.max_sub_dur), (Some(5.0), 7.0));
+    }
+
+    #[test]
+    fn removing_punctuation_keeps_the_layout() {
+        let words: Vec<(&str, f64, f64)> = [
+            "Every", "word", "lands", "right", "on", "time,", "so", "nobody", "misses", "a", "beat.",
+            "Then", "the", "next", "one", "starts.",
+        ]
+        .iter()
+        .enumerate()
+        .map(|(i, w)| (*w, i as f64 * 0.25, i as f64 * 0.25 + 0.2))
+        .collect();
+        let segments = [timed_words(&words)];
+        let mut cfg = PostProcessConfig::latin();
+        cfg.max_chars_per_line = 37;
+        let with = process_segments(&segments, &cfg);
+        cfg.remove_punctuation = true;
+        let without = process_segments(&segments, &cfg);
+
+        assert_eq!(with.len(), without.len());
+        for (a, b) in with.iter().zip(&without) {
+            assert_eq!((a.start, a.end), (b.start, b.end));
+            let stripped: String = a.text.chars().filter(|c| !matches!(c, ',' | '.')).collect();
+            assert_eq!(stripped, b.text);
+        }
+        assert_eq!(without[0].text, "Every word lands right on time");
+    }
+
+    #[test]
+    fn short_sentences_share_a_subtitle() {
+        let segments = [timed_words(&[
+            ("Yes.", 0.0, 0.3),
+            ("Of", 0.4, 0.5),
+            ("course.", 0.5, 0.9),
+            ("Hello.", 1.0, 1.4),
+        ])];
+        let cues = process_segments(&segments, &PostProcessConfig::latin());
+        let texts: Vec<&str> = cues.iter().map(|c| c.text.as_str()).collect();
+        assert_eq!(texts, ["Yes. Of course. Hello."]);
+    }
+
+    #[test]
+    fn split_avoids_one_line_leftover() {
+        // Three lines of text at two lines a subtitle: rather than 2 + 1, the
+        // split falls at the comma.
+        let words: Vec<(&str, f64, f64)> = [
+            "Transhumanism", "will", "be", "the", "key", "to", "our", "survival,", "and", "we",
+            "all", "need", "to", "get", "on", "board", "before", "it's", "too", "late.",
+        ]
+        .iter()
+        .enumerate()
+        .map(|(i, w)| (*w, i as f64 * 0.25, i as f64 * 0.25 + 0.2))
+        .collect();
+        let mut cfg = PostProcessConfig::latin();
+        cfg.max_chars_per_line = 30;
+        cfg.max_lines = 2;
+        let cues = process_segments(&[timed_words(&words)], &cfg);
+        let texts: Vec<String> = cues.iter().map(|c| c.text.replace('\n', " ")).collect();
+        assert_eq!(texts, ["Transhumanism will be the key to our survival,", "and we all need to get on board before it's too late."]);
+    }
+
+    #[test]
+    fn stranded_sentence_start_moves_to_next_subtitle() {
+        let words: Vec<(&str, f64, f64)> = [
+            "That's", "why", "he", "speaks", "like", "that.", "This", "is", "almost", "the", "end",
+            "of", "the", "whole", "series", "now.",
+        ]
+        .iter()
+        .enumerate()
+        .map(|(i, w)| (*w, i as f64 * 0.25, i as f64 * 0.25 + 0.2))
+        .collect();
+        let mut cfg = PostProcessConfig::latin();
+        cfg.max_chars_per_line = 32;
+        let cues = process_segments(&[timed_words(&words)], &cfg);
+        assert_eq!(cues[0].text, "That's why he speaks like that.");
     }
 
     #[test]
@@ -1675,9 +2419,9 @@ mod tests {
         assert!(!violates_kinsoku_start('A'));
 
         let toks = vec![
-            Tok { word: "テスト".into(), punc: "".into(), start: 0.0, end: 0.5, prob: None, speaker: None, leading_space: false, segment_break: false },
-            Tok { word: "ー".into(), punc: "".into(), start: 0.5, end: 0.6, prob: None, speaker: None, leading_space: false, segment_break: false },
-            Tok { word: "データ".into(), punc: "".into(), start: 0.6, end: 1.0, prob: None, speaker: None, leading_space: false, segment_break: false },
+            Tok { word: "テスト".into(), punc: "".into(), start: 0.0, end: 0.5, prob: None, speaker: None, leading_space: false, segment_break: false, word_start: true },
+            Tok { word: "ー".into(), punc: "".into(), start: 0.5, end: 0.6, prob: None, speaker: None, leading_space: false, segment_break: false, word_start: true },
+            Tok { word: "データ".into(), punc: "".into(), start: 0.6, end: 1.0, prob: None, speaker: None, leading_space: false, segment_break: false, word_start: true },
         ];
         assert!(!is_kinsoku_break(&toks, 1));
         assert!(is_kinsoku_break(&toks, 2));
@@ -1872,11 +2616,11 @@ mod tests {
 
     #[test]
     fn terminal_punct_breaks_with_no_leading_space_and_large_gap() {
-        // A token with no leading space but a large gap after terminal
-        // punctuation should not be treated as a continuation, and the
-        // sentence boundary should still be respected.
+        // A token with no leading space after terminal punctuation is not a
+        // continuation: when the two don't fit together, they split there.
         let mut cfg = PostProcessConfig::default();
         cfg.max_lines = 1;
+        cfg.max_chars_per_line = 8;
 
         let seg = Segment {
             start: 0.0,
@@ -1969,7 +2713,9 @@ mod tests {
 
     #[test]
     fn arabic_question_mark_ends_a_cue() {
-        let cfg = PostProcessConfig::for_language("ar");
+        // Too long for one line, so the subtitle splits at the question mark.
+        let mut cfg = PostProcessConfig::for_language("ar");
+        cfg.max_chars_per_line = 10;
         let segment = Segment {
             start: 0.0,
             end: 2.0,
@@ -1978,13 +2724,14 @@ mod tests {
             words: Some(vec![
                 WordTimestamp { text: "مرحبا؟".into(), start: 0.0, end: 0.7, probability: None },
                 WordTimestamp { text: " أهلا".into(), start: 0.8, end: 1.4, probability: None },
+                WordTimestamp { text: " بكم".into(), start: 1.4, end: 1.9, probability: None },
             ]),
         };
 
         let cues = process_segments(&[segment], &cfg);
         assert_eq!(cues.len(), 2);
         assert_eq!(cues[0].text, "مرحبا؟");
-        assert_eq!(cues[1].text, "أهلا");
+        assert_eq!(cues[1].text, "أهلا بكم");
     }
 
     #[test]

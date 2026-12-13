@@ -37,6 +37,7 @@ function useRunSummary(
   const enableDiarize = useSettingsStore((s) => s.enableDiarize);
   const maxSpeakers = useSettingsStore((s) => s.maxSpeakers);
   const textDensity = useSettingsStore((s) => s.textDensity);
+  const formatStyle = useSettingsStore((s) => s.formatStyle);
   const textCase = useSettingsStore((s) => s.textCase);
   const enableGpu = useSettingsStore((s) => s.enableGpu);
   const enableDTW = useSettingsStore((s) => s.enableDTW);
@@ -71,9 +72,11 @@ function useRunSummary(
       : maxSpeakers
     : t("actionBar.common.off");
 
-  const textDensityLabel = t(
-    `actionBar.format.textDensity.${textDensity}`,
-  );
+  // A caption style sets the line length, so name the style; otherwise the length.
+  const textDensityLabel =
+    formatStyle !== "custom"
+      ? t(`format.style.${formatStyle}`)
+      : t(`actionBar.format.textDensity.${textDensity}`);
 
   const textCaseLabel =
     textCase !== "none"
@@ -100,7 +103,7 @@ function useRunSummary(
   if (enableDiarize) {
     summaryParts.push(`${t("actionBar.speakers.title")}: ${diarizeLabel}`);
   }
-  if (textDensity !== "standard") {
+  if (formatStyle !== "custom" || textDensity !== "standard") {
     summaryParts.push(textDensityLabel);
   }
   if (enableGpu) {

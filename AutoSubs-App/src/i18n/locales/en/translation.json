@@ -217,6 +217,22 @@
       "unit": "Unit",
       "wordsShort_one": "{{count}} word",
       "wordsShort_other": "{{count}} words"
+    },
+    "timing": {
+      "title": "Timing",
+      "readingSpeed": "Reading Speed",
+      "readingSpeedHint": "Characters a second; 0 is off",
+      "minDuration": "Minimum Duration",
+      "minDurationHint": "Shortest time a subtitle stays on screen",
+      "maxDuration": "Maximum Duration",
+      "maxDurationHint": "Longer speech is split into more subtitles",
+      "gap": "Gap Between Subtitles",
+      "gapHint": "So viewers see each change",
+      "reset": "Reset Timing",
+      "cpsUnit": "chars/s",
+      "secondsUnit": "s",
+      "decrease": "Decrease",
+      "increase": "Increase"
     }
   },
   "speakerEditor": {
@@ -832,11 +848,13 @@
   "format": {
     "style": {
       "label": "Caption style",
-      "social": "Social",
+      "youtube": "YouTube",
+      "social": "Shorts & Reels",
       "broadcast": "Broadcast",
       "film": "Film & TV",
       "custom": "Custom",
-      "reference": "{{name}}-style"
+      "reference": "{{name}}-style",
+      "adapts": "Adapts to language"
     },
     "sample": {
       "restore": "Restore sample text",
@@ -846,6 +864,10 @@
       "editingHint": "Click outside to save",
       "more_one": "+{{count}} more subtitle",
       "more_other": "+{{count}} more subtitles"
+    },
+    "lineLimit": {
+      "set": "Set a maximum length",
+      "clear": "Use the style's length"
     }
   }
 }
