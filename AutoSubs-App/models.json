@@ -427,6 +427,39 @@
         "image": "arctic-wolf.png",
         "languageSupport": { "kind": "restricted", "languages": ["ru", "en"] }
       }
+    },
+    {
+      "id": "cohere-2-nano",
+      "engine": "cohere",
+      "quantization": "int8",
+      "_files_comment": "Cohere Transcribe 2.0 Nano exported with sherpa-onnx's v2 script: 8-bit MatMulNBits encoder, fp32 decoder (an 8-bit decoder ran slower on CPU). All weights are inside the .onnx files: ONNX Runtime's CoreML provider cannot read external weights for the nodes it runs.",
+      "source": {
+        "type": "hf",
+        "repo": "tom-moroney/cohere-transcribe-2.0-nano-onnx",
+        "files": [
+          { "path": "cohere-encoder.int8.onnx", "revision": "141b242700ffaa232be588f5aef8fb822e395a2f" },
+          { "path": "cohere-decoder.onnx", "revision": "141b242700ffaa232be588f5aef8fb822e395a2f" },
+          { "path": "tokens.txt", "revision": "141b242700ffaa232be588f5aef8fb822e395a2f" }
+        ]
+      },
+      "ui": {"size": "910MB", "ramMb": 2048, "accuracy": 4.5, "speed": 3, "image": "moose.png", "languageSupport": {"kind": "restricted", "languages": ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"], "autoDetect": true}}
+    },
+    {
+      "id": "cohere-2",
+      "engine": "cohere",
+      "quantization": "int8",
+      "_files_comment": "Same export as cohere-2-nano. The encoder exceeds the 2 GB protobuf limit, so only its MatMulNBits weights are in the sibling .onnx.data file. CoreML never runs MatMulNBits, so it can still load the rest.",
+      "source": {
+        "type": "hf",
+        "repo": "tom-moroney/cohere-transcribe-2.0-onnx",
+        "files": [
+          { "path": "cohere-encoder.int8.onnx", "revision": "ce482d9ea804fe10ba259d94f2ab1e5c87adf89e" },
+          { "path": "cohere-encoder.int8.onnx.data", "revision": "ce482d9ea804fe10ba259d94f2ab1e5c87adf89e" },
+          { "path": "cohere-decoder.onnx", "revision": "ce482d9ea804fe10ba259d94f2ab1e5c87adf89e" },
+          { "path": "tokens.txt", "revision": "ce482d9ea804fe10ba259d94f2ab1e5c87adf89e" }
+        ]
+      },
+      "ui": {"size": "3.5GB", "ramMb": 6144, "accuracy": 5, "speed": 2, "image": "moose.png", "languageSupport": {"kind": "restricted", "languages": ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"], "autoDetect": true}}
     }
   ],
   "_vad_comment": "Voice-activity detection model, auto-downloaded during transcription (not user-selectable).",

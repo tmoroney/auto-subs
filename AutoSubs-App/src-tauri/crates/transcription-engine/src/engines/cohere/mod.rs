@@ -1,5 +1,6 @@
 //! Cohere speech recognition backend.
 
+mod features;
 mod model;
 
 use crate::engines::onnx::{run_onnx_pipeline, OnnxEngine, WordTiming};
@@ -74,13 +75,6 @@ pub async fn transcribe_cohere(
     }
 
     let lang = options.lang.clone().unwrap_or_else(|| "auto".to_string());
-    if lang == "auto" {
-        eyre::bail!(
-            "Cohere cannot auto-detect the source language. Please select an explicit \
-             source language from Cohere's supported set (e.g. en, de, fr, ja, zh, ...) or \
-             use an auto-detecting engine such as Whisper, SenseVoice, or Parakeet."
-        );
-    }
 
     if let Some(cb) = progress_callback {
         cb(0, ProgressType::Analyze, "progressSteps.analyze.loading");
@@ -97,8 +91,19 @@ pub async fn transcribe_cohere(
         cb(100, ProgressType::Analyze, "progressSteps.analyze.loading");
     }
 
+    if lang == "auto" && !engine.model.supports_auto_detect() {
+        eyre::bail!(
+            "This Cohere model cannot auto-detect the source language. Please select an explicit \
+             source language from Cohere's supported set (e.g. en, de, fr, ja, zh, ...) or \
+             use an auto-detecting model such as Cohere Transcribe 2, Whisper, SenseVoice, or Parakeet."
+        );
+    }
+
     let supported_languages = engine.model.languages();
-    if !supported_languages.is_empty() && !supported_languages.contains(&lang.as_str()) {
+    if lang != "auto"
+        && !supported_languages.is_empty()
+        && !supported_languages.contains(&lang.as_str())
+    {
         eyre::bail!(
             "Cohere does not support source language '{}'. Supported languages: {}",
             lang,
@@ -106,8 +111,10 @@ pub async fn transcribe_cohere(
         );
     }
 
-    engine.params.language = Some(lang.clone());
-    engine.detected_lang = Some(lang);
+    // The prompt fixes the language, so the decoder never emits a language
+    // token to report back when auto-detecting.
+    engine.detected_lang = (lang != "auto").then(|| lang.clone());
+    engine.params.language = Some(lang);
 
     run_onnx_pipeline(
         engine,

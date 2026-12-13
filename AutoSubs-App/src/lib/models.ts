@@ -247,8 +247,8 @@ export function downloadedAuxiliaryModels(
  * Check if a model's engine supports automatic language detection.
  * - Multilingual Whisper: yes (built-in auto-detection)
  * - Single-language models (Whisper .en, Moonshine variants): no
- * - Restricted models: depends on the engine — SenseVoice and Parakeet
- *   support auto; Canary and Cohere do not.
+ * - Restricted models: Parakeet, or any model whose manifest sets
+ *   `autoDetect` (Cohere Transcribe 2). Canary and Cohere v1 do not.
  */
 export function modelSupportsAutoDetect(model: Model): boolean {
   switch (model.languageSupport.kind) {
@@ -257,7 +257,7 @@ export function modelSupportsAutoDetect(model: Model): boolean {
     case "single_language":
       return false
     case "restricted":
-      return model.engine === "parakeet"
+      return model.engine === "parakeet" || model.languageSupport.autoDetect === true
     default:
       return true
   }

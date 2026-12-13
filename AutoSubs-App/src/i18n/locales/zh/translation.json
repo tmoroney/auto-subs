@@ -441,6 +441,18 @@
       "details": "Cohere 的大型多语言转录模型。",
       "badge": "多语言"
     },
+    "cohere_2_nano": {
+      "label": "Cohere 2 Nano",
+      "description": "多语言（快速）",
+      "details": "支持语言自动检测的小型 Cohere Transcribe 2.0，14 种语言。",
+      "badge": "多语言"
+    },
+    "cohere_2": {
+      "label": "Cohere 2",
+      "description": "多语言（大型）",
+      "details": "支持语言自动检测的 Cohere Transcribe 2.0，14 种语言。",
+      "badge": "多语言"
+    },
     "gigaam_v3": {
       "label": "GigaAM v3",
       "description": "俄语最佳",

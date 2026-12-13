@@ -396,6 +396,18 @@
       "details": "Cohere의 대형 다국어 자막 생성 모델.",
       "label": "Cohere"
     },
+    "cohere_2_nano": {
+      "badge": "다국어",
+      "description": "다국어(빠름)",
+      "details": "언어 자동 감지를 지원하는 소형 Cohere Transcribe 2.0. 14개 언어.",
+      "label": "Cohere 2 Nano"
+    },
+    "cohere_2": {
+      "badge": "다국어",
+      "description": "다국어(대형)",
+      "details": "언어 자동 감지를 지원하는 Cohere Transcribe 2.0. 14개 언어.",
+      "label": "Cohere 2"
+    },
     "gigaam_v3": {
       "label": "GigaAM v3",
       "description": "러시아어에 최적",

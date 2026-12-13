@@ -444,6 +444,18 @@
       "details": "Grand modèle de transcription multilingue de Cohere.",
       "badge": "Multilingue"
     },
+    "cohere_2_nano": {
+      "label": "Cohere 2 Nano",
+      "description": "Multilingue (rapide)",
+      "details": "Version compacte de Cohere Transcribe 2.0 avec détection de la langue, 14 langues.",
+      "badge": "Multilingue"
+    },
+    "cohere_2": {
+      "label": "Cohere 2",
+      "description": "Multilingue (grand)",
+      "details": "Cohere Transcribe 2.0 avec détection de la langue, 14 langues.",
+      "badge": "Multilingue"
+    },
     "gigaam_v3": {
       "label": "GigaAM v3",
       "description": "Idéal pour le russe",

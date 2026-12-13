@@ -96,7 +96,7 @@ export interface Model {
     languageSupport:
     | { kind: "multilingual" }
     | { kind: "single_language"; language: string }
-    | { kind: "restricted"; languages: string[] }
+    | { kind: "restricted"; languages: string[]; autoDetect?: boolean }
     accuracy: number | null // 1-5, or null when not rated
     speed: number | null // 1-5, or null when not rated
     /**
