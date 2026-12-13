@@ -1225,6 +1225,9 @@ const BREAK_COST_CLAUSE: f64 = 1.0;
 const BREAK_COST_PAUSE: f64 = 1.5;
 const BREAK_COST_PLAIN: f64 = 3.0;
 const FRAGMENT_COST: f64 = 6.0;
+// Words a subtitle may hold. Far more than any readable subtitle; it bounds the
+// splitter's work when a loose limit and dense timestamps (a crafted file) leave nothing else to.
+const MAX_CUE_TOKENS: usize = 200;
 const DANGLING_COST: f64 = 3.0;
 const INSIDE_WORD_COST: f64 = 3.0;
 const SHORT_DURATION_COST: f64 = 4.0;
@@ -1306,20 +1309,35 @@ fn split_points(
         if !best[i].is_finite() || (i > 0 && !breakable(first + i)) {
             continue;
         }
+        // The range's width on one line, kept as words are added so each step is cheap.
+        let mut width = 0;
         for j in (i + 1)..=n {
+            if j - i > MAX_CUE_TOKENS {
+                break;
+            }
+            let added = &toks[first + j - 1];
+            width += usize::from(j - i > 1 && cfg.insert_interword_space && added.leading_space)
+                + grapheme_count(&added.word)
+                + grapheme_count(&added.punc);
             if j < n && !breakable(first + j) {
                 continue;
             }
             let range = (first + i)..(first + j);
-            if j - i > 1 && !fits(toks, range.clone(), cfg) {
+            let duration = added.end - toks[first + i].start;
+            let in_time = cfg.max_sub_dur <= 0.0 || duration <= cfg.max_sub_dur;
+            // On one line the wrapper keeps it whole, so only a longer range needs wrapping.
+            let one_line = in_time
+                && width <= cfg.max_chars_per_line
+                && j - i <= cfg.max_words_per_line.unwrap_or(usize::MAX).max(1);
+            if j - i > 1 && !one_line && !fits(toks, range.clone(), cfg) {
                 // The wrapper's balanced breaks can make a longer subtitle fit
                 // when a shorter one doesn't, so stop only past what any layout holds.
-                if cannot_fit(toks, range, widest, cfg) {
+                if cannot_fit(j - i, width, in_time, widest, cfg) {
                     break;
                 }
                 continue;
             }
-            let cost = best[i] + cue_cost(toks, range, first, end, hold_until, cfg);
+            let cost = best[i] + cue_cost(toks, range, width, first, end, hold_until, cfg);
             if cost < best[j] {
                 best[j] = cost;
                 from[j] = i;
@@ -1356,16 +1374,14 @@ fn fits(toks: &[Tok], range: std::ops::Range<usize>, cfg: &PostProcessConfig) ->
 /// Whether no subtitle that starts with this range can fit, however it wraps:
 /// it is spoken for too long, or has more words or characters than its lines
 /// hold. Each grows as words are added, so the range only gets further away.
-fn cannot_fit(toks: &[Tok], range: std::ops::Range<usize>, widest: usize, cfg: &PostProcessConfig) -> bool {
-    let slice = &toks[range];
-    let duration = slice[slice.len() - 1].end - slice[0].start;
+fn cannot_fit(count: usize, width: usize, in_time: bool, widest: usize, cfg: &PostProcessConfig) -> bool {
     let lines = cfg.max_lines.max(1);
     let words_cap = cfg.max_words_per_line.unwrap_or(usize::MAX).max(1);
     // A line may hold one token wider than the limit, so allow for the widest.
     let line_cap = cfg.max_chars_per_line.max(widest);
-    (cfg.max_sub_dur > 0.0 && duration > cfg.max_sub_dur)
-        || slice.len() > lines.saturating_mul(words_cap)
-        || line_width(slice, cfg) > lines.saturating_mul(line_cap).saturating_add(lines - 1)
+    !in_time
+        || count > lines.saturating_mul(words_cap)
+        || width > lines.saturating_mul(line_cap).saturating_add(lines - 1)
 }
 
 fn line_width(line: &[Tok], cfg: &PostProcessConfig) -> usize {
@@ -1383,6 +1399,7 @@ fn line_width(line: &[Tok], cfg: &PostProcessConfig) -> usize {
 fn cue_cost(
     toks: &[Tok],
     range: std::ops::Range<usize>,
+    chars: usize,
     block_start: usize,
     block_end: usize,
     hold_until: f64,
@@ -1391,7 +1408,7 @@ fn cue_cost(
     let slice = &toks[range.clone()];
     let start = slice[0].start;
     let last = &slice[slice.len() - 1];
-    let chars = line_width(slice, cfg) as f64;
+    let chars = chars as f64;
 
     // How long it can stay up: until the next subtitle, less the gap, or for
     // the last one in a block, into the pause after it.
@@ -1436,19 +1453,38 @@ fn cue_cost(
     // A sentence's first or last few words stranded at an edge of the
     // subtitle, the rest of the sentence in the next or previous one:
     // "...speaks like that. This" or "of tow. Right. I think".
-    let width = |tokens: &[Tok]| line_width(tokens, cfg) as f64;
+    // Only the words within a stub of each edge matter, so the scans stop there.
     let stub = (cfg.max_chars_per_line.min(60) as f64 / 4.0).max(1.0);
+    let token_width = |t: &Tok| (grapheme_count(&t.word) + grapheme_count(&t.punc)) as f64;
+    let separator = |t: &Tok| if cfg.insert_interword_space && t.leading_space { 1.0 } else { 0.0 };
     if !is_terminal_punct(&last.punc) && range.end < block_end {
-        if let Some(stop) = slice.iter().rposition(|t| is_terminal_punct(&t.punc)) {
-            if stop + 1 < slice.len() && width(&slice[stop + 1..]) < stub {
-                cost += DANGLING_COST;
+        // Width of the words after the sentence's end, built from the last word back.
+        let mut after = 0.0;
+        for k in (0..slice.len()).rev() {
+            if is_terminal_punct(&slice[k].punc) {
+                if k + 1 < slice.len() && after < stub {
+                    cost += DANGLING_COST;
+                }
+                break;
+            }
+            after += token_width(&slice[k]) + if k + 1 < slice.len() { separator(&slice[k + 1]) } else { 0.0 };
+            if after >= stub {
+                break;
             }
         }
     }
     if range.start > block_start && !is_terminal_punct(&toks[range.start - 1].punc) {
-        if let Some(stop) = slice.iter().position(|t| is_terminal_punct(&t.punc)) {
-            if stop + 1 < slice.len() && width(&slice[..=stop]) < stub {
-                cost += DANGLING_COST;
+        let mut before = 0.0;
+        for (k, t) in slice.iter().enumerate() {
+            before += token_width(t) + if k > 0 { separator(t) } else { 0.0 };
+            if is_terminal_punct(&t.punc) {
+                if k + 1 < slice.len() && before < stub {
+                    cost += DANGLING_COST;
+                }
+                break;
+            }
+            if before >= stub {
+                break;
             }
         }
     }
@@ -2290,6 +2326,20 @@ mod tests {
         cfg.max_chars_per_line = 32;
         let cues = process_segments(&[timed_words(&words)], &cfg);
         assert_eq!(cues[0].text, "That's why he speaks like that.");
+    }
+
+    #[test]
+    fn dense_words_under_a_loose_limit_split_quickly() {
+        // 10,000 words in one second with no real line limit, as a crafted file could give.
+        let words: Vec<(String, f64, f64)> =
+            (0..10_000).map(|i| (format!("w{i}"), i as f64 * 0.0001, i as f64 * 0.0001)).collect();
+        let words: Vec<(&str, f64, f64)> = words.iter().map(|(w, a, b)| (w.as_str(), *a, *b)).collect();
+        let mut cfg = PostProcessConfig::latin();
+        cfg.max_chars_per_line = 100_000;
+        let started = std::time::Instant::now();
+        let cues = process_segments(&[timed_words(&words)], &cfg);
+        assert!(started.elapsed().as_secs() < 10, "took {:?}", started.elapsed());
+        assert!(cues.iter().all(|c| c.text.split_whitespace().count() <= MAX_CUE_TOKENS));
     }
 
     #[test]

@@ -319,9 +319,21 @@ export function FormatSection({ outputLanguage, limits, styles, stylesGuessed, s
   };
   // Changing a style's settings by hand makes the format Custom, the dropdown's placeholder.
   const captionStyle = formatStyle === "custom" ? null : formatStyle;
+  // A style picked while its values load gets its line count once they arrive, unless the user set one since.
+  const pendingStyle = React.useRef<{ id: CaptionStyleId; lines: number } | null>(null);
   const applyCaptionStyle = (id: CaptionStyleId | null) => {
-    if (id) applyFormatStyle(id, styles?.[id]);
+    if (!id) return;
+    applyFormatStyle(id, styles?.[id]);
+    pendingStyle.current = styles ? null : { id, lines: maxLinesPerSubtitle };
   };
+  React.useEffect(() => {
+    const pending = pendingStyle.current;
+    if (!pending || !styles) return;
+    pendingStyle.current = null;
+    if (formatStyle === pending.id && maxLinesPerSubtitle === pending.lines) {
+      updateSetting("maxLinesPerSubtitle", styles[pending.id].maxLinesPerSubtitle);
+    }
+  }, [styles, formatStyle, maxLinesPerSubtitle, updateSetting]);
   const styleDescription = (id: CaptionStyleId) => {
     const reference = CAPTION_STYLE_REFERENCES[id] && t("format.style.reference", { name: CAPTION_STYLE_REFERENCES[id] });
     // Until the formatter says what the style means here, describe it by its source alone.
