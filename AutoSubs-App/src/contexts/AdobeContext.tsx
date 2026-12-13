@@ -1,10 +1,10 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { listen } from '@tauri-apps/api/event';
-import { toast } from 'sonner';
+import { toast } from "@ui-sdk/react/toast";
 import { TimelineInfo } from '@/types';
 import { requestSequenceInfo, requestAudioExport, requestImportSRT, requestJumpToTime } from '@/api/adobe-api';
-import { getAudioExportDir, getSubtitleDocumentPath, readSubtitleDocument } from '@/utils/file-utils';
-import { generateSrt } from '@/utils/srt-utils';
+import { getAudioExportDir, getSubtitleDocumentPath, readSubtitleDocument } from '@/lib/file-utils';
+import { generateSrt } from '@/lib/srt-utils';
 import { writeTextFile } from '@tauri-apps/plugin-fs';
 import { useSettingsStore } from '@/stores/settings-store';
 import { useIntegration } from '@/contexts/IntegrationContext';

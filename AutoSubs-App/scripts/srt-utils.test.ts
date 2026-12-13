@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseSrt, generateSrt } from "../src/utils/srt-utils.ts";
+import { parseSrt, generateSrt } from "../src/lib/srt-utils.ts";
 import {
   buildSubtitleExportContent,
   subtitleExportDialogOptions,
-} from "../src/utils/export-file.ts";
-import { speakerCueColor } from "../src/utils/speaker-label.ts";
+} from "../src/lib/export-file.ts";
+import { speakerCueColor } from "../src/lib/speaker-label.ts";
 import { subtitleToBackendSegment } from "../src/api/formatting-api.ts";
 import type { Speaker, Subtitle } from "../src/types.ts";
 

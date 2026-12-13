@@ -192,9 +192,12 @@ export interface Settings {
     activeCensorLists: Array<string>,  // IDs of CensorWordLists toggled on
     exportRange?: "entire" | "inout",
     customPrompt: string,
+    keyTerms: string[],
     customMaxCharsPerLine: number,
     customMaxWordsPerLine: number,
     customDensityUnit: "chars" | "words",
+    // Caption preview text the user typed, per transcription language.
+    sampleTexts: Record<string, string>,
 
     // Adobe integrations
     selectedInputTracksByApp: Record<Integration, string[]>;

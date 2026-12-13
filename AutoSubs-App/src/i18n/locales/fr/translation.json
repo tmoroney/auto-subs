@@ -1,10 +1,8 @@
 {
   "settings": {
     "title": "Paramètres",
-    "description": "Configurez vos préférences et options AutoSubs.",
     "gpu": {
-      "title": "Accélération GPU",
-      "description": "Utiliser le GPU pour une transcription plus rapide"
+      "title": "Accélération GPU"
     },
     "dtw": {
       "title": "Affinage des mots Whisper",
@@ -18,12 +16,10 @@
       "summary": "Alignement forcé"
     },
     "uiLanguage": {
-      "title": "Langue de l’application",
-      "description": "Met à jour menus et boutons"
+      "title": "Langue de l’application"
     },
     "cli": {
       "title": "Outil en ligne de commande",
-      "description": "Installe la commande {{cmd}} pour pouvoir transcrire des fichiers depuis n'importe quel terminal.",
       "install": "Installer",
       "remove": "Supprimer",
       "available": "Disponible",
@@ -31,8 +27,7 @@
       "errorTitle": "Outil en ligne de commande"
     },
     "openFromResolve": {
-      "title": "Ouvrir depuis Resolve",
-      "description": "Ouvre l'app depuis le menu Scripts de Resolve"
+      "title": "Ouvrir depuis Resolve"
     },
     "openLogsFolder": "Ouvrir le dossier des logs",
     "reset": {
@@ -40,9 +35,16 @@
       "confirm": "Voulez-vous vraiment réinitialiser tous les paramètres ? Cette action est irréversible.",
       "confirmTitle": "Réinitialiser les paramètres"
     },
+    "help": "Aide",
     "support": {
+      "contributeTitle": "Contribuer à AutoSubs",
+      "contributeDescription": "Aidez à corriger des bugs ou à ajouter des fonctions.",
+      "contributeGuide": "Guide de contribution",
+      "quickStart": "Guide de démarrage",
       "supportAutoSubs": "Soutenir AutoSubs",
-      "viewSource": "Voir le code source"
+      "helpDescription": "Consultez les guides ou donnez votre avis.",
+      "reportBug": "Signaler un bug",
+      "requestFeature": "Proposer une fonction"
     },
     "speechDetection": {
       "title": "Détection vocale",
@@ -104,7 +106,6 @@
     }
   },
   "actionBar": {
-    "source": "Source",
     "model": "Modèle",
     "common": {
       "auto": "Auto",
@@ -114,49 +115,42 @@
       "fileInput": "Fichier",
       "timeline": "Timeline"
     },
+    "keyTerms": {
+      "title": "Termes clés",
+      "description": "Ajoutez les noms et termes difficiles à transcrire.",
+      "placeholder": "Ex. : DaVinci Resolve",
+      "remove": "Retirer {{term}}",
+      "savedContext": "Contexte enregistré"
+    },
     "format": {
       "removePunctuationTitle": "Supprimer la ponctuation",
-      "removePunctuationDescription": "Supprime les virgules, points, etc.",
       "textCaseTitle": "Casse du texte",
-      "textCaseDescription": "Modifier la casse des sous-titres",
       "textCase": {
-        "normal": "Normal",
+        "normal": "Casse d’origine",
         "lowercase": "minuscules",
         "uppercase": "MAJUSCULES",
         "titleCase": "Casse titre"
       },
       "lineCountTitle": "Nombre de lignes",
-      "lineCountDescription": "Max. lignes par sous-titre",
-      "textDensityTitle": "Densité du texte",
-      "textDensityDescription": "Quantité de texte à l'écran",
+      "textDensityTitle": "Longueur de ligne",
       "textDensity": {
         "single": "Mot unique",
-        "less": "Moins",
+        "less": "Courte",
         "standard": "Standard",
-        "more": "Plus",
-        "custom": "Personnalisé"
+        "more": "Longue",
+        "custom": "Personnalisé",
+        "shorter": "Lignes plus courtes",
+        "longer": "Lignes plus longues"
       },
-      "customCharsTitle": "Max caractères",
-      "customCharsDescription": "Caractères par ligne",
-      "customPromptButton": "Prompt",
-      "customPromptTitle": "Vocabulaire et contexte",
-      "customPromptDescription": "Ajoutez des termes ou des noms pour mieux transcrire.",
-      "customPromptPlaceholder": "Ex. : OpenAI, DaVinci Resolve — tutoriel sur le sous-titrage dans Resolve.",
-      "customPromptLanguageWarning": "Rédigez dans la même langue que votre audio — un prompt dans une autre langue peut entraîner une transcription incorrecte.",
-      "customPromptHint": "Séparez les noms ou termes par des virgules.",
-      "customWordsTitle": "Max mots",
-      "customWordsDescription": "Mots par ligne"
+      "linesShort_one": "{{count}} ligne",
+      "linesShort_other": "{{count}} lignes"
     },
     "censor": {
       "title": "Censurer des mots",
       "wordCount": "{{count}} mots",
-      "dialogTitle": "Censurer des mots sensibles",
-      "dialogDescription": "Ajoutez des mots à censurer dans les sous-titres.",
       "inputPlaceholder": "Ajouter un mot à censurer",
-      "empty": "Aucun mot censuré pour l’instant.",
       "lists": "Listes de mots",
       "customSection": "Mots personnalisés",
-      "customSectionDescription": "Saisissez des mots individuels à censurer.",
       "listWordCount": "{{count}} mots",
       "styleTitle": "Style de censure",
       "styleMiddle": "Lettres centrales (H***o)",
@@ -164,9 +158,7 @@
     },
     "speakers": {
       "title": "Labels de speaker",
-      "description": "Identifier différents intervenants",
       "countTitle": "Nombre d’intervenants",
-      "disabled": "Désactivé",
       "liteTitle": "Modèle de voix léger",
       "liteDescription": "Plus léger, mais moins précis.",
       "liteForced": "Toujours utilisé à partir de 9 intervenants."
@@ -183,12 +175,15 @@
       "selectAll": "Tout sélectionner",
       "clearAll": "Tout effacer",
       "noneFound": "Aucune piste audio trouvée.",
-      "createTrack": "Aucune timeline trouvée"
+      "createTrack": "Aucune timeline trouvée",
+      "refresh": "Actualiser les pistes"
     },
     "fileDrop": {
       "aria": "Déposez un fichier audio ici ou cliquez pour sélectionner",
       "prompt": "Déposez ou cliquez",
-      "supports": "La plupart des formats"
+      "supports": "La plupart des formats",
+      "ready_one": "{{count}} fichier prêt",
+      "ready_other": "{{count}} fichiers prêts"
     },
     "fileDialog": {
       "mediaFiles": "Fichiers multimédias (pris en charge par ffmpeg)"
@@ -206,8 +201,7 @@
       "googleTranslation": "Google Translate"
     },
     "rows": {
-      "format": "Format",
-      "options": "Options"
+      "format": "Format"
     },
     "advanced": {
       "title": "Options avancées"
@@ -215,19 +209,23 @@
     "density": {
       "characters": "Caractères",
       "words": "Mots",
-      "charsShort": "{{count}} car."
+      "charsShort": "{{count}} car.",
+      "charsUnit": "car.",
+      "wordsUnit": "mots",
+      "unit": "Unité",
+      "wordsShort_one": "{{count}} mot",
+      "wordsShort_other": "{{count}} mots"
     }
   },
   "speakerEditor": {
-    "title": "Modifier les intervenants",
-    "description": "Voici les intervenants détectés dans l’audio.",
     "name": "Nom",
     "namePlaceholder": "Saisir le nom de l’intervenant",
     "outputTrack": "Piste de sortie",
     "colors": {
       "fill": "Remplissage",
       "outline": "Contour"
-    }
+    },
+    "customColor": "Couleur perso"
   },
   "modelStatus": {
     "cached": "En cache",
@@ -246,7 +244,13 @@
       "accuracy": "Précision",
       "recommended": "Recommandé",
       "search": "Recherche",
-      "speed": "Vitesse"
+      "speed": "Vitesse",
+      "filter": "Filtrer",
+      "onDevice": "Sur cet appareil",
+      "allModels": "Tous les modèles",
+      "incompatible": "Changer la langue dans Réglages",
+      "currentLanguage": "Langue actuelle",
+      "orderLabel": "Tri : {{order}}"
     },
     "englishOnly": {
       "title": "Modèles uniquement anglais",
@@ -254,12 +258,14 @@
     },
     "manage": {
       "title": "Modèles",
-      "description": "Supprimez les modèles en cache pour libérer de l’espace disque.",
+      "supportingModels": "Modèles auxiliaires",
       "empty": "Aucun modèle téléchargé",
       "deleteModel": "Supprimer le modèle",
       "confirmTitle": "Êtes-vous sûr ?",
       "confirmBody": "Cela supprimera le modèle {{model}} de votre appareil. Si vous l’utilisez plus tard, il devra être retéléchargé.",
-      "unused": "Inutilisé"
+      "unused": "Inutilisé",
+      "downloadModel": "Télécharger {{model}}",
+      "downloadFailed": "Impossible de télécharger le modèle"
     },
     "diarize": {
       "label": "Modèle de voix léger",
@@ -449,7 +455,6 @@
       "badge": "Multilingual"
     },
     "bestPick": "Meilleur choix",
-    "availableCount": "{{count}} modèles disponibles",
     "orukeet": {
       "label": "Orukeet",
       "description": "Local, 25 langues européennes",
@@ -481,15 +486,11 @@
         "unreadable": "AutoSubs n’a pas pu lire ce fichier :\n\n{{path}}\n\nVérifiez que vous avez le droit de l’ouvrir.",
         "incomplete": "Ce fichier de modèle est incomplet ou endommagé, souvent parce qu’un téléchargement n’a pas abouti :\n\n{{path}}\n\nTéléchargez-le à nouveau, puis importez-le."
       }
-    }
+    },
+    "inUse": "En cours"
   },
   "completion": {
-    "processingComplete": "Traitement terminé",
-    "subtitlesReady": "Vos sous-titres sont prêts !",
-    "noSpeechDetected": "Aucune parole détectée. Le fichier audio peut être silencieux ou ne contenir aucune parole reconnaissable.",
-    "viewSubtitles": "Voir les sous-titres",
-    "exportToFile": "Exporter vers un fichier",
-    "addToTimeline": "Envoyer à la timeline"
+    "noSpeechDetected": "Aucune parole détectée. Le fichier audio peut être silencieux ou ne contenir aucune parole reconnaissable."
   },
   "progressSteps": {
     "download": "Téléchargement du modèle",
@@ -505,11 +506,12 @@
   "subtitles": {
     "title": "Sous-titres",
     "speakers": "Intervenants",
-    "reformat": "Reformater",
     "waitingForSubtitles": "En attente des sous-titres...",
-    "searchPlaceholder": "Rechercher des sous-titres...",
+    "searchPlaceholderCount_one": "Rechercher dans {{count}} sous-titre...",
+    "searchPlaceholderCount_other": "Rechercher dans {{count}} sous-titres...",
     "searchAria": "Rechercher des sous-titres",
     "search": {
+      "clear": "Effacer la recherche",
       "caseMatch": "Respecter la casse",
       "wholeWord": "Mot entier",
       "replaceAll": "Tout remplacer",
@@ -524,24 +526,31 @@
       "noSubtitlesAvailable": "Vos sous-titres apparaîtront ici une fois la transcription terminée"
     },
     "status": {
-      "count_one": "{{count}} sous-titre",
-      "count_other": "{{count}} sous-titres",
       "matches_one": "{{count}} résultat",
       "matches_other": "{{count}} résultats"
     },
     "wordMove": {
-      "firstWord": "Premier mot",
-      "lastWord": "Dernier mot",
-      "toPrevious": "Monter le premier mot ({{shortcut}})",
-      "toNext": "Descendre le dernier mot ({{shortcut}})"
+      "toPrevious": "Monter le premier mot · {{shortcut}}",
+      "toNext": "Descendre le dernier mot · {{shortcut}}"
     },
     "captionActions": {
       "addAfter": "Ajouter sous-titre",
-      "addAfterTitle": "Insérer un sous-titre vide en dessous",
-      "deleteCaption": "Supprimer",
-      "deleteCaptionTitle": "Supprime le sous-titre, son texte rejoint le voisin"
+      "deleteCaption": "Supprimer"
     },
-    "changeSpeaker": "Changer le locuteur"
+    "changeSpeaker": "Changer le locuteur",
+    "timing": {
+      "edit": "Modifier le minutage",
+      "start": "Début",
+      "end": "Fin",
+      "errors": {
+        "invalid": "Format attendu : 00:01:23.450",
+        "order": "La fin doit suivre le début",
+        "overlap": "Chevauche un autre sous-titre"
+      },
+      "earlier": "0,1 s plus tôt",
+      "later": "0,1 s plus tard",
+      "duration": "Durée"
+    }
   },
   "gettingStarted": {
     "title": "Bienvenue dans AutoSubs",
@@ -606,18 +615,13 @@
         "disconnected": "Extension déconnectée",
         "openAfterEffects": "Ouvrez After Effects pour vous connecter automatiquement."
       }
-    },
-    "standalone": {
-      "productName": "Autonome",
-      "description": "Transcrire des fichiers, sans éditeur",
-      "tooltip": {
-        "ready": "Prêt",
-        "helper": "Transcrire des fichiers audio ou vidéo et exporter les sous-titres."
-      }
     }
   },
   "theme": {
-    "toggle": "Basculer le thème"
+    "appearance": "Apparence",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
   },
   "replaceStrings": {
     "title": "Rechercher/Remplacer des mots",
@@ -661,7 +665,6 @@
     "notConnected": "Connectez DaVinci Resolve pour envoyer les sous-titres vers une timeline.",
     "noSubtitles": "Aucun sous-titre à envoyer",
     "chooseTrack": "Choisir une piste de sortie",
-    "reviewAndSend": "Vérifier et envoyer",
     "errors": {
       "notConnected": "Aucun éditeur connecté. Connectez DaVinci Resolve, Adobe Premiere Pro ou After Effects pour personnaliser les modèles.",
       "timedOut": "Délai de connexion dépassé. Vérifiez que votre logiciel de montage est ouvert et réessayez."
@@ -746,6 +749,83 @@
     "sameLanguageSourceAndTarget": {
       "title": "Langues source et cible identiques",
       "message": "Choisissez une autre langue source ou cible avant de traduire."
+    }
+  },
+  "workspace": {
+    "paneSwitch": {
+      "setup": "Réglages"
+    },
+    "new": "Nouvelle",
+    "editor": {
+      "choose": "Choisir un éditeur",
+      "connect": {
+        "davinciTitle": "Ouvrez AutoSubs (Resolve)",
+        "davinciBody": "Workspace › Scripts › AutoSubs, puis revenez ici. Votre timeline s'affichera toute seule.",
+        "premiereTitle": "Ouvrez Premiere Pro",
+        "aftereffectsTitle": "Ouvrez After Effects",
+        "adobeBody": "L'extension AutoSubs se connecte toute seule. Votre timeline s'affichera ici.",
+        "notConnected": "Non connecté",
+        "refresh": "Revérifier"
+      }
+    },
+    "moreActions": "Plus d'actions",
+    "rerun": "Relancer",
+    "reformatted": "Sous-titres remis en forme",
+    "undo": "Annuler",
+    "speakers": {
+      "cueCount_one": "{{count}} sous-titre",
+      "cueCount_other": "{{count}} sous-titres",
+      "showOnly": "Afficher ce locuteur seul",
+      "showAll": "Afficher tous",
+      "only": "{{name}} seulement",
+      "edit": "Modifier {{name}}"
+    },
+    "batch": {
+      "addFiles": "Ajouter des fichiers",
+      "remove": "Retirer",
+      "generateAll": "Tout générer ({{count}})",
+      "progress": "{{done}} sur {{total}} terminés",
+      "open": "Ouvrir",
+      "retry": "Réessayer",
+      "allFiles": "Tous les fichiers",
+      "noSpeakers": "Aucun locuteur dans ces fichiers.",
+      "title_one": "{{count}} fichier",
+      "title_other": "{{count}} fichiers",
+      "exported_one": "{{count}} fichier exporté",
+      "exported_other": "{{count}} fichiers exportés",
+      "exportAll": "Tout exporter ({{count}})",
+      "status": {
+        "queued": "En attente",
+        "done": "Terminé",
+        "failed": "Échec",
+        "cancelled": "Annulé"
+      },
+      "totalLength": "durée totale"
+    },
+    "scope": {
+      "oneFile": "Modifie {{name}}",
+      "allFiles_one": "Modifie {{count}} fichier",
+      "allFiles_other": "Modifie les {{count}} fichiers"
+    },
+    "reformattingFiles": "Mise en forme {{done}} sur {{total}}…"
+  },
+  "format": {
+    "style": {
+      "label": "Style des sous-titres",
+      "social": "Réseaux sociaux",
+      "broadcast": "Télévision",
+      "film": "Cinéma et TV",
+      "custom": "Personnalisé",
+      "reference": "Style {{name}}"
+    },
+    "sample": {
+      "restore": "Rétablir le texte d'exemple",
+      "default": "Chaque mot arrive pile au bon moment, sans rien manquer.",
+      "placeholder": "Écrivez une ligne dans votre langue",
+      "edit": "Modifier le texte d'exemple",
+      "editingHint": "Cliquez ailleurs pour enregistrer",
+      "more_one": "+{{count}} sous-titre de plus",
+      "more_other": "+{{count}} sous-titres de plus"
     }
   }
 }

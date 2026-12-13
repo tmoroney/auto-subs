@@ -1,10 +1,8 @@
 {
   "settings": {
     "title": "Настройки",
-    "description": "Настройте параметры и предпочтения AutoSubs.",
     "gpu": {
-      "title": "Ускорение на GPU",
-      "description": "Использовать видеокарту для ускорения транскрибации"
+      "title": "Ускорение на GPU"
     },
     "dtw": {
       "title": "Уточнение слов Whisper",
@@ -18,12 +16,10 @@
       "summary": "Принудительное выравнивание"
     },
     "uiLanguage": {
-      "title": "Язык приложения",
-      "description": "Меняет язык меню и кнопок"
+      "title": "Язык приложения"
     },
     "cli": {
       "title": "Инструмент командной строки",
-      "description": "Установите команду {{cmd}}, чтобы расшифровывать файлы из любого терминала.",
       "install": "Установить",
       "remove": "Удалить",
       "available": "Доступно",
@@ -31,8 +27,7 @@
       "errorTitle": "Инструмент командной строки"
     },
     "openFromResolve": {
-      "title": "Открывать из Resolve",
-      "description": "Открывает приложение из меню Scripts в Resolve"
+      "title": "Открывать из Resolve"
     },
     "openLogsFolder": "Открыть папку с логами",
     "reset": {
@@ -40,9 +35,16 @@
       "confirm": "Сбросить все настройки, включая параметры транскрибации? Это действие нельзя отменить.",
       "confirmTitle": "Сброс настроек"
     },
+    "help": "Помощь",
     "support": {
+      "contributeTitle": "Помогите AutoSubs",
+      "contributeDescription": "Помогите исправить ошибки или добавить функции.",
+      "contributeGuide": "Как внести вклад",
+      "quickStart": "Быстрый старт",
       "supportAutoSubs": "Поддержать AutoSubs",
-      "viewSource": "Внести вклад"
+      "helpDescription": "Читайте руководства или оставляйте отзывы.",
+      "reportBug": "Сообщить об ошибке",
+      "requestFeature": "Предложить функцию"
     },
     "speechDetection": {
       "title": "Распознавание речи",
@@ -104,7 +106,6 @@
     }
   },
   "actionBar": {
-    "source": "Источник",
     "model": "Модель",
     "common": {
       "auto": "Авто",
@@ -114,51 +115,46 @@
       "fileInput": "Файл",
       "timeline": "Таймлайн"
     },
+    "keyTerms": {
+      "title": "Ключевые термины",
+      "description": "Добавьте имена и термины, которые трудно распознать.",
+      "placeholder": "Например: DaVinci Resolve",
+      "remove": "Убрать «{{term}}»",
+      "savedContext": "Сохранённый контекст"
+    },
     "format": {
       "removePunctuationTitle": "Убрать пунктуацию",
-      "removePunctuationDescription": "Удаляет запятые, точки и другие знаки",
       "textCaseTitle": "Регистр текста",
-      "textCaseDescription": "Изменить регистр субтитров",
       "textCase": {
-        "normal": "Обычный",
+        "normal": "Исходный регистр",
         "lowercase": "строчные",
         "uppercase": "ПРОПИСНЫЕ",
         "titleCase": "Каждое Слово С Заглавной"
       },
       "lineCountTitle": "Количество строк",
-      "lineCountDescription": "Максимум строк в субтитре",
-      "textDensityTitle": "Плотность текста",
-      "textDensityDescription": "Сколько текста на экране",
+      "textDensityTitle": "Длина строки",
       "textDensity": {
         "single": "По одному слову",
-        "less": "Меньше",
-        "standard": "Стандартно",
-        "more": "Больше",
-        "custom": "Своя"
+        "less": "Короткая",
+        "standard": "Стандартная",
+        "more": "Длинная",
+        "custom": "Своя",
+        "shorter": "Строки короче",
+        "longer": "Строки длиннее"
       },
-      "customCharsTitle": "Максимум символов",
-      "customCharsDescription": "Символов в строке",
-      "customPromptButton": "Подсказка",
-      "customPromptTitle": "Термины и контекст",
-      "customPromptDescription": "Добавьте термины или имена для точной транскрипции.",
-      "customPromptPlaceholder": "Например: OpenAI, DaVinci Resolve — урок по монтажу субтитров.",
-      "customPromptLanguageWarning": "Пишите на языке аудио: подсказка на другом языке может привести к ошибкам распознавания.",
-      "customPromptHint": "Разделяйте имена или термины запятыми.",
-      "customWordsTitle": "Максимум слов",
-      "customWordsDescription": "Слов в строке"
+      "linesShort_one": "{{count}} строка",
+      "linesShort_few": "{{count}} строки",
+      "linesShort_many": "{{count}} строк",
+      "linesShort_other": "{{count}} строки"
     },
     "censor": {
       "title": "Цензура слов",
       "wordCount": "Слов: {{count}}",
-      "dialogTitle": "Цензура нежелательных слов",
-      "dialogDescription": "Включайте готовые списки или добавляйте свои слова для цензуры в субтитрах.",
       "inputPlaceholder": "Добавить слово для цензуры",
-      "empty": "Список цензуры пока пуст.",
       "lists": "Списки слов",
       "listBuiltIn": "Встроенный",
       "noLists": "Списки слов недоступны.",
       "customSection": "Свои слова",
-      "customSectionDescription": "Введите отдельные слова для цензуры.",
       "listWordCount": "Слов: {{count}}",
       "styleTitle": "Стиль цензуры",
       "styleMiddle": "Середина (H***o)",
@@ -166,9 +162,7 @@
     },
     "speakers": {
       "title": "Метки спикеров",
-      "description": "Определять разных говорящих",
       "countTitle": "Количество спикеров",
-      "disabled": "Отключено",
       "liteTitle": "Лёгкая модель спикеров",
       "liteDescription": "Легче, но менее точная.",
       "liteForced": "Всегда используется для 9+ спикеров."
@@ -185,12 +179,17 @@
       "selectAll": "Выбрать все",
       "clearAll": "Снять выделение",
       "noneFound": "Аудиодорожки не найдены.",
-      "createTrack": "Таймлайн не найден"
+      "createTrack": "Таймлайн не найден",
+      "refresh": "Обновить дорожки"
     },
     "fileDrop": {
       "aria": "Перетащите аудиофайл сюда или нажмите для выбора",
       "prompt": "Перетащите файл или нажмите",
-      "supports": "Поддерживается большинство форматов"
+      "supports": "Поддерживается большинство форматов",
+      "ready_one": "{{count}} файл готов",
+      "ready_few": "{{count}} файла готовы",
+      "ready_many": "{{count}} файлов готовы",
+      "ready_other": "{{count}} файла готовы"
     },
     "fileDialog": {
       "mediaFiles": "Медиафайлы (поддерживаемые ffmpeg)"
@@ -208,8 +207,7 @@
       "googleTranslation": "Google Переводчик"
     },
     "rows": {
-      "format": "Формат",
-      "options": "Опции"
+      "format": "Формат"
     },
     "advanced": {
       "title": "Доп. параметры"
@@ -217,12 +215,17 @@
     "density": {
       "characters": "Символов",
       "words": "Слов",
-      "charsShort": "{{count}} симв."
+      "charsShort": "{{count}} симв.",
+      "charsUnit": "симв.",
+      "wordsUnit": "сл.",
+      "unit": "Единица",
+      "wordsShort_one": "{{count}} слово",
+      "wordsShort_few": "{{count}} слова",
+      "wordsShort_many": "{{count}} слов",
+      "wordsShort_other": "{{count}} слова"
     }
   },
   "speakerEditor": {
-    "title": "Редактирование спикеров",
-    "description": "Эти спикеры обнаружены в аудио.",
     "name": "Имя спикера",
     "namePlaceholder": "Введите имя спикера",
     "outputTrack": "Дорожка вывода",
@@ -231,7 +234,8 @@
       "none": "Нет",
       "fill": "Заливка",
       "outline": "Обводка"
-    }
+    },
+    "customColor": "Свой цвет"
   },
   "modelStatus": {
     "cached": "Загружена",
@@ -250,7 +254,13 @@
       "accuracy": "Точность",
       "recommended": "Рекомендуемые",
       "search": "Поиск",
-      "speed": "Скорость"
+      "speed": "Скорость",
+      "filter": "Фильтр",
+      "onDevice": "На этом устройстве",
+      "allModels": "Все модели",
+      "incompatible": "Измените язык в настройках",
+      "currentLanguage": "Текущий язык",
+      "orderLabel": "Порядок: {{order}}"
     },
     "englishOnly": {
       "title": "Модели только для английского",
@@ -258,12 +268,14 @@
     },
     "manage": {
       "title": "Модели",
-      "description": "Удаляйте загруженные модели, чтобы освободить место на диске.",
+      "supportingModels": "Вспомогательные модели",
       "empty": "Загруженные модели не найдены",
       "deleteModel": "Удалить модель",
       "confirmTitle": "Вы уверены?",
       "confirmBody": "Модель {{model}} будет удалена с устройства. Если она понадобится снова, её придётся загрузить заново.",
-      "unused": "Не используется"
+      "unused": "Не используется",
+      "downloadModel": "Скачать {{model}}",
+      "downloadFailed": "Не удалось скачать модель"
     },
     "diarize": {
       "label": "Лёгкая модель спикеров",
@@ -441,7 +453,6 @@
       "badge": "Многоязычная"
     },
     "bestPick": "Лучший выбор",
-    "availableCount": "Доступно моделей: {{count}}",
     "orukeet": {
       "label": "Orukeet",
       "description": "Локально, 25 европейских языков",
@@ -473,15 +484,11 @@
         "unreadable": "AutoSubs не удалось прочитать этот файл:\n\n{{path}}\n\nПроверьте, есть ли у вас права на его открытие.",
         "incomplete": "Файл модели неполный или повреждён, часто из-за незавершённой загрузки:\n\n{{path}}\n\nСкачайте его заново и затем импортируйте."
       }
-    }
+    },
+    "inUse": "Используется"
   },
   "completion": {
-    "processingComplete": "Обработка завершена",
-    "subtitlesReady": "Субтитры готовы к использованию!",
-    "noSpeechDetected": "Речь не обнаружена. Возможно, аудиофайл беззвучный или не содержит распознаваемой речи.",
-    "viewSubtitles": "Посмотреть субтитры",
-    "exportToFile": "Экспорт в файл",
-    "addToTimeline": "Отправить на таймлайн"
+    "noSpeechDetected": "Речь не обнаружена. Возможно, аудиофайл беззвучный или не содержит распознаваемой речи."
   },
   "progressSteps": {
     "processing": "Обработка",
@@ -515,11 +522,12 @@
     "draftEmpty": "Прослушивание речи…",
     "speakerLabel": "Спикер {{number}}",
     "speakers": "Спикеры",
-    "reformat": "Переформатировать",
     "waitingForSubtitles": "Ожидание субтитров...",
-    "searchPlaceholder": "Поиск по субтитрам...",
+    "searchPlaceholderCount_one": "Поиск по {{count}} субтитру...",
+    "searchPlaceholderCount_other": "Поиск по {{count}} субтитрам...",
     "searchAria": "Поиск по субтитрам",
     "search": {
+      "clear": "Очистить поиск",
       "caseMatch": "Учитывать регистр",
       "wholeWord": "Слово целиком",
       "replaceAll": "Заменить все",
@@ -534,24 +542,31 @@
       "noSubtitlesAvailable": "Здесь появятся субтитры после завершения транскрибации"
     },
     "status": {
-      "count_one": "{{count}} субтитр",
-      "count_other": "{{count}} субтитров",
       "matches_one": "{{count}} совпадение",
       "matches_other": "{{count}} совпадений"
     },
     "wordMove": {
-      "firstWord": "Первое слово",
-      "lastWord": "Последнее слово",
-      "toPrevious": "Первое слово вверх ({{shortcut}})",
-      "toNext": "Последнее слово вниз ({{shortcut}})"
+      "toPrevious": "Первое слово вверх · {{shortcut}}",
+      "toNext": "Последнее слово вниз · {{shortcut}}"
     },
     "captionActions": {
       "addAfter": "Добавить субтитр",
-      "addAfterTitle": "Вставить пустой субтитр ниже",
-      "deleteCaption": "Удалить",
-      "deleteCaptionTitle": "Удалить субтитр, текст перейдёт в соседний"
+      "deleteCaption": "Удалить"
     },
-    "changeSpeaker": "Сменить говорящего"
+    "changeSpeaker": "Сменить говорящего",
+    "timing": {
+      "edit": "Изменить тайминг",
+      "start": "Начало",
+      "end": "Конец",
+      "errors": {
+        "invalid": "Формат: 00:01:23.450",
+        "order": "Конец должен быть после начала",
+        "overlap": "Пересекается с другим субтитром"
+      },
+      "earlier": "На 0,1 с раньше",
+      "later": "На 0,1 с позже",
+      "duration": "Длительность"
+    }
   },
   "gettingStarted": {
     "title": "Добро пожаловать в AutoSubs",
@@ -616,18 +631,13 @@
         "disconnected": "Расширение отключено",
         "openAfterEffects": "Откройте After Effects для автоматического подключения."
       }
-    },
-    "standalone": {
-      "productName": "Автономный",
-      "description": "Транскрибация файлов без редактора",
-      "tooltip": {
-        "ready": "Готов",
-        "helper": "Транскрибирует аудио- или видеофайлы и экспортирует субтитры."
-      }
     }
   },
   "theme": {
-    "toggle": "Переключить тему"
+    "appearance": "Оформление",
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "system": "Системная"
   },
   "replaceStrings": {
     "title": "Поиск и замена слов",
@@ -671,7 +681,6 @@
     "notConnected": "Подключите DaVinci Resolve, чтобы отправлять субтитры на таймлайн.",
     "noSubtitles": "Нет субтитров для отправки",
     "chooseTrack": "Выберите выходную дорожку",
-    "reviewAndSend": "Проверить и отправить",
     "errors": {
       "notConnected": "Редактор не подключён. Подключите DaVinci Resolve, Adobe Premiere Pro или After Effects, чтобы настраивать шаблоны.",
       "timedOut": "Время ожидания истекло. Убедитесь, что программа монтажа запущена, и повторите попытку."
@@ -756,6 +765,93 @@
     "sameLanguageSourceAndTarget": {
       "title": "Исходный и целевой языки совпадают",
       "message": "Перед переводом выберите другой исходный или целевой язык."
+    }
+  },
+  "workspace": {
+    "paneSwitch": {
+      "setup": "Настройка"
+    },
+    "new": "Новая",
+    "editor": {
+      "choose": "Выберите редактор",
+      "connect": {
+        "davinciTitle": "Откройте AutoSubs",
+        "davinciBody": "Workspace › Scripts › AutoSubs в Resolve, затем вернитесь сюда. Таймлайн появится сам.",
+        "premiereTitle": "Откройте Premiere Pro",
+        "aftereffectsTitle": "Откройте After Effects",
+        "adobeBody": "Расширение AutoSubs подключится само. Ваш таймлайн появится здесь.",
+        "notConnected": "Не подключено",
+        "refresh": "Проверить"
+      }
+    },
+    "moreActions": "Другие действия",
+    "rerun": "Повторить",
+    "reformatted": "Субтитры переформатированы",
+    "undo": "Отменить",
+    "speakers": {
+      "cueCount_one": "{{count}} субтитр",
+      "cueCount_few": "{{count}} субтитра",
+      "cueCount_many": "{{count}} субтитров",
+      "cueCount_other": "{{count}} субтитра",
+      "showOnly": "Только этот спикер",
+      "showAll": "Все спикеры",
+      "only": "Только {{name}}",
+      "edit": "Изменить: {{name}}"
+    },
+    "batch": {
+      "addFiles": "Добавить файлы",
+      "remove": "Убрать",
+      "generateAll": "Создать все ({{count}})",
+      "progress": "Готово {{done}} из {{total}}",
+      "open": "Открыть",
+      "retry": "Повторить",
+      "allFiles": "Все файлы",
+      "noSpeakers": "В этих файлах нет спикеров.",
+      "title_one": "{{count}} файл",
+      "title_few": "{{count}} файла",
+      "title_many": "{{count}} файлов",
+      "title_other": "{{count}} файла",
+      "exported_one": "Экспортирован {{count}} файл",
+      "exported_few": "Экспортировано {{count}} файла",
+      "exported_many": "Экспортировано {{count}} файлов",
+      "exported_other": "Экспортировано {{count}} файла",
+      "exportAll": "Экспорт всех ({{count}})",
+      "status": {
+        "queued": "В очереди",
+        "done": "Готово",
+        "failed": "Ошибка",
+        "cancelled": "Отменено"
+      },
+      "totalLength": "общая длина"
+    },
+    "scope": {
+      "oneFile": "Правка: {{name}}",
+      "allFiles_one": "Правка {{count}} файла",
+      "allFiles_few": "Правка всех {{count}} файлов",
+      "allFiles_many": "Правка всех {{count}} файлов",
+      "allFiles_other": "Правка всех {{count}} файлов"
+    },
+    "reformattingFiles": "Форматирование {{done}} из {{total}}…"
+  },
+  "format": {
+    "style": {
+      "label": "Стиль субтитров",
+      "social": "Соцсети",
+      "broadcast": "Эфир",
+      "film": "Кино и ТВ",
+      "custom": "Свой",
+      "reference": "В стиле {{name}}"
+    },
+    "sample": {
+      "restore": "Вернуть пример текста",
+      "default": "Каждое слово появляется точно вовремя, и зритель ничего не упустит.",
+      "placeholder": "Введите строку на своём языке",
+      "edit": "Изменить пример текста",
+      "editingHint": "Нажмите вне поля, чтобы сохранить",
+      "more_one": "Ещё {{count}} субтитр",
+      "more_few": "Ещё {{count}} субтитра",
+      "more_many": "Ещё {{count}} субтитров",
+      "more_other": "Ещё {{count}} субтитра"
     }
   }
 }

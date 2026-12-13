@@ -1,0 +1,166 @@
+import { useTranslation } from "react-i18next";
+import { AudioLines, BookText, ChevronRight, Globe, SlidersHorizontal, Users } from "lucide-react";
+import { Label, PillButton, Switch } from "@/components/kit";
+import { modelLabel } from "@/lib/models";
+import { useWorkspaceStore } from "@/stores/workspace-store";
+import { SpeakerSelector } from "@/components/panes/setup/diarize-selector";
+import { ExpandableRow, SettingRow, SettingsSection } from "@/components/panes/setup/setting-rows";
+import { useModels } from "@/contexts/ModelsContext";
+import { useSettingsStore } from "@/stores/settings-store";
+import { LanguageButton } from "@/components/panes/setup/language-button";
+import { KeyTermsEditor } from "@/components/panes/setup/key-terms-editor";
+
+/**
+ * What the model hears and how: language, model, speakers, vocabulary, and
+ * the rarely changed engine options. These can't change a finished
+ * transcript, unlike Format.
+ */
+export function TranscriptionSection() {
+  const { t } = useTranslation();
+  const { modelsState } = useModels();
+  const model = useSettingsStore((s) => s.model);
+  const enableDiarize = useSettingsStore((s) => s.enableDiarize);
+  const maxSpeakers = useSettingsStore((s) => s.maxSpeakers);
+  const customPrompt = useSettingsStore((s) => s.customPrompt);
+  const keyTerms = useSettingsStore((s) => s.keyTerms);
+  const enableVad = useSettingsStore((s) => s.enableVad);
+  const updateSetting = useSettingsStore((s) => s.updateSetting);
+  const setLeftSubpage = useWorkspaceStore((s) => s.setLeftSubpage);
+  const selectedModel = modelsState[model];
+
+  const speakerSummary = enableDiarize
+    ? maxSpeakers === null
+      ? t("actionBar.common.auto")
+      : String(maxSpeakers)
+    : t("actionBar.common.off");
+
+  const termsSummary =
+    keyTerms.join(", ") ||
+    (customPrompt.trim() ? t("actionBar.keyTerms.savedContext") : t("actionBar.common.off"));
+
+  return (
+    <SettingsSection region="setup-transcription">
+      <SettingRow label={t("actionBar.language.title", "Language")} icon={<Globe size={16} />} fill>
+        <LanguageButton className="w-auto" />
+      </SettingRow>
+
+      <SettingRow label={t("actionBar.model", "Model")} icon={<AudioLines size={16} />} fill>
+        {/* Opens the Models page in this pane: the list needs more room than
+            a popover gives it, and it shouldn't cover the source picker. */}
+        <PillButton
+          type="button"
+          variant="ghost"
+          className="max-w-56 w-auto justify-end gap-2 pl-3 pr-2 font-normal"
+          onClick={() => setLeftSubpage("models")}
+        >
+          <span className="min-w-0 truncate text-right">
+            {selectedModel ? modelLabel(selectedModel, t) : ""}
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+        </PillButton>
+      </SettingRow>
+
+      <ExpandableRow
+        id="speakers"
+        label={t("actionBar.speakers.title")}
+        icon={<Users size={16} />}
+        summary={speakerSummary}
+        trailing={
+          <Switch
+            checked={enableDiarize}
+            aria-label={t("actionBar.speakers.title")}
+            onCheckedChange={(checked: boolean) => updateSetting("enableDiarize", checked)}
+          />
+        }
+      >
+        <SpeakerSelector />
+      </ExpandableRow>
+
+      <ExpandableRow
+        id="vocabulary"
+        label={t("actionBar.keyTerms.title")}
+        icon={<BookText size={16} />}
+        summary={termsSummary}
+      >
+        <KeyTermsEditor
+          terms={keyTerms}
+          onChange={(terms) => updateSetting("keyTerms", terms)}
+          savedContext={customPrompt}
+          onRemoveSavedContext={() => updateSetting("customPrompt", "")}
+        />
+      </ExpandableRow>
+
+      <ExpandableRow
+        id="advanced"
+        label={t("actionBar.advanced.title")}
+        icon={<SlidersHorizontal size={16} />}
+        // Speech detection is the one people turn off to fix missed words, so
+        // say when it is off; the rest are fine left alone.
+        summary={enableVad ? undefined : t("settings.speechDetection.title", "Speech Detection")}
+      >
+        <AdvancedOptions />
+      </ExpandableRow>
+    </SettingsSection>
+  );
+}
+
+/** Engine options most people never touch. */
+function AdvancedOptions() {
+  const { t } = useTranslation();
+  const enableVad = useSettingsStore((s) => s.enableVad);
+  const enableDTW = useSettingsStore((s) => s.enableDTW);
+  const enableForcedAlignment = useSettingsStore((s) => s.enableForcedAlignment);
+  const translate = useSettingsStore((s) => s.translate);
+  const updateSetting = useSettingsStore((s) => s.updateSetting);
+  // Mirrors the backend gate: forced alignment only actually runs (and only
+  // then turns DTW off) when translation is off — see engine.rs `enable_dtw`.
+  const alignmentSupersedesDtw = enableForcedAlignment && !translate;
+
+  const option = (
+    title: string,
+    description: string,
+    checked: boolean,
+    onCheckedChange: (checked: boolean) => void,
+    disabled = false,
+  ) => (
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0 space-y-0.5">
+        <Label strong className="flex">{title}</Label>
+        <p className="text-xs text-muted-foreground">{description}</p>
+      </div>
+      <Switch
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onCheckedChange}
+        aria-label={title}
+      />
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col gap-3">
+      {option(
+        t("settings.forcedAlignment.title"),
+        translate
+          ? t("settings.forcedAlignment.translationIncompatible")
+          : t("settings.forcedAlignment.description"),
+        enableForcedAlignment,
+        (checked) => updateSetting("enableForcedAlignment", checked),
+        translate,
+      )}
+      {option(
+        t("settings.dtw.title"),
+        alignmentSupersedesDtw ? t("settings.dtw.supersededByAlignment") : t("settings.dtw.description"),
+        enableDTW,
+        (checked) => updateSetting("enableDTW", checked),
+        alignmentSupersedesDtw,
+      )}
+      {option(
+        t("settings.speechDetection.title", "Speech Detection"),
+        t("settings.speechDetection.description", "Skips silence; turn off if words are missed"),
+        enableVad,
+        (checked) => updateSetting("enableVad", checked),
+      )}
+    </div>
+  );
+}

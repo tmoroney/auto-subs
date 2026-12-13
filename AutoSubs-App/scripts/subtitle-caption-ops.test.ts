@@ -4,8 +4,8 @@ import {
     insertCaptionAfter,
     MIN_INSERTED_DURATION,
     TAIL_INSERTED_DURATION,
-} from '../src/utils/subtitle-caption-ops.ts';
-import { preserveSubtitleEdits } from '../src/utils/subtitle-edits.ts';
+} from '../src/lib/subtitle-caption-ops.ts';
+import { preserveSubtitleEdits } from '../src/lib/subtitle-edits.ts';
 import type { Subtitle } from '../src/types.ts';
 
 /** A cue whose words each last one second from `wordsFrom`, spanning [start, end]. */

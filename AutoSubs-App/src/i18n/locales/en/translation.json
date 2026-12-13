@@ -1,10 +1,8 @@
 {
   "settings": {
     "title": "Settings",
-    "description": "Configure your AutoSubs preferences and options.",
     "gpu": {
-      "title": "GPU Acceleration",
-      "description": "Utilise GPU for faster transcription"
+      "title": "GPU Acceleration"
     },
     "dtw": {
       "title": "Whisper Word Refinement",
@@ -18,12 +16,10 @@
       "summary": "Forced alignment"
     },
     "uiLanguage": {
-      "title": "App Language",
-      "description": "Updates menus and buttons"
+      "title": "App Language"
     },
     "cli": {
       "title": "Command-line tool",
-      "description": "Install the {{cmd}} command so you can transcribe files from any terminal.",
       "install": "Install",
       "remove": "Remove",
       "available": "Available",
@@ -31,8 +27,7 @@
       "errorTitle": "Command-line tool"
     },
     "openFromResolve": {
-      "title": "Open from Resolve",
-      "description": "Clicking AutoSubs in Resolve's Scripts menu opens the app"
+      "title": "Open from Resolve"
     },
     "openLogsFolder": "Open Logs Folder",
     "reset": {
@@ -40,9 +35,16 @@
       "confirm": "Are you sure you want to reset all settings, including transcription settings? This action cannot be undone.",
       "confirmTitle": "Reset Settings"
     },
+    "help": "Help",
     "support": {
+      "contributeTitle": "Contribute to AutoSubs",
+      "contributeDescription": "Help fix bugs or build new features.",
+      "contributeGuide": "Contributing guide",
+      "quickStart": "Quick Start",
       "supportAutoSubs": "Support AutoSubs",
-      "viewSource": "Contribute"
+      "helpDescription": "Find guides or share feedback.",
+      "reportBug": "Report a bug",
+      "requestFeature": "Request a feature"
     },
     "speechDetection": {
       "title": "Speech Detection",
@@ -104,7 +106,6 @@
     }
   },
   "actionBar": {
-    "source": "Source",
     "model": "Model",
     "common": {
       "auto": "Auto",
@@ -114,51 +115,44 @@
       "fileInput": "File",
       "timeline": "Timeline"
     },
+    "keyTerms": {
+      "title": "Key terms",
+      "description": "Add names and terms the model might mishear.",
+      "placeholder": "e.g. DaVinci Resolve",
+      "remove": "Remove {{term}}",
+      "savedContext": "Saved context"
+    },
     "format": {
       "removePunctuationTitle": "Remove Punctuation",
-      "removePunctuationDescription": "Removes commas, periods, etc.",
       "textCaseTitle": "Text Case",
-      "textCaseDescription": "Modify subtitle case",
       "textCase": {
-        "normal": "Normal",
+        "normal": "Original capitalization",
         "lowercase": "lowercase",
         "uppercase": "UPPERCASE",
         "titleCase": "Title Case"
       },
       "lineCountTitle": "Line Count",
-      "lineCountDescription": "Max lines per subtitle",
-      "textDensityTitle": "Text Density",
-      "textDensityDescription": "Amount of text on screen",
+      "textDensityTitle": "Line Length",
       "textDensity": {
         "single": "Single Word",
-        "less": "Less",
+        "less": "Short",
         "standard": "Standard",
-        "more": "More",
-        "custom": "Custom"
+        "more": "Long",
+        "custom": "Custom",
+        "shorter": "Shorter lines",
+        "longer": "Longer lines"
       },
-      "customCharsTitle": "Max Characters",
-      "customCharsDescription": "Characters per line",
-      "customPromptButton": "Prompt",
-      "customPromptTitle": "Vocabulary & Context",
-      "customPromptDescription": "Add terms, names, or context to improve transcription.",
-      "customPromptPlaceholder": "E.g. OpenAI, DaVinci Resolve — tutorial about subtitle editing.",
-      "customPromptLanguageWarning": "Write in the same language as your audio — a prompt in a different language can cause incorrect transcription.",
-      "customPromptHint": "Separate names or terms with commas.",
-      "customWordsTitle": "Max Words",
-      "customWordsDescription": "Words per line"
+      "linesShort_one": "{{count}} line",
+      "linesShort_other": "{{count}} lines"
     },
     "censor": {
       "title": "Censor Words",
       "wordCount": "{{count}} words",
-      "dialogTitle": "Censor Sensitive Words",
-      "dialogDescription": "Toggle word lists or add custom words to censor in the subtitles.",
       "inputPlaceholder": "Add word to censor",
-      "empty": "No censored words yet.",
       "lists": "Word Lists",
       "listBuiltIn": "Built-in",
       "noLists": "No word lists available.",
       "customSection": "Custom Words",
-      "customSectionDescription": "Enter individual words to censor.",
       "listWordCount": "{{count}} words",
       "styleTitle": "Censor Style",
       "styleMiddle": "Middle letters (H***o)",
@@ -166,9 +160,7 @@
     },
     "speakers": {
       "title": "Speaker Labels",
-      "description": "Identify different speakers",
       "countTitle": "Number of Speakers",
-      "disabled": "Disabled",
       "liteTitle": "Lighter Speaker Model",
       "liteDescription": "Smaller download, less accurate.",
       "liteForced": "Always used for 9 or more speakers."
@@ -185,12 +177,15 @@
       "selectAll": "Select All",
       "clearAll": "Clear All",
       "noneFound": "No audio tracks found.",
-      "createTrack": "No timeline found"
+      "createTrack": "No timeline found",
+      "refresh": "Refresh tracks"
     },
     "fileDrop": {
       "aria": "Drop audio file here or click to select",
       "prompt": "Drop file or click",
-      "supports": "Supports most formats"
+      "supports": "Supports most formats",
+      "ready_one": "{{count}} file ready",
+      "ready_other": "{{count}} files ready"
     },
     "fileDialog": {
       "mediaFiles": "Media Files (ffmpeg-supported)"
@@ -208,8 +203,7 @@
       "googleTranslation": "Google Translate"
     },
     "rows": {
-      "format": "Format",
-      "options": "Options"
+      "format": "Format"
     },
     "advanced": {
       "title": "Advanced Options"
@@ -217,12 +211,15 @@
     "density": {
       "characters": "Characters",
       "words": "Words",
-      "charsShort": "{{count}} chars"
+      "charsShort": "{{count}} chars",
+      "charsUnit": "chars",
+      "wordsUnit": "words",
+      "unit": "Unit",
+      "wordsShort_one": "{{count}} word",
+      "wordsShort_other": "{{count}} words"
     }
   },
   "speakerEditor": {
-    "title": "Edit Speakers",
-    "description": "These are the speakers detected in the audio.",
     "name": "Speaker Name",
     "namePlaceholder": "Enter speaker name",
     "outputTrack": "Output Track",
@@ -231,7 +228,8 @@
       "none": "None",
       "fill": "Fill",
       "outline": "Outline"
-    }
+    },
+    "customColor": "Custom colour"
   },
   "modelStatus": {
     "cached": "Downloaded",
@@ -250,7 +248,13 @@
       "accuracy": "Accuracy",
       "recommended": "Recommended",
       "search": "Search",
-      "speed": "Speed"
+      "speed": "Speed",
+      "filter": "Filter",
+      "onDevice": "On this device",
+      "allModels": "All models",
+      "incompatible": "Change language in Setup",
+      "currentLanguage": "Current language",
+      "orderLabel": "Order: {{order}}"
     },
     "englishOnly": {
       "title": "English-Only Models",
@@ -258,12 +262,14 @@
     },
     "manage": {
       "title": "Models",
-      "description": "Delete cached models to free up disk space.",
+      "supportingModels": "Supporting models",
       "empty": "No downloaded models found",
       "deleteModel": "Delete Model",
       "confirmTitle": "Are you sure?",
       "confirmBody": "This will delete the {{model}} model from your device. If you use this model in future it will need to be downloaded again.",
-      "unused": "Unused"
+      "unused": "Unused",
+      "downloadModel": "Download {{model}}",
+      "downloadFailed": "Could not download the model"
     },
     "diarize": {
       "label": "Lighter Speaker Model",
@@ -453,7 +459,6 @@
       "badge": "Multilingual"
     },
     "bestPick": "Best pick",
-    "availableCount": "{{count}} models available",
     "orukeet": {
       "label": "Orukeet",
       "description": "Local, 25 European languages",
@@ -485,15 +490,11 @@
         "unreadable": "AutoSubs couldn't read this file:\n\n{{path}}\n\nCheck that you have permission to open it.",
         "incomplete": "This model file is incomplete or damaged, often because a download didn't finish:\n\n{{path}}\n\nDownload it again, then import it."
       }
-    }
+    },
+    "inUse": "In use"
   },
   "completion": {
-    "processingComplete": "Processing Complete",
-    "subtitlesReady": "Your subtitles are ready to use!",
-    "noSpeechDetected": "No speech detected. The audio file may be silent or contain no recognizable speech.",
-    "viewSubtitles": "View Subtitles",
-    "exportToFile": "Export to File",
-    "addToTimeline": "Send to Timeline"
+    "noSpeechDetected": "No speech detected. The audio file may be silent or contain no recognizable speech."
   },
   "progressSteps": {
     "processing": "Processing",
@@ -525,11 +526,12 @@
     "draftEmpty": "Listening for speech…",
     "speakerLabel": "Speaker {{number}}",
     "speakers": "Speakers",
-    "reformat": "Reformat",
     "waitingForSubtitles": "Waiting for subtitles...",
-    "searchPlaceholder": "Search subtitles...",
+    "searchPlaceholderCount_one": "Search {{count}} subtitle...",
+    "searchPlaceholderCount_other": "Search {{count}} subtitles...",
     "searchAria": "Search subtitles",
     "search": {
+      "clear": "Clear search",
       "caseMatch": "Case match",
       "wholeWord": "Whole word",
       "replaceAll": "Replace all",
@@ -544,24 +546,31 @@
       "noSubtitlesAvailable": "Your subtitles will appear here when finished transcribing"
     },
     "status": {
-      "count_one": "{{count}} subtitle",
-      "count_other": "{{count}} subtitles",
       "matches_one": "{{count}} match",
       "matches_other": "{{count}} matches"
     },
     "wordMove": {
-      "firstWord": "First word",
-      "lastWord": "Last word",
-      "toPrevious": "Move first word up ({{shortcut}})",
-      "toNext": "Move last word down ({{shortcut}})"
+      "toPrevious": "Move first word up · {{shortcut}}",
+      "toNext": "Move last word down · {{shortcut}}"
     },
     "captionActions": {
       "addAfter": "Add caption",
-      "addAfterTitle": "Insert an empty caption below this one",
-      "deleteCaption": "Delete",
-      "deleteCaptionTitle": "Delete caption, its text joins the nearest one"
+      "deleteCaption": "Delete"
     },
-    "changeSpeaker": "Change speaker"
+    "changeSpeaker": "Change speaker",
+    "timing": {
+      "edit": "Edit timing",
+      "start": "Start",
+      "end": "End",
+      "errors": {
+        "invalid": "Use a time like 00:01:23.450",
+        "order": "End must be after start",
+        "overlap": "Overlaps another caption"
+      },
+      "earlier": "0.1s earlier",
+      "later": "0.1s later",
+      "duration": "Duration"
+    }
   },
   "gettingStarted": {
     "title": "Welcome to AutoSubs",
@@ -626,18 +635,13 @@
         "disconnected": "Extension disconnected",
         "openAfterEffects": "Open After Effects to connect automatically."
       }
-    },
-    "standalone": {
-      "productName": "Standalone",
-      "description": "Transcribe files, no editor needed",
-      "tooltip": {
-        "ready": "Ready",
-        "helper": "Transcribe audio or video files and export the subtitles."
-      }
     }
   },
   "theme": {
-    "toggle": "Toggle theme"
+    "appearance": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   },
   "replaceStrings": {
     "title": "Search/Replace Words",
@@ -681,7 +685,6 @@
     "notConnected": "Connect DaVinci Resolve to send subtitles to a timeline.",
     "noSubtitles": "No subtitles to send",
     "chooseTrack": "Choose an output track",
-    "reviewAndSend": "Review & Send",
     "errors": {
       "notConnected": "No editor connected. Connect to DaVinci Resolve, Adobe Premiere Pro, or After Effects to customise templates.",
       "timedOut": "Connection timed out. Ensure your editing software is running and try again."
@@ -766,6 +769,83 @@
     "sameLanguageSourceAndTarget": {
       "title": "Source and target language are the same",
       "message": "Please choose a different source or target language before translating."
+    }
+  },
+  "workspace": {
+    "paneSwitch": {
+      "setup": "Setup"
+    },
+    "new": "New",
+    "editor": {
+      "choose": "Choose an editor",
+      "connect": {
+        "davinciTitle": "Open AutoSubs in Resolve",
+        "davinciBody": "Workspace › Scripts › AutoSubs, then come back here. Your timeline will show up on its own.",
+        "premiereTitle": "Open Premiere Pro",
+        "aftereffectsTitle": "Open After Effects",
+        "adobeBody": "The AutoSubs extension connects on its own. Your timeline will show up here.",
+        "notConnected": "Not connected",
+        "refresh": "Check again"
+      }
+    },
+    "moreActions": "More actions",
+    "rerun": "Re-run",
+    "reformatted": "Subtitles reformatted",
+    "undo": "Undo",
+    "speakers": {
+      "cueCount_one": "{{count}} subtitle",
+      "cueCount_other": "{{count}} subtitles",
+      "showOnly": "Show only this speaker",
+      "showAll": "Show all speakers",
+      "only": "{{name}} only",
+      "edit": "Edit {{name}}"
+    },
+    "batch": {
+      "addFiles": "Add files",
+      "remove": "Remove",
+      "generateAll": "Generate all ({{count}})",
+      "progress": "{{done}} of {{total}} finished",
+      "open": "Open",
+      "retry": "Retry",
+      "allFiles": "All files",
+      "noSpeakers": "No speakers in these files.",
+      "title_one": "{{count}} file",
+      "title_other": "{{count}} files",
+      "exported_one": "Exported {{count}} file",
+      "exported_other": "Exported {{count}} files",
+      "exportAll": "Export all ({{count}})",
+      "status": {
+        "queued": "Waiting",
+        "done": "Done",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      },
+      "totalLength": "total length"
+    },
+    "scope": {
+      "oneFile": "Editing {{name}}",
+      "allFiles_one": "Editing {{count}} file",
+      "allFiles_other": "Editing all {{count}} files"
+    },
+    "reformattingFiles": "Reformatting {{done}} of {{total}}…"
+  },
+  "format": {
+    "style": {
+      "label": "Caption style",
+      "social": "Social",
+      "broadcast": "Broadcast",
+      "film": "Film & TV",
+      "custom": "Custom",
+      "reference": "{{name}}-style"
+    },
+    "sample": {
+      "restore": "Restore sample text",
+      "default": "Every word lands right on time, so nobody misses a beat.",
+      "placeholder": "Type a line in your language",
+      "edit": "Edit sample text",
+      "editingHint": "Click outside to save",
+      "more_one": "+{{count}} more subtitle",
+      "more_other": "+{{count}} more subtitles"
     }
   }
 }
