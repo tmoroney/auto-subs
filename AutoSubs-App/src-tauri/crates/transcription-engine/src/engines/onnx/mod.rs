@@ -26,6 +26,8 @@ pub enum WordTiming {
 pub trait OnnxEngine: Sized {
     /// Maximum chunk length in seconds.
     const MAX_SEGMENT_SECONDS: f64;
+    /// Each chunk starts a new word even when two chunks share a subtitle.
+    const SPACE_BETWEEN_CHUNKS: bool = false;
 
     fn load(model_path: &std::path::Path) -> Result<Self>;
     fn transcribe_chunk(&mut self, samples: &[f32]) -> Result<TranscriptionResult>;
@@ -147,7 +149,16 @@ pub async fn run_onnx_pipeline<E: OnnxEngine>(
                     mapped
                 }
             }
-            WordTiming::Interpolated => interpolate_word_timestamps(&text, seg_start, seg_end),
+            WordTiming::Interpolated => {
+                let mut words = interpolate_word_timestamps(&text, seg_start, seg_end);
+                // The formatter uses leading spaces to distinguish words from subword pieces.
+                if E::SPACE_BETWEEN_CHUNKS && !segments.is_empty() {
+                    if let Some(first) = words.first_mut() {
+                        first.text.insert(0, ' ');
+                    }
+                }
+                words
+            }
         };
 
         let (segment_start, segment_end) = match word_timing {

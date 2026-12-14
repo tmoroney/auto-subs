@@ -20,6 +20,7 @@ struct GigaamMultilingualV2Engine {
 
 impl OnnxEngine for GigaamMultilingualV2Engine {
     const MAX_SEGMENT_SECONDS: f64 = 30.0;
+    const SPACE_BETWEEN_CHUNKS: bool = true;
 
     fn load(model_path: &Path) -> Result<Self> {
         Ok(Self {
