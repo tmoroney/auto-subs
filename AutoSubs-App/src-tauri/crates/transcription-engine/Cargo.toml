@@ -32,6 +32,7 @@ uroman = "0.6.5"
 thiserror = "2"
 base64 = "0.22"
 rustfft = "6"
+sentencepiece-rs = "0.2.2"
 unicode-normalization = "0.1"
 
 [features]
