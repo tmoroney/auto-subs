@@ -52,6 +52,10 @@ Select GigaAM v4 CTC with `--model gigaam-v4-ctc --lang ru` for Russian or `--la
 **Performance:**
 - `--gpu` / `--no-gpu` - Force GPU on/off (default: auto-detect)
 - `--no-dtw` - Disable Whisper word refinement (DTW word timestamps; on by default)
+- `--vad-threshold <value>` - Set the speech detection threshold between 0 and 1
+  (exclusive, default 0.5). Try `--vad-threshold 0.3` if dialogue over music is
+  missed. Lower values may also pick up more background noise. Cannot be used
+  with `--no-vad` or `--diarize`, which bypass this detector.
 - `--no-vad` - Disable Speech Detection (VAD; on by default). Use if words are missed
 
 **Advanced:**

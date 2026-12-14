@@ -13,6 +13,14 @@ pub fn get_segments(
     vad_model: &str,
     int_samples: &[i16],
 ) -> Result<Vec<SpeechSegment>> {
+    get_segments_with_threshold(vad_model, int_samples, None)
+}
+
+pub(crate) fn get_segments_with_threshold(
+    vad_model: &str,
+    int_samples: &[i16],
+    threshold: Option<f32>,
+) -> Result<Vec<SpeechSegment>> {
     // Convert entire integer buffer to f32 for VAD processing
     let mut samples = vec![0.0f32; int_samples.len()];
     whisper_rs::convert_integer_to_float_audio(int_samples, &mut samples)?;
@@ -26,6 +34,9 @@ pub fn get_segments(
     let mut vad = WhisperVadContext::new(vad_model, ctx_params)?;
 
     let mut vadp = WhisperVadParams::new();
+    if let Some(threshold) = threshold {
+        vadp.set_threshold(threshold);
+    }
     // 500 ms aligns with common VAD defaults (Silero/pyannote). 200 ms was
     // aggressive and chopped natural mid-phrase pauses, particularly in
     // languages with more inter-word pausing (e.g. Russian).

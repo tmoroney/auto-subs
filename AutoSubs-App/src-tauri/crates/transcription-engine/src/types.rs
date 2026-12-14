@@ -115,6 +115,7 @@ pub struct TranscribeOptions {
     // natively or via Google Translate post-pass.
     pub translate_target: Option<String>,
 
+    pub vad_threshold: Option<f32>, // None keeps Silero's default speech threshold
     pub enable_vad: Option<bool>, // Enable Voice Activity Detection to isolate speech segments
     pub enable_diarize: Option<bool>, // Labels segments with speaker_id
     pub enable_forced_alignment: Option<bool>,
@@ -132,6 +133,7 @@ impl Default for TranscribeOptions {
             use_native_translation: Some(false),
             translate_target: None,
             enable_vad: Some(true),
+            vad_threshold: None,
             enable_diarize: None,
             enable_forced_alignment: Some(false),
             max_speakers: None,
