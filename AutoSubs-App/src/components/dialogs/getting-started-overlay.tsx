@@ -6,22 +6,19 @@ import { useSettingsStore } from "@/stores/settings-store";
 import { useResolve } from "@/contexts/ResolveContext";
 import { useAdobe } from "@/contexts/AdobeContext";
 import { initI18n, normalizeUiLanguage } from "@/i18n";
-import { Button } from "@/components/ui/button";
 import { models, getFirstRecommendedModelForLanguage } from "@/lib/models";
 import { languages, uiLanguages } from "@/lib/languages";
 import {
   Command,
   CommandEmpty,
-  CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command";
-import {
+  PillButton,
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/components/kit";
 import { Globe, Check, MoveRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -125,7 +122,7 @@ export function GettingStartedOverlay() {
 
         {!isIntegrationConnected && (
           <div className="flex items-start rounded-lg border text-amber-800 dark:text-amber-200 border-amber-200 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-950/30">
-            <p className="space-y-0.5">
+            <div className="space-y-0.5">
               <div>{t("gettingStarted.resolveNote.openResolve")}</div>
               <div className="flex items-center justify-center gap-2">
                 <b>{t("gettingStarted.resolveNote.workspace")}</b>
@@ -134,56 +131,55 @@ export function GettingStartedOverlay() {
                 <MoveRight className="size-3" />
                 <b>{t("gettingStarted.resolveNote.autosubs")}</b>
               </div>
-            </p>
+            </div>
           </div>
         )}
 
         <div className="space-y-4">
           <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-              <Button
+            <PopoverTrigger render={<PillButton
                 variant="outline"
                 size="lg"
-                aria-haspopup="listbox"
-                aria-expanded={open}
                 className="w-full justify-between px-4"
               >
                 {selection
                   ? languages.find((opt) => opt.value === selection)?.label
                   : t("gettingStarted.selectLanguage")}
                 <Globe className="ml-2 size-4 shrink-0 opacity-50" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-              <Command>
+              </PillButton>} />
+            <PopoverContent
+              className="w-[var(--anchor-width)] p-0"
+              align="start"
+              initialFocus="[data-slot=command-input]"
+            >
+              <Command onAction={handleLanguageSelect}>
                 <CommandInput placeholder={t("gettingStarted.searchLanguage")} />
+                <CommandEmpty>{t("gettingStarted.noLanguageFound")}</CommandEmpty>
                 <CommandList>
-                  <CommandEmpty>{t("gettingStarted.noLanguageFound")}</CommandEmpty>
-                  <CommandGroup>
-                    {languages.map((opt) => (
-                      <CommandItem
-                        key={opt.value}
-                        value={`${opt.label} ${opt.value}`}
-                        onSelect={() => handleLanguageSelect(opt.value)}
-                      >
-                        <Check
-                          className={cn(
-                            "mr-2 size-4",
-                            selection === opt.value ? "opacity-100" : "opacity-0"
-                          )}
-                        />
-                        {opt.label}
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
+                  {languages.map((opt) => (
+                    <CommandItem
+                      key={opt.value}
+                      value={opt.value}
+                      label={opt.label}
+                      keywords={[opt.value]}
+                    >
+                      <Check
+                        className={cn(
+                          "mr-2 size-4",
+                          selection === opt.value ? "opacity-100" : "opacity-0"
+                        )}
+                      />
+                      {opt.label}
+                    </CommandItem>
+                  ))}
                 </CommandList>
               </Command>
             </PopoverContent>
           </Popover>
 
-          <Button onClick={handleContinue} className="w-full">
+          <PillButton variant="action" onClick={handleContinue} className="w-full">
             {t("gettingStarted.continue")}
-          </Button>
+          </PillButton>
         </div>
       </div>
     </div>

@@ -31,6 +31,8 @@ const existingModelIds = [
   "gigaam-multilingual",
   "omni-asr-1b-ctc",
   "gigaam-v4-ctc",
+  "cohere-2-nano",
+  "cohere-2",
   "gigaam-multilingual-v2",
 ];
 

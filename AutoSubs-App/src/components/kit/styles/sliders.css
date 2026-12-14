@@ -1,0 +1,319 @@
+/* ---------- Tick slider ---------- */
+
+.k-ticks [data-slot="slider-control"] {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 28px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.k-ticks [data-slot="slider-track"] {
+    position: relative;
+    width: 100%;
+    height: 26px;
+}
+
+.k-tick-row {
+    --k-tick-w: 1.5px;
+    position: absolute;
+    /* Half a tick past each end, so every tick's centre sits exactly at its
+       value, where the thumb is centred. */
+    inset: 0 calc(var(--k-tick-w) / -2);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.k-tick {
+    --k-tick-w: 1.5px;
+    display: block;
+    width: var(--k-tick-w);
+    height: 10px;
+    border-radius: 2px;
+    background: hsl(var(--tick-off));
+    transition: background-color var(--motion-fast) var(--motion-ease);
+}
+
+.k-tick[data-mark] {
+    height: 16px;
+}
+
+.k-tick[data-on] {
+    background: hsl(var(--foreground));
+}
+
+.k-ticks [data-slot="slider-thumb"] {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    width: 14px;
+    height: 26px;
+    translate: -50% 0;
+    cursor: grab;
+}
+
+/* The thumb is invisible and jumps a step at a time; the blue line drawn
+   for it is a separate indicator that glides there (see useGlide). */
+.k-tick-indicator {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--tick-pos, 0) * 100%);
+    width: 3px;
+    height: 26px;
+    border-radius: 2px;
+    translate: -50% 0;
+    background: hsl(var(--signal));
+    pointer-events: none;
+}
+
+.k-ticks [data-slot="slider-thumb"][data-dragging] {
+    cursor: grabbing;
+}
+
+.k-ticks:has([data-slot="slider-thumb"] :focus-visible) .k-tick-indicator {
+    outline: 2px solid hsl(var(--signal));
+    outline-offset: 3px;
+}
+
+.k-ticks[data-disabled] {
+    opacity: 0.45;
+}
+
+/* ---------- Pill slider ---------- */
+
+/* The track sits inset in the rounded bar so the handle never reaches its
+   ends; the fill reaches back to the bar's edge and a handle's width past the
+   handle, so the handle always sits inside the fill, short of its edge. */
+.k-pill-slider [data-slot="slider-control"] {
+    position: relative;
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 13px;
+    background: hsl(var(--muted));
+    overflow: hidden;
+    cursor: pointer;
+    touch-action: none;
+}
+
+/* The fill's 3px inset comes from the track it is placed in. */
+.k-pill-slider [data-slot="slider-track"] {
+    position: relative;
+    top: 3px;
+    height: calc(100% - 6px);
+}
+
+/* The fill is drawn by PillSlider (its width comes from --pill-fill, which
+   it animates), with corners 3px tighter than the bar's so the inset stays
+   even. The handle is drawn on the fill so it glides with it; UI SDK's thumb
+   stays invisible and only takes input. The fill covers the preset dots. */
+.k-pill-fill {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: calc(var(--pill-fill, 0) * 100%);
+    box-sizing: content-box;
+    margin-inline-start: -19px;
+    /* 19px undoes the margin; the other 19px is the gap past the handle, which
+       equals the track's inset less the fill's, so the fill meets the bar's
+       end at the maximum just as it meets its start at the minimum. */
+    padding-inline-end: 38px;
+    border-radius: 10px;
+    background: hsl(var(--slab-raised));
+    box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.1),
+        0 0 0 1px rgb(0 0 0 / 0.03);
+    pointer-events: none;
+}
+
+.k-pill-fill::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 18px;
+    width: 2px;
+    height: 20px;
+    border-radius: 2px;
+    background: hsl(var(--foreground));
+    translate: 0 -50%;
+}
+
+.k-pill-slider:has([data-slot="slider-thumb"] :focus-visible) .k-pill-fill {
+    outline: 2px solid hsl(var(--signal));
+    outline-offset: 1px;
+}
+
+.dark .k-pill-fill {
+    background: hsl(240 4% 22%);
+    box-shadow: none;
+}
+
+.k-pill-mark {
+    position: absolute;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: hsl(var(--foreground) / 0.6);
+    translate: -50% -50%;
+    pointer-events: none;
+}
+
+.k-pill-slider [data-slot="slider-thumb"] {
+    z-index: 2;
+    width: 24px;
+    height: 38px;
+    cursor: grab;
+}
+
+.k-pill-slider [data-slot="slider-thumb"][data-dragging] {
+    cursor: grabbing;
+}
+
+.k-pill-slider[data-disabled] {
+    opacity: 0.45;
+}
+
+/* ---------- Tick meter (read-only) ---------- */
+
+.k-meter {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+}
+
+.k-meter .k-tick {
+    width: 2px;
+    height: 10px;
+}
+
+.k-meter[data-size="lg"] {
+    gap: 4px;
+}
+
+.k-meter[data-size="lg"] .k-tick {
+    width: 3px;
+    height: 20px;
+}
+
+.k-meter-summary .k-tick {
+    transform: scaleY(0.65);
+    transform-origin: bottom;
+}
+
+.k-meter-summary .k-tick[data-on] {
+    transform: scaleY(1);
+}
+
+/* ---------- Stepper ---------- */
+
+.k-stepper-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* The number and its unit share one bordered box between the buttons. */
+.k-stepper-box {
+    display: inline-flex;
+    align-items: stretch;
+    height: var(--control-xs);
+    border: 1px solid hsl(var(--border));
+    border-radius: 7px;
+    background: hsl(var(--slab));
+    overflow: hidden;
+    cursor: text;
+    transition: border-color var(--motion-base) var(--motion-ease);
+}
+
+/* A quiet border instead of the blue ring, so keyboard users still see which number is being edited. */
+.k-stepper-box:focus-within {
+    border-color: hsl(var(--foreground) / 0.4);
+}
+
+.k-stepper-input {
+    width: calc(var(--k-stepper-digits, 2) * 1ch + 16px);
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: hsl(var(--foreground));
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    outline: none;
+}
+
+/* A unit joined to the number: a label, or a select that switches it.
+   Scoped under .k-stepper so it outranks the select's own size rules. */
+.k-stepper .k-stepper-unit,
+.k-stepper .k-stepper-box > [data-slot="select-trigger"].k-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: auto;
+    min-width: 0;
+    padding: 0 6px 0 7px;
+    border: 0;
+    border-left: 1px solid hsl(var(--border));
+    border-radius: 0;
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+/* Letter spacing trails the last letter; pull it back so the text centres. */
+.k-stepper .k-stepper-box > .k-select > [data-slot="select-value"] {
+    margin-right: -0.07em;
+    line-height: 1;
+}
+
+.k-stepper .k-stepper-box > [data-slot="select-trigger"].k-select {
+    cursor: pointer;
+    transition:
+        background-color var(--motion-base) var(--motion-ease),
+        color var(--motion-base) var(--motion-ease);
+}
+
+.k-stepper .k-stepper-box > [data-slot="select-trigger"].k-select:hover,
+.k-stepper .k-stepper-box > [data-slot="select-trigger"].k-select[data-open] {
+    background: hsl(var(--accent));
+    color: hsl(var(--foreground));
+}
+
+/* A stepper in a setting row: one step up, so the number reads at a glance. */
+.k-stepper[data-size="sm"] .k-stepper-box {
+    height: var(--control-sm);
+}
+
+.k-stepper[data-size="sm"] .k-stepper-input {
+    font-size: 12.5px;
+}
+
+.k-stepper[data-size="sm"] .k-stepper-unit,
+.k-stepper[data-size="sm"] .k-stepper-box > [data-slot="select-trigger"].k-select {
+    padding: 0 8px 0 9px;
+    font-size: 11px;
+}
+
+/* Rotate the chevron about its own centre; WebKit can pick another origin for SVG. */
+.k-stepper .k-stepper-box > .k-select .k-select-chevron {
+    display: block;
+    flex-shrink: 0;
+    width: 11px;
+    height: 11px;
+    transform-origin: 50% 50%;
+    transform-box: fill-box;
+}
+
+.k-stepper[data-disabled] .k-stepper-box {
+    cursor: default;
+}

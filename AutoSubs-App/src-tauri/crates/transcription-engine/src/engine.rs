@@ -1,17 +1,22 @@
-use crate::formatting::{CensorStyle, PostProcessConfig, TextCase, TextDensity, process_segments_until};
+use crate::formatting::{CensorStyle, CueTiming, FormatStyle, PostProcessConfig, TextCase, TextDensity, process_segments_until};
 use crate::post_process::vad_snap::{snap_timestamps_to_vad, extract_vad_intervals, VadSnapConfig};
 use crate::types::{Callbacks, DiarizeBackend, LabeledProgressFn, NewSegmentFn, Segment, SpeechSegment};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-/// Frontend-requested content formatting applied after structural line-wrapping.
+/// Frontend-requested content formatting applied after structural line-wrapping,
+/// plus the display timing limits the cues are scheduled with.
 #[derive(Clone, Debug, Default)]
 pub struct ContentFormatting {
     pub text_case: TextCase,
     pub remove_punctuation: bool,
     pub censored_words: Vec<String>,
     pub censor_style: CensorStyle,
+    pub timing: CueTiming,
+    /// A caption style, which sets the line count, line limit and timing for
+    /// the text's script; the density, line count and timing given replace its values.
+    pub style: Option<FormatStyle>,
 }
 
 use crate::manifest::{self, Engine as ModelEngine};
@@ -353,17 +358,24 @@ fn build_post_process_config(
     custom_max_words_per_line: Option<usize>,
     content_formatting: Option<ContentFormatting>,
     segments: &[Segment],
-) -> PostProcessConfig {
+) -> eyre::Result<PostProcessConfig> {
+    let joined: String = segments
+        .iter()
+        .map(|s| s.text.as_str())
+        .collect::<Vec<_>>()
+        .join(" ");
     let mut pp_cfg = if output_lang == "auto" {
-        let joined: String = segments
-            .iter()
-            .map(|s| s.text.as_str())
-            .collect::<Vec<_>>()
-            .join(" ");
         PostProcessConfig::for_text(&joined)
     } else {
         PostProcessConfig::for_language(output_lang)
     };
+    // A caption style sets the line count, line limit and timing for the
+    // text's script; the density, line count and timing given replace its values.
+    if let Some(style) = content_formatting.as_ref().and_then(|cf| cf.style) {
+        pp_cfg
+            .apply_style(style, crate::formatting::style_script(output_lang, &joined))
+            .map_err(|e| eyre::eyre!(e))?;
+    }
 
     if let Some(d) = density {
         pp_cfg.apply_density(d);
@@ -379,9 +391,10 @@ fn build_post_process_config(
         pp_cfg.remove_punctuation = cf.remove_punctuation;
         pp_cfg.censored_words = cf.censored_words;
         pp_cfg.censor_style = cf.censor_style;
+        pp_cfg.apply_timing(&cf.timing).map_err(|e| eyre::eyre!(e))?;
     }
 
-    pp_cfg
+    Ok(pp_cfg)
 }
 
 pub struct TranscribeOutput {
@@ -821,7 +834,7 @@ impl Engine {
             custom_max_words_per_line,
             content_formatting,
             &segments,
-        );
+        )?;
 
         // Run structural + content formatting to produce the display-ready segments,
         // while preserving the raw post-translation `segments` as `original_segments`

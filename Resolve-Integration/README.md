@@ -11,6 +11,13 @@ This document describes how AutoSubs integrates with DaVinci Resolve: architectu
 - **Modify the animated caption** → [Caption styles](docs/caption-styles.md)
 - **Understand the architecture** → [Architecture](#architecture)
 
+## Integration constraints
+
+- Keep the [file mailbox](#why-the-file-mailbox) as the bridge transport. Use `AutoSubs_require` and `AutoSubs_loadfile` to work within the Lua sandbox.
+- Never look up `fu.UIManager`, even as a feature check: it opens an upgrade dialog in the free edition.
+- Start the [resident bridge](#resident-server) from Workspace > Scripts, never via `fusion:Execute`, which blocks Fusion's shared script executor.
+- For [caption previews](docs/caption-styles.md#editing-a-style), export a timeline frame with `Project:ExportCurrentFrameAsStill`. `Composition:Render` from the bridge can crash Resolve.
+
 ## Architecture
 
 ```mermaid
@@ -35,7 +42,7 @@ Resolve 21.1 (free edition) sandboxes the Lua state that runs Workspace > Script
 - **Rust → Lua**: `resolve_bridge.rs` atomically writes `request.lua` (a `return {...}` chunk with an id and a JSON body). The Lua loop picks it up with `AutoSubs_loadfile`: `loadfile` where it exists, otherwise `fu:OpenFile` + `ReadLine` + `load`. `ReadLine` cuts a line at 65535 bytes, so a long body is split over several lines as a `table.concat` of strings. The chunk stays valid for `loadfile`, so one format serves every Resolve version.
 - **Lua → Rust**: an ack and a response (`<id>:<base64 json>`, so Rust never has to parse Lua string escaping). Without `SavePrefs` (21.1.2) they go to `ack.txt` and `response.txt` in the mailbox via `fu:OpenFile` + `WriteLine`. With `SavePrefs` (older versions) the Lua side calls `fusion:SetPrefs("Global.AutoSubsBridge.Ack"/".Response", ...)` then `fusion:SavePrefs()`, which flushes `Fusion.prefs` to disk. Rust polls both.
 
-The Lua side must not use `io`, `ffi`, `package`, `require`, `loadfile`, `dofile`, `os.execute` or `bmd.readdir` directly anywhere — modules are loaded through `AutoSubs_require` and files through `AutoSubs_loadfile` (see `modules/bootstrap.lua`).
+The Lua side must not use `io`, `ffi`, `package`, `require`, `loadfile`, `dofile`, `os.execute` or `bmd.readdir` directly anywhere — modules are loaded through `AutoSubs_require` and files through `AutoSubs_loadfile` (see `modules/bootstrap.lua`). For requests with a `filePath`, Rust attaches the parsed JSON as `subtitleData` so Lua does not have to read the file.
 
 #### What 21.1.2 leaves for file access
 
@@ -61,6 +68,12 @@ The user starts the bridge once per Resolve session from Workspace → Scripts �
 3.10.0 tried a zero-click start: an `AutoSubs.scriptlib` in the Scripts root handed the bootstrap to `fusion:Execute()` at Resolve launch. That was removed in 3.10.1, and the app now deletes any installed copy. A loop started with `fusion:Execute` holds Fusion's shared script executor until it returns (macro control scripts, `comp:Execute` and the Console all queue behind it, and `bmd.wait` does not yield it), so every scripted macro control stopped responding and Fusion text fields dropped focus for the whole session. **Never run a long-lived loop via `fusion:Execute`.** Details: [docs/resident-bridge-fusion-regression.md](docs/resident-bridge-fusion-regression.md).
 
 In-memory prefs keys coordinate launches (never `SavePrefs`'d). A launch checks `bridge_alive()` before starting: a fresh `Global.AutoSubsBridge.Heartbeat` (written once a second by pre-probe loops, and once at claim time) means alive, otherwise the launch writes a unique `Global.AutoSubsBridge.Probe` token and waits ~1.5 s for the loop to echo it into `Global.AutoSubsBridge.ProbeAck` (the loop polls prefs ~2x/sec). The idle loop deliberately writes **no** prefs: every bound `fusion:` call is marshaled through Resolve's UI event queue, and a queued prefs event landing during Resolve's shutdown teardown crashed the app in `FusionApp::PrefsChanged` — minimal traffic is the mitigation. The winner claims `Global.AutoSubsBridge.Owner` with a unique token (last-writer-wins after a settle window), and a running loop that sees a foreign `Owner` exits. The Utility/Dev scripts launch with `mode = "manual"` (takeover: set `Stop` to the current timestamp, wait up to 4 s for the old loop to exit and clear it, then start fresh) — so running Workspace → Scripts → AutoSubs is the "restart the bridge" path. A loop exits when `Stop` differs from the value it read at startup, so a takeover aimed at a loop busy in a Resolve call still lands when it resumes, and never kills the replacement. Each mailbox request is claimed via `Global.AutoSubsBridge.Claim` before handling, so two briefly-coexisting loops can't run the same request twice.
+
+### Open from Resolve
+
+The free 21.1 sandbox cannot launch the app: `bmd.openfileexternal` is unavailable, `fusion:Execute("!Py3: ...")` does not run Python, and UI Manager is Studio-only. Do not retry those paths.
+
+The production launcher instead sets `Global.AutoSubsBridge.LaunchRequest` and flushes it to `Fusion.prefs` with `SavePrefs()`, or `fu:SetData` when `SavePrefs()` is unavailable. The dev launcher does not signal the installed app. The external [`--resolve-watcher`](../AutoSubs-App/src-tauri/src/resolve_launcher.rs) starts at login and on app startup, watches for that request, and opens or focuses AutoSubs. The setting is on by default; disabling it writes a `resolve-launcher-disabled` marker. The Windows installer stops the watcher before checking whether the app is running.
 
 ## Communication Flow
 
@@ -243,4 +256,3 @@ App-specific docs live here; all general Resolve/Fusion reference lives in the s
     - `examples/` — runnable Resolve API examples
 
 Blackmagic's documentation is limited and sometimes outdated. `autosubs_core.lua` is the most reliable reference for working Resolve API usage.
-

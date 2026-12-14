@@ -689,9 +689,11 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             transcription_api::transcribe_audio,
             transcription_api::ensure_models,
+            transcription_api::download_model,
             transcription_api::cancel_transcription,
             transcription_api::reformat_subtitles,
             transcription_api::density_char_limits,
+            transcription_api::caption_styles,
             models::get_downloaded_models,
             models::delete_model,
             models::inspect_whisper_model,

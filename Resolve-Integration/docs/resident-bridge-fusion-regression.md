@@ -214,7 +214,7 @@ only been inferred from 3.9.0's history).
 ### Fix 2 (restore zero-click): launch from the scriptlib with `fusion:RunScript` instead of `fusion:Execute`
 
 The Fusion manual documents `Fusion:RunScript(filename)` as the file-based
-analogue of the Scripts menu (`.agents/skills/davinci-resolve-fusion/references/fusion-manual/classes/fusion.md`
+analogue of the Scripts menu (`.claude/skills/davinci-resolve-fusion/references/fusion-manual/classes/fusion.md`
 ~line 848 and `02-scripting-languages.md` ~line 229). If, on Resolve 21.1, it
 still exists on the `fusion` object and runs the file in a Scripts-menu-style
 thread, the scriptlib can simply do

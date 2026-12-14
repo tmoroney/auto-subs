@@ -1,10 +1,8 @@
 {
   "settings": {
     "title": "设置",
-    "description": "配置您的 AutoSubs 偏好和选项。",
     "gpu": {
-      "title": "GPU 加速",
-      "description": "利用 GPU 进行更快的转录"
+      "title": "GPU 加速"
     },
     "dtw": {
       "title": "Whisper 单词时间优化",
@@ -18,12 +16,10 @@
       "summary": "强制对齐"
     },
     "uiLanguage": {
-      "title": "应用语言",
-      "description": "更新菜单和按钮"
+      "title": "应用语言"
     },
     "cli": {
       "title": "命令行工具",
-      "description": "安装 {{cmd}} 命令，以便从任何终端转录文件。",
       "install": "安装",
       "remove": "移除",
       "available": "可用",
@@ -31,8 +27,7 @@
       "errorTitle": "命令行工具"
     },
     "openFromResolve": {
-      "title": "从 Resolve 打开",
-      "description": "在 Resolve 的脚本菜单中点击 AutoSubs 即可打开应用"
+      "title": "从 Resolve 打开"
     },
     "openLogsFolder": "打开日志文件夹",
     "reset": {
@@ -40,9 +35,16 @@
       "confirm": "您确定要将所有设置重置为默认值吗？此操作无法撤销。",
       "confirmTitle": "重置设置"
     },
+    "help": "帮助",
     "support": {
+      "contributeTitle": "为 AutoSubs 做贡献",
+      "contributeDescription": "帮助修复问题或添加新功能。",
+      "contributeGuide": "贡献指南",
+      "quickStart": "快速入门",
       "supportAutoSubs": "支持 AutoSubs",
-      "viewSource": "查看源代码"
+      "helpDescription": "查阅指南或提供反馈。",
+      "reportBug": "报告问题",
+      "requestFeature": "建议新功能"
     },
     "speechDetection": {
       "title": "语音检测",
@@ -104,7 +106,6 @@
     }
   },
   "actionBar": {
-    "source": "来源",
     "model": "模型",
     "common": {
       "auto": "自动",
@@ -114,49 +115,40 @@
       "fileInput": "文件输入",
       "timeline": "时间线"
     },
+    "keyTerms": {
+      "title": "关键词",
+      "description": "添加容易被误识别的名称和术语。",
+      "placeholder": "例如：DaVinci Resolve",
+      "remove": "移除「{{term}}」",
+      "savedContext": "已保存的上下文"
+    },
     "format": {
       "removePunctuationTitle": "移除标点符号",
-      "removePunctuationDescription": "移除逗号、句号等。",
       "textCaseTitle": "文本大小写",
-      "textCaseDescription": "修改字幕大小写",
       "textCase": {
-        "normal": "正常",
+        "normal": "原始大小写",
         "lowercase": "小写",
         "uppercase": "大写",
         "titleCase": "标题大小写"
       },
       "lineCountTitle": "行数",
-      "lineCountDescription": "每个字幕的最大行数",
-      "textDensityTitle": "文本密度",
-      "textDensityDescription": "屏幕上的文本量",
       "textDensity": {
         "single": "单词",
-        "less": "较少",
+        "less": "较短",
         "standard": "标准",
-        "more": "较多",
-        "custom": "自定义"
+        "more": "较长",
+        "custom": "自定义",
+        "shorter": "缩短行",
+        "longer": "加长行"
       },
-      "customCharsTitle": "最大字符数",
-      "customCharsDescription": "每行字符数",
-      "customPromptButton": "提示",
-      "customPromptTitle": "词汇和上下文",
-      "customPromptDescription": "添加术语、名称或上下文以提高转录准确性。",
-      "customPromptPlaceholder": "例如：OpenAI, DaVinci Resolve — Resolve 字幕编辑教程。",
-      "customPromptLanguageWarning": "请使用与音频相同的语言书写 — 使用不同语言的提示可能导致转录错误。",
-      "customPromptHint": "用逗号分隔不同的名称或术语。",
-      "customWordsTitle": "最大词数",
-      "customWordsDescription": "每行词数"
+      "linesShort_other": "{{count}}行"
     },
     "censor": {
       "title": "审查词汇",
       "wordCount": "{{count}} 个词",
-      "dialogTitle": "审查敏感词汇",
-      "dialogDescription": "添加要在字幕中审查的词汇。",
       "inputPlaceholder": "添加要审查的词汇",
-      "empty": "暂无审查词汇。",
       "lists": "词汇列表",
       "customSection": "自定义词汇",
-      "customSectionDescription": "输入要审查的个别词汇。",
       "listWordCount": "{{count}} 个词",
       "styleTitle": "屏蔽方式",
       "styleMiddle": "中间字符 (H***o)",
@@ -164,9 +156,7 @@
     },
     "speakers": {
       "title": "说话人标签",
-      "description": "识别不同的说话人",
       "countTitle": "说话人数量",
-      "disabled": "已禁用",
       "liteTitle": "轻量说话人模型",
       "liteDescription": "更轻量，但准确度较低。",
       "liteForced": "说话人为9位及以上时始终使用。"
@@ -183,12 +173,14 @@
       "selectAll": "全选",
       "clearAll": "清除全部",
       "noneFound": "未找到音频轨道。",
-      "createTrack": "未找到时间线"
+      "createTrack": "未找到时间线",
+      "refresh": "刷新音轨"
     },
     "fileDrop": {
       "aria": "将音频文件拖放到此处或点击选择",
       "prompt": "拖放文件或点击",
-      "supports": "支持大多数格式"
+      "supports": "支持大多数格式",
+      "ready_other": "{{count}} 个文件已就绪"
     },
     "fileDialog": {
       "mediaFiles": "媒体文件（ffmpeg 支持）"
@@ -206,8 +198,7 @@
       "googleTranslation": "Google翻译"
     },
     "rows": {
-      "format": "格式",
-      "options": "选项"
+      "format": "格式"
     },
     "advanced": {
       "title": "高级选项"
@@ -215,19 +206,37 @@
     "density": {
       "characters": "字符数",
       "words": "词数",
-      "charsShort": "{{count}}字符"
+      "charsShort": "{{count}}字符",
+      "charsUnit": "字符",
+      "wordsUnit": "词",
+      "unit": "单位",
+      "wordsShort_other": "{{count}}词"
+    },
+    "timing": {
+      "title": "时间",
+      "readingSpeed": "阅读速度",
+      "readingSpeedHint": "每秒字符数，0 为关闭",
+      "minDuration": "最短显示时间",
+      "minDurationHint": "字幕在屏幕上停留的最短时间",
+      "maxDuration": "最长显示时间",
+      "maxDurationHint": "较长的语音会拆分成多条字幕",
+      "gap": "字幕间隔",
+      "gapHint": "让字幕切换清晰可见",
+      "cpsUnit": "字符/秒",
+      "secondsUnit": "秒",
+      "decrease": "减少",
+      "increase": "增加"
     }
   },
   "speakerEditor": {
-    "title": "编辑说话人",
-    "description": "这些是在音频中检测到的说话人。",
     "name": "姓名",
     "namePlaceholder": "输入说话人姓名",
     "outputTrack": "输出轨道",
     "colors": {
       "fill": "填充",
       "outline": "轮廓"
-    }
+    },
+    "customColor": "自定义颜色"
   },
   "modelStatus": {
     "cached": "已缓存",
@@ -246,7 +255,13 @@
       "accuracy": "准确性",
       "recommended": "推荐",
       "search": "搜索",
-      "speed": "速度"
+      "speed": "速度",
+      "filter": "筛选",
+      "onDevice": "此设备上",
+      "allModels": "全部模型",
+      "incompatible": "请在设置中更改语言",
+      "currentLanguage": "当前语言",
+      "orderLabel": "排序：{{order}}"
     },
     "englishOnly": {
       "title": "英语专用模型",
@@ -254,12 +269,14 @@
     },
     "manage": {
       "title": "管理已下载的模型",
-      "description": "删除缓存的模型以释放磁盘空间。",
+      "supportingModels": "辅助模型",
       "empty": "未找到已下载的模型",
       "deleteModel": "删除模型",
       "confirmTitle": "您确定吗？",
       "confirmBody": "这将从您的设备中删除 {{model}} 模型。如果您将来使用此模型，需要重新下载。",
-      "unused": "未使用"
+      "unused": "未使用",
+      "downloadModel": "下载 {{model}}",
+      "downloadFailed": "无法下载模型"
     },
     "diarize": {
       "label": "轻量说话人模型",
@@ -424,6 +441,18 @@
       "details": "Cohere 的大型多语言转录模型。",
       "badge": "多语言"
     },
+    "cohere_2_nano": {
+      "label": "Cohere 2 Nano",
+      "description": "多语言（快速）",
+      "details": "支持语言自动检测的小型 Cohere Transcribe 2.0，14 种语言。",
+      "badge": "多语言"
+    },
+    "cohere_2": {
+      "label": "Cohere 2",
+      "description": "多语言（大型）",
+      "details": "支持语言自动检测的 Cohere Transcribe 2.0，14 种语言。",
+      "badge": "多语言"
+    },
     "gigaam_v3": {
       "label": "GigaAM v3",
       "description": "俄语最佳",
@@ -455,7 +484,6 @@
       "badge": "Multilingual"
     },
     "bestPick": "最佳选择",
-    "availableCount": "{{count}} 个可用模型",
     "orukeet": {
       "label": "Orukeet",
       "description": "本地处理，支持25种欧洲语言",
@@ -487,15 +515,11 @@
         "unreadable": "AutoSubs 无法读取此文件：\n\n{{path}}\n\n请检查您是否有权限打开它。",
         "incomplete": "此模型文件不完整或已损坏，通常是因为下载未完成：\n\n{{path}}\n\n请重新下载后再导入。"
       }
-    }
+    },
+    "inUse": "使用中"
   },
   "completion": {
-    "processingComplete": "处理完成",
-    "subtitlesReady": "您的字幕已准备就绪！",
-    "noSpeechDetected": "未检测到语音。音频文件可能为静音或不包含可识别的语音。",
-    "viewSubtitles": "查看字幕",
-    "exportToFile": "导出到文件",
-    "addToTimeline": "发送到时间线"
+    "noSpeechDetected": "未检测到语音。音频文件可能为静音或不包含可识别的语音。"
   },
   "progressSteps": {
     "download": "正在下载模型",
@@ -511,10 +535,10 @@
   "subtitles": {
     "title": "字幕",
     "speakers": "说话人",
-    "reformat": "重新格式化",
-    "searchPlaceholder": "搜索字幕...",
+    "searchPlaceholderCount_other": "搜索 {{count}} 条字幕...",
     "searchAria": "搜索字幕",
     "search": {
+      "clear": "清除搜索",
       "caseMatch": "区分大小写",
       "wholeWord": "整词匹配",
       "replaceAll": "全部替换",
@@ -530,22 +554,16 @@
       "noSubtitlesAvailable": "转录完成后，字幕将显示在这里"
     },
     "status": {
-      "count_one": "{{count}} 条字幕",
-      "count_other": "{{count}} 条字幕",
       "matches_one": "{{count}} 个匹配",
       "matches_other": "{{count}} 个匹配"
     },
     "wordMove": {
-      "firstWord": "首词",
-      "lastWord": "末词",
-      "toPrevious": "首词上移 ({{shortcut}})",
-      "toNext": "末词下移 ({{shortcut}})"
+      "toPrevious": "首词上移 · {{shortcut}}",
+      "toNext": "末词下移 · {{shortcut}}"
     },
     "captionActions": {
       "addAfter": "添加字幕",
-      "addAfterTitle": "在下方插入空字幕",
-      "deleteCaption": "删除",
-      "deleteCaptionTitle": "删除字幕，文字并入相邻字幕"
+      "deleteCaption": "删除"
     },
     "changeSpeaker": "更改说话人",
     "timing": {
@@ -556,7 +574,10 @@
         "invalid": "请使用 00:01:23.450 格式",
         "order": "结束时间须晚于开始时间",
         "overlap": "与其他字幕重叠"
-      }
+      },
+      "earlier": "提前 0.1 秒",
+      "later": "延后 0.1 秒",
+      "duration": "时长"
     }
   },
   "gettingStarted": {
@@ -622,18 +643,13 @@
         "disconnected": "扩展已断开",
         "openAfterEffects": "打开 After Effects 以自动连接。"
       }
-    },
-    "standalone": {
-      "productName": "独立模式",
-      "description": "无需编辑器即可转录文件",
-      "tooltip": {
-        "ready": "就绪",
-        "helper": "转录音频或视频文件并导出字幕。"
-      }
     }
   },
   "theme": {
-    "toggle": "切换主题"
+    "appearance": "外观",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统"
   },
   "replaceStrings": {
     "title": "搜索/替换词语",
@@ -677,7 +693,6 @@
     "notConnected": "连接 DaVinci Resolve 后即可将字幕发送到时间线。",
     "noSubtitles": "没有可发送的字幕",
     "chooseTrack": "选择输出轨道",
-    "reviewAndSend": "检查并发送",
     "errors": {
       "notConnected": "未连接编辑软件。请连接 DaVinci Resolve、Adobe Premiere Pro 或 After Effects 以自定义模板。",
       "timedOut": "连接超时。请确认剪辑软件正在运行，然后重试。"
@@ -762,6 +777,90 @@
     "sameLanguageSourceAndTarget": {
       "title": "源语言和目标语言相同",
       "message": "翻译前请选择不同的源语言或目标语言。"
+    }
+  },
+  "workspace": {
+    "paneSwitch": {
+      "setup": "设置"
+    },
+    "new": "新建",
+    "editor": {
+      "choose": "选择编辑器",
+      "connect": {
+        "davinciTitle": "在 Resolve 中打开 AutoSubs",
+        "davinciBody": "运行 Workspace › Scripts › AutoSubs，然后回到这里。时间线会自动显示。",
+        "premiereTitle": "打开 Premiere Pro",
+        "aftereffectsTitle": "打开 After Effects",
+        "adobeBody": "AutoSubs 扩展会自动连接。时间线将显示在这里。",
+        "notConnected": "未连接",
+        "refresh": "重新检查"
+      }
+    },
+    "moreActions": "更多操作",
+    "rerun": "重新运行",
+    "reformatted": "字幕已重新格式化",
+    "undo": "撤销",
+    "speakers": {
+      "cueCount_one": "{{count}} 条字幕",
+      "cueCount_other": "{{count}} 条字幕",
+      "showOnly": "仅显示此说话人",
+      "showAll": "显示所有说话人",
+      "only": "仅 {{name}}",
+      "edit": "编辑 {{name}}"
+    },
+    "batch": {
+      "addFiles": "添加文件",
+      "remove": "移除",
+      "generateAll": "全部生成 ({{count}})",
+      "progress": "已完成 {{done}}/{{total}}",
+      "open": "打开",
+      "retry": "重试",
+      "allFiles": "所有文件",
+      "noSpeakers": "这些文件中没有说话人。",
+      "title_one": "{{count}} 个文件",
+      "title_other": "{{count}} 个文件",
+      "exported_one": "已导出 {{count}} 个文件",
+      "exported_other": "已导出 {{count}} 个文件",
+      "exportAll": "全部导出 ({{count}})",
+      "status": {
+        "queued": "等待中",
+        "done": "完成",
+        "failed": "失败",
+        "cancelled": "已取消"
+      },
+      "totalLength": "总时长"
+    },
+    "scope": {
+      "oneFile": "正在编辑 {{name}}",
+      "allFiles_one": "正在编辑 {{count}} 个文件",
+      "allFiles_other": "正在编辑全部 {{count}} 个文件"
+    },
+    "reformattingFiles": "正在重新格式化 {{done}}/{{total}}…"
+  },
+  "format": {
+    "style": {
+      "label": "字幕样式",
+      "youtube": "YouTube",
+      "social": "短视频",
+      "broadcast": "广播电视",
+      "film": "影视",
+      "custom": "自定义",
+      "reference": "{{name}} 风格",
+      "adapts": "随语言调整",
+      "reset": "恢复为样式"
+    },
+    "sample": {
+      "restore": "恢复示例文本",
+      "default": "每一个字都准时出现在画面上，观众不会错过任何内容。",
+      "placeholder": "用你的语言输入一句话",
+      "edit": "编辑示例文本",
+      "more_other": "还有 {{count}} 条字幕",
+      "page": "字幕 {{n}}/{{count}}",
+      "save": "保存"
+    },
+    "lineLimit": {
+      "label": "行长度",
+      "clear": "使用样式长度"
     }
   }
 }

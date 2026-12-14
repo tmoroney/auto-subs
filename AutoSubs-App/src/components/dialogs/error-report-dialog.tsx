@@ -7,17 +7,7 @@ import { getVersion as getAppVersion } from "@tauri-apps/api/app"
 import { AlertCircle, ExternalLink, Terminal } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { Button } from "../ui/button"
+import { PillButton, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, DialogActions, DialogHeader, AlertDialogTitle } from "@/components/kit"
 
 interface ErrorReportDialogProps {
   open: boolean
@@ -143,27 +133,27 @@ export function ErrorReportDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
+      <AlertDialogContent className="error-report-dialog">
+        <DialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
             <AlertCircle className="size-6 text-red-500" />
             {title}
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-lg">
-            {message}
+          <AlertDialogDescription className="error-report-dialog__message">
+            <code>{message}</code>
           </AlertDialogDescription>
-        </AlertDialogHeader>
+        </DialogHeader>
 
-        <AlertDialogFooter className="pt-3">
+        <DialogActions className="pt-3">
           {reportable ? (
             <>
-              <Button
+              <PillButton
                 variant="outline"
                 onClick={handleOpenLogsFolder}
               >
                 <Terminal className="size-4" />
                 logs/
-              </Button>
+              </PillButton>
               <div className="flex-1" />
               <AlertDialogCancel>{t("common.close", "Close")}</AlertDialogCancel>
               <AlertDialogAction
@@ -182,7 +172,7 @@ export function ErrorReportDialog({
           ) : (
             <AlertDialogAction>{t("common.close", "Close")}</AlertDialogAction>
           )}
-        </AlertDialogFooter>
+        </DialogActions>
       </AlertDialogContent>
     </AlertDialog>
   )

@@ -22,6 +22,38 @@ mod tests {
     }
 
     #[test]
+    fn caption_styles_resolve_per_language() {
+        use crate::transcription_api::caption_styles;
+        let en = caption_styles(Some("en".into()), None);
+        assert_eq!((en.film.max_lines_per_subtitle, en.film.custom_density_unit, en.film.amount), (2, "chars", 42));
+        assert_eq!(en.film.reading_speed, 20.0);
+        assert_eq!((en.social.custom_density_unit, en.social.amount), ("words", 3));
+        assert_eq!((en.youtube.max_lines_per_subtitle, en.youtube.amount), (1, 42));
+
+        let ja = caption_styles(Some("ja".into()), None);
+        assert_eq!((ja.film.amount, ja.film.reading_speed), (16, 7.0));
+        assert_eq!(caption_styles(Some("auto".into()), None).film, en.film);
+
+        // A transcript whose model reported no language gets its text's script.
+        let detected = caption_styles(Some("auto".into()), Some("今日はいい天気ですね".into()));
+        assert_eq!(detected.film, ja.film);
+        // A reported language wins over the text.
+        assert_eq!(caption_styles(Some("en".into()), Some("今日は".into())).film, en.film);
+    }
+
+    #[test]
+    fn partial_timing_waits_for_the_style() {
+        use crate::transcription_api::FrontendCueTiming;
+        // A maximum alone is checked once the style's minimum is known.
+        let max_only = FrontendCueTiming { max_cue_duration: Some(0.9), ..Default::default() };
+        assert!(max_only.to_engine().is_ok());
+        let crossed = FrontendCueTiming { min_cue_duration: Some(4.0), max_cue_duration: Some(2.0), ..Default::default() };
+        assert!(crossed.to_engine().is_err());
+        let negative = FrontendCueTiming { min_cue_gap: Some(-1.0), ..Default::default() };
+        assert!(negative.to_engine().is_err());
+    }
+
+    #[test]
     fn reformat_keeps_the_media_end_across_ipc_calls() {
         use tauri::{
             WebviewWindowBuilder,
@@ -100,6 +132,8 @@ mod tests {
             max_lines: None,
             custom_max_chars_per_line: None,
             custom_max_words_per_line: None,
+            timing: Default::default(),
+            caption_style: None,
             text_case: None,
             remove_punctuation: None,
             censored_words: None,
@@ -160,6 +194,8 @@ mod tests {
             max_lines: None,
             custom_max_chars_per_line: None,
             custom_max_words_per_line: None,
+            timing: Default::default(),
+            caption_style: None,
             text_case: None,
             remove_punctuation: None,
             censored_words: None,
