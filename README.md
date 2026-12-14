@@ -38,6 +38,11 @@ brew install --cask auto-subs
 ### Linux install
 
 **Debian/Ubuntu (.deb):**
+
+The AutoSubs v3.11.0 `.deb` requires **glibc 2.39 or newer**. Check your version with `getconf GNU_LIBC_VERSION` before installing.
+
+Ubuntu 22.04 ships with glibc 2.35, so the package can install but fail to start with `GLIBC_2.38` or `GLIBC_2.39` errors. If you see these errors, use a distribution that meets the requirement, such as Ubuntu 24.04 LTS. Avoid replacing the system glibc manually.
+
 ```bash
 wget https://github.com/tmoroney/auto-subs/releases/latest/download/AutoSubs-linux-x86_64.deb
 sudo apt install ./AutoSubs-linux-x86_64.deb
