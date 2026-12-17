@@ -124,8 +124,9 @@ export function generateSrt(subtitles: Subtitle[], options?: GenerateSrtOptions)
         .join("\n");
 }
 
+// Some exporters write "." before the milliseconds, or a one-digit hour.
 const SRT_TIMESTAMP =
-    /^(\d{2}:\d{2}:\d{2},\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2},\d{3})$/;
+    /^(\d{1,3}:\d{2}:\d{2}[,.]\d{3})\s*-->\s*(\d{1,3}:\d{2}:\d{2}[,.]\d{3})$/;
 
 // Normalize Windows (CRLF) and old-Mac (CR) line endings so cue boundaries
 // and in-cue line breaks parse the same way on every platform.
@@ -140,7 +141,9 @@ export function parseSrt(srtData: string) {
         return [];
     }
 
-    const blocks = normalized.split(/\n{2,}/);
+    // A separator line may hold stray spaces or tabs; splitting on bare "\n\n" would merge the
+    // next cue into this one's text.
+    const blocks = normalized.split(/\n(?:[ \t]*\n)+/);
     const segments: { id: string; start: number; end: number; text: string }[] = [];
     let idx = 0;
 
@@ -178,7 +181,7 @@ export function parseSrt(srtData: string) {
 
 function srtTimeToSeconds(time: string) {
     const [h, m, sMs] = time.split(':');
-    const [s, ms] = sMs.split(',');
+    const [s, ms] = sMs.split(/[,.]/);
     return (
         parseInt(h) * 3600 +
         parseInt(m) * 60 +

@@ -44,6 +44,23 @@ assert.equal(crlfCues[1].text, "Second cue");
 const bomCues = parseSrt(`\uFEFF${lfSrt}`);
 assert.equal(bomCues.length, 2, "UTF-8 BOM should not break parsing");
 
+// Separator lines left with stray whitespace by text editors must still end the cue.
+const paddedSeparatorCues = parseSrt(
+  "1\n00:00:00,000 --> 00:00:02,000\nHello\n \n2\n00:00:03,000 --> 00:00:05,000\nWorld\n\t\n\n3\n00:00:06,000 --> 00:00:07,000\nLast\n",
+);
+assert.deepEqual(
+  paddedSeparatorCues.map(({ start, end, text }) => [start, end, text]),
+  [
+    [0, 2, "Hello"],
+    [3, 5, "World"],
+    [6, 7, "Last"],
+  ],
+);
+
+// Dot-separated milliseconds and one-digit hours are read the same as the comma form.
+const dotCues = parseSrt("1\n0:00:01.500 --> 0:00:02.250\nDotted\n");
+assert.deepEqual(dotCues.map(({ start, end, text }) => [start, end, text]), [[1.5, 2.25, "Dotted"]]);
+
 const roundTrip = parseSrt(generateSrt([
   { id: 0, start: 0, end: 2, text: "Hello\nworld", words: [] },
   { id: 1, start: 3, end: 5, text: "Second cue", words: [] },
