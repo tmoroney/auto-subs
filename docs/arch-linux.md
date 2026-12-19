@@ -145,7 +145,7 @@ accepted and never starts, so the app sits at *"Exporting audio from
 timeline…"* forever with no error on either side.
 
 AutoSubs exports to `~/Videos/AutoSubs`
-([`file-utils.ts`](../AutoSubs-App/src/utils/file-utils.ts)), on the assumption
+([`file-utils.ts`](../AutoSubs-App/src/lib/file-utils.ts)), on the assumption
 that `~/Videos` is registered by default. On a fresh Arch install it is often
 not, because the home directory Resolve auto-registers depends on XDG user
 dirs being present.
