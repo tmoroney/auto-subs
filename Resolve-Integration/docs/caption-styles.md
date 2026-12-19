@@ -23,7 +23,7 @@ thumbnail (`GeneratePreview`) each call into it rather than carrying their own
 copy of the branch, which is how the three had previously drifted apart.
 
 On the app side the matching pieces are
-[`src/lib/caption-style.ts`](../AutoSubs-App/src/lib/caption-style.ts) (which
+[`src/lib/caption-style.ts`](../../AutoSubs-App/src/lib/caption-style.ts) (which
 style is selected, and what to send for it) and
 [`src/components/captions/`](../AutoSubs-App/src/components/captions) (the
 picker, the gallery and the Fusion editing round trip).
@@ -138,7 +138,7 @@ ctx = {
 
 </details>
 
-> Full detail on the `ctx` table, the `AnimationRegistry`/`SetAnimations` pattern, the per-animation recipes (Fade, PopIn, SlideUp), and the order/timing spline is in [`docs/animation-system.md`](docs/animation-system.md).
+> Full detail on the `ctx` table, the `AnimationRegistry`/`SetAnimations` pattern, the per-animation recipes (Fade, PopIn, SlideUp), and the order/timing spline is in [`docs/animation-system.md`](animation-system.md).
 
 ### Adding a New Animation
 
