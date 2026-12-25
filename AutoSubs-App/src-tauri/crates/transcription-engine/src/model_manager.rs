@@ -1374,16 +1374,23 @@ fn validate_model_blob(blob_path: &Path, path: &Path) -> Result<()> {
         // Smallest Whisper model (tiny.en) is ~77 MB; 50 MB catches partial downloads that
         // would otherwise pass the old 100 KB floor and cause a native crash in whisper.cpp.
         50_000_000
-    } else if stem == "multilingual_v2_rnnt_e2e_tokenizer.model" {
-        // The published SentencePiece model is roughly 54 KB.
-        10_000
     } else {
         match ext {
             "json" | "txt" => 1,
             _ => 100_000, // 100 KB
         }
     };
-    if md.len() < min_bytes {
+    if stem == "multilingual_v2_rnnt_e2e_tokenizer.model" {
+        // The pinned Multilingual-v2 SentencePiece file has a fixed size.
+        const EXPECTED_BYTES: u64 = 54_214;
+        if md.len() != EXPECTED_BYTES {
+            bail!(
+                "Model blob has {} bytes, expected {EXPECTED_BYTES}: {}",
+                md.len(),
+                blob_path.display()
+            );
+        }
+    } else if md.len() < min_bytes {
         bail!("Model blob seems too small ({} bytes): {}", md.len(), blob_path.display());
     }
     // This is only a cheap cache/download sanity check. whisper-rs/whisper.cpp
@@ -1539,13 +1546,18 @@ mod tests {
     }
 
     #[test]
-    fn multilingual_v2_accepts_small_tokenizer_without_lowering_onnx_floor() {
+    fn multilingual_v2_requires_exact_tokenizer_size_without_lowering_onnx_floor() {
         let dir = tempfile::tempdir().unwrap();
-        let tokenizer = dir.path().join("multilingual_v2_rnnt_e2e_tokenizer.model");
-        fs::File::create(&tokenizer).unwrap().set_len(54_214).unwrap();
-        assert!(validate_model_file(&tokenizer).is_ok());
-        fs::write(&tokenizer, []).unwrap();
-        assert!(validate_model_file(&tokenizer).is_err());
+        let tokenizer_path = dir.path().join("multilingual_v2_rnnt_e2e_tokenizer.model");
+        let tokenizer = fs::File::create(&tokenizer_path).unwrap();
+        for size in [0, 30_000, 54_213, 54_214, 54_215] {
+            tokenizer.set_len(size).unwrap();
+            assert_eq!(
+                validate_model_file(&tokenizer_path).is_ok(),
+                size == 54_214,
+                "{size} bytes"
+            );
+        }
 
         let onnx_path = dir.path().join("model.onnx");
         fs::File::create(&onnx_path).unwrap().set_len(54_214).unwrap();
