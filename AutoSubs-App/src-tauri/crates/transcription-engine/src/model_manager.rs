@@ -1767,6 +1767,31 @@ mod tests {
         let _ = fs::remove_dir_all(&cache_dir);
     }
 
+    #[test]
+    fn list_cached_models_rejects_truncated_orukeet_encoder() {
+        let cache = tempfile::tempdir().unwrap();
+        let manager = ModelManager::new(cache.path().to_path_buf());
+        let entry = manifest::get("orukeet").unwrap();
+        let (subdir, _, key) = ModelManager::flat_layout(entry).unwrap();
+        let model_dir = cache.path().join(subdir).join(key);
+        fs::create_dir_all(&model_dir).unwrap();
+        let Source::Hf { files, .. } = &entry.source else { panic!("expected HF") };
+        for file in files {
+            let size = match file.dest() {
+                "encoder-model.int8.onnx" => 653_182_378,
+                "decoder_joint-model.int8.onnx" => 18_202_844,
+                "nemo128.onnx" => 139_764,
+                _ => 4,
+            };
+            fs::File::create(model_dir.join(file.dest())).unwrap().set_len(size).unwrap();
+        }
+        let is_listed = || manager.list_cached_models().unwrap().iter().any(|id| id == "orukeet");
+        assert!(is_listed());
+
+        fs::File::create(model_dir.join("encoder-model.int8.onnx")).unwrap().set_len(653_182_377).unwrap();
+        assert!(!is_listed(), "a truncated encoder must not be listed as downloaded");
+    }
+
     /// Regression test for the "stuck at 0% forever" bug: a download attempt for a file
     /// that doesn't exist must return an error promptly, not hang indefinitely.
     ///
