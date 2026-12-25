@@ -701,8 +701,9 @@ function GetExportProgress()
             local markIn = currentExportJob.audioInfo.markIn
             local markOut = currentExportJob.audioInfo.markOut
 
-            -- Calculate progress percentage
-            currentExportJob.progress = math.floor(((playheadPosition - markIn) / (markOut - markIn)) * 100 + 0.5)
+            local frameCount = markOut - markIn + 1
+            local percent = math.floor(((playheadPosition - markIn) / frameCount) * 100 + 0.5)
+            currentExportJob.progress = math.max(0, math.min(100, percent))
 
             return {
                 active = true,
@@ -919,6 +920,8 @@ end
 -- offset markers by timeline:GetStartFrame() before comparing.
 -- If only one of in/out is set, the missing side defaults to the timeline
 -- start/end frame respectively.
+-- The returned range is half-open like clip and timeline bounds: the inclusive
+-- Out mark becomes an exclusive end, clamped to the timeline end.
 local function get_marker_range(timeline)
     local startFrame = timeline:GetStartFrame()
     local endFrame = timeline:GetEndFrame()
@@ -930,10 +933,13 @@ local function get_marker_range(timeline)
     -- Prefer audio markers; fall back to video if audio not present
     local m = marks["audio"] or marks["video"] or {}
 
-    local inAbs = m["in"] and (m["in"] + startFrame) or startFrame
-    local outAbs = m["out"] and (m["out"] + startFrame) or endFrame
+    local inAbs = m["in"] and math.max(m["in"] + startFrame, startFrame) or startFrame
+    local endExclusive = m["out"] and math.min(m["out"] + startFrame + 1, endFrame) or endFrame
 
-    return inAbs, outAbs
+    if (m["in"] or m["out"]) and inAbs >= endExclusive then
+        return nil, "GetMarkInOut(): empty range after clipping to timeline"
+    end
+    return inAbs, endExclusive
 end
 
 -- Helper function to find clip boundaries on selected audio tracks within in/out markers.
@@ -977,6 +983,30 @@ end
 -- positional argument.
 function ExportAudio(req)
     local outputDir, inputTracks, exportRange = req.outputDir, req.inputTracks, req.exportRange
+
+    -- Determine the broad region to export (in/out markers or entire timeline).
+    local timeline = project:GetCurrentTimeline()
+    local rangeStart, rangeEnd
+    if exportRange == "inout" then
+        local ok, inPt, outPtOrError = pcall(get_marker_range, timeline)
+        if ok then
+            if not inPt then
+                return {
+                    error = true,
+                    message = "Failed to start audio export",
+                    detail = outPtOrError
+                }
+            end
+            rangeStart, rangeEnd = inPt, outPtOrError
+        else
+            -- GetMarkInOut() requires Resolve 20+, fall back to current In/Out points
+            print("[AutoSubs] No markers found — using current In/Out points")
+        end
+    else
+        rangeStart = timeline:GetStartFrame()
+        rangeEnd = timeline:GetEndFrame()
+    end
+
     -- Drop leftover AutoSubs render jobs from earlier exports so the Deliver
     -- queue stays clean. With nothing rendering this is unconditionally safe;
     -- a queued-but-dead one can also leave IsRenderingInProgress() stuck true.
@@ -1010,7 +1040,6 @@ function ExportAudio(req)
         restartAttempted = false
     }
 
-    local timeline = project:GetCurrentTimeline()
     local audioTracks = timeline:GetTrackCount("audio")
 
     -- Save track states immediately for restoration or error
@@ -1052,21 +1081,6 @@ function ExportAudio(req)
         AudioSampleRate = 44100
     }
 
-    -- Determine the broad region to export (in/out markers or entire timeline)
-    local rangeStart, rangeEnd
-    if exportRange == "inout" then
-        local ok, inPt, outPt = pcall(get_marker_range, timeline)
-        if ok then
-            rangeStart, rangeEnd = inPt, outPt
-        else
-            -- GetMarkInOut() requires Resolve 20+, fall back to current In/Out points
-            print("[AutoSubs] No markers found — using current In/Out points")
-        end
-    else
-        rangeStart = timeline:GetStartFrame()
-        rangeEnd = timeline:GetEndFrame()
-    end
-
     -- Trim to actual clip boundaries (skip leading/trailing silence). Fall back
     -- to the full region if no clips are found (nil would crash the print below).
     if rangeStart then
@@ -1078,8 +1092,10 @@ function ExportAudio(req)
             exportEnd = rangeEnd
         end
         renderSettings.MarkIn = exportStart
-        renderSettings.MarkOut = exportEnd
-        print("[AutoSubs] Export range: " .. tostring(exportStart) .. " - " .. tostring(exportEnd))
+        -- MarkOut is inclusive; an empty timeline still needs MarkOut >= MarkIn.
+        renderSettings.MarkOut = math.max(exportStart, exportEnd - 1)
+        print("[AutoSubs] Export range: " .. tostring(renderSettings.MarkIn) ..
+            " - " .. tostring(renderSettings.MarkOut))
     end
 
     -- Capture markers before the Deliver switch clobbers them.
@@ -1120,6 +1136,9 @@ function ExportAudio(req)
         project:SetRenderSettings(renderSettings)
 
         local pid = project:AddRenderJob()
+        if pid == nil or pid == "" then
+            error("Resolve refused to add the render job (AddRenderJob returned no job ID)")
+        end
         currentExportJob.pid = pid
         local started = project:StartRendering(pid)
         if not started then
