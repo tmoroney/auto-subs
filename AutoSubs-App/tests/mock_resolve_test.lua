@@ -238,7 +238,7 @@ local fake_timecode = {
     timecode_from_frame_auto = function(f, _, _)
         return string.format("00:00:%02d:%02d", math.floor(f / 24), f % 24)
     end,
-    frame_from_timecode = function() return 0 end,
+    frame_from_timecode = AutoSubs_require("timecode").frame_from_timecode,
 }
 for _, fname in ipairs({ "JumpToTime", "AddSubtitles", "GetExportProgress" }) do
     local fn = _G[fname]
@@ -543,7 +543,7 @@ end
 
 local function run_export(name, r, opts)
     opts = opts or {}
-    tl = make_timeline({ trackCount = 1, startFrame = opts.startFrame, endFrame = opts.endFrame })
+    tl = make_timeline({ trackCount = opts.trackCount, startFrame = opts.startFrame, endFrame = opts.endFrame })
     tl.markInOut = opts.marks
     for i, clip in ipairs(opts.clips or { { 0, 24 * 60 } }) do
         tl.tracks[1].items[i] = { handle = make_item(clip[1], clip[2], nil) }
@@ -713,6 +713,10 @@ for _, case in ipairs({
     { "Out on a clip's first frame", clips = { { 216000, 216010 }, { 216020, 216100 } },
         marks = { ["in"] = 0, out = 20 }, expect = { 216000, 216020 } },
     { "In/Out without clips", clips = {}, marks = { ["in"] = 10, out = 20 }, expect = { 216010, 216020 } },
+    { "In before the start is clamped", clips = {}, marks = { ["in"] = -5, out = 20 }, expect = { 216000, 216020 } },
+    { "one frame on the last frame", marks = { ["in"] = 1378, out = 1378 }, expect = { 217378, 217378 } },
+    { "In/Out requested but unset", marks = {}, expect = { 216000, 217378 } },
+    { "In/Out unset on an empty timeline", clips = {}, endFrame = 216000, marks = {}, expect = { 216000, 216000 } },
 }) do
     local r = wire_render()
     local res = run_export("export range: " .. case[1], r, {
@@ -734,6 +738,53 @@ do
     local prog = GetExportProgress()
     local p = prog and prog.progress
     check(p and p >= 0 and p <= 100, "progress is finite", tostring(p))
+end
+
+for _, case in ipairs({
+    { "before In", timecode = "02:30:00:09", expect = 0 },
+    { "after Out", timecode = "02:30:00:12", expect = 100 },
+}) do
+    local r = wire_render()
+    local res = run_export("export progress with the playhead " .. case[1], r, {
+        startFrame = 216000,
+        endFrame = 216100,
+        clips = { { 216000, 216100 } },
+        marks = { audio = { ["in"] = 10, out = 10 } },
+    })
+    tl.currentTimecode = case.timecode
+    local prog = GetExportProgress()
+    check(prog and prog.active == true and prog.progress == case.expect, "progress is clamped",
+        tostring(prog and prog.progress))
+    r:finish_job(res.pid)
+    GetExportProgress()
+end
+
+for _, case in ipairs({
+    { "In and Out past the end", marks = { ["in"] = 100, out = 120 } },
+    { "In only, past the end", marks = { ["in"] = 100 } },
+    { "Out before the start", marks = { out = -1 } },
+    { "Out before In", marks = { ["in"] = 20, out = 10 } },
+    { "Out one frame before In", marks = { ["in"] = 20, out = 19 } },
+    { "marks on an empty timeline", endFrame = 216000, clips = {}, marks = { ["in"] = 0, out = 0 } },
+}) do
+    local r = wire_render()
+    local openPage, pages = resolve.OpenPage, 0
+    resolve.OpenPage = function() pages = pages + 1 end
+    local res = run_export("empty selection refused: " .. case[1], r, {
+        trackCount = 2,
+        startFrame = 216000,
+        endFrame = case.endFrame or 216100,
+        clips = case.clips or { { 216000, 216100 } },
+        marks = { audio = case.marks },
+    })
+    resolve.OpenPage = openPage
+    check(res and res.error == true and not res.started, "error returned",
+        r.renderSettings and ("MarkIn=" .. tostring(r.renderSettings.MarkIn) ..
+            " MarkOut=" .. tostring(r.renderSettings.MarkOut)))
+    check(tl:GetIsTrackEnabled("audio", 2), "unselected track still enabled")
+    check(pages == 0, "page not switched", "calls=" .. pages)
+    check(#r.savedPresets == 0 and r.renderSettings == nil and #r.jobs == 0, "Deliver settings and queue untouched")
+    check(GetExportProgress().active == false, "no export left active")
 end
 
 -- W1: Moving a word marker before the preceding word's stored end survives
