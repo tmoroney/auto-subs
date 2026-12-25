@@ -57,6 +57,12 @@ assert.deepEqual(
   ],
 );
 
+// The cue number is optional after a padded separator, and empty and padded lines can be mixed.
+const unnumberedPaddedCues = parseSrt(
+  "00:00:00,000 --> 00:00:02,000\nHello\n \n00:00:03,000 --> 00:00:05,000\nWorld\n\n \n3\n00:00:06,000 --> 00:00:07,000\nLast\n",
+);
+assert.deepEqual(unnumberedPaddedCues.map(({ text }) => text), ["Hello", "World", "Last"]);
+
 // Dot-separated milliseconds and one-digit hours are read the same as the comma form.
 const dotCues = parseSrt("1\n0:00:01.500 --> 0:00:02.250\nDotted\n");
 assert.deepEqual(dotCues.map(({ start, end, text }) => [start, end, text]), [[1.5, 2.25, "Dotted"]]);
@@ -67,6 +73,13 @@ const roundTrip = parseSrt(generateSrt([
 ]));
 assert.equal(roundTrip.length, 2);
 assert.equal(roundTrip[0].text, "Hello\nworld");
+
+// A padded blank line inside a cue's text is not a separator, so exporting and importing keeps it.
+const paddedTextRoundTrip = parseSrt(generateSrt([
+  { id: 0, start: 0, end: 2, text: "First\n \nSecond\n\t\n2026", words: [] },
+  { id: 1, start: 3, end: 5, text: "Next", words: [] },
+]));
+assert.deepEqual(paddedTextRoundTrip.map(({ text }) => text), ["First\n\nSecond\n\n2026", "Next"]);
 
 // Documents imported before the timing fix contain string-valued word times.
 // Reformat must convert them before Tauri serializes the Rust command payload.

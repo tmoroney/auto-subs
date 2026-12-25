@@ -128,6 +128,11 @@ export function generateSrt(subtitles: Subtitle[], options?: GenerateSrtOptions)
 const SRT_TIMESTAMP =
     /^(\d{1,3}:\d{2}:\d{2}[,.]\d{3})\s*-->\s*(\d{1,3}:\d{2}:\d{2}[,.]\d{3})$/;
 
+// A separator line may hold stray spaces or tabs, but so may a blank line inside a cue's
+// text. A padded line ends the cue only when a timestamp follows, with or without a cue number.
+const SRT_CUE_SEPARATOR =
+    /\n(?:[ \t]*\n)+(?=[ \t]*(?:\d+[ \t]*\n[ \t]*)?\d{1,3}:\d{2}:\d{2}[,.]\d{3}\s*-->)|\n{2,}/;
+
 // Normalize Windows (CRLF) and old-Mac (CR) line endings so cue boundaries
 // and in-cue line breaks parse the same way on every platform.
 export function normalizeSrtLineEndings(srtData: string): string {
@@ -141,9 +146,7 @@ export function parseSrt(srtData: string) {
         return [];
     }
 
-    // A separator line may hold stray spaces or tabs; splitting on bare "\n\n" would merge the
-    // next cue into this one's text.
-    const blocks = normalized.split(/\n(?:[ \t]*\n)+/);
+    const blocks = normalized.split(SRT_CUE_SEPARATOR);
     const segments: { id: string; start: number; end: number; text: string }[] = [];
     let idx = 0;
 
