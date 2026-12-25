@@ -791,6 +791,10 @@
     "sameLanguageSourceAndTarget": {
       "title": "Исходный и целевой языки совпадают",
       "message": "Перед переводом выберите другой исходный или целевой язык."
+    },
+    "whisperState": {
+      "smallerModel": "Не удалось запустить Whisper с этой моделью. Попробуйте модель Whisper меньшего размера.",
+      "smallerModelOrGpuOff": "Не удалось запустить Whisper с этой моделью. Попробуйте модель Whisper меньшего размера или отключите «{{gpu}}» в разделе «{{settings}}»."
     }
   },
   "workspace": {
