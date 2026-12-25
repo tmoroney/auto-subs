@@ -158,6 +158,8 @@ pub struct FrontendTranscribeOptions {
     pub censored_words: Option<Vec<String>>,
     pub censor_style: Option<CensorStyle>,
     pub custom_prompt: Option<String>,
+    #[serde(skip)]
+    pub advanced: Option<transcription_engine::types::AdvancedTranscribe>,
     // Optional pre-resolved model paths (filled by ensure_models command).
     pub asr_model_path: Option<String>,
     pub vad_model_path: Option<String>,
@@ -494,6 +496,7 @@ pub async fn transcribe_audio<R: Runtime>(
             transcribe_options.use_native_translation = Some(false);
         }
 
+        transcribe_options.advanced = options.advanced;
         if let Some(prompt) = options.custom_prompt.as_deref().map(str::trim).filter(|prompt| !prompt.is_empty()) {
             let advanced = transcribe_options
                 .advanced

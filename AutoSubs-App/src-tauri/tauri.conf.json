@@ -222,6 +222,20 @@
           "name": "prompt",
           "description": "Custom prompt to guide transcription.",
           "takesValue": true
+        },
+        {
+          "name": "beam-size",
+          "description": "Whisper only: beam search width, 1 to 8. Default: 5.",
+          "takesValue": true
+        },
+        {
+          "name": "entropy-thold",
+          "description": "Whisper only: entropy threshold for decoder fallback, greater than 0. Default: 2.4.",
+          "takesValue": true
+        },
+        {
+          "name": "suppress-nst",
+          "description": "Whisper only: suppress non-speech tokens."
         }
       ]
     },

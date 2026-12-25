@@ -57,6 +57,19 @@ Select GigaAM v4 CTC with `--model gigaam-v4-ctc --lang ru` for Russian or `--la
 **Advanced:**
 - `--prompt` - Custom prompt to guide transcription
 
+**Whisper decoder**
+
+Other models ignore these options.
+- `--beam-size` - Beam search width, a whole number from `1` to `8` (default: `5`). Higher values are slower
+- `--entropy-thold` - Entropy threshold, a number greater than `0` (default: `2.4`). Lowering this value makes Whisper less likely to retry a passage because of low entropy
+- `--suppress-nst` - Suppress non-speech tokens (off by default)
+
+If Whisper repeats a line, try transcribing the affected clip again with different settings. Compare the result with the audio before replacing any subtitles.
+
+```bash
+autosubs clip.wav --model large-v3-turbo --beam-size 8 --entropy-thold 1.6 --suppress-nst
+```
+
 ## Output Formats
 
 | Format | Contents |

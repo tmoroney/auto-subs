@@ -47,11 +47,6 @@ fn setup_params(options: &TranscribeOptions) -> FullParams<'_, '_> {
     // inflected non-English languages (e.g. Russian).
     params.set_single_segment(false);
 
-    // Note: whisper-rs already defaults the decoder's quality-fallback
-    // thresholds to the original Whisper paper values
-    // (no_speech=0.6, logprob=-1.0, entropy=2.4), so we don't need to set
-    // them explicitly here.
-
     // Set input language
     if let Some(ref lang) = options.lang {
         params.set_language(Some(lang));
@@ -91,6 +86,14 @@ fn setup_params(options: &TranscribeOptions) -> FullParams<'_, '_> {
         // Optional thread count
         if let Some(threads) = advanced.n_threads {
             params.set_n_threads(threads);
+        }
+
+        if let Some(suppress) = advanced.suppress_non_speech_tokens {
+            params.set_suppress_nst(suppress);
+        }
+
+        if let Some(thold) = advanced.entropy_threshold {
+            params.set_entropy_thold(thold);
         }
     }
 
@@ -610,6 +613,31 @@ mod tests {
             samples: vec![0i16; len],
             speaker_id: Some("S1".into()),
         }
+    }
+
+    // whisper-rs has no getters, so read the params through their Debug output.
+    fn assert_params(advanced: Option<crate::types::AdvancedTranscribe>, expected: [&str; 3]) {
+        let options = TranscribeOptions { advanced, ..Default::default() };
+        let params = format!("{:?}", setup_params(&options));
+        for field in expected {
+            assert!(params.contains(field), "missing `{field}` in {params}");
+        }
+    }
+
+    #[test]
+    fn decoder_options_reach_whisper_and_default_when_omitted() {
+        let defaults = ["beam_size: 5,", "entropy_thold: 2.4,", "suppress_nst: false,"];
+        assert_params(None, defaults);
+        assert_params(Some(Default::default()), defaults);
+        assert_params(
+            Some(crate::types::AdvancedTranscribe {
+                best_of_or_beam_size: Some(8),
+                entropy_threshold: Some(1.6),
+                suppress_non_speech_tokens: Some(true),
+                ..Default::default()
+            }),
+            ["beam_size: 8,", "entropy_thold: 1.6,", "suppress_nst: true,"],
+        );
     }
 
     #[test]
