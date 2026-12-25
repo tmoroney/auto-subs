@@ -81,6 +81,12 @@ const paddedTextRoundTrip = parseSrt(generateSrt([
 ]));
 assert.deepEqual(paddedTextRoundTrip.map(({ text }) => text), ["First\n\nSecond\n\n2026", "Next"]);
 
+// A long run of padded lines with no cue after it is scanned once, not once per line.
+const longPaddedRun = `1\n00:00:00,000 --> 00:00:02,000\nFirst\n${" \n".repeat(100_000)}Second\n`;
+const longRunStart = performance.now();
+assert.equal(parseSrt(longPaddedRun).length, 1);
+assert.ok(performance.now() - longRunStart < 2_000, "padded lines should parse in linear time");
+
 // Documents imported before the timing fix contain string-valued word times.
 // Reformat must convert them before Tauri serializes the Rust command payload.
 const legacySubtitle = {
