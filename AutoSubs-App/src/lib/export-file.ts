@@ -53,6 +53,7 @@ export function buildSubtitleExportContent(
   format: SubtitleExportTextFormat,
   subtitles: Subtitle[],
   speakers: Speaker[],
+  mediaEnd?: number,
 ): string {
   return format === "txt"
     ? generateTranscriptTxt(subtitles, speakers)
@@ -60,5 +61,6 @@ export function buildSubtitleExportContent(
         includeSpeakerLabels: format === "srt-speakers",
         colorBySpeaker: format === "srt-colors",
         speakers,
+        mediaEnd,
       });
 }
