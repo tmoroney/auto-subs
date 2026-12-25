@@ -223,12 +223,28 @@ const endOfRecordingCues: Subtitle[] = [
   { id: 1, start: 11.9, end: 12, text: "Final cue", words: [] },
 ];
 
-test("all SRT export formats stop a short final cue at the recording end", () => {
+test("all SRT export formats pad cues within the recording limits", () => {
+  const covered: Subtitle[] = [
+    { id: 0, start: 0, end: 5, text: "First cue", words: [] },
+    { id: 1, start: 2, end: 3, text: "Covered cue", words: [] },
+    { id: 2, start: 7, end: 8, text: "Next cue", words: [] },
+  ];
   for (const format of ["srt", "srt-speakers", "srt-colors"] as const) {
     const cues = parseSrt(buildSubtitleExportContent(format, endOfRecordingCues, [], 12));
     assert.equal(cues.length, 2, format);
     assert.equal(cues[1].text, "Final cue", format);
     assert.equal(cues[1].end, 12, format);
+
+    const [first, middle, next] = parseSrt(buildSubtitleExportContent(format, covered, [], 10));
+    assert.equal(middle.text, "Covered cue", format);
+    assert.equal(Math.round((middle.end - middle.start) * 1000), 400, format);
+    assert.ok(first.end <= middle.start && middle.end <= next.start, format);
+
+    const tight = [covered[0], covered[1], { ...covered[2], start: 5.08 }];
+    const limited = parseSrt(buildSubtitleExportContent(format, tight, [], 10));
+    assert.equal(limited[1].end, 5.08, format);
+    const atEnd = parseSrt(buildSubtitleExportContent(format, covered.slice(0, 2), [], 5.08));
+    assert.equal(atEnd[1].end, 5.08, format);
   }
 
   // The native formatter rounds 16,008 samples at 16 kHz to 1.001 seconds.

@@ -10,6 +10,8 @@ export interface GenerateSrtOptions {
     mediaEnd?: number;
 }
 
+const MIN_DURATION = 0.4; // 400ms minimum duration for readability
+
 function srtMilliseconds(seconds: number, origin = 0, round = Math.floor): number {
     const milliseconds = (seconds - origin) * 1000;
     // Subtracting a negative timeline offset can lose precision even near zero.
@@ -31,6 +33,15 @@ function recordingLimits(cues: Subtitle[], mediaEnd: number, origin: number): nu
         limits[i] = next;
     }
     return limits;
+}
+
+function overlapAdjustedEndMs(startMs: number, endMs: number, limitMs: number, next?: Subtitle): number {
+    if (endMs > startMs) return endMs;
+
+    // Restore readability after an overlap consumes the whole cue.
+    const nextStartMs = next ? srtMilliseconds(Number(next.start)) : Infinity;
+    const paddedEndMs = Math.min(startMs + srtMilliseconds(MIN_DURATION), nextStartMs, limitMs);
+    return paddedEndMs > startMs ? paddedEndMs : startMs + 1;
 }
 
 export function formatTimecode(seconds: number): string {
@@ -73,8 +84,6 @@ export function generateSrt(subtitles: Subtitle[], options?: GenerateSrtOptions)
     }
 
     // 1. Enforce minimum duration and fix overlaps
-    const MIN_DURATION = 0.4; // 400ms minimum duration for readability
-
     for (let i = 0; i < sanitized.length; i++) {
         let current = sanitized[i];
         let start = Number(current.start);
@@ -114,7 +123,7 @@ export function generateSrt(subtitles: Subtitle[], options?: GenerateSrtOptions)
             const earliest = previousMs + (previousMs + 1 < endMs ? 1 : 0);
             const startMs = Math.min(Math.max(srtMilliseconds(start), earliest), limits[i] - 1);
             start = startMs / 1000;
-            end = Math.max(endMs, startMs + 1) / 1000;
+            end = overlapAdjustedEndMs(startMs, endMs, limits[i], sanitized[i + 1]) / 1000;
         } else if (previous && start <= Number(previous.end)) {
             start = Number(previous.end) + 0.001;
             if (end < start) end = start + MIN_DURATION;
