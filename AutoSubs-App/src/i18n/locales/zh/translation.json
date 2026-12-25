@@ -771,6 +771,10 @@
     "sameLanguageSourceAndTarget": {
       "title": "源语言和目标语言相同",
       "message": "翻译前请选择不同的源语言或目标语言。"
+    },
+    "whisperState": {
+      "smallerModel": "Whisper 无法使用此模型启动。请尝试更小的 Whisper 模型。",
+      "smallerModelOrGpuOff": "Whisper 无法使用此模型启动。请尝试更小的 Whisper 模型，或在“{{settings}}”中关闭“{{gpu}}”。"
     }
   },
   "workspace": {

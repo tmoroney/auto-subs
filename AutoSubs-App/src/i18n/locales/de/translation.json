@@ -775,6 +775,10 @@
     "sameLanguageSourceAndTarget": {
       "title": "Quell- und Zielsprache sind gleich",
       "message": "Bitte wähle vor dem Übersetzen eine andere Quell- oder Zielsprache."
+    },
+    "whisperState": {
+      "smallerModel": "Whisper konnte mit diesem Modell nicht starten. Versuche es mit einem kleineren Whisper-Modell.",
+      "smallerModelOrGpuOff": "Whisper konnte mit diesem Modell nicht starten. Versuche es mit einem kleineren Whisper-Modell oder schalte „{{gpu}}“ unter „{{settings}}“ aus."
     }
   },
   "workspace": {

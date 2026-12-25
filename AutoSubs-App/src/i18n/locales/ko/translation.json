@@ -771,6 +771,10 @@
     "sameLanguageSourceAndTarget": {
       "title": "원본 언어와 대상 언어가 같습니다",
       "message": "번역하기 전에 원본 언어 또는 대상 언어를 다르게 선택하세요."
+    },
+    "whisperState": {
+      "smallerModel": "이 모델로 Whisper를 시작할 수 없습니다. 더 작은 Whisper 모델을 사용해 보세요.",
+      "smallerModelOrGpuOff": "이 모델로 Whisper를 시작할 수 없습니다. 더 작은 Whisper 모델을 사용하거나 '{{settings}}'에서 '{{gpu}}' 옵션을 꺼 보세요."
     }
   },
   "workspace": {

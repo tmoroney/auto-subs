@@ -771,6 +771,10 @@
     "sameLanguageSourceAndTarget": {
       "title": "元の言語と翻訳先の言語が同じです",
       "message": "翻訳する前に、元の言語または翻訳先の言語を変更してください。"
+    },
+    "whisperState": {
+      "smallerModel": "このモデルで Whisper を開始できませんでした。より小さい Whisper モデルを試してください。",
+      "smallerModelOrGpuOff": "このモデルで Whisper を開始できませんでした。より小さい Whisper モデルを試すか、「{{settings}}」で「{{gpu}}」をオフにしてください。"
     }
   },
   "workspace": {

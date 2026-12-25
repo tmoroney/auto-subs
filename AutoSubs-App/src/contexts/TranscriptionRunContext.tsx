@@ -18,6 +18,7 @@ import type { Integration } from "@/contexts/IntegrationContext";
 import type { ProcessingStep } from "@/lib/transcription";
 import { getActiveCensorWords } from "@/censor/merge";
 import { describeError } from "@/lib/transcription";
+import { withWhisperStateHelp } from "@/lib/whisper-state-error";
 import { buildVocabularyPrompt } from "@/lib/key-terms";
 import { toLayoutOptions } from "@/lib/layout-options";
 import { useWorkspaceStore } from "@/stores/workspace-store";
@@ -453,7 +454,11 @@ export function TranscriptionRunProvider({
             break;
           }
           console.error(`Transcription of ${item.name} failed:`, error);
-          const { message } = describeError(error, tErr("errorDialog.transcriptionFailed", "Transcription failed"));
+          const { message } = withWhisperStateHelp(
+            describeError(error, tErr("errorDialog.transcriptionFailed", "Transcription failed")),
+            enableGpu,
+            tErr,
+          );
           updateBatchItem(item.id, { status: "failed", error: message });
           cancelAllProgressSteps();
         }
@@ -594,8 +599,7 @@ export function TranscriptionRunProvider({
         ? tErr("errorDialog.exportFailed", "Audio export failed")
         : tErr("errorDialog.transcriptionFailed", "Transcription failed");
 
-      const { title, message, detail } = describeError(error, fallbackTitle);
-      showError({ title, message, detail });
+      showError(withWhisperStateHelp(describeError(error, fallbackTitle), enableGpu, tErr));
     } finally {
       setIsProcessing(false);
       setTranscriptionProgress(0);
