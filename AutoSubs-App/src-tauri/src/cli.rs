@@ -25,6 +25,7 @@ use std::process::Command;
 use crate::transcript_types::{Segment, Transcript};
 use crate::transcription_api::{FrontendTranscribeOptions, transcribe_audio};
 use transcription_engine::TextDensity;
+use transcription_engine::types::AdvancedTranscribe;
 
 /// Transcription model identifiers accepted by `--model`, grouped by family and
 /// ordered best-first within each group. Hardcoded here because the model catalog
@@ -188,6 +189,14 @@ async fn run_transcribe<R: Runtime>(app: AppHandle<R>, m: Matches) -> ! {
         }
     }
 
+    let advanced = match decoder_options(&m) {
+        Ok(advanced) => advanced,
+        Err(e) => {
+            eprintln!("autosubs: {e}");
+            flush_and_exit(2);
+        }
+    };
+
     let translate = arg_flag(&m, "translate");
     let forced_alignment = arg_flag(&m, "forced-alignment");
     if translate && forced_alignment {
@@ -225,6 +234,7 @@ async fn run_transcribe<R: Runtime>(app: AppHandle<R>, m: Matches) -> ! {
         censored_words: None,
         censor_style: None,
         custom_prompt: arg_str(&m, "prompt"),
+        advanced,
         asr_model_path: None,
         vad_model_path: None,
         diarize_segment_path: None,
@@ -564,6 +574,37 @@ fn parse_density(s: &str) -> Option<TextDensity> {
     serde_json::from_value(serde_json::Value::String(lower)).ok()
 }
 
+fn decoder_options(m: &Matches) -> Result<Option<AdvancedTranscribe>, String> {
+    // WHISPER_MAX_DECODERS in the bundled whisper.cpp.
+    const MAX_BEAM_SIZE: i32 = 8;
+
+    let beam_size = arg_str(m, "beam-size")
+        .map(|s| {
+            s.parse::<i32>().ok()
+                .filter(|n| (1..=MAX_BEAM_SIZE).contains(n))
+                .ok_or_else(|| format!("--beam-size must be an integer from 1 to {MAX_BEAM_SIZE}, got '{s}'"))
+        })
+        .transpose()?;
+    let entropy_threshold = arg_str(m, "entropy-thold")
+        .map(|s| {
+            s.parse::<f32>().ok()
+                .filter(|n| n.is_finite() && *n > 0.0)
+                .ok_or_else(|| format!("--entropy-thold must be a finite number greater than 0, got '{s}'"))
+        })
+        .transpose()?;
+    let suppress_non_speech_tokens = arg_flag(m, "suppress-nst").then_some(true);
+
+    if beam_size.is_none() && entropy_threshold.is_none() && suppress_non_speech_tokens.is_none() {
+        return Ok(None);
+    }
+    Ok(Some(AdvancedTranscribe {
+        best_of_or_beam_size: beam_size,
+        entropy_threshold,
+        suppress_non_speech_tokens,
+        ..Default::default()
+    }))
+}
+
 /// If clap captured `--help`, return the rendered help text it wants printed.
 fn help_text(m: &Matches) -> Option<String> {
     m.args
@@ -850,4 +891,58 @@ fn windows_remove_user_path(dir: &str) -> Result<(), String> {
         "$d='{dir}'.TrimEnd('\\'); $p=[Environment]::GetEnvironmentVariable('Path','User'); if($p){{ $parts=$p.Split(';') | Where-Object {{ $_ -and ($_.TrimEnd('\\') -ne $d) }}; [Environment]::SetEnvironmentVariable('Path', ($parts -join ';'), 'User') }}"
     );
     run_powershell(&script)
+}
+
+#[cfg(test)]
+mod decoder_option_tests {
+    use super::*;
+    use tauri::test::{mock_builder, mock_context, noop_assets};
+
+    fn parse(args: &[&str]) -> Result<Option<AdvancedTranscribe>, String> {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let mut context = mock_context(noop_assets());
+        context
+            .config_mut()
+            .plugins
+            .0
+            .insert("cli".into(), config["plugins"]["cli"].clone());
+        let app = mock_builder()
+            .plugin(tauri_plugin_cli::init())
+            .build(context)
+            .expect("failed to build test app");
+        let argv = ["autosubs", "in.wav"].iter().chain(args).map(|s| s.to_string());
+        let matches = app.cli().matches_from(argv.collect()).map_err(|e| e.to_string())?;
+        decoder_options(&matches)
+    }
+
+    #[test]
+    fn omitted_flags_keep_engine_defaults() {
+        assert!(parse(&[]).unwrap().is_none());
+
+        let beam_only = parse(&["--beam-size", "1"]).unwrap().unwrap();
+        assert_eq!(beam_only.best_of_or_beam_size, Some(1));
+        assert_eq!(beam_only.entropy_threshold, None);
+        assert_eq!(beam_only.suppress_non_speech_tokens, None);
+    }
+
+    #[test]
+    fn flags_are_parsed_together() {
+        let all = parse(&["--beam-size", "8", "--entropy-thold", "1.6", "--suppress-nst"])
+            .unwrap()
+            .unwrap();
+        assert_eq!(all.best_of_or_beam_size, Some(8));
+        assert_eq!(all.entropy_threshold, Some(1.6));
+        assert_eq!(all.suppress_non_speech_tokens, Some(true));
+    }
+
+    #[test]
+    fn invalid_values_are_rejected() {
+        for value in ["0", "9", "-1", "2.5", "many", ""] {
+            assert!(parse(&[&format!("--beam-size={value}")]).is_err(), "beam size {value:?}");
+        }
+        for value in ["0", "-1", "NaN", "inf", "1e39", "low", ""] {
+            assert!(parse(&[&format!("--entropy-thold={value}")]).is_err(), "entropy {value:?}");
+        }
+    }
 }

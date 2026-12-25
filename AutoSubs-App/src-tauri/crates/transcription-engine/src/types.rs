@@ -60,6 +60,8 @@ pub struct AdvancedTranscribe {
     pub init_prompt: Option<String>, // Initial prompt for the model (whisper only).
     pub keywords: Option<Vec<String>>, // Keyword phrases to boost during decoding (non-whisper engines). Parsed from the same custom prompt as init_prompt.
     pub diarize_threshold: Option<f32>, // Threshold for diarization
+    pub suppress_non_speech_tokens: Option<bool>,
+    pub entropy_threshold: Option<f32>,
 }
 
 /// Which speaker-diarization model to run.
