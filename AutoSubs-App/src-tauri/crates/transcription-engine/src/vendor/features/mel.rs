@@ -154,18 +154,27 @@ fn compute_mel_spectrogram(
     sr: f32,
     f_max: f32,
 ) -> Array2<f32> {
-    let n_fft = config.n_fft;
-    let hop_length = config.hop_length;
-
-    if samples.len() < n_fft {
+    if samples.len() < config.n_fft {
         return Array2::zeros((0, config.num_mels));
     }
 
+    let window = make_window(config.window, config.n_fft);
+    let filterbank = mel_filterbank(config.num_mels, config.n_fft, sr, config.f_min, f_max);
+    log_mel_spectrogram(samples, config.hop_length, &window, &filterbank)
+}
+
+pub(crate) fn log_mel_spectrogram(
+    samples: &[f32],
+    hop_length: usize,
+    window: &[f32],
+    filterbank: &Array2<f32>,
+) -> Array2<f32> {
+    let n_fft = window.len();
+    if samples.len() < n_fft {
+        return Array2::zeros((0, filterbank.nrows()));
+    }
     let n_frames = (samples.len() - n_fft) / hop_length + 1;
     let freq_bins = n_fft / 2 + 1;
-
-    let window = make_window(config.window, n_fft);
-    let filterbank = mel_filterbank(config.num_mels, n_fft, sr, config.f_min, f_max);
 
     let mut planner = FftPlanner::new();
     let fft = planner.plan_fft_forward(n_fft);

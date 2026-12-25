@@ -282,6 +282,7 @@ impl ModelManager {
             }
             MEngine::Canary => ("canary", entry.id.clone()),
             MEngine::Gigaam => ("gigaam", entry.id.clone()),
+            MEngine::GigaamMultilingualV2 => ("gigaam_multilingual_v2", entry.id.clone()),
             MEngine::Cohere => ("cohere", entry.id.clone()),
             MEngine::SenseVoice => ("sense_voice", entry.id.clone()),
             MEngine::Parakeet => ("parakeet", entry.id.clone()),
@@ -1379,7 +1380,17 @@ fn validate_model_blob(blob_path: &Path, path: &Path) -> Result<()> {
             _ => 100_000, // 100 KB
         }
     };
-    if md.len() < min_bytes {
+    if stem == "multilingual_v2_rnnt_e2e_tokenizer.model" {
+        // The pinned Multilingual-v2 SentencePiece file has a fixed size.
+        const EXPECTED_BYTES: u64 = 54_214;
+        if md.len() != EXPECTED_BYTES {
+            bail!(
+                "Model blob has {} bytes, expected {EXPECTED_BYTES}: {}",
+                md.len(),
+                blob_path.display()
+            );
+        }
+    } else if md.len() < min_bytes {
         bail!("Model blob seems too small ({} bytes): {}", md.len(), blob_path.display());
     }
     // This is only a cheap cache/download sanity check. whisper-rs/whisper.cpp
@@ -1532,6 +1543,25 @@ mod tests {
             }
         });
         format!("http://{addr}/model.onnx")
+    }
+
+    #[test]
+    fn multilingual_v2_requires_exact_tokenizer_size_without_lowering_onnx_floor() {
+        let dir = tempfile::tempdir().unwrap();
+        let tokenizer_path = dir.path().join("multilingual_v2_rnnt_e2e_tokenizer.model");
+        let tokenizer = fs::File::create(&tokenizer_path).unwrap();
+        for size in [0, 30_000, 54_213, 54_214, 54_215] {
+            tokenizer.set_len(size).unwrap();
+            assert_eq!(
+                validate_model_file(&tokenizer_path).is_ok(),
+                size == 54_214,
+                "{size} bytes"
+            );
+        }
+
+        let onnx_path = dir.path().join("model.onnx");
+        fs::File::create(&onnx_path).unwrap().set_len(54_214).unwrap();
+        assert!(validate_model_file(&onnx_path).is_err());
     }
 
     #[tokio::test]

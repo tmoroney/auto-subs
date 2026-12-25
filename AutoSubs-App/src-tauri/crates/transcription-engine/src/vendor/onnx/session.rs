@@ -20,9 +20,8 @@ use std::path::Path;
 
 use crate::vendor::accel::{get_ort_accelerator, OrtAccelerator};
 
-/// Build the execution provider list based on the global accelerator preference.
-fn execution_providers() -> Vec<ort::ep::ExecutionProviderDispatch> {
-    let pref = get_ort_accelerator();
+/// Build the execution provider list for the session's accelerator preference.
+fn execution_providers(pref: OrtAccelerator) -> Vec<ort::ep::ExecutionProviderDispatch> {
     let mut eps = Vec::new();
 
     match pref {
@@ -127,8 +126,7 @@ fn execution_providers() -> Vec<ort::ep::ExecutionProviderDispatch> {
 
 /// Returns true if the selected execution provider requires sequential execution
 /// and disabled memory patterns (DirectML, WebGPU).
-fn requires_sequential_session() -> bool {
-    let pref = get_ort_accelerator();
+fn requires_sequential_session(pref: OrtAccelerator) -> bool {
     (pref == OrtAccelerator::DirectMl && cfg!(feature = "directml"))
         || (pref == OrtAccelerator::WebGpu && cfg!(any()))
 }
@@ -136,8 +134,7 @@ fn requires_sequential_session() -> bool {
 /// Returns true if the XNNPACK EP is selected and compiled in. XNNPACK runs
 /// its own threadpool, so the session intra-op pool should be reduced to a
 /// single non-spinning thread to avoid contention.
-fn is_xnnpack_active() -> bool {
-    let pref = get_ort_accelerator();
+fn is_xnnpack_active(pref: OrtAccelerator) -> bool {
     pref == OrtAccelerator::Xnnpack && cfg!(any())
 }
 
@@ -146,11 +143,12 @@ fn build_session(
     path: &Path,
     intra_threads: Option<usize>,
     parallel_execution: bool,
+    accelerator: OrtAccelerator,
 ) -> Result<Session, ort::Error> {
     let mut builder =
         Session::builder()?.with_optimization_level(GraphOptimizationLevel::Level3)?;
 
-    if is_xnnpack_active() {
+    if is_xnnpack_active(accelerator) {
         // See ort::ep::XNNPACK docs: disable session intra-op spinning and
         // force a single intra-op thread when XNNPACK is the active EP.
         builder = builder.with_intra_op_spinning(false)?;
@@ -162,7 +160,7 @@ fn build_session(
     }
 
     // DirectML and WebGPU require parallel_execution(false) and memory_pattern(false)
-    let use_parallel = if requires_sequential_session() {
+    let use_parallel = if requires_sequential_session(accelerator) {
         false
     } else {
         parallel_execution
@@ -170,12 +168,12 @@ fn build_session(
 
     builder = builder.with_parallel_execution(use_parallel)?;
 
-    if requires_sequential_session() {
+    if requires_sequential_session(accelerator) {
         builder = builder.with_memory_pattern(false)?;
     }
 
     let session = builder
-        .with_execution_providers(execution_providers())?
+        .with_execution_providers(execution_providers(accelerator))?
         .commit_from_file(path)?;
 
     for input in session.inputs() {
@@ -198,12 +196,16 @@ fn build_session(
 
 /// Create an ONNX session with standard settings.
 pub fn create_session(path: &Path) -> Result<Session, ort::Error> {
-    build_session(path, None, true)
+    build_session(path, None, true, get_ort_accelerator())
 }
 
 /// Create an ONNX session with configurable thread count.
 pub fn create_session_with_threads(path: &Path, num_threads: usize) -> Result<Session, ort::Error> {
-    build_session(path, Some(num_threads), true)
+    build_session(path, Some(num_threads), true, get_ort_accelerator())
+}
+
+pub(crate) fn create_cpu_session(path: &Path, num_threads: usize) -> Result<Session, ort::Error> {
+    build_session(path, Some(num_threads), true, OrtAccelerator::CpuOnly)
 }
 
 /// Resolve a model file path for the requested quantization level.

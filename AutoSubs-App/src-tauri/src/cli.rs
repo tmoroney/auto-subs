@@ -48,6 +48,7 @@ const MODELS: &[&str] = &[
     "gigaam-v3",
     "gigaam-v4-ctc",
     "gigaam-multilingual",
+    "gigaam-multilingual-v2",
     // Omni-ASR
     "omni-asr-1b-ctc",
     // Moonshine
