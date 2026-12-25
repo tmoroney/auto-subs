@@ -455,7 +455,7 @@ impl ModelManager {
         // Fast path: all destination files present and valid.
         if files.iter().all(|f| {
             let p = model_dir.join(f.dest());
-            p.exists() && validate_model_file(&p).is_ok()
+            p.exists() && validate_sized_model_file(&p, f.bytes()).is_ok()
         }) {
             return Ok(model_dir);
         }
@@ -473,7 +473,7 @@ impl ModelManager {
             }
 
             let dest = model_dir.join(file.dest());
-            if dest.exists() && validate_model_file(&dest).is_ok() {
+            if dest.exists() && validate_sized_model_file(&dest, file.bytes()).is_ok() {
                 continue;
             }
 
@@ -486,7 +486,7 @@ impl ModelManager {
             let repo = file.repo().unwrap_or(default_repo);
             let url = format!("{}/{}/resolve/{}/{}", hf_endpoint, repo, file.revision(), file.path());
             let mut last_pct = offset as i32;
-            download_to_with(&dest, &url, is_cancelled, |done, size| {
+            download_to_with(&dest, &url, file.bytes(), is_cancelled, |done, size| {
                 let (Some(cb), Some(size)) = (progress, size.filter(|&s| s > 0)) else {
                     return;
                 };
@@ -497,7 +497,7 @@ impl ModelManager {
                 }
             })
             .await?;
-            validate_model_file(&dest).with_context(|| {
+            validate_sized_model_file(&dest, file.bytes()).with_context(|| {
                 format!("Model validation failed for '{}' from '{repo}'", file.dest())
             })?;
 
@@ -583,7 +583,7 @@ impl ModelManager {
 
         match tokio::time::timeout(
             std::time::Duration::from_secs(VAD_TIMEOUT_SECS),
-            download_to_with(&dest, &vad_url, is_cancelled, |_, _| {}),
+            download_to_with(&dest, &vad_url, None, is_cancelled, |_, _| {}),
         )
         .await
         {
@@ -698,6 +698,7 @@ impl ModelManager {
                     dest: None,
                     repo: None,
                     revision: Some(revision.clone()),
+                    bytes: None,
                 })
             })
             .collect();
@@ -911,7 +912,7 @@ impl ModelManager {
                         // Validate (not just existence) so partial/too-small files
                         // left by an interrupted download aren't reported as cached.
                         // Mirrors the fast-path check used in `ensure_hf_flat`.
-                        files.iter().all(|f| validate_model_file(&dir.join(f.dest())).is_ok())
+                        files.iter().all(|f| validate_sized_model_file(&dir.join(f.dest()), f.bytes()).is_ok())
                     } else {
                         // Validate every file (not just check existence) for the same reason
                         // as above.
@@ -943,7 +944,7 @@ impl ModelManager {
 
         if let (Ok(layout), Ok(cache_dir)) = (Self::sortformer_layout(), self.model_cache_dir()) {
             let dir = cache_dir.join(layout.subdir).join(&layout.key);
-            if layout.files.iter().all(|f| validate_model_file(&dir.join(f.dest())).is_ok()) {
+            if layout.files.iter().all(|f| validate_sized_model_file(&dir.join(f.dest()), f.bytes()).is_ok()) {
                 models.insert(manifest::diarize_sortformer().id.clone());
             }
         }
@@ -1352,15 +1353,22 @@ fn resolve_symlink_target(path: &Path) -> Result<PathBuf> {
 }
 
 fn validate_model_file(path: &Path) -> Result<()> {
-    let blob_path = resolve_symlink_target(path)?;
-    validate_model_blob(&blob_path, path)
+    validate_sized_model_file(path, None)
 }
 
-fn validate_model_blob(blob_path: &Path, path: &Path) -> Result<()> {
+fn validate_sized_model_file(path: &Path, expected_bytes: Option<u64>) -> Result<()> {
+    let blob_path = resolve_symlink_target(path)?;
+    validate_model_blob(&blob_path, path, expected_bytes)
+}
+
+fn validate_model_blob(blob_path: &Path, path: &Path, expected_bytes: Option<u64>) -> Result<()> {
     if !blob_path.exists() {
         bail!("Model blob target does not exist: {}", blob_path.display());
     }
     let md = fs::metadata(blob_path).context("metadata failed")?;
+    if let Some(expected) = expected_bytes.filter(|&expected| md.len() != expected) {
+        bail!("Model blob is {} bytes, expected {}: {}", md.len(), expected, blob_path.display());
+    }
     // IMPORTANT: use the *snapshot file* extension (the symlink name) to decide the threshold.
     // The resolved blob path in HF caches is typically a hash with no extension.
     let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
@@ -1415,6 +1423,7 @@ fn remove_snapshot_file_and_blob(path: &Path) -> Result<()> {
 async fn download_to_with(
     dest_path: &Path,
     url: &str,
+    expected_bytes: Option<u64>,
     is_cancelled: Option<&(dyn Fn() -> bool + Send + Sync)>,
     mut on_progress: impl FnMut(u64, Option<u64>),
 ) -> Result<()> {
@@ -1475,7 +1484,7 @@ async fn download_to_with(
     if is_cancelled.is_some_and(|f| f()) {
         bail!("Model download cancelled");
     }
-    validate_model_blob(staged.path(), dest_path)
+    validate_model_blob(staged.path(), dest_path, expected_bytes)
         .with_context(|| format!("Model validation failed for {}", dest_path.display()))?;
     staged.as_file().sync_all().context("Failed to sync download file")?;
 
@@ -1484,7 +1493,7 @@ async fn download_to_with(
     let published = match staged.persist_noclobber(dest_path) {
         Err(err)
             if err.error.kind() == ErrorKind::AlreadyExists
-                && validate_model_file(dest_path).is_err() =>
+                && validate_sized_model_file(dest_path, expected_bytes).is_err() =>
         {
             err.file.persist(dest_path)
         }
@@ -1492,7 +1501,7 @@ async fn download_to_with(
     };
     match published {
         Ok(_) => Ok(()),
-        Err(_) if validate_model_file(dest_path).is_ok() => Ok(()),
+        Err(_) if validate_sized_model_file(dest_path, expected_bytes).is_ok() => Ok(()),
         Err(err) => Err(err.error)
             .with_context(|| format!("Failed to finalize download to {}", dest_path.display())),
     }
@@ -1540,7 +1549,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let dest = dir.path().join("model.onnx");
         let mut last = (0, None);
-        download_to_with(&dest, &url, None, |done, total| last = (done, total))
+        download_to_with(&dest, &url, None, None, |done, total| last = (done, total))
             .await
             .unwrap();
         assert_eq!(last, (200_000, Some(200_000)));
@@ -1555,13 +1564,37 @@ mod tests {
         let dest = dir.path().join("model.onnx");
         let started = Instant::now();
         let cancelled = move || started.elapsed() > std::time::Duration::from_millis(500);
-        let err = download_to_with(&dest, &url, Some(&cancelled), |_, _| {})
+        let err = download_to_with(&dest, &url, None, Some(&cancelled), |_, _| {})
             .await
             .unwrap_err();
         assert!(format!("{err:#}").contains("cancelled"), "{err:#}");
         assert!(started.elapsed() < std::time::Duration::from_secs(5));
         assert!(!dest.exists());
         assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+    }
+
+    #[tokio::test]
+    async fn flat_download_with_expected_size_repairs_truncated_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("model.onnx");
+        let truncated = vec![1; 150_000];
+        fs::write(&dest, &truncated).unwrap();
+
+        let url = serve_once(vec![7; 199_999], 50_000, std::future::ready(true)).await;
+        let err = download_to_with(&dest, &url, Some(200_000), None, |_, _| {})
+            .await
+            .unwrap_err();
+        assert!(format!("{err:#}").contains("expected 200000"), "{err:#}");
+        assert!(fs::read(&dest).unwrap() == truncated, "an invalid download reached the cache");
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+
+        let body = vec![9; 200_000];
+        let url = serve_once(body.clone(), 50_000, std::future::ready(true)).await;
+        download_to_with(&dest, &url, Some(200_000), None, |_, _| {})
+            .await
+            .unwrap();
+        assert!(fs::read(&dest).unwrap() == body, "the truncated file was not replaced");
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
     }
 
     #[derive(Clone, Copy)]
@@ -1598,7 +1631,7 @@ mod tests {
         let dest = dir.path().join("model.onnx");
 
         let first_request = async {
-            let result = download_to_with(&dest, &first_url, Some(&is_cancelled), |_, _| {
+            let result = download_to_with(&dest, &first_url, None, Some(&is_cancelled), |_, _| {
                 first_progress.notify_one();
             }).await;
             first_finished.notify_one();
@@ -1606,7 +1639,7 @@ mod tests {
         };
         let second_request = async {
             first_progress.notified().await;
-            download_to_with(&dest, &second_url, None, |_, _| second_progress.notify_one()).await
+            download_to_with(&dest, &second_url, None, None, |_, _| second_progress.notify_one()).await
         };
         let finish = async {
             // Both requests have written a partial body and neither may publish yet.
@@ -1729,6 +1762,19 @@ mod tests {
         let _ = fs::remove_dir_all(&cache_dir);
     }
 
+    fn write_sparse_orukeet_cache(cache_dir: &Path) -> PathBuf {
+        let entry = manifest::get("orukeet").unwrap();
+        let (subdir, _, key) = ModelManager::flat_layout(entry).unwrap();
+        let model_dir = cache_dir.join(subdir).join(key);
+        fs::create_dir_all(&model_dir).unwrap();
+        let Source::Hf { files, .. } = &entry.source else { panic!("expected HF") };
+        for file in files {
+            let size = file.bytes().unwrap_or(4);
+            fs::File::create(model_dir.join(file.dest())).unwrap().set_len(size).unwrap();
+        }
+        model_dir
+    }
+
     /// Cross-process safety: `ensure` must NOT remove superseded pin dirs.
     /// Another process sharing the cache (e.g. an older app version or the CLI)
     /// may still be loading from them, so only explicit deletion may sweep.
@@ -1745,18 +1791,8 @@ mod tests {
         let manager = ModelManager::new(cache_dir.clone());
 
         let entry = manifest::get("orukeet").unwrap();
-        let (subdir, base, key) = ModelManager::flat_layout(entry).unwrap();
-        let model_dir = cache_dir.join(subdir).join(&key);
-        fs::create_dir_all(&model_dir).unwrap();
-        let Source::Hf { files, .. } = &entry.source else { panic!("expected HF") };
-        for f in files {
-            let ext = Path::new(f.dest())
-                .extension()
-                .and_then(|e| e.to_str())
-                .unwrap_or("");
-            let size = if ext == "json" || ext == "txt" { 4 } else { 200_000 };
-            fs::write(model_dir.join(f.dest()), vec![0u8; size]).unwrap();
-        }
+        let (subdir, base, _) = ModelManager::flat_layout(entry).unwrap();
+        write_sparse_orukeet_cache(&cache_dir);
         let stale = cache_dir
             .join(subdir)
             .join(format!("{base}-{}", "1".repeat(64)));
@@ -1768,28 +1804,25 @@ mod tests {
     }
 
     #[test]
-    fn list_cached_models_rejects_truncated_orukeet_encoder() {
+    fn list_cached_models_rejects_truncated_orukeet_files() {
         let cache = tempfile::tempdir().unwrap();
         let manager = ModelManager::new(cache.path().to_path_buf());
-        let entry = manifest::get("orukeet").unwrap();
-        let (subdir, _, key) = ModelManager::flat_layout(entry).unwrap();
-        let model_dir = cache.path().join(subdir).join(key);
-        fs::create_dir_all(&model_dir).unwrap();
-        let Source::Hf { files, .. } = &entry.source else { panic!("expected HF") };
-        for file in files {
-            let size = match file.dest() {
-                "encoder-model.int8.onnx" => 653_182_378,
-                "decoder_joint-model.int8.onnx" => 18_202_844,
-                "nemo128.onnx" => 139_764,
-                _ => 4,
-            };
-            fs::File::create(model_dir.join(file.dest())).unwrap().set_len(size).unwrap();
-        }
+        let model_dir = write_sparse_orukeet_cache(cache.path());
         let is_listed = || manager.list_cached_models().unwrap().iter().any(|id| id == "orukeet");
         assert!(is_listed());
 
-        fs::File::create(model_dir.join("encoder-model.int8.onnx")).unwrap().set_len(653_182_377).unwrap();
-        assert!(!is_listed(), "a truncated encoder must not be listed as downloaded");
+        for (name, bytes) in [
+            ("encoder-model.int8.onnx", 653_182_378),
+            ("decoder_joint-model.int8.onnx", 18_202_844),
+            ("nemo128.onnx", 139_764),
+        ] {
+            let file = fs::File::options().write(true).open(model_dir.join(name)).unwrap();
+            assert_eq!(file.metadata().unwrap().len(), bytes);
+            file.set_len(bytes - 1).unwrap();
+            assert!(!is_listed(), "a truncated {name} must not be listed as downloaded");
+            file.set_len(bytes).unwrap();
+            assert!(is_listed());
+        }
     }
 
     /// Regression test for the "stuck at 0% forever" bug: a download attempt for a file

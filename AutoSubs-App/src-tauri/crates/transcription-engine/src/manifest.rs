@@ -181,9 +181,19 @@ pub struct FileEntry {
     /// Immutable HF revision; omitted entries keep the existing main branch.
     #[serde(default)]
     pub revision: Option<String>,
+    /// Exact file size. Only checked for models cached in the flat layout.
+    #[serde(default)]
+    pub bytes: Option<u64>,
 }
 
 impl FileSpec {
+    pub fn bytes(&self) -> Option<u64> {
+        match self {
+            FileSpec::Plain(_) => None,
+            FileSpec::Detailed(f) => f.bytes,
+        }
+    }
+
     pub fn revision(&self) -> &str {
         match self {
             FileSpec::Plain(_) => "main",
