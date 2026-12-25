@@ -701,8 +701,8 @@ function GetExportProgress()
             local markIn = currentExportJob.audioInfo.markIn
             local markOut = currentExportJob.audioInfo.markOut
 
-            -- Calculate progress percentage
-            currentExportJob.progress = math.floor(((playheadPosition - markIn) / (markOut - markIn)) * 100 + 0.5)
+            local frameCount = markOut - markIn + 1
+            currentExportJob.progress = math.floor(((playheadPosition - markIn) / frameCount) * 100 + 0.5)
 
             return {
                 active = true,
@@ -919,6 +919,8 @@ end
 -- offset markers by timeline:GetStartFrame() before comparing.
 -- If only one of in/out is set, the missing side defaults to the timeline
 -- start/end frame respectively.
+-- The returned range is half-open like clip and timeline bounds: the inclusive
+-- Out mark becomes an exclusive end, clamped to the timeline end.
 local function get_marker_range(timeline)
     local startFrame = timeline:GetStartFrame()
     local endFrame = timeline:GetEndFrame()
@@ -931,9 +933,9 @@ local function get_marker_range(timeline)
     local m = marks["audio"] or marks["video"] or {}
 
     local inAbs = m["in"] and (m["in"] + startFrame) or startFrame
-    local outAbs = m["out"] and (m["out"] + startFrame) or endFrame
+    local endExclusive = m["out"] and math.min(m["out"] + startFrame + 1, endFrame) or endFrame
 
-    return inAbs, outAbs
+    return inAbs, endExclusive
 end
 
 -- Helper function to find clip boundaries on selected audio tracks within in/out markers.
@@ -1078,8 +1080,10 @@ function ExportAudio(req)
             exportEnd = rangeEnd
         end
         renderSettings.MarkIn = exportStart
-        renderSettings.MarkOut = exportEnd
-        print("[AutoSubs] Export range: " .. tostring(exportStart) .. " - " .. tostring(exportEnd))
+        -- MarkOut is inclusive; an empty timeline still needs MarkOut >= MarkIn.
+        renderSettings.MarkOut = math.max(exportStart, exportEnd - 1)
+        print("[AutoSubs] Export range: " .. tostring(renderSettings.MarkIn) ..
+            " - " .. tostring(renderSettings.MarkOut))
     end
 
     -- Capture markers before the Deliver switch clobbers them.
@@ -1120,6 +1124,9 @@ function ExportAudio(req)
         project:SetRenderSettings(renderSettings)
 
         local pid = project:AddRenderJob()
+        if pid == nil or pid == "" then
+            error("Resolve refused to add the render job (AddRenderJob returned no job ID)")
+        end
         currentExportJob.pid = pid
         local started = project:StartRendering(pid)
         if not started then
