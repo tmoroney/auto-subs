@@ -19,17 +19,20 @@
           {
             "path": "onnx/combined-v0.1.0-int8/encoder-model.int8.onnx",
             "dest": "encoder-model.int8.onnx",
-            "revision": "1751fce6ecde442f14543cf1804800c49b3e415c"
+            "revision": "1751fce6ecde442f14543cf1804800c49b3e415c",
+            "bytes": 653182378
           },
           {
             "path": "onnx/combined-v0.1.0-int8/decoder_joint-model.int8.onnx",
             "dest": "decoder_joint-model.int8.onnx",
-            "revision": "1751fce6ecde442f14543cf1804800c49b3e415c"
+            "revision": "1751fce6ecde442f14543cf1804800c49b3e415c",
+            "bytes": 18202844
           },
           {
             "path": "onnx/combined-v0.1.0-int8/nemo128.onnx",
             "dest": "nemo128.onnx",
-            "revision": "1751fce6ecde442f14543cf1804800c49b3e415c"
+            "revision": "1751fce6ecde442f14543cf1804800c49b3e415c",
+            "bytes": 139764
           },
           {
             "path": "onnx/combined-v0.1.0-int8/vocab.txt",
