@@ -69,7 +69,8 @@ function getSequenceInPointSeconds(sequence: any): number {
   // getInPointAsTime/getInPoint return absolute timeline time (including the
   // sequence zeroPoint), so subtract the start time to get the offset from the
   // first exported sample back to the sequence start.
-  return getTimeSeconds(inPointTime) - getSequenceStartSeconds(sequence);
+  // Premiere can report a negative time for an unset In point. The export starts at frame zero.
+  return Math.max(0, getTimeSeconds(inPointTime) - getSequenceStartSeconds(sequence));
 }
 
 // ==============================================================================
