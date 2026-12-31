@@ -466,6 +466,18 @@
       "details": "Cohere Transcribe 2.0 с определением языка, 14 языков.",
       "badge": "Многоязычная"
     },
+    "gigaam_v3": {
+      "label": "GigaAM v3",
+      "description": "Лучшая для русского языка",
+      "details": "Обучена на 700 тыс. часов русской речи, расставляет знаки препинания и оформляет текст. Самый точный вариант для русского языка.",
+      "badge": "Русский"
+    },
+    "gigaam_multilingual": {
+      "label": "GigaAM Multilingual",
+      "description": "Языки Центральной Азии и русский",
+      "details": "Лучшее качество среди открытых моделей для казахского, киргизского и узбекского, хорошо работает и с русским. Выводит текст строчными буквами без знаков препинания.",
+      "badge": "Многоязычная"
+    },
     "gigaam_v4_ctc": {
       "label": "GigaAM v4",
       "description": "Русский и английский",
@@ -550,6 +562,8 @@
     "speakers": "Спикеры",
     "waitingForSubtitles": "Ожидание субтитров...",
     "searchPlaceholderCount_one": "Поиск по {{count}} субтитру...",
+    "searchPlaceholderCount_few": "Поиск по {{count}} субтитрам...",
+    "searchPlaceholderCount_many": "Поиск по {{count}} субтитрам...",
     "searchPlaceholderCount_other": "Поиск по {{count}} субтитрам...",
     "searchAria": "Поиск по субтитрам",
     "search": {
@@ -569,6 +583,8 @@
     },
     "status": {
       "matches_one": "{{count}} совпадение",
+      "matches_few": "{{count}} совпадения",
+      "matches_many": "{{count}} совпадений",
       "matches_other": "{{count}} совпадений"
     },
     "wordMove": {
@@ -702,6 +718,8 @@
     },
     "speakers": {
       "label_one": "{{count}} говорящий",
+      "label_few": "{{count}} говорящих",
+      "label_many": "{{count}} говорящих",
       "label_other": "{{count}} говорящих"
     },
     "notConnected": "Подключите DaVinci Resolve, чтобы отправлять субтитры на таймлайн.",
@@ -776,6 +794,8 @@
     },
     "chooseStyle": "Выберите стиль",
     "speakerCount_one": "{{count}} говорящий",
+    "speakerCount_few": "{{count}} говорящих",
+    "speakerCount_many": "{{count}} говорящих",
     "speakerCount_other": "{{count}} говорящих"
   },
   "errorDialog": {
